@@ -74,6 +74,7 @@ func rodar() -> void:
 					await apertar(str(d["opcoes"][int(d["correta"])]))
 				await captura("pipeline-montada")
 			await apertar("Executar ▶")
+			await apertar("Voltar ao quadro")
 			verificar(game.state.trabalho["sprint"]["tarefas"][id]["etapa"] == "concluida", "execução do minigame: " + area)
 		if area == "dados":
 			game.state.minuto = 600

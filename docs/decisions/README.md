@@ -32,7 +32,7 @@ Antes de implementar, leia o [ADR 0014](0014-escopo-e-evolucao-do-jogo.md) e con
 | [0022](v3/0022-networking-e-reputacao.md) | Networking, indicações e reputação | V3 | PLANEJADO, não iniciar |
 | [0023](v1/0023-entrevista-v2-dialogos.md) | Entrevista V2: videochamada e conversa por diálogos | V1 | CONFIRMADO, execução candidata |
 | [0024](v1/0024-hud-e-controle-temporal.md) | HUD e controle temporal | V1 | CONFIRMADO, execução candidata |
-| [0025](v1/0025-expediente-v2.md) | Expediente V2: pontualidade, sprint, daily, reuniões, XP e Agenda | V1 | parâmetros CONFIRMADOS; lotes 1–3, Videochamada V3 e Kanban candidatos |
+| [0025](v1/0025-expediente-v2.md) | Expediente V2: pontualidade, sprint, daily, reuniões, XP e Agenda | V1 | parâmetros CONFIRMADOS; lotes 1–3, Videochamada V3, Kanban e Expediente V4 candidatos |
 
 ## Governança
 

@@ -420,7 +420,7 @@ func onboarding_e_daily() -> void:
 	await _clicar(chamada().respostas()[0], "onboarding 0")
 	verificar(s.trabalho["jornada"]["fase"] == "quadro", "onboarding respondido volta ao quadro")
 	verificar(not video().visible, "videochamada fecha")
-	verificar(cena._rodape.visible, "rodapé restaurado")
+	verificar(cena._computador._conteudo.get_node_or_null("Casa") != null, "rodapé do quadro restaurado")
 	verificar(cena._computador.visible, "quadro de volta")
 	verificar(not cena._titulo.visible and not cena._hud.visible, "kanban sem título e HUD duplicados")
 	verificar(not game.tem_motivo(game.MOTIVO_REUNIAO), "motivo reunião liberado")
@@ -498,7 +498,7 @@ func onboarding_e_daily() -> void:
 	verificar(s.minuto == minuto + Trabalho.DURACAO_DAILY + saldo, "daily custa 15 min uma vez e retoma o saldo (%d)" % s.minuto)
 	verificar(int(s.trabalho["confianca"]) == confianca + 2, "confiança aplicada uma vez")
 	verificar(str(s.trabalho["jornada"]["agenda_daily"]["status"]) == "concluida", "daily concluída")
-	verificar(cena._computador.visible and cena._rodape.visible, "volta ao quadro com o rodapé")
+	verificar(cena._computador.visible and cena._computador._conteudo.get_node_or_null("Casa") != null, "volta ao quadro com o rodapé")
 	await captura("07-daily-retorno-ao-quadro")
 
 

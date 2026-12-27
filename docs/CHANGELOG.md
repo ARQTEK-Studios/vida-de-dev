@@ -1,5 +1,19 @@
 # Registro
 
+## 2026-12-27 — Confirmação só na primeira atribuição de pontos
+
+[ADR 0015](decisions/v1/0015-progressao-origens-e-atributos.md). A confirmação de atribuição aparece só antes do primeiro ponto da partida, na distribuição inicial e no app Evolução. Cancelar ou Esc não atribui ponto, e a confirmação volta no próximo "+". Depois da primeira atribuição gravada, o "+" atribui diretamente habilidades técnicas e atributos pessoais. Usa `progressao.operacoes`, sem mudança no schema 16. Testes: `tests/test_progressao.gd`, `tests/verificar_evolucao.gd` e `tests/verificar_introducao.gd`. Aceite visual e funcional: PENDENTE.
+
+## 2026-12-25 — Expediente V4 e Editor de Gambiarra candidatos
+
+[ADR 0025](decisions/v1/0025-expediente-v2.md). Sem schema novo. Sem mudança de Fibonacci, XP, bugs, daily ou catálogo. Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**. Lote 4 não começou.
+
+- Quadro e editor ocupam o palco 844×390: um cabeçalho, indicadores oficiais, daily em faixa própria, três colunas com rolagem independente e um rodapé com Pausa 15 min, Almoço 1h, Cumprir restante, Casa, Celular, Pausar e Menu.
+- Editor de Gambiarra: avatar do jogador, ticket real, evidência com dados do catálogo e do card, quatro alternativas sem pré-seleção, Executar só depois da escolha, Voltar preserva o desafio, resultado depois da avaliação.
+- Voltar ao quadro não avalia, não gera bug e não paga XP. Reabrir o mesmo card retoma seleção e prazo. Prazo vencido no quadro ainda resolve o desafio aberto.
+- Ícones 16×16 em `assets/art/ui/expediente_v4/icones/`. Mockups ficam em `referencia/expediente_v4/`.
+- Testes: `tests/test_expediente_v4.gd` e `tests/verificar_expediente_v4.gd`. Capturas e GIF em `_arquivo_local/relatorios_validacao/expediente_v4/`.
+
 ## 2026-12-24 — DevLab V1 candidato (estudos)
 
 [ADR 0019](decisions/v1/0019-estudo-e-banco-de-questoes.md). Save schema 16 (`GameState.estudos`), com migração do 15 sem XP retroativo.

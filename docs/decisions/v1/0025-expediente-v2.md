@@ -5,7 +5,7 @@
 | Identificador | ADR-0025 |
 | Versão de destino | V1 |
 | Status da decisão | Parâmetros CONFIRMADOS pelo proprietário em 2026-12-24 (ver Decisões). |
-| Status de execução | Lotes 1, 2 e 3 CANDIDATOS; Videochamada V3 e Kanban do quadro CANDIDATOS; lote 4 PLANEJADO. |
+| Status de execução | Lotes 1, 2 e 3 CANDIDATOS; Videochamada V3, Kanban e Expediente V4 / Editor de Gambiarra CANDIDATOS; lote 4 PLANEJADO. |
 | Aceite visual | Pendente |
 | Relacionados | [0015](0015-progressao-origens-e-atributos.md), [0018](0018-remoto-e-minigames.md), [0023](0023-entrevista-v2-dialogos.md), [0024](0024-hud-e-controle-temporal.md) |
 
@@ -147,6 +147,16 @@ Apresentação. Regras de XP, Fibonacci, bugs, confiança, pontualidade e expedi
 - Quadro: Kanban com cabeçalho único (empresa, data, relógio oficial, energia, estresse, nível e XP), indicadores da sprint, daily em área própria, três colunas e rodapé escuro com as mesmas ações.
 - Pontos: sprint nova continua 21. Backlog legado de 30 tarefas de 1 ponto soma 30; um parcial abre bug de 2 e as colunas passam a 32. Valores intactos.
 
+### Expediente V4 e Editor de Gambiarra (2026-12-25, candidato)
+
+Apresentação e wiring. Regras de XP, Fibonacci, bugs, daily e catálogo não mudaram. Schema do save inalterado. Lote 4 não começou. Detalhe em [expediente-v4-integracao.md](../../art/production/expediente-v4-integracao.md).
+
+- Quadro e editor ocupam o palco inteiro. Título, HUD textual e rodapé global somem nessas fases. O rodapé do quadro tem as sete ações já existentes.
+- Indicadores leem `QuadroSprint.indicadores`: planejado, retrabalho, concluído/esforço e restante. Escopo zero mostra 0/0 e barra vazia.
+- Editor: Paper Doll ou fallback de `FiguraPersonagem`, briefing e evidência do ticket real, alternativas do catálogo vigente, poderes N1/N2/N3/N5 do domínio. Claudete continua só em Dados com skill 5.
+- `voltar_desafio` devolve a fase ao quadro sem avaliar. O desafio permanece. Reabrir o mesmo card retoma seleção e prazo. Não há campo novo no save.
+- O exemplo RabbitMQ do mockup não entrou no catálogo de produção.
+
 ## Pendências
 
-Agenda mensal (lote 4; não iniciado). Revisar o texto dos 45 desafios e o custo de "Não participar". Integrar atributos de Evolução ao Linkadão, ao teste técnico e às entrevistas, no lugar da dependência permanente das stacks congeladas. Aceite visual do lote 3, da Videochamada V3 e do Kanban. Reunião com PO não existe no jogo.
+Agenda mensal (lote 4; não iniciado). Revisar o texto dos 45 desafios e o custo de "Não participar". Integrar atributos de Evolução ao Linkadão, ao teste técnico e às entrevistas, no lugar da dependência permanente das stacks congeladas. Aceite visual do lote 3, da Videochamada V3, do Kanban e do Expediente V4. Reunião com PO não existe no jogo.

@@ -4,7 +4,8 @@ extends Control
 ## da chegada na quitinete (concluída ou pulada). Fica sobre a própria casa escurecida.
 ## Relógio parado e gameplay bloqueado enquanto aberta (a casa cuida disso).
 ##
-## Cada "+" abre uma confirmação; só depois dela o ponto vira permanente, pelo domínio
+## O primeiro "+" da partida abre uma confirmação; depois de confirmar, os seguintes atribuem
+## diretamente. O ponto vira permanente pelo domínio
 ## (Game.atribuir_ponto → Progressao). Não há "−", restaurar ou voltar. "Começar carreira"
 ## só funciona com todos os pontos da origem distribuídos.
 ## Coordenadas do layout do pacote (layout.json → "inicial"), em pixels lógicos 844×390.
@@ -212,7 +213,7 @@ func _focar_inicio() -> void:
 			return
 
 
-# ---------- Confirmação de cada ponto ----------
+# ---------- Confirmação da primeira atribuição ----------
 
 func _pedir(id: String) -> void:
 	var s := Game.state
@@ -220,6 +221,9 @@ func _pedir(id: String) -> void:
 		return
 	# O ID da operação é fixado aqui; um segundo toque com o mesmo ID não debita de novo.
 	_pedido = {"id": id, "operacao": Progressao.proxima_operacao(s)}
+	if not Progressao.precisa_confirmar(s):
+		confirmar_pedido()
+		return
 	_modal = _montar_modal(id)
 	add_child(_modal)
 

@@ -197,7 +197,7 @@ func conferir_kanban(s: GameState) -> void:
 		verificar(not indicadores.get_global_rect().intersects(daily.get_global_rect()), "daily não cobre a sprint")
 		var ind := QuadroSprint.indicadores(s.trabalho["sprint"])
 		verificar(indicadores.text.contains("Planejado %d" % int(ind["planejados"])), "planejados no indicador")
-		verificar(indicadores.text.contains("Retrabalho %d" % int(ind["retrabalho"])), "retrabalho no indicador")
+		verificar(indicadores.text.contains("Retrabalho +%d" % int(ind["retrabalho"])), "retrabalho no indicador")
 		verificar(indicadores.text.contains("Concluído %d" % int(ind["concluidos"])), "concluídos no indicador")
 		verificar(indicadores.text.contains("Restante %d" % int(ind["restantes"])), "restantes no indicador")
 	var area := desktop.get_global_rect()
@@ -227,11 +227,11 @@ func conferir_kanban(s: GameState) -> void:
 			verificar(not zlack.get_global_rect().intersects(daily.get_global_rect()), "Zlack não cobre daily")
 		for sc in colunas:
 			verificar(not zlack.get_global_rect().intersects(sc.get_global_rect()), "Zlack não cobre colunas")
-		for texto in ["Pausa · 15 min", "Almoço · 1h", "Cumprir restante", "Voltar à casa", "Celular", "Pausar", "Salvar e menu"]:
+		for texto in ["Pausa 15 min", "Almoço 1h", "Cumprir restante", "Casa", "Celular", "Pausar", "Menu"]:
 			var b := _botao(texto)
 			if b:
 				verificar(not zlack.get_global_rect().intersects(b.get_global_rect()), "Zlack não cobre ação: " + texto)
-	for texto in ["Pausa · 15 min", "Almoço · 1h", "Cumprir restante", "Voltar à casa", "Celular", "Pausar", "Salvar e menu"]:
+	for texto in ["Pausa 15 min", "Almoço 1h", "Cumprir restante", "Casa", "Celular", "Pausar", "Menu"]:
 		var b := _botao(texto)
 		verificar(b != null, "ação presente: " + texto)
 		if b:
@@ -242,7 +242,7 @@ func conferir_kanban(s: GameState) -> void:
 	for t in s.trabalho["sprint"]["tarefas"]:
 		var card: Button = null
 		for b in desktop._conteudo.find_children("*", "Button", true, false):
-			if str((b as Button).text).begins_with(str(t.get("codigo", ""))):
+			if str((b as Button).text).contains(str(t.get("codigo", ""))):
 				card = b
 				break
 		verificar(card != null, "card " + str(t.get("codigo", "")))
@@ -289,7 +289,7 @@ func rodar() -> void:
 	verificar(relogio != null and relogio.text == GameClock.formatar_hora(555), "relógio atualiza com o minuto oficial")
 	# Mouse: pausa pelo botão escuro.
 	var pausas := int(s.trabalho["jornada"]["pausas"])
-	await _clicar(_botao("Pausa · 15 min"))
+	await _clicar(_botao("Pausa 15 min"))
 	verificar(int(s.trabalho["jornada"]["pausas"]) == pausas + 1, "pausa por clique")
 	await captura("02-apos-pausa")
 	# Toque: almoço.
@@ -297,7 +297,7 @@ func rodar() -> void:
 	s.trabalho["jornada"]["fase"] = "quadro"
 	cena._mostrar()
 	await _assentar()
-	await _tocar(_botao("Almoço · 1h"))
+	await _tocar(_botao("Almoço 1h"))
 	verificar(bool(s.trabalho["jornada"]["almoco"]) or s.minuto != 600, "almoço por toque ou parada na daily")
 	s.trabalho["jornada"]["fase"] = "quadro"
 	s.trabalho["jornada"]["almoco"] = true

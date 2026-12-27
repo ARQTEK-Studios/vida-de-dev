@@ -65,6 +65,7 @@ func _ready() -> void:
 	_computador.position = Vector2(12, 76)
 	_computador.size = Vector2(820, 258)
 	_computador.agir.connect(_agir)
+	_computador.navegar.connect(_navegar)
 	$Palco.add_child(_computador)
 	$Palco.move_child(_computador, $Palco.get_children().find(_scroll))
 	var rodape := HBoxContainer.new()
@@ -157,11 +158,12 @@ func _mostrar() -> void:
 	var j: Dictionary = t.get("jornada", {})
 	var desktop: bool = j.get("iniciou", false) and not j.get("fechada", false)
 	var conversa: bool = str(j.get("fase", "")) in ["daily", "justificativa", "onboarding", "interrupcao"]
-	var quadro: bool = desktop and j.get("fase", "") in ["quadro", "desafio"] and not _pausado
-	_computador.visible = desktop and not _pausado and not conversa
-	_videochamada.visible = conversa and not _pausado and not s.emprego.is_empty()
+	var resultado: bool = bool(_computador.get("_resultado_aberto"))
+	var quadro: bool = desktop and (j.get("fase", "") in ["quadro", "desafio"] or resultado) and not _pausado
+	_computador.visible = desktop and not _pausado and (not conversa or resultado)
+	_videochamada.visible = conversa and not _pausado and not s.emprego.is_empty() and not resultado
 	_isolar_reuniao(_videochamada.visible)
-	_layout_quadro(quadro and str(j.get("fase", "")) == "quadro")
+	_layout_quadro(quadro)
 	if _videochamada.visible:
 		_videochamada.atualizar()
 	_ambiente.visible = (not desktop or conversa) and not _videochamada.visible
@@ -174,6 +176,7 @@ func _mostrar() -> void:
 	_ambiente.atualizar()
 	_local.text = "EM TRÂNSITO" if j.get("fase", "") == "trajeto" else ("ESCRITÓRIO" if j.get("local", "casa") == "escritorio" else ("HOME OFFICE" if Trabalho.remoto(s) else "EM CASA"))
 	_casa.disabled = not Trabalho.pode_dormir(s)
+	_pausa.text = "Retomar" if _pausado else "Pausar"
 	if _pausado:
 		_texto("Pausado", Paleta.AMARELO, 26)
 		_texto("Seu chefe pode esperar. Retome quando quiser.")
@@ -285,24 +288,42 @@ func _isolar_reuniao(aberta: bool) -> void:
 		Game.retomar(Game.MOTIVO_REUNIAO)
 
 
-## No Kanban o palco ganha o cabeçalho unificado do desktop; título e HUD textuais saem.
+## Quadro e editor V4 ocupam o palco: um cabeçalho, um rodapé, sem duplicar o chrome global.
 func _layout_quadro(kanban: bool) -> void:
 	if _videochamada.visible:
 		return
 	if kanban:
 		_titulo.visible = false
 		_hud.visible = false
-		_computador.position = Vector2(8, 8)
-		_computador.size = Vector2(828, 332)
-		_rodape.position = Vector2(8, 344)
-		_rodape.size = Vector2(828, 30)
+		_rodape.visible = false
+		_computador.position = Vector2.ZERO
+		_computador.size = Vector2(844, 390)
 	elif not _videochamada.visible:
 		_titulo.visible = not _pausado
 		_hud.visible = not _pausado
+		_rodape.visible = true
 		_computador.position = Vector2(12, 76)
 		_computador.size = Vector2(820, 258)
 		_rodape.position = Vector2(12, 342)
 		_rodape.size = Vector2(820, 36)
+
+
+func _navegar(destino: String) -> void:
+	if _pausado:
+		return
+	match destino:
+		"casa":
+			if Trabalho.pode_dormir(Game.state):
+				Transicao.ir_para("res://scenes/casa/casa.tscn")
+		"celular":
+			_abrir_celular()
+		"pausar":
+			_alternar_pausa()
+		"menu":
+			Game.salvar()
+			Transicao.ir_para("res://scenes/menu/tela_inicial.tscn")
+		"resultado_fechado":
+			_agendar()
 
 
 func _estilo_rodape() -> void:

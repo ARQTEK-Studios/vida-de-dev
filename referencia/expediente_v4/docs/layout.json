@@ -1,0 +1,36 @@
+{
+  "coordinate_system": "base viewport logical pixels; [x, y, w, h]; anchors and containers in production; not physical pixels",
+  "viewport": [844,390],
+  "safe_rect": [10,8,824,374],
+  "board": {
+    "header": [10,8,824,42],
+    "metrics": [10,54,824,32],
+    "daily": [10,90,824,20],
+    "todo": [10,114,270,218],
+    "doing": [288,114,268,218],
+    "done": [564,114,270,218],
+    "footer": [10,338,824,44],
+    "column_header_height": 24,
+    "card_min_height": 48,
+    "card_gap": 5,
+    "column_padding": 5,
+    "scroll_width": 5,
+    "footer_buttons_width": [108,91,151,100,111,104,111],
+    "footer_gap": 8
+  },
+  "editor": {
+    "header": [10,8,824,42],
+    "briefing": [10,54,824,34],
+    "evidence": [10,92,360,240],
+    "answers": [378,92,456,240],
+    "footer": [10,338,824,44],
+    "evidence_header_height": 24,
+    "answer_prompt_height": 42,
+    "answer_min_height": 42,
+    "answer_gap": 5,
+    "answer_padding": 8,
+    "footer_gap": 6,
+    "footer_buttons_width_proposal": [78,85,86,102,88,120],
+    "footer_notes": "Use flex spacer, actual availability, hidden or collapsed secondary actions if needed; no overlap; all interactive targets >=42 logical px."
+  }
+}

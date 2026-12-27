@@ -23,3 +23,5 @@
 Campo novo entra em `to_dict`, `from_dict` e num passo de `migrar` que incrementa `SCHEMA_VERSION`. Leitura de dado opcional usa `.get(campo, padrão)`.
 
 Animação facial, respiração, rota do pet e ação transitória são estado de nó. Não têm passo de migração. O save guarda só os déficits.
+
+A confirmação da primeira atribuição de pontos (2026-12-27) usa o contador existente `progressao.operacoes`: zero mostra a confirmação; maior que zero atribui diretamente. O contador é gravado junto com o ponto e desfeito se a gravação falhar. Essa mudança não acrescentou campo nem alterou o schema (16 em `core/game_state.gd`).

@@ -181,7 +181,8 @@ static func atualizar(s: GameState) -> Array[String]:
 	if j.has("saldo_acao") and status_daily in ["concluida", "recusada", "faltou", "dispensada"] \
 			and str(j.get("fase", "")) != "daily":
 		eventos.append_array(_retomar_saldo(s))
-	if j.get("fase", "") == "desafio" and j.get("desafio", {}).has("prazo") and s.minuto >= int(j["desafio"]["prazo"]):
+	if j.get("desafio", {}).has("prazo") and s.minuto >= int(j["desafio"]["prazo"]) \
+			and str(j.get("fase", "")) in ["desafio", "quadro"]:
 		eventos.append_array(agir(s, "tempo_esgotado"))
 	if dia_util(s) and s.minuto >= int(horario(s)["fim"]) and not j.get("fechada", false) and j.get("fase", "") != "trajeto":
 		_fechar_dia(s)
@@ -438,11 +439,19 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 		if valor < 0 or valor >= tarefas.size() or tarefas[valor]["etapa"] == "concluida" or s.energia < 10 or AgendaTrabalho.bloqueia_bloco(s) or s.minuto > int(horario(s)["fim"]) - 90:
 			return []
 		var tarefa: Dictionary = tarefas[valor]
+		# Retoma o mesmo desafio se o jogador voltou ao quadro sem responder.
+		if j.has("desafio") and int(j["desafio"].get("tarefa", -1)) == valor:
+			j["fase"] = "desafio"
+			return ["trabalho_atualizado"]
 		j["desafio"] = desafio(s, valor)
 		tarefa.erase("resultado_aplicado")
 		if tarefa["etapa"] != "revisao":
 			tarefa["etapa"] = "andamento"
 		j["fase"] = "desafio"
+	elif acao == "voltar_desafio" and fase == "desafio":
+		# Não avalia, não gera bug e não concede XP. O desafio permanece para retomar.
+		j["fase"] = "quadro"
+		return ["trabalho_atualizado"]
 	elif acao == "selecionar" and fase == "desafio":
 		var d: Dictionary = j["desafio"]
 		if valor < 0 or valor >= d["opcoes"].size() or d.get("eliminadas", []).has(valor):
@@ -453,7 +462,7 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 			return []
 		if valor == 3:
 			return agir(s, "responder", int(j["desafio"]["correta"]))
-	elif acao in ["responder", "tempo_esgotado"] and fase == "desafio":
+	elif acao in ["responder", "tempo_esgotado"] and j.has("desafio") and fase in ["desafio", "quadro"]:
 		var atual: Dictionary = j["desafio"]
 		if acao == "tempo_esgotado":
 			if not atual.has("prazo") or s.minuto < int(atual["prazo"]):

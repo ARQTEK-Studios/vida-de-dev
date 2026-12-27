@@ -103,25 +103,26 @@ func rodar() -> void:
 	var cards := 0
 	var rodape: Array[Rect2] = []
 	for b in desktop._conteudo.find_children("*", "Button", true, false):
-		if b.get_parent() is Container:
+		if str(b.name).begins_with("T-") or str(b.name).begins_with("B-") or str(b.name).begins_with("L-"):
 			cards += 1
 			continue
-		verificar(area.encloses(b.get_global_rect()), "botão cabe: " + b.text)
-		if b.text in ["Pausa · 15 min", "Almoço · 1h", "Cumprir restante"]:
+		if b.is_visible_in_tree():
+			verificar(area.encloses(b.get_global_rect()), "botão cabe: " + b.text)
+		if b.text in ["Pausa 15 min", "Almoço 1h", "Cumprir restante", "Casa", "Celular", "Pausar", "Menu"]:
 			rodape.append(b.get_global_rect())
 	verificar(cards == sprint["tarefas"].size(), "um card por tarefa: %d/%d" % [cards, sprint["tarefas"].size()])
-	verificar(rodape.size() == 3, "rodapé com três ações")
+	verificar(rodape.size() == 7, "rodapé com sete ações")
 	for r in rodape:
 		for sc in colunas:
 			verificar(not r.intersects(sc.get_global_rect()), "rodapé não cobre colunas")
 	var indicadores := desktop._conteudo.get_node_or_null("Indicadores") as Label
-	verificar(indicadores != null and indicadores.text.contains("Retrabalho 12"), "indicadores no rodapé")
+	verificar(indicadores != null and indicadores.text.contains("Retrabalho +12"), "indicadores da sprint")
 	if indicadores:
 		for r in rodape:
 			verificar(not r.intersects(indicadores.get_global_rect()), "indicadores não cobrem botões")
 	var titulos := 0
 	for l in desktop._conteudo.find_children("*", "Label", true, false):
-		if l.text.contains(" pts") and (l.text.begins_with("A FAZER") or l.text.begins_with("EM ANDAMENTO") or l.text.begins_with("CONCLUÍDO")):
+		if l.text.contains(" pts") and (l.text.begins_with("A fazer") or l.text.begins_with("Em andamento") or l.text.begins_with("Concluído")):
 			titulos += 1
 	verificar(titulos == 3, "três colunas com soma de pontos")
 	var bug: Node = desktop._conteudo.find_child("B-*", true, false)
