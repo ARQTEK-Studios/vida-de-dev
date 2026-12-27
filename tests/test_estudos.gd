@@ -66,7 +66,9 @@ func test_tabela_aprovada() -> void:
 	for faixa in 5:
 		var c := DevLabRegras.custo(faixa + 1)
 		igual(int(c["minutos"]), [20, 30, 40, 50, 60][faixa])
-		igual(int(c["energia"]), [5, 7, 9, 11, 13][faixa])
+		# Balanceamento (2026-12-27): energia e estresse da tabela central, por faixa.
+		igual(int(c["energia"]), [3, 3, 5, 8, 8][faixa])
+		igual(int(c["estresse"]), [1, 1, 2, 3, 3][faixa])
 		igual(int(c["xp_max"]), [15, 25, 35, 45, 55][faixa])
 
 func test_bloqueios_de_acesso() -> void:
@@ -94,31 +96,35 @@ func test_faixa_bloqueada_e_energia_insuficiente_nao_iniciam() -> void:
 	s.progressao["atributos"]["front"] = 20
 	verdadeiro(not bool(Estudos.iniciar(s, "FE-02").get("ok", false)), "faixa 2 exige 21+")
 	s.progressao["atributos"]["front"] = 21
-	s.energia = 6
-	verdadeiro(not bool(Estudos.iniciar(s, "FE-02").get("ok", false)), "faixa 2 custa 7 de energia")
+	s.energia = 2
+	verdadeiro(not bool(Estudos.iniciar(s, "FE-02").get("ok", false)), "faixa 2 custa 3 de energia")
 	igual(Estudos.estado(s)["ativa"], {}, "nada aberto")
-	s.energia = 7
+	s.energia = 3
 	verdadeiro(bool(Estudos.iniciar(s, "FE-02").get("ok", false)))
 
 func test_correta_paga_uma_vez_e_cobra_custo() -> void:
 	var s := partida()
 	var xp := int(s.progressao["xp"])
+	var estresse := s.estresse
 	var r := iniciar_e_aplicar(s, "FE-01", "correta")
 	igual(str(r["classe"]), "correta")
 	igual(int(r["xp"]), 15)
 	igual(int(r["minutos"]), 20)
 	igual(int(s.progressao["xp"]), xp + 15)
-	igual(s.energia, 95)
+	igual(s.energia, 97)
+	igual(s.estresse, estresse + 1, "estudar desgasta mesmo acertando")
 	# Repetir o mesmo id de tentativa devolve o resultado, sem custo nem XP.
 	var de_novo := Estudos.aplicar(s, str(r["tentativa_id"]), submission(Estudos.desafio("FE-01"), "correta"))
 	verdadeiro(bool(de_novo.get("repetida", false)))
 	igual(int(s.progressao["xp"]), xp + 15)
-	igual(s.energia, 95)
+	igual(s.energia, 97)
+	igual(s.estresse, estresse + 1, "repetir o id não desgasta de novo")
 	# Nova tentativa do mesmo desafio: já tem o melhor XP, paga 0, cobra custo.
 	var outra := iniciar_e_aplicar(s, "FE-01", "correta")
 	igual(int(outra["xp"]), 0)
 	igual(int(s.progressao["xp"]), xp + 15)
-	igual(s.energia, 90)
+	igual(s.energia, 94)
+	igual(s.estresse, estresse + 2)
 	igual(int(Estudos.estado(s)["historico"]["FE-01"]["tentativas"]), 2)
 
 func test_parcial_depois_correta_paga_so_a_diferenca() -> void:
@@ -140,7 +146,7 @@ func test_errada_cobra_custo_sem_xp_nem_bug_nem_confianca() -> void:
 	igual(str(r["classe"]), "errada")
 	igual(int(r["xp"]), 0)
 	igual(int(s.progressao["xp"]), xp)
-	igual(s.energia, 95)
+	igual(s.energia, 97)
 	igual(s.trabalho.get("confianca", null), confianca)
 	igual(s.stacks, stacks, "estudo não sobe stack")
 
@@ -210,3 +216,21 @@ func test_historico_de_aplicadas_e_limitado() -> void:
 		s.energia = 100
 		iniciar_e_aplicar(s, "FE-01", "errada")
 	verdadeiro(Estudos.estado(s)["aplicadas"].size() <= Estudos.LIMITE_APLICADAS)
+
+
+## Balanceamento (2026-12-27): cada faixa desgasta pela tabela central, uma vez por tentativa.
+func test_desgaste_por_faixa_uma_vez_por_tentativa() -> void:
+	for id in ["FE-01", "FE-02", "FE-03", "FE-04", "FE-05"]:
+		var s := partida()
+		s.progressao["atributos"]["front"] = 100
+		s.estresse = 10
+		var r := iniciar_e_aplicar(s, id, "correta")
+		if r.is_empty():
+			continue
+		var faixa := int(Estudos.desafio(id)["faixa"])
+		var esperado := Balanceamento.desgaste(Balanceamento.chave_estudo(faixa))
+		igual(100 - s.energia, int(esperado["energia"]), "energia de %s (faixa %d)" % [id, faixa])
+		igual(s.estresse - 10, int(esperado["estresse"]), "estresse de %s (faixa %d)" % [id, faixa])
+		var estresse := s.estresse
+		Estudos.aplicar(s, str(r["tentativa_id"]), submission(Estudos.desafio(id), "correta"))
+		igual(s.estresse, estresse, "a mesma tentativa não desgasta duas vezes (%s)" % id)

@@ -63,3 +63,12 @@ res://tests/verificar_contratos_v2.gd
 res://tests/verificar_saude_v2.gd
 res://ui/celular_v4/tema_saude_v2.gd
 res://tests/verificar_agenda_v2.gd
+res://core/consequencias.gd
+res://core/devlab_regras.gd
+res://core/estudos.gd
+res://scenes/trabalho/trabalho.gd
+res://tests/test_estudos.gd
+res://core/catalogo_autocuidado.gd
+res://tests/test_saude_v2.gd
+res://ui/entrada_trabalho.gd
+res://tests/verificar_sono_v1.gd

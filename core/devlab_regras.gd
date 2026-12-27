@@ -12,7 +12,7 @@ const AREA_DO_CATALOGO := {"backend": "back"}
 const MODOS := ["debugger", "layout", "system", "incident", "query", "ai", "qa"]
 const XP := [15,25,35,45,55]
 const TEMPO := [20,30,40,50,60]
-const ENERGIA := [5,7,9,11,13]
+const ENERGIA := [5,7,9,11,13] # tabela anterior (rollback); o custo usa Balanceamento
 
 ## Catálogo canônico: lista de desafios com área já no id do jogo. Cópia nova a cada chamada.
 static func carregar(caminho: String = CATALOGO) -> Array:
@@ -36,7 +36,9 @@ static func faixa(atributo: int) -> int:
 static func custo(band: int) -> Dictionary:
 	if band < 1 or band > 5:
 		return {}
-	return {"minutos": TEMPO[band-1], "energia": ENERGIA[band-1], "xp_max": XP[band-1]}
+	# Energia e estresse vêm da tabela central (Balanceamento), não de ENERGIA (tabela anterior).
+	var d := Balanceamento.desgaste(Balanceamento.chave_estudo(band))
+	return {"minutos": TEMPO[band-1], "energia": int(d["energia"]), "estresse": int(d["estresse"]), "xp_max": XP[band-1]}
 
 static func habilitado(d: Dictionary, atributo: int) -> bool:
 	return int(d.get("faixa",99)) <= faixa(atributo)
@@ -174,4 +176,4 @@ static func recompensa(d: Dictionary, avaliacao: Dictionary, melhor_xp: int) -> 
 		"correta": bruto = c.xp_max
 		"parcial": bruto = floori(c.xp_max/2.0)
 	var previo := clampi(melhor_xp,0,int(c.xp_max))
-	return {"xp":maxi(0,bruto-previo),"melhor_xp":maxi(previo,bruto),"minutos":c.minutos,"energia":c.energia}
+	return {"xp":maxi(0,bruto-previo),"melhor_xp":maxi(previo,bruto),"minutos":c.minutos,"energia":c.energia,"estresse":int(c.get("estresse",0))}

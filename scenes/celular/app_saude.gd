@@ -58,6 +58,8 @@ var _aviso_marca := 0
 var _compositor: CompositorPet
 var _voltar: Button
 var _fechar: Button
+## Academia V1: cutscene em andamento (guarda contra dupla ativação) e a cena aberta.
+var _cena_autocuidado: CutsceneAutocuidado
 
 
 func painel_cheio() -> bool:
@@ -941,6 +943,9 @@ func _confirmar() -> void:
 	var pedido := _confirmacao
 	_confirmacao = {}
 	var id := str(pedido.get("id", ""))
+	if not str(Atividades.VISUAL.get(id, {}).get("cutscene", "")).is_empty():
+		_iniciar_cutscene(pedido)
+		return
 	var motivo: String = Game.confirmar_cuidado_saude(pedido)
 	_fechar_modal(false)
 	_mostrar()
@@ -953,6 +958,92 @@ func _confirmar() -> void:
 	var pagina := _abas.get_current_tab_control()
 	if pagina:
 		_abas.get_tab_bar().grab_focus()
+
+
+# ---------- Cutscene de autocuidado (Academia V1) ----------
+
+## Valida pela mesma regra da confirmação (sem consumi-la). Recusada: fica na tela, sem efeito.
+## Válida: abre a cena e só aplica a atividade ao concluir, uma vez.
+func _iniciar_cutscene(pedido: Dictionary) -> void:
+	if cutscene_em_andamento():
+		return
+	var motivo: String = Game.validar_cuidado_saude(pedido)
+	_fechar_modal(false)
+	if not motivo.is_empty() or celular == null:
+		_mostrar()
+		mostrar_aviso(motivo if not motivo.is_empty() else "A atividade não está disponível agora.")
+		return
+	var cena := CutsceneAutocuidado.new()
+	cena.configurar(CutsceneAcademia.montar(Game.state))
+	_cena_autocuidado = cena
+	cena.concluida.connect(_ao_concluir_cutscene.bind(pedido, cena), CONNECT_ONE_SHOT)
+	cena.cancelada.connect(_ao_cancelar_cutscene.bind(cena), CONNECT_ONE_SHOT)
+	Game.cutscene_iniciar()
+	celular.mostrar_cutscene(cena)
+	cena.iniciar(Settings.reduzir_movimento)
+
+
+func cutscene_em_andamento() -> bool:
+	return is_instance_valid(_cena_autocuidado)
+
+
+func _ao_concluir_cutscene(pedido: Dictionary, cena: CutsceneAutocuidado) -> void:
+	Game.cutscene_finalizar()
+	var s := Game.state
+	var antes := {"energia": s.energia, "humor": s.humor, "estresse": s.estresse, "saldo": s.saldo}
+	var motivo: String = Game.confirmar_cuidado_saude(pedido)
+	_encerrar_cena(cena)
+	_mostrar()
+	if motivo.is_empty():
+		mostrar_aviso(texto_variacoes(antes, Game.state, int(s.dia * 1440 + s.minuto)))
+	else:
+		mostrar_aviso(motivo)
+
+
+func _ao_cancelar_cutscene(cena: CutsceneAutocuidado) -> void:
+	if _saindo:
+		return
+	Game.cutscene_finalizar()
+	_encerrar_cena(cena)
+	_mostrar()
+
+
+func _encerrar_cena(cena: CutsceneAutocuidado) -> void:
+	_cena_autocuidado = null
+	if is_instance_valid(cena) and cena.get_parent():
+		cena.get_parent().remove_child(cena)
+		cena.queue_free()
+
+
+## Variações reais (depois − antes) e uma frase curta, cabendo na linha de status.
+static func texto_variacoes(antes: Dictionary, depois: GameState, semente: int) -> String:
+	var partes: Array[String] = []
+	for par in [["energia", "Energia"], ["humor", "Humor"], ["estresse", "Estresse"]]:
+		var d := int(depois.get(par[0])) - int(antes[par[0]])
+		if d != 0:
+			partes.append("%s %+d" % [par[1], d])
+	var gasto := int(antes["saldo"]) - depois.saldo
+	if gasto > 0:
+		partes.append("-" + Finance.formatar_moeda(gasto, depois.moeda))
+	var texto := "Treino concluído: " + " · ".join(partes) + "."
+	var frase := CutsceneAcademia.frase(semente)
+	return texto + " " + frase if (texto + " " + frase).length() <= 78 else texto
+
+
+## Se o app sair da árvore no meio da cena, nada é aplicado e o relógio volta.
+var _saindo := false
+
+
+func _exit_tree() -> void:
+	_saindo = true
+	if is_instance_valid(_cena_autocuidado):
+		var cena := _cena_autocuidado
+		_cena_autocuidado = null
+		Game.cutscene_finalizar()
+		cena.cancelar()
+		if cena.get_parent():
+			cena.get_parent().remove_child(cena)
+		cena.queue_free()
 
 
 func _ao_animar(_atividade: String, animacao: String, envolve_pet: bool) -> void:

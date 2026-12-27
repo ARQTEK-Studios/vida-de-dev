@@ -15,6 +15,8 @@ A graça está na sátira do processo seletivo e do dia de trabalho. Os nomes de
 
 O áudio usa os arquivos autorizados: trilha do título, digitação, clique, erro, vibração, bug e ambiente do expediente. Não há preset de exportação versionado.
 
+Ao dormir, uma cutscene em primeira pessoa mostra a residência atual e aplica o sono quando a tela fica preta. Candidata a aceite: [Sono V1](docs/art/production/sono-v1-integracao.md).
+
 No ritmo normal, 1 hora de jogo dura 60 segundos reais. A HUD da casa controla pausa, normal, rápido e muito rápido.
 
 ## Requisitos

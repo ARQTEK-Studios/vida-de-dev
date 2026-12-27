@@ -1,5 +1,22 @@
 # Registro
 
+## 2026-12-27 — Sono V1 com cutscene de dormir (candidata)
+
+[ADR 0026](decisions/v1/0026-saude-v2-autocuidado-e-pet.md). Todos os pontos de entrada de Dormir abrem uma cutscene em primeira pessoa com o imóvel, a localização e o período atuais. O sono existente é aplicado uma vez, no preto completo. Novos: `core/catalogo_sono.gd`, `ui/cutscene_sono.gd`, `ui/cutscene_sono.gdshader`, `ui/fluxo_sono.gd`, `assets/art/autocuidado/sono_v1/`, `tests/test_sono_v1.gd` e `tests/verificar_sono_v1.gd`. Regras de recuperação e save (schema 16) preservados. Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**.
+
+## 2026-12-27 — Academia V1 com cutscene regionalizada (candidata)
+
+[ADR 0026](decisions/v1/0026-saude-v2-autocuidado-e-pet.md). Academia aprovada (60 min, R$ 30 regional, energia −15, humor +8, estresse −12) e integrada a Saúde › Autocuidado com cutscene em primeira pessoa: fundo pela residência atual (fallback neutro), braços do físico do jogador e pele pelo algoritmo do Paper Doll. A regra é aplicada uma vez, ao fim da cena; relógio parado durante a apresentação. Novos: `core/catalogo_academia.gd`, `ui/cutscene_autocuidado.gd`, `ui/cutscene_academia.gd`, `assets/art/autocuidado/academia_v1/`, `tests/test_academia_v1.gd`, `tests/verificar_academia_v1.gd`. Ajustados pela regra nova: `test_saude_v2` e `verificar_saude_v2` (academia deixou de ser pendente). Pacote arquivado em `_arquivo_local/pacotes/importados/`. Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**.
+
+## 2026-12-27 — BoletoBank V2 e balanceamento de energia e estresse (candidatos)
+
+[ADR 0016](decisions/v1/0016-financiamento-e-economia.md) e [ADR 0026](decisions/v1/0026-saude-v2-autocuidado-e-pet.md).
+
+- **BoletoBank V2:** painel cheio com Resumo, Contas, Extrato e Recebimentos; Pagar agora com confirmação (mesmo serviço de pagamento), revalidação do saldo e trava de duplo toque. Novos: `core/boletobank.gd`, `tests/verificar_banco_v2.gd`.
+- **Balanceamento:** valores centralizados em `core/balanceamento.gd` (tabela proposta aplicada a estudo, trabalho, daily e retrabalho). Sono: energia +45%, estresse ×0,70, sem humor; quem apaga leva +6 de estresse. Burnout, AVC e alerta olham o pico do dia. Aviso "Descanso concluído" ao acordar. Novo: `tests/test_balanceamento.gd`.
+- Testes ajustados pela mudança de regra (aprovada): `test_estudos` (tabela do DevLab), `test_simulation` e `test_consequencias` (sono), `verificar_devlab_jogo` (custo de energia), `verificar_regressoes`, `verificar_linkadao` e `verificar_celular_v4_interacao` (Banco no painel cheio). Novo teste de desgaste em `test_sprint_v2`.
+- Sem schema novo. Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**.
+
 ## 2026-12-27 — Unificação de Contratos e Expediente candidata
 
 [ADR 0027](decisions/v1/0027-unificacao-contratos-e-expediente.md). O aplicativo Expediente saiu do celular, e AbreFácil ocupa sua posição como indisponível. As rotas antigas abrem Contratos. Contratos, o botão Trabalhar da casa, o convite automático e a Agenda usam um único controlador de entrada por id do contrato. Transporte, daily, sprint, atividades, minigames e XP preservados. Sem mudança econômica, de progressão ou do schema 16. Testes: 472, 0 falharam. Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**. Lote 4 não começou.

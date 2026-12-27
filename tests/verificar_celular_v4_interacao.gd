@@ -671,12 +671,14 @@ func _testar_apps() -> void:
 func _navegar_abas_legado(rotulo: String) -> void:
 	var app: Control = _celular.app()
 	var abas: Array = []
+	# A primeira fileira de botões (no BoletoBank V2 o cabeçalho também é uma HBox, sem botões).
 	for c in app.get_children():
 		if c is HBoxContainer:
 			for b in c.get_children():
 				if b is Button and (b as Button).is_visible_in_tree():
 					abas.append(b)
-			break
+			if not abas.is_empty():
+				break
 	_verificar(abas.size() >= 2, "%s tem abas" % rotulo)
 	for b in abas:
 		await _clicar(b)

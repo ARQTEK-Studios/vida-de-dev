@@ -92,7 +92,7 @@ Origem: pacote `vida-de-dev-devlab-v1.zip` (direção visual em cinco pranchas a
 ### Confirmado pelo proprietário (2026-12-24)
 
 - **Nome e acesso:** DevLab, pelo notebook da quitinete. Só fora do expediente: bloqueado em trânsito ou no escritório, com expediente aberto, com decisão de entrada ou daily pendente, com pausa manual, com distribuição inicial pendente e depois das 23:00.
-- **Economia:** por faixa do atributo da área (1–20, 21–40, 41–60, 61–80, 81–100): 20/30/40/50/60 minutos, 5/7/9/11/13 de energia, 15/25/35/45/55 XP na correta, metade arredondada para baixo na parcial, 0 na errada. Repetir paga só a diferença para o melhor XP já ganho no id do desafio. Revisão e histórico não pagam.
+- **Economia:** por faixa do atributo da área (1–20, 21–40, 41–60, 61–80, 81–100): 20/30/40/50/60 minutos, 5/7/9/11/13 de energia (substituído em 2026-12-27 pela tabela central do Balanceamento: 3/3/5/8/8 de energia e +1/+1/+2/+3/+3 de estresse; ver ADR 0026), 15/25/35/45/55 XP na correta, metade arredondada para baixo na parcial, 0 na errada. Repetir paga só a diferença para o melhor XP já ganho no id do desafio. Revisão e histórico não pagam.
 - **Relógio:** parado com o DevLab aberto. Tempo e energia cobrados ao confirmar. Evento obrigatório no meio (aviso de entrada, chamada da daily, fim do dia) para o avanço e descarta o resto. Cancelar antes de confirmar não custa.
 - **Save:** campo `GameState.estudos`, schema 16. Save 15 entra vazio, sem XP retroativo.
 

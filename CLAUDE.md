@@ -66,6 +66,7 @@ Capturas com janela: `godot -s tests/verificar_<nome>.gd -- --capturas`. Saída 
 - Agenda V2: calendário mensal em `scenes/celular/app_agenda.gd`; consulta em `core/agenda_calendario.gd`. Candidata a aceite. Ver `docs/art/production/agenda-v2-integracao.md`.
 - Saúde V2: `scenes/celular/app_saude.gd`, com abas Saúde, Autocuidado e Pet. Candidata a aceite; atividades novas aguardam aprovação. Ver `docs/art/production/saude-v2-integracao.md`.
 - App do celular: no máximo 548×204. Texto longo em `ScrollContainer`. Botões numa barra fixa.
+- Dormir pela interface: `Game.iniciar_sono()` abre a cutscene Sono V1; `Game.dormir()` aplica a regra no preto completo. Ver `docs/art/production/sono-v1-integracao.md`.
 
 ## Restrições
 

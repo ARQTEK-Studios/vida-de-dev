@@ -60,7 +60,8 @@ func test_previa_e_execucao_unica() -> void:
 func test_novas_atividades_sem_valores_provisorios() -> void:
 	var s := partida()
 	var antes := foto(s)
-	for id in ["cinema", "academia", "passeio_pet", "alimentar", "agua", "brincar", "petisco"]:
+	# Academia saiu desta lista: valores aprovados pelo proprietário em 2026-12-27 (Academia V1).
+	for id in ["cinema", "passeio_pet", "alimentar", "agua", "brincar", "petisco"]:
 		var p := Consumo.previa(s, id)
 		verdadeiro(not bool(p["aprovada"]), id + " pendente")
 		verdadeiro(not p.has("custo") and not p.has("minutos"), id + " sem valores provisórios")

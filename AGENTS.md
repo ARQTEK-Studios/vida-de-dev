@@ -198,6 +198,8 @@ Importação de PNG novo: sem compressão destrutiva, sem mipmap, `fix_alpha_bor
 
 Pipeline: [docs/art/asset-pipeline.md](docs/art/asset-pipeline.md).
 
+Sono V1: os pontos de entrada de Dormir chamam `Game.iniciar_sono()`. A cutscene em primeira pessoa usa `CatalogoSono` e aplica `Game.dormir()` uma vez, no preto completo. Detalhe em [docs/art/production/sono-v1-integracao.md](docs/art/production/sono-v1-integracao.md).
+
 ## Regras que já estão no código
 
 Não copie números de memória. Os valores abaixo foram lidos do código nesta auditoria. Se for mudar um número, mude o teste junto.

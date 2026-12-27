@@ -18,15 +18,17 @@ Início (cinco áreas com atributo e progresso) → trilha da área (custo, faix
 
 ## Regras aprovadas (2026-12-24)
 
-| Faixa | Atributo | Minutos | Energia | XP correta | XP parcial |
-|---|---|---:|---:|---:|---:|
-| 1 | 1–20 | 20 | 5 | 15 | 7 |
-| 2 | 21–40 | 30 | 7 | 25 | 12 |
-| 3 | 41–60 | 40 | 9 | 35 | 17 |
-| 4 | 61–80 | 50 | 11 | 45 | 22 |
-| 5 | 81–100 | 60 | 13 | 55 | 27 |
+Energia e estresse vêm de `core/balanceamento.gd` desde 2026-12-27 (estudo simples, intermediário e avançado).
 
-- Errada paga 0 XP, mas cobra tempo e energia.
+| Faixa | Atributo | Minutos | Energia | Estresse | XP correta | XP parcial |
+|---|---|---:|---:|---:|---:|---:|
+| 1 | 1–20 | 20 | 3 | +1 | 15 | 7 |
+| 2 | 21–40 | 30 | 3 | +1 | 25 | 12 |
+| 3 | 41–60 | 40 | 5 | +2 | 35 | 17 |
+| 4 | 61–80 | 50 | 8 | +3 | 45 | 22 |
+| 5 | 81–100 | 60 | 8 | +3 | 55 | 27 |
+
+- Errada paga 0 XP, mas cobra tempo, energia e estresse.
 - Repetir um desafio paga só a diferença para o melhor XP já ganho nele.
 - Revisar e abrir o histórico não pagam nada.
 - O relógio fica parado com o DevLab aberto. O custo de tempo e energia é cobrado ao confirmar. Se o aviso de entrada do expediente ou a chamada da daily cair no meio, o relógio para ali e o resto do custo é descartado.

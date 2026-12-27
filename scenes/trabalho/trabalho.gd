@@ -274,8 +274,15 @@ func _mostrar() -> void:
 			_texto(str(t.get("resumo", "Dia encerrado.")), Paleta.VERDE, 23)
 			_texto("Em casa. Seu descanso não precisa de aprovação no PR.")
 			_botao(_conteudo, "Dormir e começar outro dia", func():
-				Game.dormir()
-				Transicao.ir_para("res://scenes/casa/casa.tscn"))
+				if Game.sono_em_andamento():
+					return
+				if not Game.pode_iniciar_sono():
+					Game.dormir()
+					Transicao.ir_para("res://scenes/casa/casa.tscn")
+					return
+				Game.iniciar_sono(self, func(sucesso: bool) -> void:
+					if sucesso and not Consequencias.encerrado(Game.state):
+						Transicao.ir_para("res://scenes/casa/casa.tscn")))
 
 ## Videochamada V3: com a reunião aberta, nada do expediente fica visível, focável ou
 ## clicável por trás (título, HUD, rodapé global, celular aberto). O relógio fica parado pelo

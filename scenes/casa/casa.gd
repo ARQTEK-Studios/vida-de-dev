@@ -117,6 +117,7 @@ func _ready() -> void:
 		_abrir_gate(false)
 		return
 	_liberar_relogio()
+	Game.mostrar_descanso_pendente(self)
 	_retornar_ao_celular()
 
 
@@ -236,6 +237,8 @@ func _hud() -> Array[Control]:
 
 
 func _exit_tree() -> void:
+	if Game.sono_em_andamento() and Game.fluxo_sono.get("dono") == self:
+		Game.interromper_sono()
 	if Game.controle_temporal_mudou.is_connected(_atualizar_controles):
 		Game.controle_temporal_mudou.disconnect(_atualizar_controles)
 	if Game.tempo_mudou.is_connected(_atualizar):
@@ -314,6 +317,9 @@ func _on_evento(nome: String) -> void:
 			_avisar(" ".join(ProcessoSeletivo.lembretes(Game.state)))
 		"acordou_cansado":
 			_avisar("Você apagou ontem. Acordou com %d de energia." % Game.state.energia)
+		"descanso_concluido":
+			if not Game.sono_em_andamento():
+				_mostrar_descanso(Simulation.ultimo_descanso)
 		"alerta_saude":
 			_avisar("Alerta de saúde! Abra o app Saúde no celular antes de colapsar.")
 		"aviso_demissao":
@@ -334,12 +340,30 @@ func _mostrar_fim_do_dia() -> void:
 
 
 func _dormir() -> void:
-	if _gate != null or Game.pausa_manual():
+	if _gate != null or Game.pausa_manual() or Game.sono_em_andamento():
 		return
-	_moradores.cancelar_rotas()
+	if not Game.pode_iniciar_sono():
+		_moradores.cancelar_rotas()
+		_fim_do_dia.hide()
+		Game.dormir()
+		Game.rodando = not Consequencias.encerrado(Game.state)
+		return
+	var fim_visivel := _fim_do_dia.visible
 	_fim_do_dia.hide()
-	Game.dormir()
-	Game.rodando = not Consequencias.encerrado(Game.state)
+	var abriu := Game.iniciar_sono(self, func(sucesso: bool) -> void:
+		if sucesso:
+			_fim_do_dia.hide()
+			Game.rodando = not Consequencias.encerrado(Game.state)
+		elif fim_visivel:
+			_mostrar_fim_do_dia())
+	if abriu:
+		_moradores.cancelar_rotas()
+	elif fim_visivel:
+		_fim_do_dia.show()
+
+
+func mostrar_descanso_sono(d: Dictionary) -> void:
+	_mostrar_descanso(d)
 
 
 func _escolher_velocidade(id: String) -> void:
@@ -376,6 +400,8 @@ var _estudos_apos_celular := false
 
 
 func _abrir_celular() -> void:
+	if Game.sono_em_andamento():
+		return
 	if has_node("Palco/Celular") or _gate != null or _intro != null or Game.pausa_manual():
 		return
 	# Abrir o celular não decide a entrada: a pausa "expediente" segue até a decisão.
@@ -470,6 +496,9 @@ func _ao_piso(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if Game.sono_em_andamento():
+		get_viewport().set_input_as_handled()
+		return
 	if _intro != null:
 		return # a introdução cuida de Pular e Continuar
 	if _gate != null:
@@ -659,6 +688,74 @@ func _atualizar_controles() -> void:
 	%Pausar.disabled = Game.pausa_automatica() or _intro != null or _gate != null
 	%Celular.disabled = Game.pausa_manual()
 	%Dormir.disabled = Game.pausa_manual()
+
+
+## Balanceamento (2026-12-27): ao acordar, um aviso discreto com o que o sono aplicou.
+## Fica abaixo do status, não recebe toque nem cobre botões e some sozinho.
+const TEMPO_DESCANSO := 6.0
+var _tween_descanso: Tween
+
+
+func _mostrar_descanso(d: Dictionary) -> void:
+	if d.is_empty() or _intro != null or _gate != null:
+		return
+	var antigo := get_node_or_null("Palco/AvisoDescanso")
+	if antigo:
+		antigo.free()
+	var caixa := PanelContainer.new()
+	caixa.name = "AvisoDescanso"
+	caixa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	caixa.add_theme_stylebox_override("panel", TemaHudV1.painel_hud())
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 0)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	caixa.add_child(col)
+	var de := int(d.get("delta_energia", 0))
+	var ds := int(d.get("delta_estresse", 0))
+	var linhas := [
+		["Descanso concluído", TemaHudV1.OURO, 16],
+		["Energia: %s" % ("+%d" % de if de > 0 else "já estava cheia"), TemaHudV1.VERDE, 15],
+		["Estresse: %s" % ("%+d" % ds if ds != 0 else "sem mudança"), TemaHudV1.CORAL if ds > 0 else TemaHudV1.AZUL, 15],
+		["Você apagou. O corpo fez deploy sem aprovação." if bool(d.get("apagou", false)) else "Você reiniciou. Os problemas continuam em produção.", TemaHudV1.LILAS, 13],
+	]
+	var largura := ($Palco/ChipTempo as Control).size.x - 12.0
+	for item in linhas:
+		var l := Label.new()
+		l.text = str(item[0])
+		l.add_theme_color_override("font_color", item[1])
+		l.add_theme_font_size_override("font_size", int(item[2]))
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		# Mesma largura do relógio: a frase quebra em linhas e não invade o aviso central.
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(largura, 0)
+		col.add_child(l)
+	$Palco.add_child(caixa)
+	# Abaixo do relógio, à esquerda: longe do status, do aviso central e do rodapé de botões.
+	$Palco.move_child(caixa, $Palco/ChipTempo.get_index())
+	_posicionar_descanso.call_deferred(caixa)
+	if _tween_descanso:
+		_tween_descanso.kill()
+	_tween_descanso = create_tween()
+	_tween_descanso.tween_interval(TEMPO_DESCANSO)
+	if Settings.reduzir_movimento:
+		_tween_descanso.tween_callback(caixa.queue_free)
+	else:
+		_tween_descanso.tween_property(caixa, "modulate:a", 0.0, 0.5)
+		_tween_descanso.tween_callback(caixa.queue_free)
+
+
+## Depois de um quadro: o tamanho mínimo já conta com a fonte final dos rótulos.
+func _posicionar_descanso(caixa: Control) -> void:
+	if not is_instance_valid(caixa):
+		return
+	var tempo := $Palco/ChipTempo as Control
+	var minimo := caixa.get_combined_minimum_size()
+	caixa.size = Vector2(tempo.size.x, minimo.y)
+	caixa.position = Vector2(tempo.position.x, tempo.position.y + tempo.size.y + 6)
+
+
+func aviso_descanso() -> Control:
+	return get_node_or_null("Palco/AvisoDescanso") as Control
 
 
 func _avisar(texto: String) -> void:

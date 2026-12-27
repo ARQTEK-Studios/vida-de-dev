@@ -32,6 +32,7 @@ _arquivo_local/  ZIP, backup, relatório e temporário. Tem .gdignore
 | `catalogo_pets.gd` | Arte dos pets: id real, chave V2, SpriteFrames, cache e fallback |
 | `catalogo_novo_jogo_v2.gd` | Arte, propostas visuais e resolvedor de pose do Novo Jogo V2 |
 | `catalogo_moradias_v1.gd` | Manifesto, região, período, mobília, revisão V1.2 e âncoras das moradias |
+| `catalogo_sono.gd` | Sono V1: quarto, coberta e paisagem da cutscene de dormir |
 | `catalogo_caminhada_v3a.gd` | Piloto candidato de caminhada: preset exato, fase e caminhos |
 | `catalogo_caminhada_v3b.gd` | Preset exato V3B.1 com barba longa e óculos |
 | `catalogo_caminhada.gd` | Resolvedor único V3A/V3B.1, sem trocar aparência |

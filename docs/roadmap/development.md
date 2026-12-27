@@ -15,6 +15,8 @@ Nenhum lote funcional começa sem aprovação dos parâmetros do ADR corresponde
 
 ## Prioridade atual
 
+Sono V1 (2026-12-27): implementado e testado, aguardando aprovação visual e funcional. Ver [Sono V1](../art/production/sono-v1-integracao.md).
+
 Em 2026-12-19 a prioridade do projeto passou a ser a evolução visual. A implementação das novas funcionalidades dos pets fica temporariamente adiada. O candidato já integrado permanece. O ADR [0011](../decisions/0011-cuidados-pets-v2.md) registra o sistema RPG de pets como PROPOSTO, sem aprovar regra nova.
 
 A prioridade atual é:

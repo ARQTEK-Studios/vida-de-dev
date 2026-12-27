@@ -1,5 +1,7 @@
 # Pendências conhecidas
 
+- Sono V1 (2026-12-27): CANDIDATA A ACEITE VISUAL/FUNCIONAL. Faltam o aceite do proprietário e o teste em Android e iOS. Casas e localidades sem arte específica usam paisagens neutras. Ver [Sono V1](../art/production/sono-v1-integracao.md).
+
 - Unificação de Contratos e Expediente (2026-12-27, ADR 0027): CANDIDATA A ACEITE VISUAL/FUNCIONAL. A partida ainda tem um vínculo por vez; a seleção entre várias empresas foi testada com contextos em memória. `scenes/celular/app_trabalho.gd` está desconectado do jogo ativo e só é referenciado pela cópia de rollback do celular. Falta teste em Android e iOS.
 
 - Agenda V2 (2026-12-27): integrada como CANDIDATA A ACEITE VISUAL/FUNCIONAL. Falta o aceite do proprietário, a validação com Beckett MCP (indisponível nesta execução) e o teste em Android e iOS. O histórico depende dos registros que o save já guarda. `verificar_calendario.gd` e `verificar_linkadao.gd` têm falhas anteriores à Agenda V2, registradas em [testing.md](../technical/testing.md).

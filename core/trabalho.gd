@@ -432,7 +432,8 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 		_confianca(s, -3 if valor == 2 else 2)
 		j["ajuda"] = valor == 1
 		_nota(s, str(colega(s)["fala"]) if valor == 1 else "Daily concluída. Os cinco minutinhos custaram quinze.")
-		eventos.append_array(_gastar(s, DURACAO_DAILY, 2, 2 if valor == 2 else 0))
+		var daily := Balanceamento.desgaste("daily")
+		eventos.append_array(_gastar(s, DURACAO_DAILY, int(daily["energia"]), int(daily["estresse"]) + (Balanceamento.DAILY_CONFLITO_ESTRESSE if valor == 2 else 0)))
 		eventos.append_array(_retomar_saldo(s))
 	elif acao == "tarefa" and fase == "quadro":
 		var tarefas: Array = t["sprint"]["tarefas"]
@@ -529,8 +530,13 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 			_nota(s, ("Boa! Concluída sem bug. " if acertou else ("Concluída, mas abriu 2 bugs. " if parcial else ("Tempo esgotado: 10 bugs. " if valor == -1 else "Não concluiu e abriu 10 bugs. "))) + str(d["explicacao"]))
 		else:
 			_nota(s, ("Boa! " if acertou else ("Funciona, mas gerou bug. Corrija na revisão. " if parcial else ("Tempo esgotado. " if valor == -1 else "Retrabalho. "))) + str(d["explicacao"]))
-		var custo := 14 - (4 if t.get("manual", false) else 0) - (int(colega(s)["ajuda"]) if j.get("ajuda", false) else 0)
-		eventos.append_array(_gastar(s, mini(maxi(0, 90 - (s.minuto - int(d.get("inicio", s.minuto)))), int(horario(s)["fim"]) - s.minuto), custo, 1 if acertou else 6))
+		# Desgaste pela tabela central (Balanceamento): complexidade pelos pontos do card, card de
+		# bug é retrabalho. Correta, parcial ou errada desgastam igual; o erro já cobra em bugs.
+		var reducao := (4 if t.get("manual", false) else 0) + (int(colega(s)["ajuda"]) if j.get("ajuda", false) else 0)
+		var chave := Balanceamento.chave_trabalho(int(tarefa.get("pontos", 1)), str(tarefa.get("tipo", "atividade")) == "bug")
+		var custo := Balanceamento.energia_trabalho(chave, reducao)
+		var estresse_bloco := int(Balanceamento.desgaste(chave)["estresse"])
+		eventos.append_array(_gastar(s, mini(maxi(0, 90 - (s.minuto - int(d.get("inicio", s.minuto)))), int(horario(s)["fim"]) - s.minuto), custo, estresse_bloco))
 	elif acao == "interrupcao" and fase == "interrupcao" and valor in [0, 1, 2]:
 		j["interrupcao"] = true
 		j["fase"] = "quadro"

@@ -169,7 +169,9 @@ func rodar() -> void:
 	await acomodar()
 	verificar(l.tela == "resultado", "resultado depois de gravar")
 	verificar(int(s.progressao["xp"]) == xp + 15, "+15 XP aplicado uma vez")
-	verificar(s.energia == 95, "energia −5")
+	# Custo pela tabela central (Balanceamento, 2026-12-27): faixa 1 = estudo simples.
+	var custo_f1 := int(DevLabRegras.custo(1)["energia"])
+	verificar(s.energia == 100 - custo_f1, "energia −%d" % custo_f1)
 	verificar(s.minuto == minuto + 20, "20 minutos consumidos (%d)" % (s.minuto - minuto))
 	verificar(game.pausa_automatica(), "relógio volta a parar depois do custo")
 	conferir_ctas("resultado")
@@ -201,7 +203,7 @@ func rodar() -> void:
 	l._retry_commit()
 	await acomodar()
 	verificar(l.tela == "resultado", "retentativa conclui")
-	verificar(int(s.progressao["xp"]) == xp + 15 and s.energia == energia - 5, "aplicado uma vez na retentativa")
+	verificar(int(s.progressao["xp"]) == xp + 15 and s.energia == energia - int(DevLabRegras.custo(1)["energia"]), "aplicado uma vez na retentativa")
 	verificar(int(Estudos.estado(s)["historico"]["BE-01"]["tentativas"]) == 1, "uma tentativa registrada")
 
 	# DL-06/07: layout muda um parâmetro por vez; reiniciar não cobra.

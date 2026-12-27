@@ -55,6 +55,11 @@ O ADR [0011](../0011-cuidados-pets-v2.md) continua sendo a única decisão sobre
 | Perspectiva e profundidade | Ordenação por âncora na quitinete | Validar em apartamento e casa |
 | Janela | Região e período do relógio | Paisagens das regiões que faltam |
 
+## Sono V1 (2026-12-27)
+
+A cutscene de dormir representa `quitinete`, `apartamento` e `casa` com três quartos em primeira pessoa e usa um quarto neutro como fallback. Isso não libera apartamento nem casa no fluxo jogável e não altera a mobília. Ver [Sono V1](../../art/production/sono-v1-integracao.md).
+
+
 ## Alternativas consideradas
 
 - **Sprite único por moradia.** Rejeitada: impede upgrades e janela independentes.

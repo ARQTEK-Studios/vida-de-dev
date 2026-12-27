@@ -80,24 +80,31 @@ func rodar() -> void:
 	celular.abrir_app("banco")
 	await acomodar()
 	app = celular._app
-	app._mudar_aba(3)
+	# BoletoBank V2 (2026-12-27): abas por trocar_aba, datas curtas (dd/mm) nas linhas.
+	app.trocar_aba(3)
 	await acomodar()
 	var textos := ""
-	for rotulo in app._conteudo.get_children():
-		textos += rotulo.text + "\n"
-	verificar(textos.contains("10 Fevereiro 2024"), "data PJ usa dia do mês")
+	for rotulo in app.find_children("*", "Label", true, false):
+		textos += (rotulo as Label).text + "\n"
+	verificar(textos.contains("10/02"), "data PJ usa dia do mês")
 	verificar(textos.contains("R$ 2.700,00/mês"), "demonstrativo mostra salário contratado")
 	verificar(textos.contains("21/31 = R$ 1.829,03"), "demonstrativo explica proporcional")
 	await captura("banco")
-	app._rolagem.scroll_vertical = 10000
+	(app.find_child("ListaRecebimentos", true, false) as ScrollContainer).scroll_vertical = 10000
 	await acomodar()
 	await captura("demonstrativo")
-	app._mudar_aba(1)
-	app._abrir_conta("aluguel:30")
+	app.trocar_aba(1)
+	app.trocar_filtro("vencidas")
+	await acomodar()
 	var saldo: int = game.state.saldo
-	app._acao.pressed.emit()
+	app.pedir_pagamento("aluguel:30")
+	await acomodar()
 	verificar(game.state.saldo == saldo, "primeiro clique apenas confirma")
-	app._acao.pressed.emit()
+	var confirmar := celular.find_child("Confirmar", true, false) as Button
+	verificar(confirmar != null, "confirmação do celular aberta")
+	if confirmar != null:
+		confirmar.pressed.emit()
+	await acomodar()
 	verificar(game.state.saldo == saldo - game.state.aluguel, "confirmação paga boleto")
 	celular.queue_free()
 	await acomodar()

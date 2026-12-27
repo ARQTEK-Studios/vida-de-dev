@@ -1,6 +1,8 @@
 class_name Paleta
 ## Cores do jogo, as mesmas dos protótipos do canvas.
 
+## Sono V1: ajuste leve do interior durante o dia; a luz quente já está pintada.
+const SONO_INTERIOR_DIA := Color(1.04, 1.05, 1.10)
 const TINTA := Color(0.1020, 0.0784, 0.1373) # #1a1423
 const PAPEL := Color(0.9647, 0.9451, 0.8941) # #f6f1e4
 const AMARELO := Color(1.0000, 0.8196, 0.4000) # #ffd166

@@ -26,6 +26,9 @@ const MOTIVO_REUNIAO := "reuniao"
 ## DevLab (ADR 0019): relógio parado enquanto o DevLab está aberto; só a confirmação
 ## de um desafio consome tempo.
 const MOTIVO_ESTUDO := "estudo"
+## Cutscene de autocuidado (Academia V1): relógio parado só durante a apresentação; a
+## atividade consome o tempo dela uma vez, ao concluir.
+const MOTIVO_CUTSCENE := "cutscene"
 
 var state: GameState
 var rodando := false   # a cena de jogo autoriza o relógio; pausas entram pelos motivos
@@ -58,6 +61,8 @@ func novo_jogo() -> void:
 
 ## Cria a partida com as escolhas do Novo jogo e já salva.
 func comecar_partida(escolhas: Dictionary) -> void:
+	interromper_sono()
+	descanso_pendente = {}
 	state = Simulation.nova_partida(escolhas)
 	_minutos_acumulados = 0.0
 	_motivos.clear()
@@ -71,6 +76,8 @@ func continuar() -> bool:
 	var dados := SaveSystem.ler()
 	if dados.is_empty():
 		return false
+	interromper_sono()
+	descanso_pendente = {}
 	state = GameState.from_dict(dados)
 	_minutos_acumulados = 0.0
 	_motivos.clear()
@@ -330,10 +337,77 @@ func estudo_confirmar(tentativa_id: String, submission: Dictionary) -> Dictionar
 	return r
 
 
+## Sono V1: apresentação em andamento. Transitória, fora do save.
+var fluxo_sono: CanvasLayer
+var descanso_pendente: Dictionary = {}
+var _aplicando_sono := false
+
+
+func sono_em_andamento() -> bool:
+	return is_instance_valid(fluxo_sono)
+
+
+func pode_iniciar_sono() -> bool:
+	return state != null and not acao_bloqueada_pela_pausa() and not Consequencias.encerrado(state) \
+		and Trabalho.pode_dormir(state)
+
+
+## Todos os pontos de entrada da interface passam por aqui. Devolve false se não abriu.
+func iniciar_sono(origem: Node, ao_terminar: Callable = Callable()) -> bool:
+	if sono_em_andamento() or not pode_iniciar_sono() or tem_motivo(MOTIVO_CUTSCENE):
+		return false
+	if origem == null or not origem.is_inside_tree():
+		return false
+	var dono := origem
+	var atual := origem
+	while atual != null:
+		var caminho := atual.scene_file_path
+		if caminho in ["res://scenes/casa/casa.tscn", "res://scenes/trabalho/trabalho.tscn"]:
+			dono = atual
+			break
+		atual = atual.get_parent()
+	var fluxo: CanvasLayer = load("res://ui/fluxo_sono.gd").new()
+	fluxo_sono = fluxo
+	descanso_pendente = {}
+	fluxo.call("abrir", dono, ao_terminar)
+	return true
+
+
+func aplicar_sono_da_cutscene() -> void:
+	if not sono_em_andamento() or _aplicando_sono:
+		return
+	_aplicando_sono = true
+	dormir()
+	_aplicando_sono = false
+
+
+func liberar_fluxo_sono(fluxo: CanvasLayer) -> void:
+	if fluxo_sono == fluxo:
+		fluxo_sono = null
+
+
+func interromper_sono() -> void:
+	if sono_em_andamento():
+		fluxo_sono.call("interromper")
+
+
+func mostrar_descanso_pendente(no: Node) -> void:
+	if descanso_pendente.is_empty() or not is_instance_valid(no):
+		return
+	if no.has_method("mostrar_descanso_sono"):
+		var d := descanso_pendente
+		descanso_pendente = {}
+		no.call("mostrar_descanso_sono", d)
+
+
 func dormir() -> void:
 	if acao_bloqueada_pela_pausa():
 		return
+	if sono_em_andamento() and not _aplicando_sono:
+		return
 	var eventos := Simulation.dormir(state)
+	if _aplicando_sono and eventos.has("descanso_concluido"):
+		descanso_pendente = Simulation.ultimo_descanso.duplicate(true)
 	if Consequencias.encerrado(state):
 		rodando = false
 	retomar(MOTIVO_FIM_DO_DIA)
@@ -354,6 +428,24 @@ func cuidar_saude(acao: String) -> bool:
 	_emitir(eventos)
 	tempo_mudou.emit(state)
 	return true
+
+
+## Saúde V2 com cutscene: confere a confirmação sem consumi-la (a cópia é que é marcada como
+## usada). Devolve "" quando a cena pode abrir; a execução continua em confirmar_cuidado_saude.
+func validar_cuidado_saude(confirmacao: Dictionary) -> String:
+	if state == null:
+		return "Sem partida."
+	var consumo = load("res://core/consumo_autocuidado.gd")
+	var bloqueio := "O jogo está pausado." if acao_bloqueada_pela_pausa() else ""
+	return str(consumo.validar(state, confirmacao.duplicate(true), bloqueio))
+
+
+func cutscene_iniciar() -> void:
+	pausar(MOTIVO_CUTSCENE, TIPO_AUTOMATICA)
+
+
+func cutscene_finalizar() -> void:
+	retomar(MOTIVO_CUTSCENE)
 
 
 ## Saúde V2: executa somente a atividade confirmada, uma única vez.

@@ -709,6 +709,9 @@ func _verificar_automatico() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if Game.sono_em_andamento():
+		get_viewport().set_input_as_handled()
+		return
 	if not _aberto:
 		if Time.get_ticks_msec() < _bloqueio_ate:
 			# Absorve o segundo clique, toque ou Enter de uma confirmação repetida.

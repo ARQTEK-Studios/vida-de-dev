@@ -9,7 +9,8 @@ const PASSEIO_PET := "passeio_pet"
 const VISUAL := {
 	"caminhada": {"nome": "Caminhada", "icone": "res://assets/art/personagem/paper/calcados/m_medio_medio.png", "regiao": [44, 221, 41, 24], "animacao": "caminhada"},
 	"cinema": {"nome": "Cinema", "icone": "res://assets/art/ui/novo_jogo_v2/icones/interrompe_trabalho.png", "animacao": "cinema"},
-	"academia": {"nome": "Academia", "icone": "res://assets/art/ui/evolucao_v1/icones/energia.png", "animacao": "academia"},
+	# "cutscene": a atividade abre uma cena decorativa antes de aplicar a regra (Academia V1).
+	"academia": {"nome": "Academia", "icone": "res://assets/art/ui/evolucao_v1/icones/energia.png", "animacao": "academia", "cutscene": "academia"},
 	"passeio_pet": {"nome": "Passear com pet", "icone": "res://assets/art/ui/novo_jogo_v2/icones/passeio.png", "animacao": "passeio_pet"},
 	"lanche": {"nome": "Café e lanche", "icone": "res://assets/art/moradias/v1/objetos/decoracao/caneca.png", "animacao": "lanche"},
 	"terapia": {"nome": "Terapia online", "icone": "res://assets/art/ui/novo_jogo_v2/icones/comunicacao.png", "animacao": "terapia"},
@@ -25,8 +26,6 @@ const VISUAL := {
 const PENDENTES := {
 	"cinema": {"pet": false, "efeitos": [["Humor ↑", "beneficio"], ["Estresse ↓", "informacao"]],
 		"descricao": "Consome tempo e tem custo financeiro. Melhora o humor e reduz o estresse."},
-	"academia": {"pet": false, "efeitos": [["Humor ↑", "beneficio"], ["Estresse ↓", "informacao"], ["Energia ↓", "negativo"]],
-		"descricao": "Consome tempo, energia e dinheiro. Melhora o humor e reduz o estresse."},
 	"passeio_pet": {"pet": true, "efeitos": [["Humor ↑", "beneficio"], ["Estresse do pet ↓", "informacao"]],
 		"descricao": "Consome tempo. Melhora o humor do personagem e reduz o estresse do pet."},
 	"alimentar": {"pet": true, "efeitos": [["Fome do pet ↓", "beneficio"]],

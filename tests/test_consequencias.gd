@@ -16,18 +16,25 @@ func test_todas_as_racas_tem_efeito_de_pet() -> void:
 	verdadeiro(com_pet.humor > sem_pet.humor, "pet aumenta humor ao dormir")
 	verdadeiro(com_pet.estresse < sem_pet.estresse, "pet ajuda a reduzir estresse")
 	var com_persa := Simulation.nova_partida({"pet": {"tipo": "gato", "raca": "persa", "nome": "Duque"}, "semente": 10})
+	var energia_antes := com_persa.energia
 	Simulation.dormir(com_persa)
-	igual(com_persa.energia, Simulation.ENERGIA_AO_ACORDAR - 5, "persa consome energia diária de escovação")
+	igual(com_persa.energia, mini(100, energia_antes + 45) - 5, "persa consome energia diária de escovação")
 
 
 func test_sono_bom_vs_apagar_e_alivio_de_conta_paga() -> void:
+	# Balanceamento (2026-12-27): apagar soma +6 de estresse depois da redução de 30%; o sono
+	# não muda o humor diretamente (os demais efeitos da noite são iguais nos dois casos).
+	var bem := Simulation.nova_partida({"semente": 7})
+	bem.estresse = 40
+	bem.humor = 60
+	Simulation.dormir(bem)
 	var s := Simulation.nova_partida({"semente": 7})
 	s.estresse = 40
 	s.humor = 60
 	s.minuto = GameClock.FIM_DIA
 	Simulation.dormir(s)
-	verdadeiro(s.estresse > 40, "apagar às 23h aumenta estresse")
-	verdadeiro(s.humor < 60, "apagar às 23h derruba humor")
+	igual(s.estresse, bem.estresse + Balanceamento.APAGOU_ESTRESSE, "apagar às 23h custa estresse")
+	igual(s.humor, bem.humor, "o sono não muda o humor por si")
 	var estresse_antes := s.estresse
 	var humor_antes := s.humor
 	Banco.pagar_conta(s, "aluguel:30")

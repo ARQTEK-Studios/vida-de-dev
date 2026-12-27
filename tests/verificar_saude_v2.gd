@@ -325,13 +325,14 @@ func _rodar() -> void:
 	await _capturar("05-caminhada-concluida")
 	await _gif_quadro()
 
-	# Atividades pendentes.
-	for id in ["cinema", "academia", "passeio_pet"]:
+	# Atividades pendentes. Academia saiu da lista: aprovada em 2026-12-27 (Academia V1, cutscene
+	# coberta por verificar_academia_v1.gd).
+	for id in ["cinema", "passeio_pet"]:
 		_verificar(str(_n("Cartao_" + id).get_meta("estado")) == "indisponivel", id + " aguarda aprovação")
 		await _usar("Acao_" + id)
 		_verificar(_n("ConfirmacaoSaude") != null and _n("ConfirmarSaude") == null, id + " mostra detalhes sem executar")
-		if id == "academia":
-			await _capturar("06-academia-pendente")
+		if id == "cinema":
+			await _capturar("06-atividade-pendente")
 			await _gif_quadro()
 		await _usar("CancelarSaude")
 		_verificar(_estado() == antes, id + " não consome recursos")

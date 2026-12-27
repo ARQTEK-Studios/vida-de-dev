@@ -88,6 +88,40 @@ Navegação sem consumo, indicadores sincronizados, confirmação antes da execu
 
 Aprovação do balanceamento, do limite diário e da migração; implementação das novas atividades; Mochila; ícones próprios de cinema e academia; aceite visual e funcional do proprietário.
 
+## Revisão 2026-12-27 — Balanceamento de energia, estresse e sono (candidato)
+
+Decisões do proprietário: aplicar a tabela proposta; quem apaga recebe a regra nova mais a penalidade; o sono deixa de dar humor, e os demais efeitos da noite continuam.
+
+- `core/balanceamento.gd` centraliza os valores. Estudo simples +1/−3, intermediário +2/−5, avançado +3/−8 (DevLab: faixas 1–2, 3 e 4–5; substitui a tabela 5/7/9/11/13). Trabalho simples +2/−4, intermediário +3/−6, complexo +5/−9 (1–2, 3 e 5+ pontos); card de bug é retrabalho +4/−5. Daily +1/−1, com o +2 de conflito que já existia. Correta, parcial ou errada desgastam igual (o erro já cobra em bugs; antes, errada dava +6 de estresse). Modo manual e ajuda do colega reduzem a energia na mesma proporção de antes (base 14), mínimo 1. Hora extra fica na tabela, sem ação no jogo.
+- Sono: energia +45% do máximo; estresse ×0,70 com arredondamento para cima; apagou soma +6 depois. Sem +4 de humor do sono e sem o −6 de humor de quem apagou. A insônia por burnout (alívio de só 2) foi substituída pela regra dos 30%.
+- Saúde: burnout, AVC e o alerta passam a olhar o pico de estresse do dia, para a redução do sono não esconder dias no limite.
+- Autocuidado, pet e contas: efeitos preservados. Sem atividade nova.
+
+Aceite: PENDENTE (CANDIDATA A ACEITE VISUAL/FUNCIONAL).
+
+## Revisão 2026-12-27 — Academia V1 e contrato de cutscenes (candidato)
+
+Decisão do proprietário: aprovar a Academia com 60 min, custo base R$ 30 (escala regional), energia −15, humor +8, estresse −12, uma vez por dia (`Consequencias.CUIDADOS["academia"]`). Sai de `CatalogoAutocuidado.PENDENTES`.
+
+**Contrato de cutscene de autocuidado** (`ui/cutscene_autocuidado.gd`, `CutsceneAutocuidado`): componente só visual. Recebe fundo, atores, animação e tempos; emite `concluida` uma vez ou `cancelada`. Não toca em saldo, tempo, indicadores nem save. Quem abre (a Saúde) valida antes por uma cópia da confirmação, pausa o relógio pelo motivo `cutscene`, e ao concluir aplica a regra por `Game.confirmar_cuidado_saude` (revalida e consome a confirmação). Entrada bloqueada durante a cena; com "Reduzir movimento", quadro parado breve. Transições de até 1 s; total máximo de 10 s. Uma atividade usa cutscene quando `CatalogoAutocuidado.VISUAL[id]["cutscene"]` existe. Caminhada, cinema e pet não foram abertos.
+
+**Fundo regional** (`core/catalogo_academia.gd`): residência atual → país por `Feriados.pais_da_regiao` → chave de arte; sem país, sem arte, lugar fora do catálogo ou recurso ausente: neutro. Brasil sem litoral (Minas Gerais, Distrito Federal, Amazonas) usa o neutro. Uruguai, Holanda, Irlanda e Polônia ainda não têm arte. `jp`, `ca` e `fr` reservados.
+
+**Daily:** a política dos demais cuidados vale aqui (aviso na confirmação e duração mantida). Parar na daily seria regra nova.
+
+Detalhe em [docs/art/production/academia-v1-integracao.md](../../art/production/academia-v1-integracao.md). Aceite: PENDENTE.
+
+## Revisão 2026-12-27 — Sono V1 (candidato)
+
+A ação Dormir da interface abre uma cutscene em primeira pessoa por `Game.iniciar_sono()`, a partir da casa, do painel de fim do dia, da API antiga do celular e do expediente. `CutsceneSono` estende `CutsceneAutocuidado`; `ui/fluxo_sono.gd` usa a pausa `cutscene` da Academia V1. Aos 6 s, no preto completo, `Game.dormir()` executa `Simulation.dormir()` uma vez e salva. Retorno automático aos 6,4 s; com reduzir movimento, quadro parado e fades em 1,2 s.
+
+`CatalogoSono` escolhe quarto e coberta pelo imóvel atual e a paisagem pela residência e pelo relógio, com prioridade para a paisagem oficial da residência. Casas usam jardim neutro. O interior preserva a luz quente pintada.
+
+Regras preservadas: energia +45, estresse ×0,70 arredondado para cima, +6 de estresse às 23:00, humor sem alteração direta, calendário, pet, banco, expediente e saúde. Sem campo novo no save (schema 16). Interromper antes do preto não aplica o sono; depois do preto, o sono salvo permanece.
+
+Alternativa descartada: aplicar o sono no clique e só então animar, porque a janela deixaria de mostrar o período em que o personagem foi dormir. Detalhe e matriz em [Sono V1](../../art/production/sono-v1-integracao.md). Aceite: PENDENTE.
+
+
 ## Status
 
 CANDIDATA A ACEITE VISUAL/FUNCIONAL. O lote 4 do Expediente V2 não foi iniciado por esta tarefa.

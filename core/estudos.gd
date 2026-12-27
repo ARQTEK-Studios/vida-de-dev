@@ -195,10 +195,12 @@ static func aplicar(s: GameState, tentativa_id: String, submission: Dictionary) 
 			concedido = xp
 			niveis = int(r.get("niveis", 0))
 	s.energia = clampi(s.energia - int(premio["energia"]), 0, 100)
+	# Estudar desgasta mesmo quando acerta (Balanceamento: +1/+2/+3 por faixa).
+	s.estresse = clampi(s.estresse + int(premio.get("estresse", 0)), 0, 100)
 	var melhor := classe if int(RANKING.get(classe, 0)) >= int(RANKING.get(str(h.get("melhor_classe", "errada")), 0)) else str(h["melhor_classe"])
 	historico[str(d["id"])] = {"melhor_xp": int(premio["melhor_xp"]), "melhor_classe": melhor, "ultima_classe": classe,
 		"tentativas": int(h.get("tentativas", 0)) + 1, "versao": int(d.get("versao", 1))}
-	var resumo := {"desafio_id": str(d["id"]), "classe": classe, "xp": concedido, "minutos": int(premio["minutos"]), "energia": int(premio["energia"])}
+	var resumo := {"desafio_id": str(d["id"]), "classe": classe, "xp": concedido, "minutos": int(premio["minutos"]), "energia": int(premio["energia"]), "estresse": int(premio.get("estresse", 0))}
 	e["aplicadas"][tentativa_id] = resumo
 	e["ordem_aplicadas"].append(tentativa_id)
 	while e["ordem_aplicadas"].size() > LIMITE_APLICADAS:
