@@ -119,7 +119,7 @@ func _rodar() -> void:
 	app.get("_acao").pressed.emit()
 	await _acomodar()
 	_verificar(_game.state.emprego.get("candidatura", "") == a["id"], "botão contrata")
-	_verificar(_celular._app.titulo() == "EMPREGOS", "aceitar abre Empregos")
+	_verificar(_celular._app.titulo() == "CONTRATOS", "aceitar abre Contratos (V2)")
 	_verificar(b["etapa"] == "proposta", "outra proposta continua aberta")
 	app = _celular._app
 	var chefe: Control = app.get("_chefe")

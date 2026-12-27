@@ -59,3 +59,7 @@ Também continuam proposta: balão de pensamento, painel "atender agora / agora 
 A implementação dessas funcionalidades está temporariamente adiada. A prioridade do projeto passou a ser visual. Qualquer volta a esse sistema deve manter `NecessidadesPet` como fonte única, reutilizar `CompositorPet` e `FiguraPersonagem`, aplicar bônus de forma idempotente e não duplicar economia, inventário, relógio, save ou atributos.
 
 Os pets fazem parte da V1 ([ADR 0014](../decisions/0014-escopo-e-evolucao-do-jogo.md)). As regras novas continuam no [ADR 0011](../decisions/0011-cuidados-pets-v2.md), PROPOSTO.
+
+## Saúde V2
+
+A aba Pet mostra o sprite real e as necessidades existentes. Fome e sede são déficits; o estresse do pet aparece como pendente. Falta de atenção e cansaço continuam visíveis ao rolar a aba. O cuidado diário existente pede confirmação. As novas ações aguardam aprovação. Ver [integração](../art/production/saude-v2-integracao.md) e [ADR 0026](../decisions/v1/0026-saude-v2-autocuidado-e-pet.md).

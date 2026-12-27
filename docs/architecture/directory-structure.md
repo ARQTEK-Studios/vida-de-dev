@@ -20,7 +20,9 @@ _arquivo_local/  ZIP, backup, relatório e temporário. Tem .gdignore
 
 | Arquivo | Responsabilidade |
 |---|---|
-| `game_state.gd` | Dados da partida, schema 14, `migrar` |
+| `game_state.gd` | Dados da partida, schema 16, `migrar` |
+| `estudos.gd` | DevLab: acesso, tentativa, aplicação e histórico (ADR 0019) |
+| `devlab_regras.gd`, `devlab_sessao.gd` | DevLab: avaliação pura dos sete modos e estado da tentativa na UI |
 | `game_clock.gd` | 07:00–23:00; no ritmo normal, 960 s reais por dia |
 | `calendario.gd` / `feriados.gd` | Data civil e feriados |
 | `simulation.gd` | Nova partida, avançar tempo, dormir |
@@ -30,6 +32,7 @@ _arquivo_local/  ZIP, backup, relatório e temporário. Tem .gdignore
 | `catalogo_pets.gd` | Arte dos pets: id real, chave V2, SpriteFrames, cache e fallback |
 | `catalogo_novo_jogo_v2.gd` | Arte, propostas visuais e resolvedor de pose do Novo Jogo V2 |
 | `catalogo_moradias_v1.gd` | Manifesto, região, período, mobília, revisão V1.2 e âncoras das moradias |
+| `catalogo_sono.gd` | Sono V1: quarto, coberta e paisagem da cutscene de dormir |
 | `catalogo_caminhada_v3a.gd` | Piloto candidato de caminhada: preset exato, fase e caminhos |
 | `catalogo_caminhada_v3b.gd` | Preset exato V3B.1 com barba longa e óculos |
 | `catalogo_caminhada.gd` | Resolvedor único V3A/V3B.1, sem trocar aparência |
@@ -54,15 +57,22 @@ _arquivo_local/  ZIP, backup, relatório e temporário. Tem .gdignore
 | `catalogo_linkadao.gd` | Lê `data/linkadao/`: empresas, integração, identidade e textos |
 | `linkadao.gd` | Oportunidade para a tela, filtros, busca, estado do botão e candidatura pelo `ProcessoSeletivo` |
 | `trabalho.gd` | Jornada, sprint, colegas |
+| `entrada_trabalho.gd` | Consulta e entrada no expediente por id do contrato (ADR 0027) |
 | `agenda_trabalho.gd` | Daily |
+| `agenda_calendario.gd` | Consulta somente leitura dos compromissos da Agenda V2 |
 | `desafios_trabalho.gd` | Minigames por especialidade |
 | `transporte.gd` | Deslocamento e garagem |
 | `consequencias.gd` | Saúde, pet, PIP, fins de jogo |
+| `saude_personagem.gd` | Leitura da saúde, alertas e hard skills para a Saúde V2 |
+| `catalogo_autocuidado.gd` | Catálogo de atividades da Saúde V2, com as regras existentes de `Consequencias` |
+| `bonus_saude.gd` | Leitura dos bônus ativos do personagem |
+| `consumo_autocuidado.gd` | Prévia e confirmação de uso único das atividades de autocuidado |
+| `inventario_pet.gd` | Adaptador da Saúde V2 para a futura Mochila |
 | `posto_v1.gd` | Resolvedor do posto de costas: defaults V1 e V2A, e pose V2 modular |
 
 ## ui/
 
-`FiguraPersonagem`, `PaperDoll`, `PostoTrabalho` em `posto_trabalho.gd`, `MenuInicialArte` em `menu_inicial_arte.gd`, `ControladorExpressao`, `BonecoDev`, `RetratoDev`, `Vitrine`, `PopupNotificacao` em `popup_notificacao.gd`, `Moradores`, `CompositorPet` em `compositor_pet.gd`, `CompositorMoradia` em `compositor_moradia.gd`, `SombraMoradia` em `sombra_moradia.gd`, `AmbienteTrabalho` em `ambiente_trabalho.gd`, `ComputadorTrabalho`, `ConviteDaily`, `ToastProgresso` em `toast_progresso.gd`, `VideochamadaTrabalho` em `videochamada_trabalho.gd`, `Paleta`, `EfeitoDesligar`, `SomDigitacao` em `som_digitacao.gd`, `CamadaRolante`, `TemaHudV1` em `hud_v1/tema_hud_v1.gd`. O tema vem do autoload `UiTheme`. O Novo Jogo usa o tema local `TemaNovoJogoV2`. A entrevista V2 usa `TemaEntrevistaV2` em `tema_entrevista_v2.gd`, que lê `assets/art/ui/entrevista_v2/`. O celular V3 desenha a home vertical e os apps em paisagem.
+`FiguraPersonagem`, `PaperDoll`, `PostoTrabalho` em `posto_trabalho.gd`, `MenuInicialArte` em `menu_inicial_arte.gd`, `ControladorExpressao`, `BonecoDev`, `RetratoDev`, `Vitrine`, `PopupNotificacao` em `popup_notificacao.gd`, `Moradores`, `CompositorPet` em `compositor_pet.gd`, `CompositorMoradia` em `compositor_moradia.gd`, `SombraMoradia` em `sombra_moradia.gd`, `AmbienteTrabalho` em `ambiente_trabalho.gd`, `ComputadorTrabalho`, `TemaExpedienteV4` em `expediente_v4/tema_expediente_v4.gd`, `ConviteDaily`, controlador de entrada no expediente em `entrada_trabalho.gd`, `ToastProgresso` em `toast_progresso.gd`, `VideochamadaTrabalho` em `videochamada_trabalho.gd` (adaptador das reuniões do expediente), `VideochamadaV3` em `videochamada_v3/videochamada_v3.gd` (apresentação reutilizável das reuniões; tema da Entrevista V2), `Paleta`, `EfeitoDesligar`, `SomDigitacao` em `som_digitacao.gd`, `CamadaRolante`, `TemaHudV1` em `hud_v1/tema_hud_v1.gd`. O tema vem do autoload `UiTheme`. O Novo Jogo usa o tema local `TemaNovoJogoV2`. A entrevista V2 usa `TemaEntrevistaV2` em `tema_entrevista_v2.gd`, que lê `assets/art/ui/entrevista_v2/`. O celular V3 desenha a home vertical e os apps em paisagem.
 
 ## scenes/
 

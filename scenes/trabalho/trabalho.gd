@@ -2,6 +2,8 @@ extends Control
 ## Expediente completo; interface lê o estado e envia comandos ao autoload.
 var _computador: Control
 var _videochamada: Control
+var _titulo: Label
+var _rodape: HBoxContainer
 var _conteudo: VBoxContainer
 var _scroll: ScrollContainer
 var _hud: Label
@@ -13,6 +15,7 @@ var _pausado := false
 var _chave := ""
 var _confirmar_saida := false
 var _reconstruindo := false
+var _contrato_id := ""
 
 func _ready() -> void:
 	if Game.state == null:
@@ -23,16 +26,24 @@ func _ready() -> void:
 	if Progressao.gate_pendente(Game.state):
 		Transicao.ir_para.call_deferred("res://scenes/casa/casa.tscn")
 		return
+	# O expediente aberto continua ligado ao contrato escolhido durante toda a cena.
+	_contrato_id = Game.contrato_expediente
+	if _contrato_id.is_empty():
+		_contrato_id = EntradaTrabalho.id_de(Game.state)
+	elif _contrato_id != EntradaTrabalho.id_de(Game.state):
+		Game.contrato_expediente = ""
+		Transicao.ir_para.call_deferred("res://scenes/casa/casa.tscn")
+		return
 	$Fundo.color = Paleta.FUNDO_TERMINAL
 	Trabalho.preparar(Game.state)
-	var titulo := Label.new()
-	titulo.text = str(Game.state.emprego.get("empresa", "Expediente"))
-	titulo.position = Vector2(12, 8)
-	titulo.size = Vector2(420, 36)
-	titulo.clip_text = true
-	titulo.add_theme_color_override("font_color", Paleta.AMARELO)
-	titulo.add_theme_font_size_override("font_size", 26)
-	$Palco.add_child(titulo)
+	_titulo = Label.new()
+	_titulo.text = str(Game.state.emprego.get("empresa", "Expediente"))
+	_titulo.position = Vector2(12, 8)
+	_titulo.size = Vector2(420, 36)
+	_titulo.clip_text = true
+	_titulo.add_theme_color_override("font_color", Paleta.AMARELO)
+	_titulo.add_theme_font_size_override("font_size", 26)
+	$Palco.add_child(_titulo)
 	_hud = Label.new()
 	_hud.position = Vector2(436, 8)
 	_hud.size = Vector2(396, 36)
@@ -63,26 +74,31 @@ func _ready() -> void:
 	_computador.position = Vector2(12, 76)
 	_computador.size = Vector2(820, 258)
 	_computador.agir.connect(_agir)
+	_computador.navegar.connect(_navegar)
 	$Palco.add_child(_computador)
 	$Palco.move_child(_computador, $Palco.get_children().find(_scroll))
-	# Expediente V2, lote 3: reuniões como videochamada no estilo da Entrevista V2.
-	_videochamada = load("res://ui/videochamada_trabalho.gd").new()
-	_videochamada.name = "Videochamada"
-	_videochamada.position = Vector2(12, 48)
-	_videochamada.size = Vector2(820, 286)
-	_videochamada.agir.connect(_agir)
-	$Palco.add_child(_videochamada)
 	var rodape := HBoxContainer.new()
+	rodape.name = "Rodape"
 	rodape.position = Vector2(12, 342)
 	rodape.size = Vector2(820, 36)
 	rodape.add_theme_constant_override("separation", 8)
 	$Palco.add_child(rodape)
+	_rodape = rodape
 	_casa = _botao(rodape, "Voltar à casa", func(): Transicao.ir_para("res://scenes/casa/casa.tscn"))
 	_botao(rodape, "Celular", _abrir_celular)
 	_pausa = _botao(rodape, "Pausar", _alternar_pausa)
 	_botao(rodape, "Salvar e menu", func():
 		Game.salvar()
 		Transicao.ir_para("res://scenes/menu/tela_inicial.tscn"))
+	_estilo_rodape()
+	# Videochamada V3: a reunião ocupa o palco inteiro (cabeçalho e rodapé próprios) e fica
+	# por cima de tudo; o título, a HUD textual e o rodapé global somem enquanto ela está aberta.
+	_videochamada = load("res://ui/videochamada_trabalho.gd").new()
+	_videochamada.name = "Videochamada"
+	_videochamada.position = Vector2.ZERO
+	_videochamada.size = Vector2(844, 390)
+	_videochamada.agir.connect(_agir)
+	$Palco.add_child(_videochamada)
 	Game.tempo_mudou.connect(_relogio)
 	Game.evento.connect(_evento)
 	Game.rodando = Game.state.minuto < GameClock.FIM_DIA
@@ -95,9 +111,11 @@ func _ready() -> void:
 		create_tween().tween_property($Palco, "modulate:a", 1.0, 0.2)
 
 func _exit_tree() -> void:
+	Game.contrato_expediente = ""
 	Game.rodando = false
 	Game.retomar(Game.MOTIVO_TRABALHO)
 	Game.retomar(Game.MOTIVO_EXPEDIENTE)
+	Game.retomar(Game.MOTIVO_REUNIAO)
 	Som.parar_escritorio()
 
 func _notification(what: int) -> void:
@@ -150,9 +168,12 @@ func _mostrar() -> void:
 	var j: Dictionary = t.get("jornada", {})
 	var desktop: bool = j.get("iniciou", false) and not j.get("fechada", false)
 	var conversa: bool = str(j.get("fase", "")) in ["daily", "justificativa", "onboarding", "interrupcao"]
-	var quadro: bool = desktop and j.get("fase", "") in ["quadro", "desafio"] and not _pausado
-	_computador.visible = desktop and not _pausado and not conversa
-	_videochamada.visible = conversa and not _pausado and not s.emprego.is_empty()
+	var resultado: bool = bool(_computador.get("_resultado_aberto"))
+	var quadro: bool = desktop and (j.get("fase", "") in ["quadro", "desafio"] or resultado) and not _pausado
+	_computador.visible = desktop and not _pausado and (not conversa or resultado)
+	_videochamada.visible = conversa and not _pausado and not s.emprego.is_empty() and not resultado
+	_isolar_reuniao(_videochamada.visible)
+	_layout_quadro(quadro)
 	if _videochamada.visible:
 		_videochamada.atualizar()
 	_ambiente.visible = (not desktop or conversa) and not _videochamada.visible
@@ -165,6 +186,7 @@ func _mostrar() -> void:
 	_ambiente.atualizar()
 	_local.text = "EM TRÂNSITO" if j.get("fase", "") == "trajeto" else ("ESCRITÓRIO" if j.get("local", "casa") == "escritorio" else ("HOME OFFICE" if Trabalho.remoto(s) else "EM CASA"))
 	_casa.disabled = not Trabalho.pode_dormir(s)
+	_pausa.text = "Retomar" if _pausado else "Pausar"
 	if _pausado:
 		_texto("Pausado", Paleta.AMARELO, 26)
 		_texto("Seu chefe pode esperar. Retome quando quiser.")
@@ -252,8 +274,100 @@ func _mostrar() -> void:
 			_texto(str(t.get("resumo", "Dia encerrado.")), Paleta.VERDE, 23)
 			_texto("Em casa. Seu descanso não precisa de aprovação no PR.")
 			_botao(_conteudo, "Dormir e começar outro dia", func():
-				Game.dormir()
-				Transicao.ir_para("res://scenes/casa/casa.tscn"))
+				if Game.sono_em_andamento():
+					return
+				if not Game.pode_iniciar_sono():
+					Game.dormir()
+					Transicao.ir_para("res://scenes/casa/casa.tscn")
+					return
+				Game.iniciar_sono(self, func(sucesso: bool) -> void:
+					if sucesso and not Consequencias.encerrado(Game.state):
+						Transicao.ir_para("res://scenes/casa/casa.tscn")))
+
+## Videochamada V3: com a reunião aberta, nada do expediente fica visível, focável ou
+## clicável por trás (título, HUD, rodapé global, celular aberto). O relógio fica parado pelo
+## motivo "reuniao" de Game, sem pausar a árvore. Ao fechar, tudo volta como estava.
+func _isolar_reuniao(aberta: bool) -> void:
+	_titulo.visible = not aberta
+	_hud.visible = not aberta
+	_rodape.visible = not aberta
+	var celular := $Palco.get_node_or_null("Celular") as Control
+	if celular != null:
+		celular.visible = not aberta
+		celular.process_mode = Node.PROCESS_MODE_DISABLED if aberta else Node.PROCESS_MODE_INHERIT
+		# O Celular V4 desenha num CanvasLayer próprio, que não herda a visibilidade do Control.
+		for camada in celular.find_children("*", "CanvasLayer", false, false):
+			(camada as CanvasLayer).visible = not aberta
+	if aberta:
+		$Palco.move_child(_videochamada, -1)
+		Game.pausar(Game.MOTIVO_REUNIAO, Game.TIPO_AUTOMATICA)
+	else:
+		Game.retomar(Game.MOTIVO_REUNIAO)
+
+
+## Quadro e editor V4 ocupam o palco: um cabeçalho, um rodapé, sem duplicar o chrome global.
+func _layout_quadro(kanban: bool) -> void:
+	if _videochamada.visible:
+		return
+	if kanban:
+		_titulo.visible = false
+		_hud.visible = false
+		_rodape.visible = false
+		_computador.position = Vector2.ZERO
+		_computador.size = Vector2(844, 390)
+	elif not _videochamada.visible:
+		_titulo.visible = not _pausado
+		_hud.visible = not _pausado
+		_rodape.visible = true
+		_computador.position = Vector2(12, 76)
+		_computador.size = Vector2(820, 258)
+		_rodape.position = Vector2(12, 342)
+		_rodape.size = Vector2(820, 36)
+
+
+func _navegar(destino: String) -> void:
+	if _pausado:
+		return
+	match destino:
+		"casa":
+			if Trabalho.pode_dormir(Game.state):
+				Transicao.ir_para("res://scenes/casa/casa.tscn")
+		"celular":
+			_abrir_celular()
+		"pausar":
+			_alternar_pausa()
+		"menu":
+			Game.salvar()
+			Transicao.ir_para("res://scenes/menu/tela_inicial.tscn")
+		"resultado_fechado":
+			_agendar()
+
+
+func _estilo_rodape() -> void:
+	if _rodape == null:
+		return
+	for filho in _rodape.get_children():
+		if filho is Button:
+			_pintar_escuro(filho as Button)
+
+
+func _pintar_escuro(b: Button) -> void:
+	b.custom_minimum_size.y = 28
+	b.add_theme_font_size_override("font_size", 16)
+	for estado in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var caixa := StyleBoxFlat.new()
+		caixa.bg_color = Paleta.AZUL_NOITE.lightened(0.08 if estado in ["hover", "pressed"] else 0.0)
+		caixa.border_color = Paleta.AMARELO if estado in ["hover", "focus"] else Paleta.LILAS
+		caixa.set_border_width_all(1)
+		caixa.content_margin_left = 8
+		caixa.content_margin_right = 8
+		if estado == "focus":
+			caixa.draw_center = false
+		b.add_theme_stylebox_override(estado, caixa)
+	for chave in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(chave, Paleta.PAPEL)
+	b.add_theme_color_override("font_disabled_color", Paleta.TEXTO_DESATIVADO)
+
 
 func _chefe() -> void:
 	var chefe := Catalogo.chefe(str(Game.state.emprego.get("chefe", "")))
@@ -318,11 +432,23 @@ func _transportes(volta: bool) -> void:
 	else:
 		_texto("Compra de veículos: Celular → Garagem. Tarifas aparecem antes de sair.", Paleta.CINZA_CLARO, 16)
 
+func _contexto_valido() -> bool:
+	return _contrato_id.is_empty() or _contrato_id == EntradaTrabalho.id_de(Game.state)
+
+
 func _agir(acao: String, valor: int = 0) -> void:
-	if _pausado:
+	if _pausado or not _contexto_valido():
 		return
 	var tinha_bug := _tem_bug()
-	Game.acao_trabalho(acao, valor)
+	match acao:
+		"iniciar":
+			Game.executar_entrada(_contrato_id, "iniciar")
+		"adiar_entrada":
+			Game.executar_entrada(_contrato_id, "adiar")
+		"home":
+			Game.executar_entrada(_contrato_id, "home")
+		_:
+			Game.acao_trabalho(acao, valor)
 	if not tinha_bug and _tem_bug():
 		Som.bug()
 	var resultado := ""
@@ -345,9 +471,12 @@ func _tem_bug() -> bool:
 	return false
 
 func _viajar(modo: String, volta: bool) -> void:
-	if _pausado:
+	if _pausado or not _contexto_valido():
 		return
-	Game.viajar(modo, volta)
+	if volta:
+		Game.viajar(modo, true)
+	else:
+		Game.executar_entrada(_contrato_id, "viajar", modo)
 	_scroll.scroll_vertical = 0
 	_agendar()
 

@@ -1,14 +1,13 @@
 extends CanvasLayer
 ## Aviso global: acompanha casa, celular e expediente; adiar usa o relógio da partida.
-## Dois modos: convite da daily e (Expediente V2) decisão de entrada no expediente.
-## Na decisão de entrada o relógio está congelado pela pausa automática "expediente".
+## Convite da daily. A entrada no expediente fica em ui/entrada_trabalho.gd (ADR 0027).
 var _fundo: Control
 var _texto: Label
 var _entrar: Button
 var _adiar: Button
 var _recusar: Button
 var _chave := ""
-var _modo := "" # "daily" ou "entrada"
+var _modo := "" # "daily"
 const CENA_TRABALHO := "res://scenes/trabalho/trabalho.tscn"
 
 func _ready() -> void:
@@ -62,12 +61,6 @@ func _atualizar(s: GameState) -> void:
 	var a: Dictionary = j.get("agenda_daily", {})
 	var mostrar: bool = a.get("alerta", false) and a.get("status", "") == "convocada" and Trabalho.dia_util(s) and not j.get("fechada", false)
 	if not mostrar:
-		# Decisão de entrada: fora da tela do expediente (lá a própria tela decide).
-		var atual := get_tree().current_scene if is_inside_tree() else null
-		var no_expediente := atual != null and atual.scene_file_path == CENA_TRABALHO
-		if Trabalho.decisao_entrada_pendente(s) and not no_expediente:
-			_mostrar_entrada(s)
-			return
 		_modo = ""
 		_fundo.visible = false
 		return
@@ -95,47 +88,11 @@ func _atualizar(s: GameState) -> void:
 			_fundo.modulate.a = 0
 			create_tween().tween_property(_fundo, "modulate:a", 1.0, 0.15)
 
-## Hora do expediente: entrar (remoto), ir ao trabalho (presencial) ou "Agora não".
-func _mostrar_entrada(s: GameState) -> void:
-	var inicio := int(Trabalho.horario(s)["inicio"])
-	var remoto := Trabalho.remoto(s)
-	var empresa := str(s.emprego.get("empresa", "Empresa"))
-	_modo = "entrada"
-	_fundo.visible = true
-	_recusar.visible = false
-	_adiar.visible = true
-	_adiar.disabled = false
-	if remoto:
-		_texto.text = "%s · expediente às %s\nHome office. Entrar até %s conta como pontual.\nO relógio está parado até você decidir." % [empresa, GameClock.formatar_hora(inicio), GameClock.formatar_hora(inicio)]
-		_entrar.text = "Iniciar expediente ▶"
-		_entrar.disabled = not Trabalho.pode_iniciar(s)
-	else:
-		_texto.text = "%s · expediente às %s\nPresencial. Escolha o transporte; o trajeto conta no relógio.\nO relógio está parado até você decidir." % [empresa, GameClock.formatar_hora(inicio)]
-		_entrar.text = "Ir para o trabalho ▶"
-		_entrar.disabled = false
-	_adiar.text = "Agora não (o relógio volta a correr)"
-	var chave := str(["entrada", s.dia])
-	if chave != _chave:
-		_chave = chave
-		_entrar.grab_focus()
-		if not Settings.reduzir_movimento:
-			_fundo.modulate.a = 0
-			create_tween().tween_property(_fundo, "modulate:a", 1.0, 0.15)
-
-
 func _ao_adiar() -> void:
-	Game.acao_trabalho("adiar_entrada" if _modo == "entrada" else "adiar_daily")
+	Game.acao_trabalho("adiar_daily")
 
 
 func _participar() -> void:
-	if _modo == "entrada":
-		# Remoto: a entrada é registrada agora, com o relógio parado; a troca de cena não conta.
-		if Trabalho.remoto(Game.state) and not Game.acao_trabalho("iniciar"):
-			return
-		var cena := get_tree().current_scene
-		if cena == null or cena.scene_file_path != CENA_TRABALHO:
-			Transicao.ir_para(CENA_TRABALHO)
-		return
 	if Game.acao_trabalho("entrar_daily"):
 		var atual := get_tree().current_scene
 		if atual == null or atual.scene_file_path != "res://scenes/trabalho/trabalho.tscn":

@@ -71,6 +71,10 @@ Só novas partidas recebem a dívida nova. Se for preciso campo novo, segue o AD
 
 Regra regional e de moeda, dívida do Bootcamp, data da primeira parcela, atraso, antecipação e conquista de quitação.
 
+## Revisão 2026-12-27 — BoletoBank V2 (candidato)
+
+App Banco redesenhado conforme a prancha `referencia/boletobank_v2/`: Resumo com Pagar agora por conta (confirmação com saldo antes e depois, revalidação, sem pagamento duplicado), Contas com filtros, Extrato real e Recebimentos por empresa (vários contratos). `core/boletobank.gd` é só leitura; pagar continua em `Banco.pagar_conta`. Urgência visual: vencida ou até 3 dias. Sem schema novo e sem mudança econômica. Aceite: PENDENTE.
+
 ## Status
 
 Valor e prazo CONFIRMADOS; operação PROPOSTA. Execução PLANEJADA.

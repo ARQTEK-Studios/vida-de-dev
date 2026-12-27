@@ -1,5 +1,84 @@
 # Registro
 
+## 2026-12-27 — Sono V1 com cutscene de dormir (candidata)
+
+[ADR 0026](decisions/v1/0026-saude-v2-autocuidado-e-pet.md). Todos os pontos de entrada de Dormir abrem uma cutscene em primeira pessoa com o imóvel, a localização e o período atuais. O sono existente é aplicado uma vez, no preto completo. Novos: `core/catalogo_sono.gd`, `ui/cutscene_sono.gd`, `ui/cutscene_sono.gdshader`, `ui/fluxo_sono.gd`, `assets/art/autocuidado/sono_v1/`, `tests/test_sono_v1.gd` e `tests/verificar_sono_v1.gd`. Regras de recuperação e save (schema 16) preservados. Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**.
+
+## 2026-12-27 — Academia V1 com cutscene regionalizada (candidata)
+
+[ADR 0026](decisions/v1/0026-saude-v2-autocuidado-e-pet.md). Academia aprovada (60 min, R$ 30 regional, energia −15, humor +8, estresse −12) e integrada a Saúde › Autocuidado com cutscene em primeira pessoa: fundo pela residência atual (fallback neutro), braços do físico do jogador e pele pelo algoritmo do Paper Doll. A regra é aplicada uma vez, ao fim da cena; relógio parado durante a apresentação. Novos: `core/catalogo_academia.gd`, `ui/cutscene_autocuidado.gd`, `ui/cutscene_academia.gd`, `assets/art/autocuidado/academia_v1/`, `tests/test_academia_v1.gd`, `tests/verificar_academia_v1.gd`. Ajustados pela regra nova: `test_saude_v2` e `verificar_saude_v2` (academia deixou de ser pendente). Pacote arquivado em `_arquivo_local/pacotes/importados/`. Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**.
+
+## 2026-12-27 — BoletoBank V2 e balanceamento de energia e estresse (candidatos)
+
+[ADR 0016](decisions/v1/0016-financiamento-e-economia.md) e [ADR 0026](decisions/v1/0026-saude-v2-autocuidado-e-pet.md).
+
+- **BoletoBank V2:** painel cheio com Resumo, Contas, Extrato e Recebimentos; Pagar agora com confirmação (mesmo serviço de pagamento), revalidação do saldo e trava de duplo toque. Novos: `core/boletobank.gd`, `tests/verificar_banco_v2.gd`.
+- **Balanceamento:** valores centralizados em `core/balanceamento.gd` (tabela proposta aplicada a estudo, trabalho, daily e retrabalho). Sono: energia +45%, estresse ×0,70, sem humor; quem apaga leva +6 de estresse. Burnout, AVC e alerta olham o pico do dia. Aviso "Descanso concluído" ao acordar. Novo: `tests/test_balanceamento.gd`.
+- Testes ajustados pela mudança de regra (aprovada): `test_estudos` (tabela do DevLab), `test_simulation` e `test_consequencias` (sono), `verificar_devlab_jogo` (custo de energia), `verificar_regressoes`, `verificar_linkadao` e `verificar_celular_v4_interacao` (Banco no painel cheio). Novo teste de desgaste em `test_sprint_v2`.
+- Sem schema novo. Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**.
+
+## 2026-12-27 — Unificação de Contratos e Expediente candidata
+
+[ADR 0027](decisions/v1/0027-unificacao-contratos-e-expediente.md). O aplicativo Expediente saiu do celular, e AbreFácil ocupa sua posição como indisponível. As rotas antigas abrem Contratos. Contratos, o botão Trabalhar da casa, o convite automático e a Agenda usam um único controlador de entrada por id do contrato. Transporte, daily, sprint, atividades, minigames e XP preservados. Sem mudança econômica, de progressão ou do schema 16. Testes: 472, 0 falharam. Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**. Lote 4 não começou.
+
+## 2026-12-27 — Saúde V2 candidata
+
+[ADR 0026](decisions/v1/0026-saude-v2-autocuidado-e-pet.md). App Saúde redesenhado no painel completo, com abas Saúde, Autocuidado e Pet. Mostra indicadores reais, alertas, bônus ativos, hard skills e necessidades do pet. As atividades existentes agora pedem confirmação de uso único. Novas atividades aparecem indisponíveis até a aprovação do balanceamento. Sem mudança econômica, de progressão ou de schema. Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**.
+
+## 2026-12-27 — Contratos V2 candidato
+
+[ADR 0017](decisions/v1/0017-recrutamento-entrevista-e-estagio.md). App Contratos redesenhado conforme a prancha (`referencia/contratos_v2/`): abas Meu contrato e Propostas, gestor pelo Paper Doll, Abrir expediente com motivo quando bloqueado, aceitar e recusar com confirmação. Interface pronta para vários vínculos; a regra continua um vínculo por vez. Sem schema novo e sem mudança econômica. Novos: `core/contratos_v2.gd`, `tests/test_contratos_v2.gd`, `tests/verificar_contratos_v2.gd`. `verificar_celular.gd` passou a esperar o título CONTRATOS e `verificar_linkadao.gd` a rota real de Estudos (mudanças de regra já aprovadas). `verificar_devlab_jogo.gd`: limite de tempo maior com `--capturas` (antes cortava a rodada com janela sem aviso). `GameState.to_dict()` grava `estudos` já normalizado, para o save voltar idêntico (sem mudança de schema). Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**.
+
+## 2026-12-27 — Agenda V2 candidata
+
+[ADR 0004](decisions/0004-celular-menu.md) e [ADR 0025](decisions/v1/0025-expediente-v2.md). A Agenda passou a mostrar calendário mensal e compromissos do dia, derivados dos sistemas existentes. Sem schema novo e sem mudança de regras. Testes: `tests/test_agenda_calendario.gd` e `tests/verificar_agenda_v2.gd`. Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**. Lote 4 não começou.
+
+## 2026-12-27 — Confirmação só na primeira atribuição de pontos
+
+[ADR 0015](decisions/v1/0015-progressao-origens-e-atributos.md). A confirmação de atribuição aparece só antes do primeiro ponto da partida, na distribuição inicial e no app Evolução. Cancelar ou Esc não atribui ponto, e a confirmação volta no próximo "+". Depois da primeira atribuição gravada, o "+" atribui diretamente habilidades técnicas e atributos pessoais. Usa `progressao.operacoes`, sem mudança no schema 16. Testes: `tests/test_progressao.gd`, `tests/verificar_evolucao.gd` e `tests/verificar_introducao.gd`. Aceite visual e funcional: PENDENTE.
+
+## 2026-12-25 — Expediente V4 e Editor de Gambiarra candidatos
+
+[ADR 0025](decisions/v1/0025-expediente-v2.md). Sem schema novo. Sem mudança de Fibonacci, XP, bugs, daily ou catálogo. Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**. Lote 4 não começou.
+
+- Quadro e editor ocupam o palco 844×390: um cabeçalho, indicadores oficiais, daily em faixa própria, três colunas com rolagem independente e um rodapé com Pausa 15 min, Almoço 1h, Cumprir restante, Casa, Celular, Pausar e Menu.
+- Editor de Gambiarra: avatar do jogador, ticket real, evidência com dados do catálogo e do card, quatro alternativas sem pré-seleção, Executar só depois da escolha, Voltar preserva o desafio, resultado depois da avaliação.
+- Voltar ao quadro não avalia, não gera bug e não paga XP. Reabrir o mesmo card retoma seleção e prazo. Prazo vencido no quadro ainda resolve o desafio aberto.
+- Ícones 16×16 em `assets/art/ui/expediente_v4/icones/`. Mockups ficam em `referencia/expediente_v4/`.
+- Testes: `tests/test_expediente_v4.gd` e `tests/verificar_expediente_v4.gd`. Capturas e GIF em `_arquivo_local/relatorios_validacao/expediente_v4/`.
+
+## 2026-12-24 — DevLab V1 candidato (estudos)
+
+[ADR 0019](decisions/v1/0019-estudo-e-banco-de-questoes.md). Save schema 16 (`GameState.estudos`), com migração do 15 sem XP retroativo.
+
+- Acesso pelo notebook da quitinete, só fora do expediente. Relógio parado com o DevLab aberto.
+- App **Estudos** do celular (antes "em breve") abre o mesmo DevLab: guarda o celular e a casa abre a janela; bloqueado, mostra o motivo na home. `test_celular_v4` e `verificar_celular_v4_interacao` deixaram de tratar Estudos como planejado (mudança de regra, não regressão).
+- Motor puro do pacote (`core/devlab_regras.gd`, `core/devlab_sessao.gd`), domínio `core/estudos.gd`, UI `ui/devlab/devlab.gd` e adaptador `ui/devlab/janela_devlab.gd`. Catálogo piloto de 25 desafios em `data/devlab/catalogo.json`.
+- Tabela aprovada: 20–60 min, 5–13 de energia, 15–55 XP na correta, metade na parcial; repetir paga só a diferença para o melhor XP. Save com falha desfaz e permite retentar com o mesmo id.
+- Pranchas de direção em `referencia/devlab_v1/`. Ícones da Evolução V1 reaproveitados (hashes idênticos, sem cópia).
+- Testes: `tests/test_estudos.gd` e `tests/verificar_devlab_jogo.gd` (novos). Testes que travavam o schema em 15 passaram a 16 por decisão aprovada.
+
+## 2026-12-24 — Refinamento visual e funcional: Kanban e Videochamada V3
+
+[ADR 0025](decisions/v1/0025-expediente-v2.md). Sem schema novo. Sem mudança de XP, Fibonacci, bugs, confiança, pontualidade ou expediente. Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**. Lote 4 não começou.
+
+- Videochamada V3: o participante principal aproxima rosto, ombros e busto (escala inteira 2×); câmeras secundárias ficam na escala anterior. Cenário com contraste um pouco maior, sem tingir a figura. Daily e conversa obrigatórias desligam Encerrar e mostram o motivo; onboarding e call do colega mantêm a confirmação e a resposta de saída.
+- Tito passou de `cabelo: baguncado` para `curto`, com as outras chaves do cadastro. Chefes, colegas e recrutadores do catálogo de reunião ficam no Paper Doll.
+- Quadro do expediente virou Kanban: cabeçalho único com o relógio oficial, indicadores da sprint, daily em faixa própria, três colunas com rolagem independente e botões escuros. Aviso do Zlack fica numa linha própria, sem cobrir cards nem rodapé. A faixa do toast de XP/nível do lote 3 permanece.
+- Sprint nova continua com 21 pontos. A diferença 30 versus 32 aparece só em sprint legada de 30 tarefas de 1 ponto depois de um parcial, que abre bug de 2 pontos de retrabalho. Os valores não foram alterados.
+- Testes: `tests/test_refinamento_visual.gd` e `tests/verificar_refinamento_visual.gd`. Capturas e GIF em `_arquivo_local/relatorios_validacao/refinamento-visual/`.
+
+## 2026-12-24 — Videochamada V3: reuniões do expediente candidatas
+
+[ADR 0025](decisions/v1/0025-expediente-v2.md), seção Videochamada V3. Integração em [videochamada-v3-integracao.md](art/production/videochamada-v3-integracao.md). Sem schema novo. Status: candidata a aceite visual e funcional.
+
+- Componente de apresentação `ui/videochamada_v3/` (cabeçalho único, câmeras à esquerda, fala e alternativas à direita, rodapé com microfone, câmera e encerrar), no tema e nas molduras da Entrevista V2. `ui/videochamada_trabalho.gd` virou o adaptador das regras existentes.
+- Reunião em tela cheia do palco: sem título e HUD repetidos, sem Voltar à casa, Celular, Pausar e Salvar por trás; celular aberto fica escondido e inativo até a reunião acabar.
+- Legendas numa faixa de 22 px, uma linha, nome sempre inteiro; cargo só quando cabe.
+- Beto e Caio (colegas) caíam no `BonecoDev` por falta de `cabelo` no cadastro; receberam `curto`.
+- Relógio parado também no onboarding, na conversa e na call (`Game.MOTIVO_REUNIAO`). Encerrar pede confirmação e só aplica a resposta de saída que já existe.
+- Testes: `tests/test_videochamada_v3.gd` e `tests/verificar_videochamada_v3.gd` (novos); `tests/verificar_expediente_lote3.gd` com caminhos de nós atualizados. Capturas e GIFs em `_arquivo_local/relatorios_validacao/videochamada_v3/` (`tools/montar_gif_videochamada_v3.py`).
+
 ## 2026-12-24 — Expediente V2, lote 3: daily, reuniões e XP candidatos
 
 [ADR 0025](decisions/v1/0025-expediente-v2.md) e revisão no [0015](decisions/v1/0015-progressao-origens-e-atributos.md). Sem schema novo.

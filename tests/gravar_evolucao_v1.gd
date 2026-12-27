@@ -54,7 +54,8 @@ func rodar() -> void:
 	for i in ordem.size():
 		gate.linha(ordem[i]).botao().pressed.emit()
 		await esperar(0.9 if i < 2 else 0.45)
-		gate.confirmacao().find_child("Confirmar", true, false).pressed.emit()
+		if gate.confirmacao_aberta():
+			gate.confirmacao().find_child("Confirmar", true, false).pressed.emit()
 		await esperar(0.5 if i < 2 else 0.3)
 	await esperar(1.2)
 	gate.botao_comecar().pressed.emit()
@@ -74,13 +75,15 @@ func rodar() -> void:
 	await esperar(0.8)
 	app.linha("back").botao().pressed.emit()
 	await esperar(1.2)
-	celular.confirmacao().find_child("Confirmar", true, false).pressed.emit()
+	if celular.confirmacao_aberta():
+		celular.confirmacao().find_child("Confirmar", true, false).pressed.emit()
 	await esperar(1.2)
 	app.trocar_pool("livres")
 	await esperar(1.0)
 	app.linha("carisma").botao().pressed.emit()
 	await esperar(1.0)
-	celular.confirmacao().find_child("Confirmar", true, false).pressed.emit()
+	if celular.confirmacao_aberta():
+		celular.confirmacao().find_child("Confirmar", true, false).pressed.emit()
 	await esperar(2.0)
 	print("gravação Evolução V1 concluída")
 	game.rodando = false

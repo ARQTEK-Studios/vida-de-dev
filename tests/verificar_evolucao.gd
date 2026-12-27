@@ -232,19 +232,36 @@ func rodar() -> void:
 	await _tecla("ui_cancel")
 	_verificar(not gate.confirmacao_aberta() and _casa.em_gate(), "Esc fecha só a confirmação")
 	_verificar(_game.state.progressao == antes, "cancelar não muda nada")
+	await _distribuir_um(gate, "carisma")
+	_verificar(gate.confirmacao_aberta(), "depois de Esc, outro atributo ainda pede confirmação")
+	if gate.confirmacao_aberta():
+		await _clicar(gate.confirmacao().find_child("Cancelar", true, false))
+	_verificar(not gate.confirmacao_aberta() and _game.state.progressao == antes, "botão Cancelar não conta como confirmação")
+
+	# Falha de gravação na primeira confirmação: o ponto não entra e a confirmação continua necessária.
+	await _distribuir_um(gate, "back")
+	_verificar(gate.confirmacao_aberta(), "depois de Cancelar, a confirmação volta")
+	if gate.confirmacao_aberta():
+		var bloqueou := _bloquear_gravacao()
+		await _clicar(gate.confirmacao().find_child("Confirmar", true, false))
+		_desbloquear_gravacao(bloqueou)
+		await _acomodar(3)
+		_verificar(_game.state.progressao == antes, "falha ao salvar não atribui o primeiro ponto")
+		_verificar((gate.get_node("Painel/Aviso") as Label).text == "Não deu para salvar. O ponto não foi atribuído.", "falha ao salvar aparece no gate")
+
 	await _distribuir_um(gate, "back", true)
 	_verificar(gate.confirmacao_aberta(), "toque também abre a confirmação")
-	await _clicar(gate.confirmacao().find_child("Confirmar", true, false))
+	if gate.confirmacao_aberta():
+		await _clicar(gate.confirmacao().find_child("Confirmar", true, false))
 	await _acomodar(4)
 	_verificar(Progressao.valor(_game.state, "back") == 2 and Progressao.saldo(_game.state, "livres") == 9, "confirmar atribui 1 ponto")
+	_verificar((gate.get_node("Painel/Aviso") as Label).text == TemaEvolucao.AVISO, "atribuir limpa o erro anterior")
 	_verificar(gate.linha("back").texto_valor() == "2/100", "linha mostra o valor novo")
 	_verificar(not Game_atribuir_repetido(), "mesma operação não debita duas vezes")
 	var lido := SaveSystem_ler()
 	_verificar(int(lido.get("progressao", {}).get("atributos", {}).get("back", 0)) == 2, "ponto já está no arquivo de save")
 	for id in ["back", "back", "ia"]:
-		await _distribuir_um(gate, id)
-		await _clicar(gate.confirmacao().find_child("Confirmar", true, false))
-		await _acomodar(3)
+		await _atribuir_direto_gate(gate, id)
 	await _capturar("06-distribuicao-parcial")
 
 	# Interromper no meio: fechar e carregar o save volta ao gate sem resetar nem repetir a chegada.
@@ -258,10 +275,11 @@ func rodar() -> void:
 	_verificar(gate.texto_saldo() == "Pontos disponíveis: 6 / 10", "saldo parcial (" + gate.texto_saldo() + ")")
 	var ordem := ["front", "devops", "qa", "carisma", "humor", "energia"]
 	for id in ordem:
-		await _distribuir_um(gate, id)
-		await _clicar(gate.confirmacao().find_child("Confirmar", true, false))
-		await _acomodar(3)
+		await _atribuir_direto_gate(gate, id, id == "carisma")
 	_verificar(Progressao.saldo(_game.state, "livres") == 0, "orçamento esgotado")
+	var esgotado: Dictionary = _game.state.progressao.duplicate(true)
+	await _distribuir_um(gate, "front")
+	_verificar(_game.state.progressao == esgotado and not gate.confirmacao_aberta(), "sem saldo, clicar em + não atribui nem abre confirmação")
 	_verificar(gate.linha("front").botao().disabled, "sem saldo, + desabilitado")
 	_verificar(not gate.botao_comecar().disabled, "Começar liberado sem pontos")
 	await _capturar("07-distribuicao-esgotada")
@@ -312,19 +330,29 @@ func rodar() -> void:
 	_verificar(Progressao.HARD.all(func(i): return not app.linha(i).botao().disabled), "pool técnico libera hard skills")
 	await _capturar("08-evolucao-tecnicos")
 	await _clicar(app.linha("front").botao())
-	await _acomodar(3)
-	_verificar(celular.confirmacao_aberta(), "+ no app pede confirmação")
-	await _clicar(celular.confirmacao().find_child("Confirmar", true, false))
 	await _acomodar(4)
+	_verificar(not celular.confirmacao_aberta(), "+ técnico no app atribui sem repetir a confirmação")
+	await _fechar_confirmacao_inesperada(celular)
 	_verificar(Progressao.valor(_game.state, "front") == 3 and Progressao.saldo(_game.state, "tecnicos") == 1, "técnico atribuído")
 	await _clicar(app.botao_pool("livres"))
 	await _acomodar(3)
 	_verificar(app.pool() == "livres" and not app.linha("carisma").botao().disabled, "pool livre libera pessoais")
 	await _capturar("09-evolucao-livres")
+
+	var antes_falha: Dictionary = _game.state.progressao.duplicate(true)
+	var bloqueou_app := _bloquear_gravacao()
 	await _clicar(app.linha("carisma").botao())
+	_desbloquear_gravacao(bloqueou_app)
 	await _acomodar(3)
-	await _tecla("ui_cancel")
-	_verificar(not celular.confirmacao_aberta() and celular.painel_aberto() and Progressao.valor(_game.state, "carisma") == 2, "Esc cancela só a confirmação do app")
+	_verificar(_game.state.progressao == antes_falha and app.texto_aviso() == "Não deu para salvar. O ponto não foi atribuído.", "falha ao salvar atribuição direta no app não muda pontos")
+	await _fechar_confirmacao_inesperada(celular)
+
+	await _clicar(app.linha("carisma").botao(), true)
+	await _acomodar(3)
+	_verificar(not celular.confirmacao_aberta() and celular.painel_aberto() and Progressao.valor(_game.state, "carisma") == 3 and Progressao.saldo(_game.state, "livres") == 1, "toque pessoal no app atribui diretamente")
+	await _fechar_confirmacao_inesperada(celular)
+	_verificar(int(SaveSystem_ler().get("progressao", {}).get("atributos", {}).get("carisma", 0)) == 3, "atribuição direta do app está no save")
+	await _capturar("09b-evolucao-atribuicao-direta")
 
 	# Skill 100 e level 100 (fixtures de estado) com números longos.
 	_game.state.progressao["atributos"]["back"] = 100
@@ -346,9 +374,144 @@ func rodar() -> void:
 	_verificar(not _casa.has_node("Palco/Celular") and _casa.get_node("Palco/Botoes").visible, "fechar celular devolve a casa")
 
 	await _fechar_casa()
+	await _nova_partida_comecando_por_carisma()
+	await _primeira_atribuicao_no_app()
 	_devolver()
 	print("Evolução V1 (gate + app): %d falhas" % falhas)
 	quit(1 if falhas > 0 else 0)
+
+
+func _atribuir_direto_gate(gate, id: String, toque := false) -> void:
+	var valor := Progressao.valor(_game.state, id)
+	var saldo := Progressao.saldo(_game.state, "livres")
+	await _distribuir_um(gate, id, toque)
+	_verificar(not gate.confirmacao_aberta(), id + ": atribuição seguinte não abre confirmação")
+	await _fechar_confirmacao_inesperada(gate)
+	_verificar(Progressao.valor(_game.state, id) == valor + 1 and Progressao.saldo(_game.state, "livres") == saldo - 1, id + ": + atribui 1 ponto diretamente")
+	_verificar(gate.linha(id).texto_valor() == "%d/100" % (valor + 1), id + ": linha atualizada")
+	_verificar(int(SaveSystem_ler().get("progressao", {}).get("atributos", {}).get(id, 0)) == valor + 1, id + ": atribuição direta gravada")
+
+
+func _fechar_confirmacao_inesperada(tela) -> void:
+	if tela.confirmacao_aberta():
+		await _clicar(tela.confirmacao().find_child("Cancelar", true, false))
+		await _acomodar(3)
+
+
+## Nova partida: a primeira confirmação volta e começa por um atributo pessoal.
+func _nova_partida_comecando_por_carisma() -> void:
+	# Limpa os avisos de nível deixados pelas fixtures da partida anterior.
+	var toast := _game.get_node_or_null("ToastProgresso")
+	if toast:
+		toast._fila.clear()
+		toast._painel.hide()
+	_partida("faculdade")
+	await _abrir_casa()
+	var gate = _casa.gate()
+	_verificar(gate != null, "nova partida abre a distribuição")
+	if gate == null:
+		await _fechar_casa()
+		return
+	var antes: Dictionary = _game.state.progressao.duplicate(true)
+	await _distribuir_um(gate, "carisma")
+	_verificar(gate.confirmacao_aberta(), "nova partida: Carisma pede a primeira confirmação")
+	await _capturar("11-primeira-confirmacao-carisma")
+	if gate.confirmacao_aberta():
+		await _clicar(gate.confirmacao().find_child("Cancelar", true, false))
+	await _acomodar(3)
+	_verificar(not gate.confirmacao_aberta() and _game.state.progressao == antes, "nova partida: cancelar Carisma não atribui")
+	await _capturar("12-apos-cancelar")
+	await _distribuir_um(gate, "carisma")
+	_verificar(gate.confirmacao_aberta(), "nova partida: depois de cancelar, confirmação aparece de novo")
+	if gate.confirmacao_aberta():
+		await _clicar(gate.confirmacao().find_child("Confirmar", true, false))
+	await _acomodar(3)
+	_verificar(Progressao.valor(_game.state, "carisma") == 2, "confirmar leva Carisma a 2")
+	await _capturar("13-primeira-atribuicao-confirmada")
+	await _atribuir_direto_gate(gate, "carisma")
+	await _atribuir_direto_gate(gate, "front")
+	await _atribuir_direto_gate(gate, "humor", true)
+	await _capturar("14-atribuicoes-diretas")
+
+	var bloqueou := _bloquear_gravacao()
+	var salvo: Dictionary = _game.state.progressao.duplicate(true)
+	await _distribuir_um(gate, "front")
+	_desbloquear_gravacao(bloqueou)
+	await _fechar_confirmacao_inesperada(gate)
+	_verificar(_game.state.progressao == salvo, "falha ao salvar atribuição direta no gate não muda pontos")
+	await _atribuir_direto_gate(gate, "front")
+
+	_game.state.progressao["atributos"]["energia"] = 99
+	gate.atualizar()
+	await _acomodar(3)
+	await _atribuir_direto_gate(gate, "energia")
+	_verificar(gate.linha("energia").botao().disabled, "atributo 100 desabilita o +")
+	var maximo: Dictionary = _game.state.progressao.duplicate(true)
+	await _distribuir_um(gate, "energia")
+	_verificar(_game.state.progressao == maximo and not gate.confirmacao_aberta(), "atributo 100 não recebe ponto")
+	await _fechar_casa()
+
+
+## Save migrado nunca passou pela distribuição inicial: a primeira confirmação é no app.
+func _primeira_atribuicao_no_app() -> void:
+	_partida("bootcamp")
+	var d: Dictionary = _game.state.to_dict()
+	d.erase("progressao")
+	d["schema_version"] = 14
+	_game.state = GameState.from_dict(d)
+	_game.conceder_xp(200, "fixture-legado-app")
+	await _abrir_casa()
+	_casa._abrir_celular()
+	await _assentar()
+	var celular: Control = _casa.get_node("Palco/Celular")
+	celular.selecionar_app("evolucao")
+	await _assentar()
+	var app = celular.app()
+	app.trocar_pool("livres")
+	await _acomodar(3)
+	var antes: Dictionary = _game.state.progressao.duplicate(true)
+	await _clicar(app.linha("carisma").botao())
+	await _acomodar(3)
+	_verificar(celular.confirmacao_aberta(), "save migrado: primeira atribuição no app pede confirmação")
+	await _tecla("ui_cancel")
+	_verificar(not celular.confirmacao_aberta() and celular.painel_aberto() and _game.state.progressao == antes, "Esc cancela só a confirmação do app")
+	await _clicar(app.linha("carisma").botao())
+	await _acomodar(3)
+	_verificar(celular.confirmacao_aberta(), "app: cancelar não conta como confirmação")
+	if celular.confirmacao_aberta():
+		await _clicar(celular.confirmacao().find_child("Cancelar", true, false))
+	await _acomodar(3)
+	_verificar(_game.state.progressao == antes, "app: botão Cancelar não muda nada")
+	await _clicar(app.linha("carisma").botao())
+	await _acomodar(3)
+	_verificar(celular.confirmacao_aberta(), "app: confirmação volta depois do botão Cancelar")
+	if celular.confirmacao_aberta():
+		await _clicar(celular.confirmacao().find_child("Confirmar", true, false))
+	await _acomodar(3)
+	_verificar(Progressao.valor(_game.state, "carisma") == 2, "app: primeira confirmação atribui")
+	app.trocar_pool("tecnicos")
+	await _acomodar(3)
+	await _clicar(app.linha("qa").botao())
+	await _acomodar(3)
+	_verificar(not celular.confirmacao_aberta() and Progressao.valor(_game.state, "qa") == 2 and Progressao.saldo(_game.state, "tecnicos") == 0, "app: ponto técnico seguinte é direto")
+	await _fechar_confirmacao_inesperada(celular)
+	await _fechar_casa()
+
+
+## Um diretório no lugar do arquivo temporário impede a gravação do save.
+func _bloquear_gravacao() -> bool:
+	var caminho := ProjectSettings.globalize_path("user://save.json.tmp")
+	if DirAccess.dir_exists_absolute(caminho) or FileAccess.file_exists(caminho):
+		_verificar(false, "arquivo temporário de save já existe")
+		return false
+	var erro := DirAccess.make_dir_absolute(caminho)
+	_verificar(erro == OK, "simula falha de gravação")
+	return erro == OK
+
+
+func _desbloquear_gravacao(bloqueou: bool) -> void:
+	if bloqueou:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://save.json.tmp"))
 
 
 func Game_atribuir_repetido() -> bool:

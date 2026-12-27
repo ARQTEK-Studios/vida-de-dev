@@ -1,11 +1,13 @@
 class_name Trabalho
 extends RefCounted
 ## Máquina de estados do expediente. Tudo persiste: viagem, desafio, sprint e resumo.
+## Aparência de colega: chaves ausentes vêm de Aparencia.padrao(). Todo colega declara um
+## cabelo com arte no Paper Doll; o padrão "baguncado" não tem arte e cairia no BonecoDev.
 const COLEGAS := [
 	{"nome": "Nina", "fala": "Vamos reproduzir antes de culpar a rede.", "ajuda": 2, "aparencia": {"sexo": "f", "cabelo": "cacheado", "pele": "8a5a3a", "cor_roupa": "3f8fd6"}},
-	{"nome": "Beto", "fala": "Na minha máquina funciona. Ela aceita visitas.", "ajuda": 1, "aparencia": {"barba": true, "corpo": "gordo", "cor_roupa": "3fa060"}},
+	{"nome": "Beto", "fala": "Na minha máquina funciona. Ela aceita visitas.", "ajuda": 1, "aparencia": {"cabelo": "curto", "barba": true, "corpo": "gordo", "cor_roupa": "3fa060"}},
 	{"nome": "Lia", "fala": "Esse TODO já pode votar.", "ajuda": 3, "aparencia": {"sexo": "f", "altura": "alto", "cabelo": "longo", "cor_roupa": "8e5bd6"}},
-	{"nome": "Caio", "fala": "Abri um ticket para descobrir onde abre ticket.", "ajuda": 1, "aparencia": {"oculos": true, "corpo": "magro", "pele": "c08552", "cor_roupa": "f2c14e"}},
+	{"nome": "Caio", "fala": "Abri um ticket para descobrir onde abre ticket.", "ajuda": 1, "aparencia": {"cabelo": "curto", "oculos": true, "corpo": "magro", "pele": "c08552", "cor_roupa": "f2c14e"}},
 ]
 ## Entrada antecipada (Expediente V2, ADR 0025): a partir de 30 minutos DE JOGO antes do
 ## início do contrato a entrada conta como pontual. Em tempo real: 30 s no ritmo normal,
@@ -179,7 +181,8 @@ static func atualizar(s: GameState) -> Array[String]:
 	if j.has("saldo_acao") and status_daily in ["concluida", "recusada", "faltou", "dispensada"] \
 			and str(j.get("fase", "")) != "daily":
 		eventos.append_array(_retomar_saldo(s))
-	if j.get("fase", "") == "desafio" and j.get("desafio", {}).has("prazo") and s.minuto >= int(j["desafio"]["prazo"]):
+	if j.get("desafio", {}).has("prazo") and s.minuto >= int(j["desafio"]["prazo"]) \
+			and str(j.get("fase", "")) in ["desafio", "quadro"]:
 		eventos.append_array(agir(s, "tempo_esgotado"))
 	if dia_util(s) and s.minuto >= int(horario(s)["fim"]) and not j.get("fechada", false) and j.get("fase", "") != "trajeto":
 		_fechar_dia(s)
@@ -429,18 +432,27 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 		_confianca(s, -3 if valor == 2 else 2)
 		j["ajuda"] = valor == 1
 		_nota(s, str(colega(s)["fala"]) if valor == 1 else "Daily concluída. Os cinco minutinhos custaram quinze.")
-		eventos.append_array(_gastar(s, DURACAO_DAILY, 2, 2 if valor == 2 else 0))
+		var daily := Balanceamento.desgaste("daily")
+		eventos.append_array(_gastar(s, DURACAO_DAILY, int(daily["energia"]), int(daily["estresse"]) + (Balanceamento.DAILY_CONFLITO_ESTRESSE if valor == 2 else 0)))
 		eventos.append_array(_retomar_saldo(s))
 	elif acao == "tarefa" and fase == "quadro":
 		var tarefas: Array = t["sprint"]["tarefas"]
 		if valor < 0 or valor >= tarefas.size() or tarefas[valor]["etapa"] == "concluida" or s.energia < 10 or AgendaTrabalho.bloqueia_bloco(s) or s.minuto > int(horario(s)["fim"]) - 90:
 			return []
 		var tarefa: Dictionary = tarefas[valor]
+		# Retoma o mesmo desafio se o jogador voltou ao quadro sem responder.
+		if j.has("desafio") and int(j["desafio"].get("tarefa", -1)) == valor:
+			j["fase"] = "desafio"
+			return ["trabalho_atualizado"]
 		j["desafio"] = desafio(s, valor)
 		tarefa.erase("resultado_aplicado")
 		if tarefa["etapa"] != "revisao":
 			tarefa["etapa"] = "andamento"
 		j["fase"] = "desafio"
+	elif acao == "voltar_desafio" and fase == "desafio":
+		# Não avalia, não gera bug e não concede XP. O desafio permanece para retomar.
+		j["fase"] = "quadro"
+		return ["trabalho_atualizado"]
 	elif acao == "selecionar" and fase == "desafio":
 		var d: Dictionary = j["desafio"]
 		if valor < 0 or valor >= d["opcoes"].size() or d.get("eliminadas", []).has(valor):
@@ -451,7 +463,7 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 			return []
 		if valor == 3:
 			return agir(s, "responder", int(j["desafio"]["correta"]))
-	elif acao in ["responder", "tempo_esgotado"] and fase == "desafio":
+	elif acao in ["responder", "tempo_esgotado"] and j.has("desafio") and fase in ["desafio", "quadro"]:
 		var atual: Dictionary = j["desafio"]
 		if acao == "tempo_esgotado":
 			if not atual.has("prazo") or s.minuto < int(atual["prazo"]):
@@ -518,8 +530,13 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 			_nota(s, ("Boa! Concluída sem bug. " if acertou else ("Concluída, mas abriu 2 bugs. " if parcial else ("Tempo esgotado: 10 bugs. " if valor == -1 else "Não concluiu e abriu 10 bugs. "))) + str(d["explicacao"]))
 		else:
 			_nota(s, ("Boa! " if acertou else ("Funciona, mas gerou bug. Corrija na revisão. " if parcial else ("Tempo esgotado. " if valor == -1 else "Retrabalho. "))) + str(d["explicacao"]))
-		var custo := 14 - (4 if t.get("manual", false) else 0) - (int(colega(s)["ajuda"]) if j.get("ajuda", false) else 0)
-		eventos.append_array(_gastar(s, mini(maxi(0, 90 - (s.minuto - int(d.get("inicio", s.minuto)))), int(horario(s)["fim"]) - s.minuto), custo, 1 if acertou else 6))
+		# Desgaste pela tabela central (Balanceamento): complexidade pelos pontos do card, card de
+		# bug é retrabalho. Correta, parcial ou errada desgastam igual; o erro já cobra em bugs.
+		var reducao := (4 if t.get("manual", false) else 0) + (int(colega(s)["ajuda"]) if j.get("ajuda", false) else 0)
+		var chave := Balanceamento.chave_trabalho(int(tarefa.get("pontos", 1)), str(tarefa.get("tipo", "atividade")) == "bug")
+		var custo := Balanceamento.energia_trabalho(chave, reducao)
+		var estresse_bloco := int(Balanceamento.desgaste(chave)["estresse"])
+		eventos.append_array(_gastar(s, mini(maxi(0, 90 - (s.minuto - int(d.get("inicio", s.minuto)))), int(horario(s)["fim"]) - s.minuto), custo, estresse_bloco))
 	elif acao == "interrupcao" and fase == "interrupcao" and valor in [0, 1, 2]:
 		j["interrupcao"] = true
 		j["fase"] = "quadro"

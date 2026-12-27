@@ -190,6 +190,12 @@ static func pode_atribuir(s: GameState, id: String, pool: String) -> bool:
 	return motivo_bloqueio(s, id, pool) == ""
 
 
+## A confirmação aparece só antes da primeira atribuição da partida, nas duas telas.
+## "operacoes" já é salvo junto com cada ponto e volta ao valor anterior se a gravação falhar.
+static func precisa_confirmar(s: GameState) -> bool:
+	return int(dados(s).get("operacoes", 0)) == 0
+
+
 # ---------- Escrita (só por aqui) ----------
 
 ## Gasta 1 ponto do pool e soma 1 no atributo, numa operação só. Devolve false sem

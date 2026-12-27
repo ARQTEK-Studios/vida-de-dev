@@ -103,7 +103,7 @@ func _avancar(casa: Control, ate: Callable, registro: Dictionary = {}) -> void:
 
 
 ## Distribuição inicial (ADR 0015): aparece depois da chegada, segura o jogo e só sai
-## com todos os pontos da origem distribuídos pela interface real (+ → confirmar → Começar).
+## com todos os pontos da origem distribuídos pela interface real (+ → confirmar o primeiro ponto → demais pontos diretos → Começar).
 func _concluir_gate(casa: Control, nome: String) -> void:
 	var game: Node = root.get_node("Game")
 	await acomodar(4)
@@ -123,9 +123,12 @@ func _concluir_gate(casa: Control, nome: String) -> void:
 	var guarda := 0
 	while Progressao.saldo(game.state, Progressao.POOL_LIVRES) > 0 and guarda < 20:
 		guarda += 1
+		var primeira := int(game.state.progressao["operacoes"]) == 0
 		gate.linha("back").botao().pressed.emit()
 		await acomodar(2)
-		gate.confirmacao().find_child("Confirmar", true, false).pressed.emit()
+		verificar(gate.confirmacao_aberta() == primeira, nome + ": confirmação só na primeira atribuição")
+		if gate.confirmacao_aberta():
+			gate.confirmacao().find_child("Confirmar", true, false).pressed.emit()
 		await acomodar(2)
 	verificar(Progressao.saldo(game.state, Progressao.POOL_LIVRES) == 0, nome + ": todos os pontos distribuídos")
 	verificar(not gate.botao_comecar().disabled, nome + ": Começar carreira liberado")

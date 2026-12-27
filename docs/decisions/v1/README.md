@@ -26,7 +26,7 @@ Situação conferida no código em 2026-12-21.
 | Moradias | Quitinete, apartamento, casa | Quitinete jogável; outras no laboratório | [0020](0020-vida-domestica-e-qualidade-visual.md) |
 | Mobília | Melhorias com efeito | Níveis só visuais; sem compra | [0020](0020-vida-domestica-e-qualidade-visual.md) |
 | Pets | Companhia e cuidado | Candidato integrado; regras novas propostas | [0011](../0011-cuidados-pets-v2.md) |
-| Qualidade de vida | Energia, humor, estresse | Implementados com finais | [0015](0015-progressao-origens-e-atributos.md) |
+| Qualidade de vida | Energia, humor, estresse | Implementados com finais; Saúde V2 candidata | [0015](0015-progressao-origens-e-atributos.md), [0026](0026-saude-v2-autocuidado-e-pet.md) |
 | Publicação | Android e iOS | Sem preset de exportação | [0012](../0012-melhorias-e-debito-tecnico.md) |
 
 Presencial, híbrido, transporte, garagem, saúde e finais continuam.
@@ -65,5 +65,7 @@ Rótulos de planejamento, não versões publicadas nem nomes de asset.
 - [0023 — Entrevista V2: videochamada e diálogos](0023-entrevista-v2-dialogos.md) (revisão da entrevista do MVP; os atributos do lote V1.4 continuam no 0017)
 - [0024 — HUD e controle temporal](0024-hud-e-controle-temporal.md)
 - [0025 — Expediente V2](0025-expediente-v2.md)
+- [0026 — Saúde V2: autocuidado e companheiro](0026-saude-v2-autocuidado-e-pet.md)
+- [0027 — Unificação de Contratos e Expediente](0027-unificacao-contratos-e-expediente.md)
 
 ADRs anteriores que também servem à V1 e ficam na raiz: [0011 — Pets](../0011-cuidados-pets-v2.md), [0012 — Débito técnico](../0012-melhorias-e-debito-tecnico.md), [0013 — Linkadão V1](../0013-linkadao-v1.md).

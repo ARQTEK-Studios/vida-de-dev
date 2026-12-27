@@ -16,9 +16,19 @@ const MOTIVO_GATE := "gate"
 const MOTIVO_FIM_DO_DIA := "fim_do_dia"
 const MOTIVO_DAILY := "daily"
 const MOTIVO_EXPEDIENTE := "expediente"
+const MOTIVO_ENTRADA_MODAL := "entrada_modal"
 const MOTIVO_ENTREVISTA := "entrevista"
 const MOTIVO_TESTE := "teste"
 const MOTIVO_TRABALHO := "trabalho"
+## Videochamada V3: reunião do expediente aberta na tela (onboarding, conversa, call).
+## A daily já congela pelo motivo "daily"; a tela do expediente pede e libera este.
+const MOTIVO_REUNIAO := "reuniao"
+## DevLab (ADR 0019): relógio parado enquanto o DevLab está aberto; só a confirmação
+## de um desafio consome tempo.
+const MOTIVO_ESTUDO := "estudo"
+## Cutscene de autocuidado (Academia V1): relógio parado só durante a apresentação; a
+## atividade consome o tempo dela uma vez, ao concluir.
+const MOTIVO_CUTSCENE := "cutscene"
 
 var state: GameState
 var rodando := false   # a cena de jogo autoriza o relógio; pausas entram pelos motivos
@@ -28,6 +38,9 @@ var entrevista_candidatura := "" # candidatura da entrevista que vai acontecer a
 var chegada_pendente := false # cinematográfica da quitinete; não entra no save
 var retorno_celular: Dictionary = {} # Entrevista V2: reabrir o Linkadão na volta para casa; não entra no save
 var velocidade_id := GameClock.VELOCIDADE_NORMAL
+## Contrato associado ao expediente aberto pelo controlador de entrada. Não entra no save:
+## ao carregar, o contexto é derivado do vínculo atual.
+var contrato_expediente := ""
 
 var _minutos_acumulados := 0.0
 var _saindo := false
@@ -48,10 +61,13 @@ func novo_jogo() -> void:
 
 ## Cria a partida com as escolhas do Novo jogo e já salva.
 func comecar_partida(escolhas: Dictionary) -> void:
+	interromper_sono()
+	descanso_pendente = {}
 	state = Simulation.nova_partida(escolhas)
 	_minutos_acumulados = 0.0
 	_motivos.clear()
 	chegada_pendente = true
+	contrato_expediente = ""
 	retorno_celular = {}
 	salvar()
 
@@ -60,10 +76,13 @@ func continuar() -> bool:
 	var dados := SaveSystem.ler()
 	if dados.is_empty():
 		return false
+	interromper_sono()
+	descanso_pendente = {}
 	state = GameState.from_dict(dados)
 	_minutos_acumulados = 0.0
 	_motivos.clear()
 	chegada_pendente = false
+	contrato_expediente = ""
 	retorno_celular = {}
 	var eventos := Banco.atualizar(state)
 	if not eventos.is_empty():
@@ -151,7 +170,36 @@ func minutos_acumulados() -> float:
 
 
 func acao_bloqueada_pela_pausa() -> bool:
-	return pausa_manual()
+	return pausa_manual() or tem_motivo(MOTIVO_ENTRADA_MODAL)
+
+
+func entrada_trabalho_controlador() -> CanvasLayer:
+	var c := get_node_or_null("EntradaTrabalho") as CanvasLayer
+	if c == null:
+		c = load("res://ui/entrada_trabalho.gd").new()
+		c.name = "EntradaTrabalho"
+		add_child(c)
+	return c
+
+
+## Ações do controlador de entrada. Revalida o contrato no domínio e grava como as demais.
+func executar_entrada(id: String, acao: String, modo: String = "") -> bool:
+	if state == null or pausa_manual():
+		return false
+	var eventos: Array[String] = []
+	match acao:
+		"iniciar":
+			eventos = EntradaTrabalho.iniciar(state, id)
+		"viajar":
+			eventos = EntradaTrabalho.viajar(state, id, modo)
+		"adiar":
+			eventos = EntradaTrabalho.adiar(state, id)
+		"home":
+			eventos = EntradaTrabalho.pedir_home(state, id)
+	var ok := _resultado_trabalho(eventos)
+	if ok:
+		_sincronizar_pausas_automaticas()
+	return ok
 
 
 # ---------- Progressão (ADR 0015) ----------
@@ -206,10 +254,160 @@ func conceder_xp(quantidade: int, evento: String) -> Dictionary:
 	return r
 
 
+# ---------- Estudos / DevLab (ADR 0019) ----------
+# A UI pede; Estudos decide; o Game grava, desfaz se a gravação falhar e avança o relógio.
+
+## Motivo para não abrir o DevLab agora, ou "".
+func estudo_bloqueio() -> String:
+	if state == null:
+		return "Sem partida."
+	if pausa_manual():
+		return "O jogo está pausado."
+	return Estudos.motivo_bloqueio(state)
+
+
+## Abre o DevLab: congela o relógio. Devolve o motivo do bloqueio, ou "".
+func estudo_abrir() -> String:
+	var motivo := estudo_bloqueio()
+	if motivo.is_empty():
+		pausar(MOTIVO_ESTUDO, TIPO_AUTOMATICA)
+	return motivo
+
+
+## Fecha o DevLab: descarta tentativa aberta sem custo e libera o relógio.
+func estudo_fechar() -> void:
+	if state != null:
+		var e := Estudos.estado(state)
+		var ativa: Dictionary = e.get("ativa", {})
+		if not ativa.is_empty():
+			Estudos.cancelar(state, str(ativa.get("tentativa_id", "")))
+			salvar()
+	retomar(MOTIVO_ESTUDO)
+	if state != null:
+		_sincronizar_pausas_automaticas()
+
+
+func estudo_iniciar(desafio_id: String) -> Dictionary:
+	if state == null or pausa_manual():
+		return {"ok": false, "motivo": "O jogo está pausado."}
+	var antes: Dictionary = Estudos.estado(state).duplicate(true)
+	var r := Estudos.iniciar(state, desafio_id)
+	if not bool(r.get("ok", false)):
+		return r
+	if not salvar_ok():
+		state.estudos = antes
+		return {"ok": false, "motivo": "Não foi possível gravar. Tente de novo."}
+	return r
+
+
+func estudo_cancelar(tentativa_id: String) -> bool:
+	if state == null or not Estudos.cancelar(state, tentativa_id):
+		return false
+	salvar()
+	return true
+
+
+## Confirma uma tentativa: aplica, grava (ou desfaz) e só então avança o relógio, parando
+## no próximo evento obrigatório. Repetir o mesmo id devolve o mesmo resultado, sem custo.
+func estudo_confirmar(tentativa_id: String, submission: Dictionary) -> Dictionary:
+	if state == null or pausa_manual():
+		return {"ok": false, "motivo": "O jogo está pausado."}
+	var antes := {"estudos": Estudos.estado(state).duplicate(true), "progressao": state.progressao.duplicate(true), "energia": state.energia}
+	var r := Estudos.aplicar(state, tentativa_id, submission.duplicate(true))
+	if not bool(r.get("ok", false)) or bool(r.get("repetida", false)):
+		return r
+	if not salvar_ok():
+		state.estudos = antes["estudos"]
+		state.progressao = antes["progressao"]
+		state.energia = int(antes["energia"])
+		return {"ok": false, "motivo": "Não foi possível gravar. Tente de novo.", "falha_ao_salvar": true}
+	var minutos := Estudos.minutos_ate_evento(state, int(r.get("minutos", 0)))
+	var eventos: Array[String] = Simulation.avancar_tempo(state, minutos)
+	eventos.append_array(Trabalho.atualizar(state))
+	if int(r.get("xp", 0)) > 0:
+		eventos.append("progressao")
+	if int(r.get("niveis", 0)) > 0:
+		eventos.append("level_up")
+	eventos.append("estudo_aplicado")
+	salvar()
+	_sincronizar_pausas_automaticas()
+	_emitir(eventos)
+	tempo_mudou.emit(state)
+	r["minutos_aplicados"] = minutos
+	return r
+
+
+## Sono V1: apresentação em andamento. Transitória, fora do save.
+var fluxo_sono: CanvasLayer
+var descanso_pendente: Dictionary = {}
+var _aplicando_sono := false
+
+
+func sono_em_andamento() -> bool:
+	return is_instance_valid(fluxo_sono)
+
+
+func pode_iniciar_sono() -> bool:
+	return state != null and not acao_bloqueada_pela_pausa() and not Consequencias.encerrado(state) \
+		and Trabalho.pode_dormir(state)
+
+
+## Todos os pontos de entrada da interface passam por aqui. Devolve false se não abriu.
+func iniciar_sono(origem: Node, ao_terminar: Callable = Callable()) -> bool:
+	if sono_em_andamento() or not pode_iniciar_sono() or tem_motivo(MOTIVO_CUTSCENE):
+		return false
+	if origem == null or not origem.is_inside_tree():
+		return false
+	var dono := origem
+	var atual := origem
+	while atual != null:
+		var caminho := atual.scene_file_path
+		if caminho in ["res://scenes/casa/casa.tscn", "res://scenes/trabalho/trabalho.tscn"]:
+			dono = atual
+			break
+		atual = atual.get_parent()
+	var fluxo: CanvasLayer = load("res://ui/fluxo_sono.gd").new()
+	fluxo_sono = fluxo
+	descanso_pendente = {}
+	fluxo.call("abrir", dono, ao_terminar)
+	return true
+
+
+func aplicar_sono_da_cutscene() -> void:
+	if not sono_em_andamento() or _aplicando_sono:
+		return
+	_aplicando_sono = true
+	dormir()
+	_aplicando_sono = false
+
+
+func liberar_fluxo_sono(fluxo: CanvasLayer) -> void:
+	if fluxo_sono == fluxo:
+		fluxo_sono = null
+
+
+func interromper_sono() -> void:
+	if sono_em_andamento():
+		fluxo_sono.call("interromper")
+
+
+func mostrar_descanso_pendente(no: Node) -> void:
+	if descanso_pendente.is_empty() or not is_instance_valid(no):
+		return
+	if no.has_method("mostrar_descanso_sono"):
+		var d := descanso_pendente
+		descanso_pendente = {}
+		no.call("mostrar_descanso_sono", d)
+
+
 func dormir() -> void:
 	if acao_bloqueada_pela_pausa():
 		return
+	if sono_em_andamento() and not _aplicando_sono:
+		return
 	var eventos := Simulation.dormir(state)
+	if _aplicando_sono and eventos.has("descanso_concluido"):
+		descanso_pendente = Simulation.ultimo_descanso.duplicate(true)
 	if Consequencias.encerrado(state):
 		rodando = false
 	retomar(MOTIVO_FIM_DO_DIA)
@@ -230,6 +428,39 @@ func cuidar_saude(acao: String) -> bool:
 	_emitir(eventos)
 	tempo_mudou.emit(state)
 	return true
+
+
+## Saúde V2 com cutscene: confere a confirmação sem consumi-la (a cópia é que é marcada como
+## usada). Devolve "" quando a cena pode abrir; a execução continua em confirmar_cuidado_saude.
+func validar_cuidado_saude(confirmacao: Dictionary) -> String:
+	if state == null:
+		return "Sem partida."
+	var consumo = load("res://core/consumo_autocuidado.gd")
+	var bloqueio := "O jogo está pausado." if acao_bloqueada_pela_pausa() else ""
+	return str(consumo.validar(state, confirmacao.duplicate(true), bloqueio))
+
+
+func cutscene_iniciar() -> void:
+	pausar(MOTIVO_CUTSCENE, TIPO_AUTOMATICA)
+
+
+func cutscene_finalizar() -> void:
+	retomar(MOTIVO_CUTSCENE)
+
+
+## Saúde V2: executa somente a atividade confirmada, uma única vez.
+## Devolve "" em caso de sucesso ou o motivo da recusa.
+func confirmar_cuidado_saude(confirmacao: Dictionary) -> String:
+	if state == null:
+		return "Sem partida."
+	var consumo = load("res://core/consumo_autocuidado.gd")
+	var bloqueio := "O jogo está pausado." if acao_bloqueada_pela_pausa() else ""
+	var motivo := str(consumo.validar(state, confirmacao, bloqueio))
+	if not motivo.is_empty():
+		return motivo
+	if not cuidar_saude(str(confirmacao["id"])):
+		return "A atividade não está mais disponível."
+	return ""
 
 
 func aposentar() -> bool:
@@ -397,6 +628,7 @@ func _instalar_convites() -> void:
 	var convite: CanvasLayer = load("res://ui/convite_daily.gd").new()
 	convite.name = "ConviteDaily"
 	add_child(convite)
+	entrada_trabalho_controlador()
 	var toast: CanvasLayer = load("res://ui/toast_progresso.gd").new()
 	toast.name = "ToastProgresso"
 	add_child(toast)

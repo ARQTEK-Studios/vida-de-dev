@@ -1,7 +1,7 @@
 extends AppCelular
 ## App Evolução (ADR 0015, lote Evolução V1): página 2 do celular, painel à esquerda.
 ## Mostra level, XP da faixa atual, os dois saldos (técnicos e livres) e os oito atributos.
-## Cada "+" pede confirmação; o ponto só vira permanente por Game.atribuir_ponto.
+## Só a primeira atribuição da partida pede confirmação; o ponto só vira permanente por Game.atribuir_ponto.
 ## Não existe "−", restaurar nem rascunho: o que foi confirmado não volta.
 ## Coordenadas do layout do pacote (layout.json → "evolucao"), locais ao painel 584×354.
 
@@ -268,6 +268,9 @@ func _pedir(id: String) -> void:
 	# ID fixado ao pedir: se outro toque já efetivou, este não debita de novo.
 	var operacao := Progressao.proxima_operacao(s)
 	var pool_pedido := _pool
+	if not Progressao.precisa_confirmar(s):
+		_efetivar(id, pool_pedido, operacao)
+		return
 	var nome := str(Progressao.NOMES[id])
 	var valor := Progressao.valor(s, id)
 	var origem_ponto := "técnico" if pool_pedido == Progressao.POOL_TECNICOS else "livre"

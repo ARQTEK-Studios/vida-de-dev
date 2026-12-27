@@ -5,7 +5,7 @@
 | Identificador | ADR-0025 |
 | Versão de destino | V1 |
 | Status da decisão | Parâmetros CONFIRMADOS pelo proprietário em 2026-12-24 (ver Decisões). |
-| Status de execução | Lotes 1, 2 e 3 CANDIDATOS; lote 4 PLANEJADO. |
+| Status de execução | Lotes 1, 2 e 3 CANDIDATOS; Videochamada V3, Kanban e Expediente V4 / Editor de Gambiarra CANDIDATOS; lote 4 PLANEJADO. |
 | Aceite visual | Pendente |
 | Relacionados | [0015](0015-progressao-origens-e-atributos.md), [0018](0018-remoto-e-minigames.md), [0023](0023-entrevista-v2-dialogos.md), [0024](0024-hud-e-controle-temporal.md) |
 
@@ -27,7 +27,7 @@ O pedido citava uma "janela de liberação de 30 segundos". Ela não existia no 
 - Remoto recebe o aviso na abertura da janela (`Trabalho.aviso_entrada`); presencial continua com 120 minutos de antecedência para o trajeto. Remoto não tem deslocamento.
 - `Trabalho.decisao_entrada_pendente(s)`: enquanto a entrada não for decidida, `Game` mantém a pausa automática `expediente` em qualquer cena. Abrir o celular e trocar de cena não retomam mais o relógio. Saem da decisão: iniciar (remoto), sair para o trabalho (presencial) ou "Agora não".
 - `_entrar` registra `jornada.entrada_minuto` uma vez só. Atraso = max(0, minuto efetivo − início): na janela ou exatamente no horário não há atraso, penalidade nem conversa. No presencial o minuto efetivo é a chegada; atraso de trajeto continua real.
-- Modal global de entrada (no mesmo `ConviteDaily` da daily): "Iniciar expediente" (remoto, registra a entrada com o relógio parado e só depois troca de cena), "Ir para o trabalho" (presencial) e "Agora não".
+- Modal global de entrada (originalmente no mesmo `ConviteDaily` da daily; desde o [ADR 0027](0027-unificacao-contratos-e-expediente.md), em `ui/entrada_trabalho.gd`): "Iniciar expediente" (remoto, registra a entrada com o relógio parado e só depois troca de cena), "Ir para o trabalho" (presencial) e "Agora não".
 - Sem campo novo no save: os dados ficam em `trabalho.jornada` (schema 15).
 
 ## Decisões dos lotes seguintes (confirmadas em 2026-12-24)
@@ -127,6 +127,44 @@ Nenhum atributo é convertido em stack, e nenhuma stack em atributo ([0015](0015
 
 `ui/videochamada_trabalho.gd` mostra onboarding, daily, conversa sobre ausência e a call do colega no visual da Entrevista V2 (tema, cenários, moldura, paper doll, legenda e respostas com 42 px de altura mínima). As respostas e consequências continuam nas mesmas ações de `Trabalho`; só a apresentação mudou. A sala do dev deixa de aparecer durante essas conversas.
 
+### Videochamada V3 (2026-12-24, candidata a aceite visual e funcional)
+
+Correção de apresentação a partir do mockup aprovado e do `layout.json` do pacote Videochamada V3 (referência em `referencia/videochamada_v3/`). Detalhe em [videochamada-v3-integracao.md](../../art/production/videochamada-v3-integracao.md).
+
+- Componente de apresentação `ui/videochamada_v3/videochamada_v3.tscn` (`VideochamadaV3`): cabeçalho único, corpo 40/60 (câmeras à esquerda, fala e alternativas à direita), rodapé exclusivo com microfone, câmera e encerrar. Tema e 9-slices da Entrevista V2, cores da `Paleta`, VT323. `ui/videochamada_trabalho.gd` virou o adaptador: monta participantes e Paper Doll com o enquadramento da Entrevista V2 e emite as mesmas ações.
+- A reunião ocupa o palco 844×390 e esconde título, HUD textual, rodapé global e celular aberto; nada fica clicável ou focável por trás.
+- Relógio: além da daily (motivo `daily`), onboarding, conversa e call do colega congelam pelo motivo automático `reuniao` (`Game.MOTIVO_REUNIAO`) enquanto a reunião está na tela. O custo em minutos de cada resposta não mudou.
+- Encerrar pede confirmação e só usa regra existente: no onboarding equivale a "pular em 5 min" e na call do colega a "Fingir que caiu a conexão"; daily e conversa só terminam com resposta.
+- Cadastro: `Trabalho.COLEGAS` declarava aparência sem `cabelo` para Beto e Caio, e o padrão `baguncado` (sem arte) os mandava ao `BonecoDev`. Ambos receberam `cabelo: curto`, do catálogo existente; as outras chaves não mudaram. Sem migração de save.
+- Sem campo novo no save, sem mudança em XP, sprint, agenda, progressão ou na Entrevista V2.
+
+### Refinamento visual e funcional (2026-12-24, candidato)
+
+Apresentação. Regras de XP, Fibonacci, bugs, confiança, pontualidade e expediente não mudaram. Schema do save inalterado. Lote 4 não começou.
+
+- Videochamada V3: estrutura aprovada (câmeras à esquerda, diálogo à direita, controles no rodapé). Principal em 2×, recorte de rosto, ombros e busto; secundárias na escala anterior. Paper Doll, proporção e pele preservados. Cenário com `modulate` leve, figura sem tintura. Daily e conversa: Encerrar desligado e motivo no rodapé. Onboarding e call: confirmação e consequências existentes.
+- Tito: `cabelo` de `baguncado` para `curto`. Demais chefes, colegas e recrutadores já tinham combinação no catálogo. `Aparencia.gerar_npc` ainda pode sortear `cavanhaque`, sem arte; isso não entra no elenco fixo das reuniões.
+- Quadro: Kanban com cabeçalho único (empresa, data, relógio oficial, energia, estresse, nível e XP), indicadores da sprint, daily em área própria, três colunas e rodapé escuro com as mesmas ações.
+- Pontos: sprint nova continua 21. Backlog legado de 30 tarefas de 1 ponto soma 30; um parcial abre bug de 2 e as colunas passam a 32. Valores intactos.
+
+### Expediente V4 e Editor de Gambiarra (2026-12-25, candidato)
+
+Apresentação e wiring. Regras de XP, Fibonacci, bugs, daily e catálogo não mudaram. Schema do save inalterado. Lote 4 não começou. Detalhe em [expediente-v4-integracao.md](../../art/production/expediente-v4-integracao.md).
+
+- Quadro e editor ocupam o palco inteiro. Título, HUD textual e rodapé global somem nessas fases. O rodapé do quadro tem as sete ações já existentes.
+- Indicadores leem `QuadroSprint.indicadores`: planejado, retrabalho, concluído/esforço e restante. Escopo zero mostra 0/0 e barra vazia.
+- Editor: Paper Doll ou fallback de `FiguraPersonagem`, briefing e evidência do ticket real, alternativas do catálogo vigente, poderes N1/N2/N3/N5 do domínio. Claudete continua só em Dados com skill 5.
+- `voltar_desafio` devolve a fase ao quadro sem avaliar. O desafio permanece. Reabrir o mesmo card retoma seleção e prazo. Não há campo novo no save.
+- O exemplo RabbitMQ do mockup não entrou no catálogo de produção.
+
+### Agenda V2 (2026-12-27, candidata)
+
+Pedido independente do proprietário para redesenhar o aplicativo Agenda. Calendário mensal e lista diária leem os sistemas existentes por `core/agenda_calendario.gd`. As ações revalidam as regras atuais no momento do clique. Sem mudança de regras ou do schema 16. Detalhes em [agenda-v2-integracao.md](../../art/production/agenda-v2-integracao.md). O lote 4 não começou.
+
+### Unificação de Contratos e Expediente (2026-12-27, candidata)
+
+O aplicativo Expediente foi removido do celular, e o acesso passou para Contratos. As regras internas do expediente foram preservadas. Ver [ADR 0027](0027-unificacao-contratos-e-expediente.md). O lote 4 não começou.
+
 ## Pendências
 
-Agenda mensal (lote 4; não iniciado). Revisar o texto dos 45 desafios e o custo de "Não participar". Integrar atributos de Evolução ao Linkadão, ao teste técnico e às entrevistas, no lugar da dependência permanente das stacks congeladas. Aceite visual do lote 3.
+Agenda mensal (lote 4; não iniciado). A Agenda V2, feita como pedido independente, aguarda aceite visual e funcional. Revisar o texto dos 45 desafios e o custo de "Não participar". Integrar atributos de Evolução ao Linkadão, ao teste técnico e às entrevistas, no lugar da dependência permanente das stacks congeladas. Aceite visual do lote 3, da Videochamada V3, do Kanban e do Expediente V4. Reunião com PO não existe no jogo.

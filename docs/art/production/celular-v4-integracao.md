@@ -18,11 +18,15 @@ Viewport 844×390. O smartphone fica em retrato, fixo em (624,18,190,354), em to
 
 Coordenadas locais à carcaça, medidas no interior real da tela de `carcaca-vertical.png` (x 21..169, y 18..336, notch até y 21, câmera x 90..101 até y 31, cantos arredondados): hora (28,24,58,17) e bateria (116,24,46,17) com a energia real do dev, marca (25,42,140,15), grade 3×3 em (23,60) com botões 46×60 e passo 49×64 (3 px entre colunas, 4 px entre linhas), ícones 38×38, nomes em VT323 12/11/10 px escolhidos pela largura real (≤ 44 px), paginação (25,256,140,22) só com "1 / 2" entre as setas, e Fechar (45,290,100,22), 12 px abaixo da paginação. O manifesto antigo (x 14..176) passava da tela. App aberto em ouro (o botão não é plano, senão o realce não aparece), bloqueado em cinza, foco em azul, todos dentro do botão. Selo de vagas novas e mensagens não lidas reais, dentro do botão.
 
-Rotas: `vagas` Linkadão, `empregos` Contratos, `banco`, `mensagens`, `agenda`, `saude`, `trabalho` Expediente, `transporte` Garagem. Imóveis, Casa, Mochila e AbreFácil continuam bloqueados. Estudos e Evolução aparecem como planejados, sem rota. A home não tem Dormir; a ação continua no botão da quitinete (`Celular.dormir()` foi mantido na API).
+Rotas: `vagas` Linkadão, `empregos` Contratos, `banco`, `mensagens`, `agenda`, `saude`, `transporte` Garagem. Imóveis, Casa, Mochila e AbreFácil continuam bloqueados. Estudos e Evolução aparecem como planejados, sem rota. A home não tem Dormir; a ação continua no botão da quitinete (`Celular.dormir()` foi mantido na API).
 
 ## Apps existentes
 
 Os apps legados usam a área segura (24,54,536,204) do painel (antes 548 px, que encostava no chanfro), com cabeçalho (título ou marca e subtítulo) e rodapé Voltar / Fechar painel do celular. Cada um mantém o próprio scroll. Não foram redesenhados nesta tarefa.
+
+A Agenda V2 (2026-12-27, candidata) usa o painel completo, como o Linkadão. Ver [agenda-v2-integracao.md](agenda-v2-integracao.md).
+
+A Saúde V2 (2026-12-27, candidata) usa o painel completo e desenha sua própria moldura fina. Ver [saude-v2-integracao.md](saude-v2-integracao.md).
 
 ## Linkadão V4
 
@@ -65,3 +69,7 @@ Sátira intencional: vaga anunciada como "A combinar" segue "A combinar" durante
 - `godot --headless -s tests/verificar_linkadao.gd` (casca V4 e Linkadão V4).
 - `godot -s tests/verificar_linkadao.gd -- --capturas` e `godot -s tests/capturar_celular_v4.gd`; GIF com `python3 tools/montar_gif_celular_v4.py`. Saída em `_arquivo_local/relatorios_validacao/celular_v4/`.
 - `godot --headless -s tests/verificar_celular_v4_interacao.gd`: entrada real (mouse, toque, roda e teclado por `Input.parse_input_event`, com a emulação toque↔mouse do projeto; nenhum clique chama `abrir_detalhe()` direto) e geometria contra o interior real dos dois PNGs (2 px de folga), sem colisão na home e sem contêiner crescendo além da faixa. Com janela: `godot -s tests/verificar_celular_v4_interacao.gd -- --escala=1 --capturas` e `-- --escala=2 --capturas --gif` (844×390 e 1688×780). A janela de teste deixa o mouse real passar, para o cursor de quem está no computador não cancelar cliques. Saída em `_arquivo_local/relatorios_validacao/celular_v4_correcao/<escala>x/`; GIF com `python3 tools/montar_gif_celular_v4.py --entrada celular_v4_correcao/2x/quadros --saida celular_v4_correcao/fluxo_candidatura.gif --ms 33 --reduzir 2`.
+
+## Unificação de Contratos e Expediente (2026-12-27)
+
+O ícone Expediente foi removido. AbreFácil ocupa sua posição na primeira página, indisponível. A primeira página tem 9 aplicativos e a segunda tem 4. As rotas antigas `trabalho` e `expediente` abrem Contratos. Ver [ADR 0027](../decisions/v1/0027-unificacao-contratos-e-expediente.md).

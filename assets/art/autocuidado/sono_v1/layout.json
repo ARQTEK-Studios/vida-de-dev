@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "viewport": [844, 390],
+  "duration_seconds": 6.4,
+  "room_scale": 1.12,
+  "room_start": [-51,-46],
+  "room_rest": [-51,-3],
+  "blanket_start_y": 202,
+  "blanket_rest_y": 235,
+  "close_start_seconds": 4.0,
+  "close_end_seconds": 6.0,
+  "rooms": {
+    "quitinete": {"window": [304,87,239,160]},
+    "apartamento": {"window": [300,81,243,169]},
+    "casa": {"window": [321,91,233,164]},
+    "neutro": {"window": [300,84,243,169]}
+  },
+  "landscapes": {
+    "br":"Brasil (João Pessoa)", "us":"Estados Unidos", "pt":"Portugal", "de":"Alemanha", "jp":"Japão", "ca":"Canadá",
+    "ar":"Argentina", "co":"Colômbia", "mx":"México", "cl":"Chile", "es":"Espanha", "fr":"França",
+    "neutro_urbano":"Cidade genérica", "neutro_jardim":"Jardim genérico", "neutro_bairro":"Bairro genérico", "neutro_rural":"Área rural genérica"
+  },
+  "periods": ["dia","noite"],
+  "landscape_size": [448,210],
+  "blanket_size": [844,246],
+  "keying": "Quartos RGBA: somente janelas transparentes. Paisagem fica atrás no retângulo de janela; manter molduras.",
+  "mapping_status": "Chaves de arte não são IDs confirmados do catálogo. Preferir vista e período reais da moradia do jogo. País não determina tipo de imóvel."
+}

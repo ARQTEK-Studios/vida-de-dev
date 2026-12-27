@@ -12,20 +12,24 @@ func test_relogio_para_no_fim_do_dia() -> void:
 	igual(Simulation.avancar_tempo(s, 30).size(), 0, "depois do fim não anda mais")
 
 
-func test_dormir_cedo_recupera_tudo() -> void:
+## Balanceamento (2026-12-27): o sono recupera 45% da energia, não tudo.
+func test_dormir_cedo_recupera_45_por_cento() -> void:
 	var s := GameState.new()
 	s.energia = 30
 	Simulation.dormir(s)
 	igual(s.dia, 2)
 	igual(s.minuto, GameClock.INICIO_DIA)
-	igual(s.energia, Simulation.ENERGIA_AO_ACORDAR)
+	igual(s.energia, 75)
 
 
 func test_apagar_de_sono_cansa() -> void:
 	var s := GameState.new()
 	s.minuto = GameClock.FIM_DIA
+	s.energia = 30
+	s.estresse = 50
 	var eventos := Simulation.dormir(s)
-	igual(s.energia, Simulation.ENERGIA_SE_APAGOU)
+	igual(s.energia, 75, "apagar recupera a mesma energia")
+	igual(Simulation.ultimo_descanso["estresse"], 35 + Balanceamento.APAGOU_ESTRESSE, "apagar soma a penalidade depois dos 30%")
 	verdadeiro(eventos.has("acordou_cansado"))
 
 

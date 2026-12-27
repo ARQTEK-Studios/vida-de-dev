@@ -64,3 +64,34 @@ static func contexto_casa(reduzir: bool, recursos := RECURSOS_CASA_DISPONIVEIS) 
 		"rota_sono": false,
 		"pode_dormir": true,
 	}
+
+
+## Leitura para a interface, sem gravar nem normalizar o save.
+## O estresse do pet ainda não existe no save; atenção e cansaço são outros déficits.
+static func resumo(s: GameState) -> Dictionary:
+	if s.pet.is_empty():
+		return {}
+	var raca := str(s.pet.get("raca", ""))
+	var tipo := str(s.pet.get("tipo", ""))
+	if tipo.is_empty():
+		tipo = CatalogoPets.tipo_de(raca)
+	var especie := ""
+	for par in Catalogo.TIPOS_PET:
+		if str(par[0]) == tipo:
+			especie = str(par[1])
+	var dados_raca := Catalogo.raca(tipo, raca)
+	var necessidades: Dictionary = {}
+	var salvas: Variant = s.pet.get("necessidades", {})
+	if salvas is Dictionary:
+		for chave in salvas:
+			var v: Variant = salvas[chave]
+			if (v is int or v is float) and is_finite(float(v)):
+				necessidades[str(chave)] = clampf(float(v), 0.0, 100.0)
+	return {
+		"nome": str(s.pet.get("nome", "")),
+		"tipo": tipo,
+		"especie": especie,
+		"raca_id": raca,
+		"raca": str(dados_raca.get("nome", "")),
+		"necessidades": necessidades,
+	}

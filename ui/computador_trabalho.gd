@@ -1,25 +1,36 @@
 extends Control
-## Desktop do expediente: quadro, chat, editor e simulação visual.
+## Desktop do expediente V4: quadro da sprint e Editor de Gambiarra.
+## Só apresenta. Regras, XP, Fibonacci, bugs e daily continuam em Trabalho / QuadroSprint.
 signal agir(acao: String, valor: int)
+signal navegar(destino: String)
 var _conteudo: Control
 var _relogio: Label
 var _tempo: Label
-var _toast: PanelContainer
 var _chat := false
-var _ultimo_aviso := ""
 var _fase := ""
+var _aviso_zlack := ""
+var _aviso_ate_ms := 0
 var _animacao := 0.0
 var _preview: Control
 var _executando := false
 var _progresso_execucao := 0.0
+var _aba_evidencia := "codigo"
+var _resultado_aberto := false
+var _resultado_aviso := ""
+var _confirmar_voltar := false
+const Tema := preload("res://ui/expediente_v4/tema_expediente_v4.gd")
+
 
 func _ready() -> void:
 	clip_contents = true
 	_conteudo = Control.new()
+	_conteudo.name = "Conteudo"
+	_conteudo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_conteudo)
 	Game.evento.connect(_evento)
 	Game.tempo_mudou.connect(_tick)
 	atualizar()
+
 
 func _process(delta: float) -> void:
 	if Settings.reduzir_movimento or not visible or not Game.rodando:
@@ -28,18 +39,24 @@ func _process(delta: float) -> void:
 	if is_instance_valid(_preview):
 		_preview.queue_redraw()
 
+
 func _evento(nome: String) -> void:
 	if nome in ["trabalho_atualizado", "dia_novo"] and visible:
 		atualizar.call_deferred()
 
+
 func _tick(s: GameState) -> void:
+	if is_instance_valid(_relogio) and _fase == "quadro":
+		_relogio.text = GameClock.formatar_hora(s.minuto)
 	if is_instance_valid(_tempo):
 		var d: Dictionary = s.trabalho.get("jornada", {}).get("desafio", {})
 		_tempo.text = ("%d min de jogo" % maxi(0, int(d["prazo"]) - s.minuto)) if d.has("prazo") else "Sem cronômetro"
-	if visible and s.trabalho.get("jornada", {}).get("fase", "") == "desafio":
+	if visible and s.trabalho.get("jornada", {}).get("desafio", {}).has("prazo"):
 		var d: Dictionary = s.trabalho["jornada"]["desafio"]
-		if d.has("prazo") and s.minuto >= int(d["prazo"]):
+		if s.minuto >= int(d["prazo"]) and str(s.trabalho["jornada"].get("fase", "")) in ["desafio", "quadro"]:
+			_resultado_aberto = true
 			agir.emit("tempo_esgotado", 0)
+
 
 func _caixa(pai: Control, rect: Rect2, cor: Color) -> ColorRect:
 	var c := ColorRect.new()
@@ -50,7 +67,8 @@ func _caixa(pai: Control, rect: Rect2, cor: Color) -> ColorRect:
 	pai.add_child(c)
 	return c
 
-func _label(pai: Control, texto: String, rect: Rect2, tamanho: int = 18, cor: Color = Paleta.PAPEL) -> Label:
+
+func _label(pai: Control, texto: String, rect: Rect2, tamanho: int = 16, cor: Color = Paleta.PAPEL) -> Label:
 	var l := Label.new()
 	l.text = texto
 	l.position = rect.position
@@ -58,22 +76,38 @@ func _label(pai: Control, texto: String, rect: Rect2, tamanho: int = 18, cor: Co
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.add_theme_font_size_override("font_size", tamanho)
 	l.add_theme_color_override("font_color", cor)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pai.add_child(l)
 	l.size = rect.size
 	return l
 
-func _botao(pai: Control, texto: String, rect: Rect2, callback: Callable) -> Button:
+
+func _icone(pai: Control, nome: String, pos: Vector2, cor: Color = Paleta.PAPEL) -> TextureRect:
+	var t := TextureRect.new()
+	t.texture = Tema.icone(nome)
+	t.position = pos
+	t.size = Vector2(16, 16)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	t.modulate = cor
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pai.add_child(t)
+	return t
+
+
+func _botao(pai: Control, texto: String, rect: Rect2, callback: Callable, primario := false) -> Button:
 	var b := Button.new()
 	b.text = texto
 	b.position = rect.position
 	b.size = rect.size
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	b.clip_text = true
-	b.add_theme_font_size_override("font_size", 17)
+	Tema.pintar(b, primario, rect.size.y < 42.0)
 	b.pressed.connect(callback)
 	pai.add_child(b)
 	b.size = rect.size
 	return b
+
 
 func atualizar() -> void:
 	if not is_inside_tree():
@@ -83,280 +117,502 @@ func atualizar() -> void:
 		c.queue_free()
 	_tempo = null
 	_preview = null
+	_relogio = null
 	var s := Game.state
 	var j: Dictionary = s.trabalho.get("jornada", {})
 	_fase = str(j.get("fase", ""))
+	if _fase == "desafio":
+		_resultado_aberto = false
 	if _fase not in ["quadro", "desafio"]:
 		_chat = false
-	if _fase != "quadro" and is_instance_valid(_toast):
-		_toast.hide()
-	_caixa(_conteudo, Rect2(0, 0, size.x, size.y), Paleta.FUNDO_MENU)
-	_caixa(_conteudo, Rect2(0, 0, 820, 30), Paleta.AZUL_NOITE)
-	_label(_conteudo, "DEV OS  /  %s" % ("Editor de gambiarra" if _fase == "desafio" else ("Tralha · sprint %d" % int(s.trabalho.get("sprint_numero", 1)) if _fase == "quadro" else "Zlack · sala do time")), Rect2(10, 3, 480, 24), 21, Paleta.AMARELO)
-	_botao(_conteudo, "# Zlack", Rect2(690, 2, 122, 26), func():
-		_chat = not _chat
-		atualizar()).disabled = _fase not in ["quadro", "desafio"]
+		_confirmar_voltar = false
+	_caixa(_conteudo, Rect2(0, 0, size.x, size.y), Paleta.FUNDO_TERMINAL)
+	var aviso := str(s.trabalho.get("aviso", ""))
+	if _fase == "quadro" and not aviso.is_empty() and aviso != _aviso_zlack:
+		_aviso_zlack = aviso
+		_aviso_ate_ms = Time.get_ticks_msec() + 4000
+		get_tree().create_timer(4.0).timeout.connect(func():
+			if is_instance_valid(self) and Time.get_ticks_msec() >= _aviso_ate_ms:
+				atualizar())
+	if _resultado_aberto:
+		_tela_resultado()
+		return
 	if _chat:
 		_chat_view()
 	elif _fase == "quadro":
 		_quadro()
 	elif _fase == "desafio":
 		_minigame()
-	var aviso := str(s.trabalho.get("aviso", ""))
-	if _fase == "quadro" and not aviso.is_empty() and aviso != _ultimo_aviso:
-		_ultimo_aviso = aviso
-		_notificar(aviso)
 
-## Expediente V2 (ADR 0025): cabeçalho com empresa, data, sprint, feature, prazo, daily e
-## nível; três colunas com soma de pontos e rolagem própria; indicadores no rodapé.
+
+func _cabecalho_base() -> void:
+	var cab := _caixa(_conteudo, Rect2(10, 8, 824, 42), Paleta.FUNDO_MENU)
+	cab.name = "Cabecalho"
+	_caixa(_conteudo, Rect2(10, 49, 824, 1), Paleta.LILAS)
+
+
 func _quadro() -> void:
 	var s := Game.state
 	var j: Dictionary = s.trabalho["jornada"]
 	var sprint: Dictionary = s.trabalho["sprint"]
 	var numero := int(s.trabalho.get("sprint_numero", 1))
-	_label(_conteudo, "%s %s · Sprint %d · dia %d/%d" % [
-		GameClock.formatar_data_compacta(s.dia), GameClock.formatar_hora(s.minuto), numero,
-		mini(int(sprint.get("decorridos", 0)) + 1, int(sprint.get("dias", QuadroSprint.DIAS_SPRINT))), int(sprint.get("dias", QuadroSprint.DIAS_SPRINT))],
-		Rect2(10, 32, 560, 20), 16, Paleta.PAPEL).clip_text = true
+	_cabecalho_base()
+	_label(_conteudo, "%s / Sprint %d" % [str(s.emprego.get("empresa", "Expediente")), numero], Rect2(16, 10, 200, 20), 15, Paleta.AMARELO).clip_text = true
+	var atual_cab := QuadroSprint.feature_atual(sprint)
+	_label(_conteudo, str(atual_cab.get("nome", atual_cab.get("id", "Sem feature"))), Rect2(16, 28, 200, 18), 12, Paleta.CINZA_CLARO).clip_text = true
+	_label(_conteudo, GameClock.formatar_data_compacta(s.dia), Rect2(220, 10, 88, 20), 14, Paleta.PAPEL)
+	_icone(_conteudo, "relogio", Vector2(308, 12), Paleta.AMARELO)
+	_relogio = _label(_conteudo, GameClock.formatar_hora(s.minuto), Rect2(326, 10, 58, 20), 16, Paleta.AMARELO)
+	_relogio.name = "Relogio"
+	_icone(_conteudo, "energia", Vector2(386, 12), Paleta.VERDE)
+	_label(_conteudo, str(s.energia), Rect2(404, 10, 28, 20), 14, Paleta.PAPEL)
+	_icone(_conteudo, "estresse", Vector2(432, 12), Paleta.ROSA)
+	_label(_conteudo, str(s.estresse), Rect2(450, 10, 28, 20), 14, Paleta.PAPEL)
 	if Progressao.ativa(s):
-		var nivel := _label(_conteudo, "Nível %d · %d/%d XP" % [Progressao.level(s), Progressao.xp_da_faixa(s), Progressao.xp_da_proxima(s)], Rect2(580, 32, 232, 20), 16, Paleta.AMARELO)
-		nivel.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		var nivel := _label(_conteudo, "Nv %d · %d/%d XP" % [Progressao.level(s), Progressao.xp_da_faixa(s), Progressao.xp_da_proxima(s)], Rect2(482, 10, 210, 20), 14, Paleta.AMARELO)
+		nivel.clip_text = true
+		var trilho := _caixa(_conteudo, Rect2(482, 32, 200, 8), Paleta.AZUL_NOITE)
+		trilho.name = "TrilhoXp"
+		var faixa := maxi(1, Progressao.xp_da_proxima(s))
+		var w := int(200.0 * float(Progressao.xp_da_faixa(s)) / float(faixa))
+		_caixa(_conteudo, Rect2(482, 32, clampi(w, 0, 200), 8), Paleta.AMARELO)
+	var zlack := _botao(_conteudo, "Zlack", Rect2(700, 8, 128, 42), func():
+		_chat = not _chat
+		atualizar())
+	zlack.name = "Zlack"
+	zlack.icon = Tema.icone("zlack")
+	# Métricas oficiais: planejado + retrabalho = esforço; concluído/esforço; restante.
+	_caixa(_conteudo, Rect2(10, 54, 824, 32), Paleta.FUNDO_MENU)
+	var dia_sprint := mini(int(sprint.get("decorridos", 0)) + 1, int(sprint.get("dias", QuadroSprint.DIAS_SPRINT)))
+	var dias := int(sprint.get("dias", QuadroSprint.DIAS_SPRINT))
 	var atual := QuadroSprint.feature_atual(sprint)
-	var texto_feature := "Todas as features entregues. Bugs e revisão em dia."
-	if not atual.is_empty():
-		texto_feature = "%s · %s · %d pts · prazo %s" % [str(atual["id"]), str(atual["nome"]), int(atual["pontos"]), GameClock.formatar_data_compacta(int(atual.get("prazo_dia", s.dia)))]
-	var lf := _label(_conteudo, texto_feature, Rect2(10, 53, 400, 20), 15, Paleta.AZUL_FOCO)
-	lf.clip_text = true
-	lf.autowrap_mode = TextServer.AUTOWRAP_OFF
-	var ld := _label(_conteudo, AgendaTrabalho.descricao(s).split("\n")[0], Rect2(414, 53, 192, 20), 15, Paleta.CINZA_CLARO)
-	ld.clip_text = true
-	ld.autowrap_mode = TextServer.AUTOWRAP_OFF
+	var prazo := GameClock.formatar_data_compacta(int(atual.get("prazo_dia", s.dia))) if not atual.is_empty() else "—"
+	var ind := QuadroSprint.indicadores(sprint)
+	var esforco := int(ind["esforco"])
+	var texto_ind := "Planejado %d pts · Retrabalho +%d · Concluído %d/%d · Restante %d pts · Dia %d/%d · prazo %s" % [
+		int(ind["planejados"]), int(ind["retrabalho"]), int(ind["concluidos"]), esforco, int(ind["restantes"]), dia_sprint, dias, prazo]
+	var li := _label(_conteudo, texto_ind, Rect2(16, 54, 808, 16), 13, Paleta.CINZA_CLARO)
+	li.name = "Indicadores"
+	li.clip_text = true
+	li.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_caixa(_conteudo, Rect2(16, 72, 400, 8), Paleta.AZUL_NOITE)
+	var progresso := 0.0 if esforco == 0 else float(ind["progresso"])
+	var barra := _caixa(_conteudo, Rect2(16, 72, int(400.0 * progresso), 8), Paleta.VERDE)
+	barra.name = "BarraProgresso"
+	_caixa(_conteudo, Rect2(10, 90, 824, 22), Paleta.FUNDO_MENU)
+	var texto_daily := AgendaTrabalho.descricao(s).split("\n")[0]
+	if AgendaTrabalho.bloqueia_bloco(s):
+		texto_daily = "Daily primeiro; tickets depois.  " + texto_daily
+	var daily := _label(_conteudo, texto_daily, Rect2(16, 90, 560, 22), 13, Paleta.PAPEL)
+	daily.name = "Daily"
+	daily.clip_text = true
+	daily.autowrap_mode = TextServer.AUTOWRAP_OFF
 	if AgendaTrabalho.pode_entrar(s):
-		_botao(_conteudo, "Entrar na daily", Rect2(610, 51, 202, 24), func(): agir.emit("entrar_daily", 0)).add_theme_font_size_override("font_size", 15)
+		_botao(_conteudo, "Entrar na daily", Rect2(640, 88, 188, 24), func(): agir.emit("entrar_daily", 0))
 	elif j.get("agenda_daily", {}).get("status", "") in ["agendada", "adiada"]:
-		_botao(_conteudo, "Aguardar chamada", Rect2(610, 51, 202, 24), func(): agir.emit("esperar_daily", 0)).add_theme_font_size_override("font_size", 15)
-	var cores := [Paleta.AZUL_FOCO, Paleta.AMARELO, Paleta.VERDE]
+		_botao(_conteudo, "Aguardar chamada", Rect2(640, 88, 188, 24), func(): agir.emit("esperar_daily", 0))
+	var y_col := 116.0
+	var aviso_visivel := not _aviso_zlack.is_empty() and Time.get_ticks_msec() < _aviso_ate_ms
+	if aviso_visivel:
+		var aviso_l := _label(_conteudo, "# Zlack · " + _aviso_zlack, Rect2(16, 112, 812, 16), 13, Paleta.VERDE)
+		aviso_l.name = "ZlackAviso"
+		aviso_l.clip_text = true
+		aviso_l.autowrap_mode = TextServer.AUTOWRAP_OFF
+		y_col = 130.0
 	var bloqueado := AgendaTrabalho.bloqueia_bloco(s) or s.energia < 10 or s.minuto > int(Trabalho.horario(s)["fim"]) - 90
+	var motivo := ""
+	if AgendaTrabalho.bloqueia_bloco(s):
+		motivo = "Daily primeiro; tickets depois."
+	elif s.energia < 10:
+		motivo = "Energia baixa: faça uma pausa ou almoce."
+	elif s.minuto > int(Trabalho.horario(s)["fim"]) - 90:
+		motivo = "Sem tempo para outro bloco de 90 min."
+	var h_rodape := 44.0
+	var y_acao := 338.0
+	var h_col := y_acao - y_col - 6.0
+	var xs := [10.0, 288.0, 564.0]
+	var ws := [270.0, 268.0, 270.0]
+	var cores := [Paleta.AZUL_FOCO, Paleta.AMARELO, Paleta.VERDE]
+	var nomes := ["A fazer", "Em andamento", "Concluído"]
+	var vazios := ["Nada para puxar.", "Nenhuma atividade em andamento", "Nada concluído ainda."]
 	for col in 3:
-		var x := 8 + col * 270
-		_caixa(_conteudo, Rect2(x, 78, 264, 138), Paleta.LILAS.darkened(0.35))
-		_caixa(_conteudo, Rect2(x + 1, 79, 262, 136), Paleta.AZUL_NOITE)
-		_label(_conteudo, "%s · %d pts" % [QuadroSprint.COLUNAS[col], QuadroSprint.soma_coluna(sprint, col)], Rect2(x + 8, 80, 250, 20), 15, cores[col])
+		var x: float = xs[col]
+		var w: float = ws[col]
+		_caixa(_conteudo, Rect2(x, y_col, w, h_col), Paleta.LILAS)
+		_caixa(_conteudo, Rect2(x + 1, y_col + 1, w - 2, h_col - 2), Paleta.FUNDO_MENU)
+		_label(_conteudo, "%s · %d pts" % [nomes[col], QuadroSprint.soma_coluna(sprint, col)], Rect2(x + 8, y_col + 2, w - 16, 20), 14, cores[col])
 		var scroll := ScrollContainer.new()
 		scroll.name = "Coluna%d" % col
-		scroll.position = Vector2(x + 5, 101)
-		scroll.size = Vector2(254, 111)
+		scroll.position = Vector2(x + 4, y_col + 24)
+		scroll.size = Vector2(w - 8, h_col - 28)
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		scroll.clip_contents = true
 		_conteudo.add_child(scroll)
 		var lista := VBoxContainer.new()
 		lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		lista.add_theme_constant_override("separation", 4)
+		lista.add_theme_constant_override("separation", 5)
 		scroll.add_child(lista)
 		var quantidade := 0
 		for t in sprint["tarefas"]:
 			if QuadroSprint.coluna(t) != col:
 				continue
 			quantidade += 1
-			lista.add_child(_card(t, col, bloqueado, str(t.get("feature", "")) == str(atual.get("id", "-"))))
+			lista.add_child(_card(t, col, bloqueado, motivo, str(t.get("feature", "")) == str(atual.get("id", "-"))))
 		if quantidade == 0:
 			var vazio := Label.new()
-			vazio.text = "Nada aqui. Ainda."
-			vazio.add_theme_font_size_override("font_size", 16)
+			vazio.text = vazios[col]
+			vazio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			vazio.add_theme_font_size_override("font_size", 14)
 			vazio.add_theme_color_override("font_color", Paleta.CINZA_CLARO)
 			lista.add_child(vazio)
-	_botao(_conteudo, "Pausa · 15 min", Rect2(8, 222, 124, 32), func(): agir.emit("pausa", 0)).disabled = int(j["pausas"]) >= 2
-	_botao(_conteudo, "Almoço · 1h", Rect2(136, 222, 112, 32), func(): agir.emit("almoco", 0)).disabled = j["almoco"]
-	_botao(_conteudo, "Cumprir restante", Rect2(252, 222, 150, 32), func(): agir.emit("cumprir", 0))
-	var ind := QuadroSprint.indicadores(sprint)
-	var texto_ind := "Daily primeiro; tickets depois." if AgendaTrabalho.bloqueia_bloco(s) else \
-		"Planejado %d · Retrabalho %d · Total %d\nConcluído %d · Restante %d pts" % [int(ind["planejados"]), int(ind["retrabalho"]), int(ind["esforco"]), int(ind["concluidos"]), int(ind["restantes"])]
-	var li := _label(_conteudo, texto_ind, Rect2(410, 220, 402, 36), 15, Paleta.CINZA_CLARO)
-	li.name = "Indicadores"
+	_rodape_quadro(j, y_acao, h_rodape)
 
 
-## Card do quadro: código, pontos, estado, bugs e ação. Bug em rosa; feature atual com borda dourada.
-func _card(t: Dictionary, col: int, bloqueado: bool, destaque: bool) -> Button:
+func _rodape_quadro(j: Dictionary, y_acao: float, h_rodape: float) -> void:
+	_caixa(_conteudo, Rect2(10, y_acao, 824, h_rodape), Paleta.FUNDO_MENU)
+	var larguras := [108, 91, 151, 100, 111, 104, 111]
+	var textos := ["Pausa 15 min", "Almoço 1h", "Cumprir restante", "Casa", "Celular", "Pausar", "Menu"]
+	var nomes := ["Pausa", "Almoco", "Cumprir", "Casa", "Celular", "Pausar", "Menu"]
+	var icones := ["pausa", "relogio", "check", "casa", "celular", "pausa", "menu"]
+	var x := 10.0
+	for i in 7:
+		var b := _botao(_conteudo, textos[i], Rect2(x, y_acao, larguras[i], h_rodape), _acao_rodape.bind(i))
+		b.name = nomes[i]
+		b.icon = Tema.icone(icones[i])
+		b.expand_icon = false
+		if i == 0:
+			b.disabled = int(j.get("pausas", 0)) >= 2
+			b.tooltip_text = "Pausa de 15 min. Restam %d." % maxi(0, 2 - int(j.get("pausas", 0)))
+		elif i == 1:
+			b.disabled = bool(j.get("almoco", false))
+			b.tooltip_text = "Almoço de 1h, uma vez por dia."
+		elif i == 3:
+			b.disabled = not Trabalho.pode_dormir(Game.state)
+			b.tooltip_text = "Voltar à casa" if not b.disabled else "Ainda não dá para ir para casa."
+		x += float(larguras[i]) + 8.0
+
+
+func _acao_rodape(i: int) -> void:
+	match i:
+		0:
+			agir.emit("pausa", 0)
+		1:
+			agir.emit("almoco", 0)
+		2:
+			agir.emit("cumprir", 0)
+		3:
+			navegar.emit("casa")
+		4:
+			navegar.emit("celular")
+		5:
+			navegar.emit("pausar")
+		6:
+			navegar.emit("menu")
+
+
+func _card(t: Dictionary, col: int, bloqueado: bool, motivo: String, destaque: bool) -> Button:
 	var bug := str(t.get("tipo", "atividade")) == "bug"
 	var etapa := str(t.get("etapa", "a_fazer"))
-	var estado := "Concluído" if col == 2 else ("Continuar" if etapa == "andamento" else "Iniciar")
-	var linha2 := str(t.get("titulo", ""))
-	if int(t.get("bugs", 0)) > 0 and not bug:
-		linha2 += " · %d bug%s" % [int(t["bugs"]), "" if int(t["bugs"]) == 1 else "s"]
+	var estado := "Concluído" if col == 2 else ("Bloqueado" if bloqueado else ("Continuar" if etapa == "andamento" else "Iniciar"))
+	var tipo := "bug" if bug else "atividade"
+	var codigo := str(t.get("codigo", "T-%02d" % (int(t["id"]) + 1)))
+	var titulo := str(t.get("titulo", ""))
 	var b := Button.new()
-	b.name = str(t.get("codigo", "T"))
-	b.text = "%s%s · %d pt%s · %s\n%s" % ["BUG " if bug else "", str(t.get("codigo", "T-%02d" % (int(t["id"]) + 1))), int(t.get("pontos", 1)), "" if int(t.get("pontos", 1)) == 1 else "s", estado, linha2]
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	b.clip_text = true
-	b.add_theme_font_size_override("font_size", 15)
-	# Card escuro sobre a coluna: texto claro com contraste alto. A faixa à esquerda diz o tipo
-	# (vermelho = bug, dourado = feature atual, lilás = demais); concluído fica esmaecido em verde.
+	b.name = codigo.replace(".", "_")
+	b.text = "%s\n%s · %d pts · %s · %s" % [titulo, codigo, int(t.get("pontos", 1)), tipo, estado]
+	if int(t.get("bugs", 0)) > 0 and not bug:
+		b.text += " · %d bug%s" % [int(t["bugs"]), "" if int(t["bugs"]) == 1 else "s"]
 	var faixa: Color = Paleta.VERMELHO if bug else (Paleta.AMARELO if destaque and col != 2 else Paleta.LILAS)
 	var texto: Color = Paleta.ROSA if bug else (Paleta.AMARELO if destaque and col != 2 else Paleta.PAPEL)
 	if col == 2:
 		faixa = Paleta.VERDE.darkened(0.3)
 		texto = Paleta.VERDE
-	for estado_estilo in ["normal", "hover", "pressed", "disabled", "focus"]:
-		var caixa := StyleBoxFlat.new()
-		caixa.bg_color = Paleta.FUNDO_MENU.lightened(0.06 if estado_estilo in ["hover", "pressed"] else 0.0)
-		caixa.border_color = Paleta.AZUL_FOCO if estado_estilo in ["hover", "focus"] else faixa
-		caixa.border_width_left = 4
-		caixa.border_width_top = 1 if estado_estilo in ["hover", "focus"] else 0
-		caixa.border_width_bottom = caixa.border_width_top
-		caixa.border_width_right = caixa.border_width_top
-		caixa.content_margin_left = 10
-		caixa.content_margin_right = 6
-		caixa.content_margin_top = 4
-		caixa.content_margin_bottom = 4
-		if estado_estilo == "focus":
-			caixa.draw_center = false
-		b.add_theme_stylebox_override(estado_estilo, caixa)
-	for chave in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		b.add_theme_color_override(chave, texto)
-	b.add_theme_color_override("font_disabled_color", texto if col == 2 else Paleta.CINZA_CLARO.darkened(0.15))
-	b.custom_minimum_size = Vector2(0, 50)
+	Tema.pintar_card(b, faixa, texto, col == 2)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.disabled = col == 2 or bloqueado
-	b.tooltip_text = "Estimativa %s. Um bloco de 90 min com um desafio." % QuadroSprint.ESTIMATIVA.get(int(t.get("pontos", 1)), "?")
-	b.pressed.connect(func(): agir.emit("tarefa", int(t["id"])))
+	var estimativa: String = str(QuadroSprint.ESTIMATIVA.get(int(t.get("pontos", 1)), "?"))
+	b.tooltip_text = motivo if b.disabled and col != 2 and not motivo.is_empty() else ("Estimativa %s. Um bloco de 90 min com um desafio." % estimativa)
+	if col != 2:
+		b.pressed.connect(func(): agir.emit("tarefa", int(t["id"])))
 	return b
+
 
 func _chat_view() -> void:
 	var s := Game.state
+	_cabecalho_base()
+	_label(_conteudo, "# Zlack · sala do time", Rect2(16, 14, 500, 28), 18, Paleta.AMARELO)
+	_botao(_conteudo, "Voltar", Rect2(700, 8, 128, 42), func():
+		_chat = false
+		atualizar())
 	var chefe := Catalogo.chefe(str(s.emprego.get("chefe", "")))
-	_label(_conteudo, "# geral · a família que marca reunião", Rect2(16, 40, 760, 30), 23, Paleta.AZUL_FOCO)
-	_label(_conteudo, "%s: Bom dia! O verde do status entrega sprint?" % chefe["nome"], Rect2(16, 80, 780, 40), 21)
-	_label(_conteudo, "%s: %s" % [Trabalho.colega(s)["nome"], Trabalho.colega(s)["fala"]], Rect2(16, 126, 780, 42), 21)
-	_label(_conteudo, "Agenda: " + AgendaTrabalho.descricao(s), Rect2(16, 160, 780, 36), 20, Paleta.AMARELO)
-	_label(_conteudo, str(s.trabalho.get("aviso", "Nenhuma cobrança nova. Aproveite.")), Rect2(16, 198, 780, 50), 18, Paleta.VERDE)
+	_label(_conteudo, "# geral · a família que marca reunião", Rect2(16, 64, 800, 28), 18, Paleta.AZUL_FOCO)
+	_label(_conteudo, "%s: Bom dia! O verde do status entrega sprint?" % chefe["nome"], Rect2(16, 100, 800, 36), 16)
+	_label(_conteudo, "%s: %s" % [Trabalho.colega(s)["nome"], Trabalho.colega(s)["fala"]], Rect2(16, 140, 800, 36), 16)
+	_label(_conteudo, "Agenda: " + AgendaTrabalho.descricao(s), Rect2(16, 184, 800, 36), 16, Paleta.AMARELO)
+	_label(_conteudo, str(s.trabalho.get("aviso", "Nenhuma cobrança nova. Aproveite.")), Rect2(16, 228, 800, 48), 16, Paleta.VERDE)
+
 
 func _minigame() -> void:
 	var s := Game.state
 	var d: Dictionary = s.trabalho["jornada"]["desafio"]
-	var margem := 10
-	if CatalogoPaper.combinacao_pronta(s.personagem):
-		var janela := Control.new()
-		janela.position = Vector2(8, 32)
-		janela.size = Vector2(56, 52)
-		janela.clip_contents = true
-		janela.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_conteudo.add_child(janela)
-		var figura := FiguraPersonagem.new()
-		figura.definir(s.personagem)
-		figura.definir_base(Expressoes.do_jogador(s))
-		figura.position = figura.posicao_do_rosto(janela.size)
-		janela.add_child(figura)
-		margem = 70
-	_label(_conteudo, str(d["pergunta"]), Rect2(margem, 34, 640 - margem, 46), 19)
-	_tempo = _label(_conteudo, "%d min de jogo" % maxi(0, int(d.get("prazo", s.minuto)) - s.minuto), Rect2(654, 35, 158, 26), 18, Paleta.AMARELO)
+	var card: Dictionary = {}
+	var tarefas: Array = s.trabalho.get("sprint", {}).get("tarefas", [])
+	var id_card := int(d.get("tarefa", -1))
+	if id_card >= 0 and id_card < tarefas.size():
+		card = tarefas[id_card]
+	_cabecalho_base()
+	var margem_titulo := 54.0
+	var janela := Control.new()
+	janela.name = "Avatar"
+	janela.position = Vector2(12, 8)
+	janela.size = Vector2(40, 40)
+	janela.clip_contents = true
+	janela.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_conteudo.add_child(janela)
+	var figura := FiguraPersonagem.new()
+	figura.definir(s.personagem)
+	figura.definir_base(Expressoes.do_jogador(s))
+	figura.position = figura.posicao_do_rosto(janela.size)
+	janela.add_child(figura)
+	_label(_conteudo, "EDITOR DE GAMBIARRA", Rect2(margem_titulo, 10, 220, 22), 16, Paleta.AMARELO)
+	var stack := str(d.get("stack", DesafiosTrabalho.stack(s)))
+	var codigo := str(card.get("codigo", "T"))
+	var pts := int(card.get("pontos", 1))
+	_label(_conteudo, "%s · %s · %d pt" % [codigo, stack, pts], Rect2(margem_titulo, 28, 280, 18), 13, Paleta.CINZA_CLARO).clip_text = true
+	_icone(_conteudo, "relogio", Vector2(500, 20), Paleta.AMARELO)
+	_tempo = _label(_conteudo, "%d min de jogo" % maxi(0, int(d.get("prazo", s.minuto)) - s.minuto), Rect2(520, 16, 160, 24), 16, Paleta.AMARELO)
+	_tempo.name = "Tempo"
 	_tick(s)
-	_preview = Control.new()
-	_preview.position = Vector2(8, 86)
-	_preview.size = Vector2(244, 118)
-	_preview.draw.connect(_desenhar_preview.bind(_preview))
-	_conteudo.add_child(_preview)
-	_label(_conteudo, "PRÉVIA · selecione e execute", Rect2(12, 206, 240, 22), 16, Paleta.AZUL_FOCO)
+	var zlack := _botao(_conteudo, "Zlack", Rect2(700, 8, 128, 42), func():
+		_chat = not _chat
+		atualizar())
+	zlack.name = "Zlack"
+	zlack.icon = Tema.icone("zlack")
+	_caixa(_conteudo, Rect2(10, 54, 824, 34), Paleta.AZUL_NOITE)
+	var briefing := _label(_conteudo, str(d.get("titulo", card.get("titulo", ""))) + " · " + str(d["pergunta"]), Rect2(16, 54, 812, 34), 14, Paleta.PAPEL)
+	briefing.name = "Briefing"
+	briefing.clip_text = false
+	_evidencia(d, card)
+	_respostas(d)
+	_rodape_editor(s, d)
+	if _confirmar_voltar:
+		_modal_voltar()
+
+
+func _evidencia(d: Dictionary, card: Dictionary) -> void:
+	_caixa(_conteudo, Rect2(10, 92, 360, 240), Paleta.LILAS)
+	_caixa(_conteudo, Rect2(11, 93, 358, 238), Paleta.FUNDO_MENU)
+	var codigo_btn := _botao(_conteudo, "Código", Rect2(16, 96, 100, 24), func():
+		_aba_evidencia = "codigo"
+		atualizar())
+	codigo_btn.icon = Tema.icone("codigo")
+	var logs_btn := _botao(_conteudo, "Logs", Rect2(120, 96, 90, 24), func():
+		_aba_evidencia = "logs"
+		atualizar())
+	logs_btn.icon = Tema.icone("logs")
+	var tipo := str(d.get("tipo", "codigo"))
+	if tipo in ["cor", "login", "dashboard", "pipeline"]:
+		_preview = Control.new()
+		_preview.name = "Preview"
+		_preview.position = Vector2(18, 124)
+		_preview.size = Vector2(344, 200)
+		_preview.draw.connect(_desenhar_preview.bind(_preview))
+		_conteudo.add_child(_preview)
+		return
+	var scroll := ScrollContainer.new()
+	scroll.name = "Evidencia"
+	scroll.position = Vector2(16, 124)
+	scroll.size = Vector2(348, 200)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_conteudo.add_child(scroll)
+	var lista := VBoxContainer.new()
+	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(lista)
+	var linhas := _linhas_evidencia(d, card)
+	for i in linhas.size():
+		var linha := Label.new()
+		linha.text = "%2d  %s" % [i + 1, linhas[i]]
+		linha.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		linha.add_theme_font_size_override("font_size", 14)
+		linha.add_theme_color_override("font_color", Paleta.AZUL_FOCO if _aba_evidencia == "logs" else Paleta.PAPEL)
+		lista.add_child(linha)
+
+
+func _linhas_evidencia(d: Dictionary, card: Dictionary) -> PackedStringArray:
+	var saida := PackedStringArray()
+	if _aba_evidencia == "logs":
+		saida.append("ticket %s aberto" % str(card.get("codigo", d.get("tarefa", ""))))
+		if d.has("item"):
+			saida.append("catalogo %s" % str(d["item"]))
+		saida.append(str(d.get("titulo", card.get("titulo", "atividade"))))
+		saida.append(str(d.get("pergunta", "")))
+		saida.append("stack %s · nível %s" % [str(d.get("stack", "")), str(d.get("nivel", ""))])
+		saida.append("prazo %d min de jogo" % maxi(0, int(d.get("prazo", 0)) - Game.state.minuto))
+		return saida
+	saida.append("// %s · %s" % [str(card.get("codigo", "")), str(d.get("stack", ""))])
+	if d.has("item"):
+		saida.append("caso: %s" % str(d["item"]))
+	saida.append("titulo: %s" % str(d.get("titulo", card.get("titulo", ""))))
+	saida.append("pedido: %s" % str(d.get("pergunta", "")))
+	saida.append("tipo: %s" % str(d.get("tipo", "codigo")))
+	return saida
+
+
+func _respostas(d: Dictionary) -> void:
+	_caixa(_conteudo, Rect2(378, 92, 456, 240), Paleta.LILAS)
+	_caixa(_conteudo, Rect2(379, 93, 454, 238), Paleta.FUNDO_MENU)
+	var pergunta := _label(_conteudo, str(d["pergunta"]), Rect2(386, 96, 440, 40), 15, Paleta.AMARELO)
+	pergunta.name = "Pergunta"
+	pergunta.clip_text = false
+	var scroll := ScrollContainer.new()
+	scroll.name = "Respostas"
+	scroll.position = Vector2(386, 138)
+	scroll.size = Vector2(440, 186)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_conteudo.add_child(scroll)
+	var lista := VBoxContainer.new()
+	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lista.add_theme_constant_override("separation", 5)
+	scroll.add_child(lista)
 	for i in d["opcoes"].size():
-		var b := _botao(_conteudo, str(d["opcoes"][i]), Rect2(262 + (i % 2) * 277, 86 + int(i / 2.0) * 58, 270, 54), func(): agir.emit("selecionar", i))
-		if str(d["opcoes"][i]).length() > 60:
-			b.add_theme_font_size_override("font_size", 14)
-		b.disabled = d.get("eliminadas", []).has(i)
-		if int(d.get("selecao", -1)) == i:
-			b.theme_type_variation = "Primario"
+		var bloqueada: bool = d.get("eliminadas", []).has(i)
+		var selecionada: bool = int(d.get("selecao", -1)) == i
+		var b := Button.new()
+		b.name = "Opcao%d" % i
+		b.text = str(d["opcoes"][i])
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		Tema.pintar_opcao(b, selecionada, bloqueada)
+		b.disabled = bloqueada or _executando
+		var indice: int = i
+		b.pressed.connect(func():
+			if _executando:
+				return
+			agir.emit("selecionar", indice))
+		lista.add_child(b)
+
+
+func _rodape_editor(s: GameState, d: Dictionary) -> void:
+	_caixa(_conteudo, Rect2(10, 338, 824, 44), Paleta.FUNDO_MENU)
 	var nivel := DesafiosTrabalho.nivel(s, d)
-	var nomes := ["N1 · −erro", "N2 · +tempo", "N3 · −bug", "N5 · Claudete"]
+	var skill := _label(_conteudo, "Skill %d/5" % nivel, Rect2(16, 348, 80, 24), 14, Paleta.VERDE)
+	skill.name = "Skill"
+	var nomes := ["N1 Dica", "N2 +tempo", "N3 −bug", "N5 Claudete"]
+	var icones := ["dica", "mais_tempo", "cadeado", "cadeado"]
+	var precisa := [1, 2, 3, 5]
 	for i in 4:
-		var b := _botao(_conteudo, nomes[i], Rect2(8 + i * 126, 222, 120, 32), func(): agir.emit("poder", i))
-		b.disabled = not d.has("poderes") or nivel < [1, 2, 3, 5][i] or d.get("poderes", []).has(i) or (i == 3 and d.get("stack", "") != "dados")
-		b.tooltip_text = "Nível %d%s. Uso único por desafio." % [[1, 2, 3, 5][i], " em Dados e IA" if i == 3 else " na especialidade"]
-	_label(_conteudo, "Skill %d/5" % nivel, Rect2(515, 228, 90, 24), 18, Paleta.VERDE)
-	_botao(_conteudo, ("Adicionar etapa ▶" if d.get("tipo", "") == "pipeline" and int(d.get("passo", 0)) < 2 else "Executar ▶"), Rect2(625, 220, 187, 34), func(): _executar(d)).disabled = int(d.get("selecao", -1)) < 0
+		var b := _botao(_conteudo, nomes[i], Rect2(100 + i * 92, 338, 88, 44), func(): agir.emit("poder", i))
+		b.name = "Poder%d" % i
+		b.icon = Tema.icone(icones[i])
+		var usado: bool = d.get("poderes", []).has(i)
+		var bloqueado: bool = not d.has("poderes") or nivel < precisa[i] or usado or (i == 3 and str(d.get("stack", "")) != "dados")
+		b.disabled = bloqueado or _executando
+		var motivo := "Nível %d%s. Uso único por desafio." % [precisa[i], " em Dados e IA" if i == 3 else " na especialidade"]
+		if nivel < precisa[i]:
+			motivo = "Bloqueado: skill %d/5, precisa de N%d." % [nivel, precisa[i]]
+		elif i == 3 and str(d.get("stack", "")) != "dados":
+			motivo = "Claudete só entra em Dados e IA."
+		elif usado:
+			motivo = "Este poder já foi usado neste desafio."
+		b.tooltip_text = motivo
+	var voltar := _botao(_conteudo, "Voltar", Rect2(560, 338, 100, 44), func():
+		_confirmar_voltar = true
+		atualizar())
+	voltar.name = "Voltar"
+	voltar.icon = Tema.icone("voltar")
+	var executar_txt := "Adicionar etapa ▶" if str(d.get("tipo", "")) == "pipeline" and int(d.get("passo", 0)) < 2 else "Executar ▶"
+	var executar := _botao(_conteudo, executar_txt, Rect2(666, 338, 162, 44), func(): _executar(d), true)
+	executar.name = "Executar"
+	executar.icon = Tema.icone("executar")
+	executar.disabled = int(d.get("selecao", -1)) < 0 or _executando or _confirmar_voltar
+
+
+func _modal_voltar() -> void:
+	var fundo := ColorRect.new()
+	fundo.name = "ModalVoltar"
+	fundo.position = Vector2.ZERO
+	fundo.size = size
+	fundo.color = Color(Paleta.FUNDO_TERMINAL, 0.72)
+	fundo.mouse_filter = Control.MOUSE_FILTER_STOP
+	_conteudo.add_child(fundo)
+	_caixa(_conteudo, Rect2(172, 120, 500, 150), Paleta.FUNDO_MENU)
+	_label(_conteudo, "O ticket continua em andamento. O tempo do desafio segue. Nada é executado ao voltar.", Rect2(188, 132, 468, 56), 16, Paleta.PAPEL)
+	_botao(_conteudo, "Ficar no editor", Rect2(188, 210, 220, 42), func():
+		_confirmar_voltar = false
+		atualizar())
+	_botao(_conteudo, "Voltar ao quadro", Rect2(424, 210, 228, 42), func():
+		_confirmar_voltar = false
+		agir.emit("voltar_desafio", 0), true)
+
+
+func _tela_resultado() -> void:
+	var s := Game.state
+	_cabecalho_base()
+	_label(_conteudo, "RESULTADO DO TICKET", Rect2(16, 14, 500, 28), 18, Paleta.AMARELO)
+	var aviso := _resultado_aviso if not _resultado_aviso.is_empty() else str(s.trabalho.get("aviso", ""))
+	var corpo := _label(_conteudo, aviso, Rect2(24, 70, 796, 140), 16, Paleta.PAPEL)
+	corpo.name = "Resultado"
+	var xp: Dictionary = s.trabalho.get("ultimo_xp", {})
+	var xp_txt := "XP deste ticket: nenhum crédito novo."
+	if not xp.is_empty() and int(xp.get("xp", 0)) > 0:
+		xp_txt = "XP creditado: +%d · %s" % [int(xp["xp"]), str(xp.get("card", ""))]
+	_label(_conteudo, xp_txt, Rect2(24, 220, 796, 28), 16, Paleta.VERDE)
+	_botao(_conteudo, "Voltar ao quadro", Rect2(300, 338, 244, 44), func():
+		_resultado_aberto = false
+		_resultado_aviso = ""
+		navegar.emit("resultado_fechado"), true)
+
 
 func _desenhar_preview(c: Control) -> void:
 	var d: Dictionary = Game.state.trabalho.get("jornada", {}).get("desafio", {})
 	if d.is_empty():
 		return
 	var escolhido := int(d.get("selecao", -1))
-	var certo := escolhido == int(d["correta"])
-	var parcial := escolhido == int(d.get("parcial", -2))
+	var escolha := str(d["opcoes"][escolhido]) if escolhido >= 0 and escolhido < d.get("opcoes", []).size() else ""
 	var tipo := str(d.get("tipo", "codigo"))
-	c.draw_rect(Rect2(0, 0, 244, 144), Paleta.TINTA)
+	c.draw_rect(Rect2(0, 0, c.size.x, c.size.y), Paleta.TINTA)
 	var fonte: Font = get_theme_default_font()
-	var pulso := 0 if Settings.reduzir_movimento else int(_animacao * 3) % 4
 	if tipo in ["cor", "login", "dashboard"]:
 		var mobile: bool = d.get("stack", "") == "mobile"
-		var x := 65 if mobile else 12
-		var w := 114 if mobile else 220
-		c.draw_rect(Rect2(x, 10, w, 123), Paleta.PAPEL)
-		c.draw_rect(Rect2(x, 10, w, 18), Paleta.AZUL)
-		c.draw_string(fonte, Vector2(x + 7, 24), "Login" if tipo == "login" else "Preview.app", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Paleta.PAPEL)
+		var x := 90 if mobile else 12
+		var w := 160 if mobile else 320
+		c.draw_rect(Rect2(x, 8, w, 180), Paleta.PAPEL)
+		c.draw_rect(Rect2(x, 8, w, 18), Paleta.AZUL)
+		c.draw_string(fonte, Vector2(x + 7, 22), "Login" if tipo == "login" else "Preview.app", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Paleta.PAPEL)
+		var texto_escolha := escolha.to_lower()
 		if tipo == "cor":
-			var cor := (Paleta.AZUL if certo or parcial else Paleta.VERMELHO) if escolhido >= 0 else Paleta.LILAS
-			c.draw_rect(Rect2(x + 10, 62, (w - 60 if parcial and mobile else w - 20), (18 if parcial and mobile else 35)), cor)
-			c.draw_string(fonte, Vector2(x + 20, 86), "ENTRAR", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Paleta.AZUL_FOCO if parcial else Paleta.PAPEL)
+			var cor := Paleta.LILAS
+			var rotulo := "Prévia do pedido"
+			if escolhido >= 0:
+				cor = Paleta.AZUL if texto_escolha.contains("azul") else Paleta.VERMELHO
+				rotulo = "ENTRAR" if texto_escolha.contains("entrar") or texto_escolha.contains("branco") or texto_escolha.contains("azul") else escolha
+			c.draw_rect(Rect2(x + 10, 70, w - 20, 35), cor)
+			c.draw_string(fonte, Vector2(x + 20, 94), rotulo.substr(0, 22), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Paleta.PAPEL)
 		elif tipo == "login":
+			var rotulado := texto_escolha.contains("rótulo") or texto_escolha.contains("rotul")
+			var oculto := texto_escolha.contains("oculta") or texto_escolha.contains("proteg")
 			for i in 2:
-				c.draw_rect(Rect2(x + 9, 38 + i * 27, w - 18, 22), Paleta.CINZA_CLARO)
-				c.draw_string(fonte, Vector2(x + 13, 54 + i * 27), ("E-mail" if i == 0 else "••••••") if certo else ("???" if escolhido >= 0 else "Campo"), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Paleta.TINTA)
-			c.draw_rect(Rect2(x + 9, 99, w - 18, 24), Paleta.AZUL)
-			c.draw_string(fonte, Vector2(x + 16, 118), "Entrar", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Paleta.PAPEL)
+				c.draw_rect(Rect2(x + 9, 40 + i * 32, w - 18, 24), Paleta.CINZA_CLARO)
+				var campo := "Campo"
+				if escolhido >= 0:
+					campo = ("E-mail" if i == 0 else ("••••••" if oculto else "senha")) if rotulado else "???"
+				c.draw_string(fonte, Vector2(x + 13, 58 + i * 32), campo, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Paleta.TINTA)
+			c.draw_rect(Rect2(x + 9, 140, w - 18, 28), Paleta.AZUL)
+			c.draw_string(fonte, Vector2(x + 16, 160), "Entrar", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Paleta.PAPEL)
 		else:
 			for i in 3:
-				c.draw_rect(Rect2(x + 12 + i * int((w - 24) / 3.0), 99 - i * 17 - pulso, 17, 20 + i * 17 + pulso), Paleta.AZUL if certo else Paleta.ROSA)
-			c.draw_string(fonte, Vector2(x + 8, 123), "R$ / mês" if certo else "Números™", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Paleta.TINTA)
-		c.draw_rect(Rect2(x + w - 14, 118, 3, 8), Paleta.AZUL if pulso < 2 else Paleta.PAPEL)
+				c.draw_rect(Rect2(x + 16 + i * int((w - 32) / 3.0), 140 - i * 22, 22, 24 + i * 22), Paleta.AZUL if texto_escolha.contains("gráfico") or texto_escolha.contains("indicador") else Paleta.LILAS)
+			c.draw_string(fonte, Vector2(x + 8, 176), "Prévia do painel" if escolhido < 0 else escolha.substr(0, 28), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Paleta.TINTA)
 	elif tipo == "pipeline":
 		var passos: Array = d.get("fluxo", []).duplicate()
-		passos.append(str(d["opcoes"][escolhido]) if escolhido >= 0 else "Escolha o próximo nó")
+		passos.append(escolha if not escolha.is_empty() else "Escolha o próximo nó")
 		for i in passos.size():
-			c.draw_rect(Rect2(10, 8 + i * 33, 224, 27), Paleta.AZUL if i != pulso else Paleta.VERDE)
-			c.draw_string(fonte, Vector2(16, 28 + i * 33), passos[i], HORIZONTAL_ALIGNMENT_LEFT, 210, 17, Paleta.TINTA if i == pulso else Paleta.PAPEL)
+			c.draw_rect(Rect2(8, 8 + i * 44, 328, 38), Paleta.AZUL)
+			c.draw_string(fonte, Vector2(16, 32 + i * 44), passos[i], HORIZONTAL_ALIGNMENT_LEFT, 310, 16, Paleta.PAPEL)
 	else:
-		c.draw_string(fonte, Vector2(12, 24), "agent.run()" if tipo == "agente" else "$ teste --sem-fe", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Paleta.VERDE)
-		if escolhido >= 0:
-			var palavras := str(d["opcoes"][escolhido]).split(" ")
-			var linha := ""
-			var y := 48
-			for palavra in palavras:
-				if fonte.get_string_size(linha + palavra, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x > 215:
-					c.draw_string(fonte, Vector2(12, y), linha, HORIZONTAL_ALIGNMENT_LEFT, 218, 17, Paleta.AZUL_FOCO)
-					y += 18
-					linha = ""
-				linha += palavra + " "
-			c.draw_string(fonte, Vector2(12, y), linha, HORIZONTAL_ALIGNMENT_LEFT, 218, 17, Paleta.AZUL_FOCO)
-		else:
-			for i in 4:
-				c.draw_rect(Rect2(12, 41 + i * 17, 70 + ((i + pulso) % 4) * 32, 5), Paleta.AZUL_FOCO if i % 2 == 0 else Paleta.LILAS)
-		c.draw_string(fonte, Vector2(12, 130), "Prévia carregada" if escolhido >= 0 else "Aguardando comando_", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Paleta.AMARELO)
+		c.draw_string(fonte, Vector2(12, 24), str(d.get("pergunta", "")), HORIZONTAL_ALIGNMENT_LEFT, 320, 16, Paleta.PAPEL)
 	if _executando:
-		c.draw_rect(Rect2(0, 138, 244 * _progresso_execucao, 6), Paleta.VERDE)
+		c.draw_rect(Rect2(0, c.size.y - 6, c.size.x * _progresso_execucao, 6), Paleta.VERDE)
 
-func _notificar(texto: String) -> void:
-	if is_instance_valid(_toast):
-		_toast.queue_free()
-	_toast = PanelContainer.new()
-	_toast.theme_type_variation = "Janela"
-	_toast.position = Vector2(410, 164)
-	_toast.size = Vector2(398, 78)
-	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var l := Label.new()
-	l.text = "# Zlack · " + texto
-	l.max_lines_visible = 3
-	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.add_theme_font_size_override("font_size", 17)
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_toast.add_child(l)
-	add_child(_toast)
-	var toast := _toast
-	if not Settings.reduzir_movimento:
-		toast.position.y = 286
-		create_tween().tween_property(toast, "position:y", 164.0, 0.25)
-	var referencia: WeakRef = weakref(toast)
-	get_tree().create_timer(4).timeout.connect(func():
-		var atual: Object = referencia.get_ref()
-		if is_instance_valid(atual):
-			atual.queue_free())
 
 func _executar(d: Dictionary) -> void:
 	if _executando:
@@ -364,8 +620,12 @@ func _executar(d: Dictionary) -> void:
 	var escolha := int(d.get("selecao", -1))
 	if escolha < 0:
 		return
+	if d.get("eliminadas", []).has(escolha):
+		return
+	_resultado_aviso = ""
 	if Settings.reduzir_movimento:
 		agir.emit("responder", escolha)
+		_marcar_resultado()
 		return
 	_executando = true
 	_progresso_execucao = 0
@@ -378,5 +638,22 @@ func _executar(d: Dictionary) -> void:
 		var atual: Dictionary = Game.state.trabalho.get("jornada", {}).get("desafio", {})
 		if atual == d and visible and Game.rodando:
 			agir.emit("responder", escolha)
+			_marcar_resultado()
 		else:
 			atualizar())
+
+
+func _marcar_resultado() -> void:
+	var j: Dictionary = Game.state.trabalho.get("jornada", {})
+	# Pipeline intermediária continua no editor. Resultado só depois da avaliação final.
+	if str(j.get("fase", "")) == "desafio" and j.has("desafio"):
+		_resultado_aberto = false
+		return
+	_resultado_aberto = true
+	_resultado_aviso = str(Game.state.trabalho.get("aviso", ""))
+
+
+func abrir_resultado_se_preciso() -> void:
+	if _resultado_aberto:
+		_resultado_aviso = str(Game.state.trabalho.get("aviso", ""))
+		atualizar()

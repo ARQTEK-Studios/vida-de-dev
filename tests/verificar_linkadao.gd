@@ -116,7 +116,7 @@ func _rodar() -> void:
 	_verificar(_celular.app_atual() == "inicio", "sem app no painel")
 	var home: Control = _celular.home()
 	_verificar(home.botoes().size() == 9, "página 1 com 3×3")
-	var rotas := {"Linkadão": "vagas", "Contratos": "empregos", "Banco": "banco", "Mensagens": "mensagens", "Agenda": "agenda", "Saúde": "saude", "Expediente": "trabalho", "Garagem": "transporte"}
+	var rotas := {"Linkadão": "vagas", "Contratos": "empregos", "Banco": "banco", "Mensagens": "mensagens", "Agenda": "agenda", "Saúde": "saude", "Garagem": "transporte"}
 	for rotulo in rotas:
 		var b := _botao_home(rotulo)
 		_verificar(b != null and str(b.get_meta("app_id")) == rotas[rotulo] and str(b.get_meta("estado")) == "ativo", "rota real " + rotulo)
@@ -132,9 +132,10 @@ func _rodar() -> void:
 	await _capturar("01-home-pagina-1")
 	home.mostrar_pagina(1)
 	await _acomodar()
-	_verificar(home.pagina() == 1 and home.botoes().size() == 5, "página 2 com os demais ícones")
+	_verificar(home.pagina() == 1 and home.botoes().size() == 4, "página 2 com os demais ícones")
 	var estudos := _botao_home("Estudos")
-	_verificar(estudos != null and str(estudos.get_meta("app_id")) == "" and str(estudos.get_meta("estado")) == "planejado", "Estudos sem rota inventada")
+	# DevLab V1 (ADR 0019): Estudos ganhou rota real; abre o DevLab pela casa (verificar_devlab_jogo).
+	_verificar(estudos != null and str(estudos.get_meta("app_id")) == "estudos" and str(estudos.get_meta("estado")) == "ativo", "Estudos com rota real (DevLab)")
 	var evolucao := _botao_home("Evolução")
 	_verificar(evolucao != null and str(evolucao.get_meta("app_id")) == "evolucao" and str(evolucao.get_meta("estado")) == "ativo", "Evolução abre o app real")
 	await _capturar("02-home-pagina-2")
@@ -433,10 +434,11 @@ func _rodar() -> void:
 	_celular.selecionar_app("banco")
 	await _acomodar()
 	_verificar(_celular.app_atual() == "banco" and _celular.rect_telefone() == TELEFONE, "Banco troca o conteúdo do mesmo painel")
-	_verificar(_celular.get_node("Camada/Overlay/Palco/Painel/ConteudoCheio").get_child_count() == 0, "painel não acumula apps")
-	_verificar(_celular.get_node("Camada/Overlay/Palco/Painel/Conteudo").get_child_count() == 1, "um app por vez")
+	# BoletoBank V2 (2026-12-27): o Banco agora ocupa o painel cheio, como Contratos e Evolução.
+	_verificar(_celular.get_node("Camada/Overlay/Palco/Painel/ConteudoCheio").get_child_count() == 1, "um app por vez (painel cheio)")
+	_verificar(_celular.get_node("Camada/Overlay/Palco/Painel/Conteudo").get_child_count() == 0, "painel não acumula apps")
 	var banco: Control = _app()
-	_verificar(banco.size == Vector2(536, 204), "app legado na área segura 536×204")
+	_verificar(banco.size == Vector2(584, 354), "BoletoBank V2 no painel cheio 584×354")
 	await _capturar("12-banco")
 	_celular.selecionar_app("empregos")
 	await _acomodar()

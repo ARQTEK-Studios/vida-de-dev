@@ -48,6 +48,8 @@ O áudio usa os arquivos autorizados em `assets/audio/`. `Som` toca trilha do t�
 
 O Celular V4 é candidato a aceite em janela real (o V3 paisagem foi reprovado e ficou só para rollback em `referencia/celular/v3_rollback/`). Smartphone retrato fixo à direita (624,18,190,354), um único painel de app à esquerda (20,18,584,354), home sempre interativa, Esc em camadas (modal → app → painel → celular). IDs intactos: `vagas` é Linkadão, `empregos` é Contratos. Overlay em `CanvasLayer`. Na quitinete o HUD some durante a consulta e volta ao fechar. Pose de contato não entra enquanto `pose_aprovada` for falso. Detalhe em `docs/art/production/celular-v4-integracao.md`.
 
+Entrada no expediente (ADR 0027, candidata): o celular não tem mais o aplicativo Expediente; as rotas antigas `trabalho` e `expediente` abrem Contratos, e AbreFácil ocupa o espaço como indisponível. Contratos, o botão Trabalhar da casa, o relógio e a Agenda usam `ui/entrada_trabalho.gd`, com validação por id em `core/entrada_trabalho.gd`. Verificação: `godot --headless -s tests/verificar_entrada_trabalho.gd`. Detalhes em `docs/gameplay/workday.md`.
+
 ## Comandos
 
 ```bash
@@ -83,6 +85,12 @@ Linkadão V4: textos do app em `data/linkadao/textos_v1.json` e frases das candi
 Celular V4 com entrada real e geometria contra as molduras: `godot --headless -s tests/verificar_celular_v4_interacao.gd`; com janela, `-- --escala=1 --capturas` e `-- --escala=2 --capturas --gif` gravam em `_arquivo_local/relatorios_validacao/celular_v4_correcao/`. Teste de clique usa evento real de entrada, nunca chamada direta do método.
 
 Entrevista V2 com entrada real: `godot --headless -s tests/verificar_entrevista_v2.gd`; com janela, `-- --escala=1 --capturas` e `-- --escala=2 --capturas --gif` gravam em `_arquivo_local/relatorios_validacao/entrevista_v2/`. Diálogos em `data/entrevista_v2/dialogos.json`, motor `DialogoEntrevista`, nunca texto de diálogo na cena. Fim de entrevista não é contratação: o status vem do domínio. Ver ADR 0023 e `docs/art/production/entrevista-v2-integracao.md`.
+
+Videochamada V3 (reuniões do expediente: daily, onboarding, conversa sobre ausência e call do colega), candidata: `godot --headless -s tests/verificar_videochamada_v3.gd`; com janela, `godot --resolution 844x390 -s tests/verificar_videochamada_v3.gd -- --capturas --gif` (e `1688x780`) gravam em `_arquivo_local/relatorios_validacao/videochamada_v3/<resolução>/`; `python3 tools/montar_gif_videochamada_v3.py` monta os GIFs. `ui/videochamada_v3/` só apresenta; `ui/videochamada_trabalho.gd` monta participantes e Paper Doll e emite as ações de `Trabalho`. O principal usa escala inteira 2×; as câmeras secundárias ficam na escala anterior. Relógio parado pelos motivos `daily` e `reuniao`. Daily e conversa desligam Encerrar e mostram o motivo. Onboarding e call do colega pedem confirmação e só aplicam a resposta de saída que já existe. Colega sem `cabelo` cai no `BonecoDev`: todo colega de `Trabalho.COLEGAS` declara um corte com arte. Tito usa `cabelo: curto`. Ver `docs/art/production/videochamada-v3-integracao.md`.
+
+Expediente V4 e Editor de Gambiarra, candidatos: `godot --headless -s tests/verificar_expediente_v4.gd`; com janela, `godot --resolution 844x390 -s tests/verificar_expediente_v4.gd -- --capturas --gif` (também 1688×780, 1280×720 e 2340×1080) grava em `_arquivo_local/relatorios_validacao/expediente_v4/<resolução>/`. Quadro e editor ocupam o palco. Voltar preserva o desafio. Regras de XP, Fibonacci, bugs e daily continuam no domínio. Não declare aceite antes da revisão.
+
+Kanban do expediente, candidato anterior: `godot --headless -s tests/verificar_refinamento_visual.gd`; com janela, `godot --resolution 844x390 -s tests/verificar_refinamento_visual.gd -- --capturas --gif` (também 1688×780, 1280×720 e 2340×1080) grava em `_arquivo_local/relatorios_validacao/refinamento-visual/<resolução>/`. O quadro usa o relógio oficial, indicadores da sprint, daily em faixa própria e três colunas. Não declare aceite antes da revisão.
 
 Evolução V1 (distribuição inicial e app Evolução): `godot --headless -s tests/verificar_evolucao.gd`; com janela, `godot --resolution 844x390 -s tests/verificar_evolucao.gd -- --capturas` e `--resolution 1688x780` gravam em `_arquivo_local/relatorios_validacao/evolucao_v1/<resolução>/`. GIF: `godot --write-movie _arquivo_local/relatorios_validacao/evolucao_v1/fluxo.avi --fixed-fps 30 --resolution 844x390 -s tests/gravar_evolucao_v1.gd` e `bash tools/video/montar_gif_evolucao_v1.sh` (precisa de ffmpeg). Validador do pacote: `python3 tools/validar_evolucao_v1.py`. Verificadores que abrem a casa precisam concluir a distribuição com `tests/apoio_progressao.gd`.
 
@@ -132,11 +140,19 @@ Coleção integrada: dois sexos, corpos magro, médio, musculoso e gordo, altura
 
 Recoloração: `{arquivo}_mapa.png`, verde 0 copia o pixel, outros verdes são sombra. Sem cor escolhida, fica o PNG original. "Pintada" limpa a chave.
 
-NPCs vêm de listas e de `Aparencia.gerar_npc`. Não há um entrevistador único. Cabelo `baguncado`, como o chefe Tito, fica no `BonecoDev`.
+NPCs vêm de listas e de `Aparencia.gerar_npc`. Não há um entrevistador único. Cabelo `baguncado` não tem arte de Paper Doll e fica no `BonecoDev`. O chefe Tito usa `cabelo: curto`.
 
 `Aparencia.CAMADAS` e a âncora (64, 120) são do boneco antigo. Não mande no paper doll. `paper/v1/` não é o renderizador.
 
 Detalhe: [docs/art/character-system.md](docs/art/character-system.md), [docs/art/paper-doll.md](docs/art/paper-doll.md).
+
+## Agenda
+
+Agenda V2 (`scenes/celular/app_agenda.gd`, `core/agenda_calendario.gd`): calendário mensal somente leitura, candidato a aceite. Ver [docs/art/production/agenda-v2-integracao.md](docs/art/production/agenda-v2-integracao.md).
+
+## Saúde
+
+Saúde V2 (`scenes/celular/app_saude.gd`): abas Saúde, Autocuidado e Pet, candidata a aceite. Atividades existentes pedem confirmação. Atividades novas aguardam aprovação do balanceamento; save no schema atual. Ver [docs/art/production/saude-v2-integracao.md](docs/art/production/saude-v2-integracao.md) e [ADR 0026](docs/decisions/v1/0026-saude-v2-autocuidado-e-pet.md).
 
 ## Animações
 
@@ -182,6 +198,8 @@ Importação de PNG novo: sem compressão destrutiva, sem mipmap, `fix_alpha_bor
 
 Pipeline: [docs/art/asset-pipeline.md](docs/art/asset-pipeline.md).
 
+Sono V1: os pontos de entrada de Dormir chamam `Game.iniciar_sono()`. A cutscene em primeira pessoa usa `CatalogoSono` e aplica `Game.dormir()` uma vez, no preto completo. Detalhe em [docs/art/production/sono-v1-integracao.md](docs/art/production/sono-v1-integracao.md).
+
 ## Regras que já estão no código
 
 Não copie números de memória. Os valores abaixo foram lidos do código nesta auditoria. Se for mudar um número, mude o teste junto.
@@ -196,7 +214,8 @@ Não copie números de memória. Os valores abaixo foram lidos do código nesta 
 - Bloco de trabalho precisa de 90 minutos livres. Sem hora extra. O relógio para às 23:00.
 - Transporte, minutos: ônibus 120, app 60, carro 45, moto 35, bicicleta 90, volta a pé 180. Cancelamento do app: 25% na primeira tentativa do trecho.
 - Habilidades 0–5. O trabalho não sobe mais stack. N5 de dados libera a Claudete.
-- Progressão (ADR 0015, candidato Evolução V1): `GameState.progressao`, schema 15. Nível 1–100, XP para o próximo = nível × 100, limiar 50×L×(L−1), máximo 495.000. Oito atributos 1–100 começando em 1. Origem: Faculdade nível 5 e 10 livres, Bootcamp 2 e 4, Autodidata 1 e 4. Cada nível dá 1 técnico (só hard skills) e 1 livre. Ponto permanente, sem respec. Save do schema 14 entra no nível da origem, 0 pontos, sem distribuição inicial. O expediente concede 50 XP por ponto de atividade concluída. Distribuição inicial pendente bloqueia o trabalho. Linkadão, teste técnico e entrevistas ainda leem `s.stacks`.
+- Progressão (ADR 0015, candidato Evolução V1): `GameState.progressao`, schema 15. Nível 1–100, XP para o próximo = nível × 100, limiar 50×L×(L−1), máximo 495.000. Oito atributos 1–100 começando em 1. Origem: Faculdade nível 5 e 10 livres, Bootcamp 2 e 4, Autodidata 1 e 4. Cada nível dá 1 técnico (só hard skills) e 1 livre. Ponto permanente, sem respec. A confirmação de atribuição aparece só antes do primeiro ponto da partida, na distribuição inicial e no app Evolução. Cancelar ou Esc não atribui ponto, e a confirmação volta no próximo "+". Depois da primeira atribuição gravada, o "+" atribui diretamente habilidades técnicas e atributos pessoais. A regra usa `progressao.operacoes` (`Progressao.precisa_confirmar`), sem campo novo no save. Save do schema 14 entra no nível da origem, 0 pontos, sem distribuição inicial. O expediente concede 50 XP por ponto de atividade concluída. Distribuição inicial pendente bloqueia o trabalho. Linkadão, teste técnico e entrevistas ainda leem `s.stacks`.
+- DevLab (ADR 0019, candidato): estudos fora do expediente pelo notebook da quitinete. `GameState.estudos`, schema 16. Motor puro em `core/devlab_regras.gd` e `core/devlab_sessao.gd`, domínio em `core/estudos.gd`, UI em `ui/devlab/`. Catálogo versionado `data/devlab/catalogo.json` (ids estáveis; mudar o exercício exige id novo). XP só por `Progressao.conceder_xp` com evento `estudo:<tentativa>`; repetir paga só a diferença para o melhor XP do id; revisar não paga. A UI nunca decide XP nem custo: `Game.estudo_confirmar` reavalia a submission, grava ou desfaz e só então avança o relógio. Estudo não gera bug, não mexe em confiança nem em stacks.
 - Aposentadoria: saldo de 120 aluguéis, sem dívida e sem conta vencida, pela ação de aposentar. Burnout e AVC exigem 3 dias nos limiares de `Consequencias`.
 
 Gameplay: [docs/gameplay/overview.md](docs/gameplay/overview.md).

@@ -1,17 +1,38 @@
 extends AppCelular
-## Banco do personagem: pagar boletos, consultar extrato e acompanhar a folha.
-## Conteúdo rola; confirmação de pagamento fica no rodapé fixo.
+## BoletoBank V2 (ADR 0016, revisão 2026-12-27; prancha em referencia/boletobank_v2/).
+## Painel cheio 584×354: cabeçalho e rodapé fixos, abas Resumo, Contas, Extrato e
+## Recebimentos, e rolagem só no conteúdo. Dados de BoletoBank (só leitura). Pagar agora
+## abre a confirmação do celular e paga por Game.pagar_conta, o mesmo serviço da aba Contas.
 
+const CABECALHO := Rect2(36, 18, 512, 30)
+const ABAS_RECT := Rect2(24, 52, 536, 26)
+const CORPO := Rect2(24, 82, 536, 192)
+const AVISO_RECT := Rect2(28, 277, 528, 16)
+const RODAPE := Rect2(40, 296, 504, 32)
 const ABAS := ["Resumo", "Contas", "Extrato", "Recebimentos"]
+const FILTROS := ["abertas", "vencidas", "pagas"]
+const NOMES_FILTRO := {"abertas": "A vencer", "vencidas": "Vencidas", "pagas": "Pagas"}
+
 var _aba := 0
+var _filtro := "abertas"
 var _abas: Array[Button] = []
-var _rolagem: ScrollContainer
-var _conteudo: VBoxContainer
-var _status: Label
-var _acao: Button
+var _corpo: Control
+var _frase: Label
+var _aviso: Label
 var _voltar: Button
-var _conta_id := ""
-var _confirmando := false
+var _fechar: Button
+var _pagando := false
+var _ultimo_pago := ""
+var _botoes_pagar: Dictionary = {}
+
+
+func painel_cheio() -> bool:
+	return true
+
+
+func _ready() -> void:
+	size = Vector2(584, 354)
+	montar()
 
 
 func titulo() -> String:
@@ -19,228 +40,500 @@ func titulo() -> String:
 
 
 func subtitulo() -> String:
-	return "Seu dinheiro em reunião."
+	return BoletoBank.frase(Game.state)
 
 
 func montar() -> void:
-	# Sem clip_contents: as quatro abas dividem a largura real do app (536 px) em vez de
-	# 4×134 + espaços (548 px), que antes passava da moldura e ficava escondido pelo recorte.
-	var abas := HBoxContainer.new()
-	abas.add_theme_constant_override("separation", 4)
-	add_child(abas)
-	for i in ABAS.size():
-		var b := Button.new()
-		b.text = ABAS[i]
-		b.custom_minimum_size = Vector2(0, 28)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 16)
-		b.pressed.connect(_mudar_aba.bind(i))
-		abas.add_child(b)
-		_abas.append(b)
-	abas.size = Vector2(LARGURA, 28)
-	_rolagem = ScrollContainer.new()
-	_rolagem.position = Vector2(0, 34)
-	_rolagem.size = Vector2(LARGURA, 130)
-	_rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	add_child(_rolagem)
-	_conteudo = VBoxContainer.new()
-	_conteudo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_conteudo.add_theme_constant_override("separation", 5)
-	_rolagem.add_child(_conteudo)
-	var rodape := HBoxContainer.new()
-	rodape.position = Vector2(0, 170)
-	rodape.size = Vector2(LARGURA, 34)
-	rodape.add_theme_constant_override("separation", 6)
-	add_child(rodape)
-	_status = Label.new()
-	_status.add_theme_font_size_override("font_size", 16)
-	_status.add_theme_color_override("font_color", Paleta.CINZA_CLARO)
-	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_status.clip_text = true
-	rodape.add_child(_status)
-	_voltar = Button.new()
-	_voltar.text = "Voltar"
-	_voltar.add_theme_font_size_override("font_size", 17)
-	_voltar.pressed.connect(_mudar_aba.bind(1))
-	rodape.add_child(_voltar)
-	_acao = Button.new()
-	_acao.theme_type_variation = "Primario"
-	_acao.custom_minimum_size = Vector2(126, 34)
-	_acao.add_theme_font_size_override("font_size", 17)
-	_acao.pressed.connect(_ao_pagar)
-	rodape.add_child(_acao)
+	_montar_cabecalho()
+	_montar_abas()
+	_corpo = Control.new()
+	_corpo.name = "Corpo"
+	_corpo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_por(_corpo, Rect2(Vector2.ZERO, size))
+	_aviso = _rotulo("", 14, TemaCelularV4.CREME)
+	_aviso.name = "Aviso"
+	_aviso.clip_text = true
+	_aviso.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_por(_aviso, AVISO_RECT)
+	_montar_rodape()
 	_mostrar()
-	Game.evento.connect(_ao_evento)
+	if not Game.evento.is_connected(_ao_evento):
+		Game.evento.connect(_ao_evento)
 	if not Settings.reduzir_movimento:
 		modulate.a = 0.0
 		create_tween().tween_property(self, "modulate:a", 1.0, 0.18)
 
 
-func primeiro_foco() -> Control:
-	return _abas[0]
+func _montar_cabecalho() -> void:
+	var cab := HBoxContainer.new()
+	cab.name = "Cabecalho"
+	cab.add_theme_constant_override("separation", 8)
+	_por(cab, CABECALHO)
+	var marca := _textura("res://assets/art/ui/celular_v4/icones/banco.png", Vector2(26, 26))
+	marca.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	cab.add_child(marca)
+	cab.add_child(_rotulo("BOLETOBANK", 24, TemaCelularV4.OURO))
+	_frase = _rotulo("", 15, TemaCelularV4.CREME)
+	_frase.name = "Frase"
+	_frase.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_frase.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_frase.clip_text = true
+	_frase.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	cab.add_child(_frase)
 
 
-func _mudar_aba(indice: int) -> void:
-	_aba = indice
-	_conta_id = ""
-	_confirmando = false
-	_rolagem.scroll_vertical = 0
+func _montar_abas() -> void:
+	var linha := HBoxContainer.new()
+	linha.name = "Abas"
+	linha.add_theme_constant_override("separation", 6)
+	_por(linha, ABAS_RECT)
+	var larguras := [110, 120, 110, 150]
+	for i in ABAS.size():
+		var b := _botao(ABAS[i], larguras[i], ABAS_RECT.size.y)
+		b.name = "Aba" + ABAS[i]
+		b.pressed.connect(trocar_aba.bind(i))
+		linha.add_child(b)
+		_abas.append(b)
+
+
+func _montar_rodape() -> void:
+	var linha := HBoxContainer.new()
+	linha.name = "Rodape"
+	linha.add_theme_constant_override("separation", 12)
+	_por(linha, RODAPE)
+	_voltar = _botao("Voltar", 120, RODAPE.size.y)
+	_voltar.name = "Voltar"
+	_voltar.icon = load("res://assets/art/ui/celular_v4/glifos/voltar.png")
+	_voltar.add_theme_constant_override("icon_max_width", 16)
+	_voltar.pressed.connect(_ao_voltar)
+	linha.add_child(_voltar)
+	var espaco := Control.new()
+	espaco.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	espaco.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	linha.add_child(espaco)
+	_fechar = _botao("Fechar painel", 160, RODAPE.size.y)
+	_fechar.name = "FecharPainel"
+	_fechar.pressed.connect(_fechar_painel)
+	linha.add_child(_fechar)
+
+
+# ---------- Estado ----------
+
+func trocar_aba(indice: int) -> void:
+	if indice == _aba:
+		return
+	_aba = clampi(indice, 0, ABAS.size() - 1)
+	_mostrar()
+	var foco := primeiro_foco()
+	if foco:
+		foco.grab_focus()
+
+
+func aba() -> int:
+	return _aba
+
+
+func trocar_filtro(filtro: String) -> void:
+	if filtro == _filtro or not FILTROS.has(filtro):
+		return
+	_filtro = filtro
 	_mostrar()
 
 
 func _mostrar() -> void:
-	for filho in _conteudo.get_children():
-		_conteudo.remove_child(filho)
+	for filho in _corpo.get_children():
+		_corpo.remove_child(filho)
 		filho.queue_free()
+	_botoes_pagar.clear()
+	_aviso.text = ""
+	_aviso.tooltip_text = ""
+	var s := Game.state
+	_frase.text = BoletoBank.frase(s)
+	_frase.tooltip_text = _frase.text
 	for i in _abas.size():
-		_abas[i].theme_type_variation = "Primario" if _aba == i else ""
-	_acao.hide()
-	_voltar.hide()
-	_status.text = "Salário automático · contas manuais."
-	if not _conta_id.is_empty():
-		_mostrar_conta()
-		return
+		TemaCelularV4.aplicar(_abas[i], i == _aba)
+	var n := BoletoBank.pendencias(s)
+	_abas[1].text = "Contas" if n == 0 else "Contas (%d)" % n
 	match _aba:
-		0: _resumo()
-		1: _contas()
-		2: _extrato()
-		3: _recebimentos()
+		0: _montar_resumo()
+		1: _montar_contas()
+		2: _montar_extrato()
+		3: _montar_recebimentos()
 
 
-func _resumo() -> void:
+# ---------- Resumo ----------
+
+func _montar_resumo() -> void:
 	var s := Game.state
-	_texto("Saldo disponível", Paleta.CINZA_CLARO)
-	_texto(_moeda(s.saldo), Paleta.VERDE if s.saldo >= 0 else Paleta.ROSA, 28)
-	var abertas := Banco.contas_abertas(s)
-	_texto("%d contas abertas · %s" % [abertas.size(), _moeda(Banco.total_em_aberto(s))], Paleta.AMARELO)
-	if not abertas.is_empty():
-		_texto("%s · %s" % [abertas[0].get("nome", "Conta"), _prazo(abertas[0])])
-	var proximos := Banco.recebimentos(s)
-	if not proximos.is_empty():
-		_texto("Próxima entrada: %s · %s · %s" % [_moeda(int(proximos[0]["valor"])), GameClock.formatar_data(int(proximos[0]["dia"])), proximos[0]["empresa"]], Paleta.AZUL_FOCO)
-	else:
-		_texto("Sem entradas previstas. O boleto segue otimista.")
+	var saldo := _painel(_corpo, Rect2(CORPO.position, Vector2(264, 62)), "CartaoSaldo")
+	# Ícone de 12 px em escala inteira (2×), sem borrar o pixel.
+	var ic1 := _textura("res://assets/art/linkadao/ui/icone_dinheiro.png", Vector2(24, 24))
+	_por_em(saldo, ic1, Rect2(14, 19, 24, 24))
+	_linha(saldo, "Saldo disponível", Rect2(54, 4, 200, 20), 16, TemaCelularV4.CREME)
+	var v := _linha(saldo, _moeda(s.saldo), Rect2(54, 24, 204, 32), 26, TemaCelularV4.VERDE if s.saldo >= 0 else TemaCelularV4.CORAL)
+	v.name = "Saldo"
+	var contas := _painel(_corpo, Rect2(CORPO.position.x + 272, CORPO.position.y, 264, 62), "CartaoContas")
+	var ic2 := _textura("res://assets/art/ui/celular_v4/glifos/prancheta.png", Vector2(28, 28))
+	_por_em(contas, ic2, Rect2(12, 17, 28, 28))
+	_linha(contas, "Contas abertas", Rect2(54, 4, 200, 20), 16, TemaCelularV4.CREME)
+	var total := _linha(contas, _moeda(Banco.total_em_aberto(s)), Rect2(54, 22, 204, 22), 21, TemaCelularV4.OURO)
+	total.name = "TotalAberto"
+	var n := BoletoBank.pendencias(s)
+	var pend := _linha(contas, "%d pendência%s" % [n, "" if n == 1 else "s"], Rect2(54, 42, 204, 16), 14, TemaCelularV4.CREME)
+	pend.name = "Pendencias"
+	var caixa := _painel(_corpo, Rect2(CORPO.position.x, CORPO.position.y + 68, CORPO.size.x, CORPO.size.y - 68), "ProximosVencimentos")
+	_linha(caixa, "Próximos vencimentos", Rect2(10, 2, 300, 20), 17, TemaCelularV4.CREME)
+	var proximos := BoletoBank.proximos_vencimentos(s)
+	if proximos.is_empty():
+		var vazio := _linha(caixa, BoletoBank.FRASES["sem_pendencia"], Rect2(10, 40, CORPO.size.x - 20, 22), 18, TemaCelularV4.VERDE)
+		vazio.name = "SemPendencia"
+		return
+	var lista := _rolagem(caixa, "ListaVencimentos", Rect2(6, 24, CORPO.size.x - 12, caixa.size.y - 28))
+	for c in proximos:
+		lista.add_child(_linha_conta(c, true))
 
 
-func _contas() -> void:
-	var abertas := Banco.contas_abertas(Game.state)
-	if abertas.is_empty():
-		_texto("Tudo pago. O boleto já está preparando a próxima temporada.", Paleta.VERDE)
-	for c in abertas:
+## Linha de conta: barra de urgência, ícone, nome e data, valor e Pagar agora à direita.
+func _linha_conta(c: Dictionary, _no_resumo: bool) -> Control:
+	var s := Game.state
+	var w := CORPO.size.x - 24.0
+	var p := Panel.new()
+	p.name = "Conta_" + str(c["id"]).replace(":", "_")
+	p.custom_minimum_size = Vector2(w, 36)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_theme_stylebox_override("panel", TemaCelularV4.caixa(TemaCelularV4.CARD, TemaCelularV4.LILAS, 1))
+	var u := BoletoBank.urgencia(s, c)
+	var barra := ColorRect.new()
+	barra.name = "Urgencia"
+	barra.color = {BoletoBank.URGENCIA_ATRASADA: TemaCelularV4.CORAL, BoletoBank.URGENCIA_PROXIMA: TemaCelularV4.OURO,
+		BoletoBank.URGENCIA_ANTECIPADA: TemaCelularV4.LILAS, BoletoBank.URGENCIA_PAGA: TemaCelularV4.VERDE}[u]
+	barra.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_por_em(p, barra, Rect2(6, 6, 3, 24))
+	_por_em(p, _textura(BoletoBank.icone(c), Vector2(22, 22)), Rect2(16, 7, 22, 22))
+	var nome := _linha(p, str(c.get("nome", "Conta")), Rect2(46, 1, 208, 18), 16, TemaCelularV4.CREME)
+	nome.name = "Nome"
+	var data := _linha(p, BoletoBank.texto_vencimento(s, c), Rect2(46, 18, 208, 16), 13,
+		TemaCelularV4.CORAL if u == BoletoBank.URGENCIA_ATRASADA else TemaCelularV4.CREME)
+	data.name = "Vencimento"
+	var valor := _linha(p, _moeda(int(c.get("valor", 0))), Rect2(256, 7, 124, 22), 17, TemaCelularV4.CREME)
+	valor.name = "Valor"
+	valor.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_direita(valor, 132, 124, 7, 22)
+	var estado := BoletoBank.cta(s, c)
+	if estado != BoletoBank.CTA_NENHUM:
 		var b := Button.new()
-		b.text = "%s · %s" % [c.get("nome", "Conta"), _moeda(int(c.get("valor", 0)))]
-		b.tooltip_text = b.text
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.clip_text = true
-		b.add_theme_font_size_override("font_size", 18)
-		b.custom_minimum_size.y = 30
-		b.pressed.connect(_abrir_conta.bind(str(c["id"])))
-		_conteudo.add_child(b)
-		_texto(_prazo(c), Paleta.ROSA if int(c.get("vencimento", 0)) < Game.state.dia else Paleta.CINZA_CLARO, 15)
-
-
-func _abrir_conta(id: String) -> void:
-	_conta_id = id
-	_confirmando = false
-	_rolagem.scroll_vertical = 0
-	_mostrar()
-
-
-func _mostrar_conta() -> void:
-	var s := Game.state
-	var c := Banco.conta(s, _conta_id)
-	_voltar.show()
-	if c.is_empty() or c.get("paga", false):
-		_texto("Esta conta já foi resolvida. Confira o extrato.", Paleta.VERDE)
-		return
-	_texto("Confirmar pagamento" if _confirmando else str(c.get("nome", "Conta")), Paleta.AMARELO, 22)
-	if _confirmando:
-		_texto(str(c.get("nome", "Conta")))
-	var valor := int(c.get("valor", 0))
-	_texto(_moeda(valor), Paleta.PAPEL, 24)
-	_texto(_prazo(c))
-	_texto("Saldo: %s · após pagar: %s" % [_moeda(s.saldo), _moeda(s.saldo - valor)])
-	_acao.text = "Confirmar" if _confirmando else "Pagar"
-	_acao.disabled = not Banco.pode_pagar(s, _conta_id)
-	_acao.show()
-	_status.text = "Confira o valor e confirme." if _confirmando else "O boleto veio. A motivação, não."
-	if _acao.disabled:
-		_status.text = "Saldo insuficiente. A conta continua aberta."
-
-
-func _ao_pagar() -> void:
-	if not Banco.pode_pagar(Game.state, _conta_id):
-		_mostrar()
-		return
-	if not _confirmando:
-		_confirmando = true
-		_mostrar()
-		return
-	if Game.pagar_conta(_conta_id):
-		_mudar_aba(1)
-		_status.text = "Pagamento feito. Comprovante no extrato."
-		_abas[1].grab_focus()
+		b.name = "PagarAgora"
+		b.text = "Pagar agora ›"
+		b.add_theme_font_size_override("font_size", 15)
+		b.focus_mode = Control.FOCUS_ALL
+		TemaCelularV4.aplicar(b, false, estado == BoletoBank.CTA_URGENTE)
+		if estado == BoletoBank.CTA_ANTECIPADO:
+			b.add_theme_stylebox_override("normal", TemaCelularV4.caixa(TemaCelularV4.FUNDO, TemaCelularV4.LILAS, 1))
+		b.disabled = estado == BoletoBank.CTA_SEM_SALDO
+		b.tooltip_text = BoletoBank.FRASES["sem_saldo"] if b.disabled else "Pagar %s" % str(c.get("nome", "Conta"))
+		b.set_meta("estado", estado)
+		b.pressed.connect(pedir_pagamento.bind(str(c["id"])))
+		_por_em(p, b, Rect2(w - 124, 5, 118, 26))
+		_direita(b, 6, 118, 5, 26)
+		_botoes_pagar[str(c["id"])] = b
 	else:
-		_mostrar()
+		var paga := _linha(p, "Paga", Rect2(w - 124, 7, 118, 22), 15, TemaCelularV4.VERDE)
+		paga.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_direita(paga, 6, 118, 7, 22)
+	return p
 
 
-func _extrato() -> void:
-	var extrato := Game.state.extrato
-	if extrato.is_empty():
-		_texto("Nenhuma movimentação. Até o dinheiro ficou em silêncio.")
-	for i in range(extrato.size() - 1, -1, -1):
-		var e: Dictionary = extrato[i]
-		var valor := int(e.get("valor", 0))
-		_texto("%s%s · %s" % ["+" if valor > 0 else "", _moeda(valor), e.get("descricao", "")], Paleta.VERDE if valor >= 0 else Paleta.ROSA)
-		_texto("%s às %s · saldo %s" % [GameClock.formatar_data(int(e.get("dia", 1))), GameClock.formatar_hora(int(e.get("minuto", 0))), _moeda(int(e.get("saldo_apos", 0)))], Paleta.CINZA_CLARO, 15)
+# ---------- Pagamento ----------
 
-
-func _recebimentos() -> void:
+## Abre a confirmação. Não paga nada até Confirmar pagamento.
+func pedir_pagamento(id: String) -> void:
 	var s := Game.state
-	var previstos := Banco.recebimentos(s)
-	_texto("A receber", Paleta.AMARELO, 20)
-	if previstos.is_empty():
-		_texto("Sem depósitos agendados. O RH está alinhando internamente.")
-	for p in previstos:
-		_texto("%s · %s · %s" % [GameClock.formatar_data(int(p["dia"])), _moeda(int(p["valor"])), p["empresa"]], Paleta.VERDE)
-		_texto("%s · %s" % [p["tipo"], "Hoje" if int(p["dia"]) == s.dia else "Faltam %d dias" % maxi(0, int(p["dia"]) - s.dia)], Paleta.CINZA_CLARO, 15)
-	_texto("Demonstrativos", Paleta.AMARELO, 20)
-	for i in range(s.folhas.size() - 1, -1, -1):
-		var f: Dictionary = s.folhas[i]
-		_texto("%s · %s%s" % [f.get("empresa", ""), Calendario.mes_ano(int(f.get("mes", 0))), " · encerrado" if f.get("encerrada", false) else ""], Paleta.AZUL_FOCO)
-		_texto("Contratado: %s/mês" % _moeda(int(f.get("salario", 0))))
-		var dias := maxi(0, int(f.get("fim", 0)) - int(f.get("inicio", 1)) + 1)
-		var base := int(f.get("dias_base", 30))
-		_texto("Período: %s a %s (%d/%d dias)" % [GameClock.formatar_data(int(f.get("inicio", 1))), GameClock.formatar_data(int(f.get("fim", 1))), dias, base], Paleta.CINZA_CLARO, 16)
-		if dias < base:
-			_texto("Proporcional: %s × %d/%d = %s" % [_moeda(int(f.get("salario", 0))), dias, base, _moeda(int(f.get("bruto", 0)))], Paleta.AMARELO, 16)
-		_texto("Bruto %s · INSS %s · IR %s" % [_moeda(int(f.get("bruto", 0))), _moeda(int(f.get("inss", 0))), _moeda(int(f.get("ir", 0)))])
-		_texto("Líquido %s · recebido %s" % [_moeda(int(f.get("liquido", 0))), _moeda(int(f.get("pago_adiantamento", 0)) + int(f.get("pago_saldo", 0)))])
-	_status.text = "PJ/fixo: sem retenção. Fora do Brasil: sem tributos locais."
+	var c := Banco.conta(s, id)
+	if _pagando or c.is_empty() or bool(c.get("paga", false)) or not celular:
+		return
+	var valor := int(c.get("valor", 0))
+	if s.saldo < valor:
+		_mostrar_aviso(BoletoBank.FRASES["sem_saldo"], TemaCelularV4.CORAL)
+		return
+	var texto := "%s\nValor: %s\nSaldo atual: %s\nSaldo após o pagamento: %s" % [str(c.get("nome", "Conta")), _moeda(valor), _moeda(s.saldo), _moeda(s.saldo - valor)]
+	celular.confirmar("Confirmar pagamento", texto, _confirmar_pagamento.bind(id), "Confirmar pagamento")
+
+
+## Revalida o saldo na hora da confirmação e trava o duplo toque.
+func _confirmar_pagamento(id: String) -> void:
+	# Segundo toque no mesmo Confirmar (ou confirmação repetida): já pago, nada a fazer.
+	if _pagando or (id == _ultimo_pago and bool(Banco.conta(Game.state, id).get("paga", false))):
+		return
+	_pagando = true
+	var b := _botoes_pagar.get(id, null) as Button
+	if b != null:
+		b.disabled = true
+	var ok := Banco.pode_pagar(Game.state, id) and Game.pagar_conta(id)
+	_pagando = false
+	_mostrar()
+	if ok:
+		_ultimo_pago = id
+		_mostrar_aviso(BoletoBank.FRASES["pago"], TemaCelularV4.VERDE)
+	else:
+		var c := Banco.conta(Game.state, id)
+		_mostrar_aviso("Essa conta já foi paga." if bool(c.get("paga", false)) else BoletoBank.FRASES["sem_saldo"], TemaCelularV4.CORAL)
+
+
+func botao_pagar(id: String) -> Button:
+	return _botoes_pagar.get(id, null) as Button
+
+
+# ---------- Contas ----------
+
+func _montar_contas() -> void:
+	var filtros := HBoxContainer.new()
+	filtros.name = "Filtros"
+	filtros.add_theme_constant_override("separation", 6)
+	_por_em(_corpo, filtros, Rect2(CORPO.position, Vector2(CORPO.size.x, 24)))
+	for f in FILTROS:
+		var n := BoletoBank.contas(Game.state, f).size()
+		var b := _botao("%s (%d)" % [NOMES_FILTRO[f], n], 130, 24)
+		b.name = "Filtro_" + f
+		b.add_theme_font_size_override("font_size", 15)
+		TemaCelularV4.aplicar(b, f == _filtro)
+		b.pressed.connect(trocar_filtro.bind(f))
+		filtros.add_child(b)
+	var itens := BoletoBank.contas(Game.state, _filtro)
+	var area := Rect2(CORPO.position.x, CORPO.position.y + 30, CORPO.size.x, CORPO.size.y - 30)
+	if itens.is_empty():
+		var vazio := _linha(_corpo, {"abertas": "Nada a vencer. O boleto está só esperando o próximo ciclo.", "vencidas": "Nenhuma conta vencida. O BoletoBank está decepcionado.", "pagas": "Nenhuma conta paga ainda."}[_filtro],
+			Rect2(area.position + Vector2(8, 8), Vector2(area.size.x - 16, 22)), 17, TemaCelularV4.CREME)
+		vazio.name = "ContasVazio"
+		return
+	var lista := _rolagem(_corpo, "ListaContas", area)
+	for c in itens:
+		lista.add_child(_linha_conta(c, false))
+
+
+# ---------- Extrato ----------
+
+func _montar_extrato() -> void:
+	var itens := BoletoBank.extrato(Game.state)
+	if itens.is_empty():
+		var vazio := _linha(_corpo, "Nenhuma movimentação. Até o dinheiro ficou em silêncio.", Rect2(CORPO.position + Vector2(8, 8), Vector2(CORPO.size.x - 16, 22)), 17, TemaCelularV4.CREME)
+		vazio.name = "ExtratoVazio"
+		return
+	var lista := _rolagem(_corpo, "ListaExtrato", CORPO)
+	var w := CORPO.size.x - 24.0
+	for e in itens:
+		var p := Panel.new()
+		p.custom_minimum_size = Vector2(w, 36)
+		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		p.add_theme_stylebox_override("panel", TemaCelularV4.caixa(TemaCelularV4.CARD, TemaCelularV4.LILAS, 1))
+		var entrada := bool(e["entrada"])
+		var seta := _linha(p, "▲" if entrada else "▼", Rect2(8, 8, 16, 20), 15, TemaCelularV4.VERDE if entrada else TemaCelularV4.CORAL)
+		seta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var desc := _linha(p, str(e["descricao"]), Rect2(30, 1, 280, 18), 16, TemaCelularV4.CREME)
+		desc.name = "Descricao"
+		var d := Calendario.data(int(e["dia"]))
+		_linha(p, "%02d/%02d %s · %s" % [int(d["dia"]), int(d["mes"]), GameClock.formatar_hora(int(e["minuto"])), e["nome_categoria"]], Rect2(30, 18, 280, 16), 13, TemaCelularV4.AZUL)
+		var valor := _linha(p, ("+" if entrada else "") + _moeda(int(e["valor"])), Rect2(w - 190, 1, 182, 18), 17, TemaCelularV4.VERDE if entrada else TemaCelularV4.CORAL)
+		valor.name = "Valor"
+		valor.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_direita(valor, 8, 182, 1, 18)
+		var saldo := _linha(p, "saldo " + _moeda(int(e["saldo_apos"])), Rect2(w - 190, 18, 182, 16), 13, TemaCelularV4.CREME)
+		saldo.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_direita(saldo, 8, 182, 18, 16)
+		lista.add_child(p)
+
+
+# ---------- Recebimentos ----------
+
+func _montar_recebimentos() -> void:
+	var s := Game.state
+	var r := BoletoBank.recebimentos(s)
+	var topo := _painel(_corpo, Rect2(CORPO.position, Vector2(CORPO.size.x, 42)), "TotalPrevisto")
+	_linha(topo, "Previsto no período", Rect2(10, 2, 260, 20), 16, TemaCelularV4.CREME)
+	var total := _linha(topo, _moeda(int(r["total"])), Rect2(10, 20, 260, 20), 19, TemaCelularV4.VERDE)
+	total.name = "Total"
+	var nota := _linha(topo, "Previsto não é saldo. O dinheiro só existe depois do depósito.", Rect2(270, 4, 258, 34), 13, TemaCelularV4.LILAS)
+	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nota.clip_text = false
+	nota.custom_minimum_size = Vector2(258, 0)
+	var area := Rect2(CORPO.position.x, CORPO.position.y + 48, CORPO.size.x, CORPO.size.y - 48)
+	var lista := _rolagem(_corpo, "ListaRecebimentos", area)
+	var w := CORPO.size.x - 24.0
+	if (r["itens"] as Array).is_empty():
+		var vazio := _rotulo("Sem depósitos agendados. O RH está alinhando internamente.", 16, TemaCelularV4.CREME)
+		vazio.name = "RecebimentosVazio"
+		vazio.custom_minimum_size = Vector2(w, 22)
+		lista.add_child(vazio)
+	for item in r["itens"]:
+		var p := Panel.new()
+		p.custom_minimum_size = Vector2(w, 36)
+		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		p.add_theme_stylebox_override("panel", TemaCelularV4.caixa(TemaCelularV4.CARD, TemaCelularV4.LILAS, 1))
+		var emp := _linha(p, str(item["empresa"]), Rect2(10, 1, 300, 18), 16, TemaCelularV4.CREME)
+		emp.name = "Empresa"
+		var d := Calendario.data(int(item["dia"]))
+		_linha(p, "%s · %02d/%02d · %s" % [item["tipo"], int(d["dia"]), int(d["mes"]), item["situacao"]], Rect2(10, 18, 300, 16), 13, TemaCelularV4.AZUL)
+		var valor := _linha(p, _moeda(int(item["valor"])), Rect2(w - 170, 7, 162, 22), 17, TemaCelularV4.VERDE)
+		valor.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_direita(valor, 8, 162, 7, 22)
+		lista.add_child(p)
+	if not s.folhas.is_empty():
+		var t := _rotulo("Demonstrativos", 15, TemaCelularV4.OURO)
+		t.custom_minimum_size = Vector2(w, 20)
+		lista.add_child(t)
+		# Mesmas informações do demonstrativo anterior: contratado, período, proporcional e líquido.
+		for i in range(s.folhas.size() - 1, -1, -1):
+			var f: Dictionary = s.folhas[i]
+			var dias := maxi(0, int(f.get("fim", 0)) - int(f.get("inicio", 1)) + 1)
+			var base := int(f.get("dias_base", 30))
+			var linhas: Array[String] = [
+				"%s · %s%s" % [f.get("empresa", ""), Calendario.mes_ano(int(f.get("mes", 0))), " · encerrado" if f.get("encerrada", false) else ""],
+				"Contratado: %s/mês · %d/%d dias no período" % [_moeda(int(f.get("salario", 0))), dias, base],
+			]
+			if dias < base:
+				linhas.append("Proporcional: %s × %d/%d = %s" % [_moeda(int(f.get("salario", 0))), dias, base, _moeda(int(f.get("bruto", 0)))])
+			linhas.append("Bruto %s · INSS %s · IR %s · Líquido %s · recebido %s" % [_moeda(int(f.get("bruto", 0))), _moeda(int(f.get("inss", 0))),
+				_moeda(int(f.get("ir", 0))), _moeda(int(f.get("liquido", 0))), _moeda(int(f.get("pago_adiantamento", 0)) + int(f.get("pago_saldo", 0)))])
+			for k in linhas.size():
+				var l := _rotulo(linhas[k], 13, TemaCelularV4.AZUL if k == 0 else TemaCelularV4.CREME)
+				l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				l.custom_minimum_size = Vector2(w, 0)
+				lista.add_child(l)
+
+
+# ---------- Navegação ----------
+
+func _ao_voltar() -> void:
+	if not voltar():
+		_fechar_painel()
+
+
+func voltar() -> bool:
+	if _aba != 0:
+		trocar_aba(0)
+		return true
+	return false
+
+
+func _fechar_painel() -> void:
+	if celular:
+		celular.fechar_painel()
 
 
 func _ao_evento(nome: String) -> void:
-	if nome in ["banco_atualizado", "dia_novo"] and not is_queued_for_deletion():
+	if is_queued_for_deletion() or not is_inside_tree() or _pagando:
+		return
+	if nome in ["banco_atualizado", "dia_novo", "conta_paga", "salario_recebido", "contas_novas", "saude_atualizada"]:
+		var aviso := _aviso.text
+		var cor := _aviso.get_theme_color("font_color")
 		_mostrar()
+		if not aviso.is_empty():
+			_mostrar_aviso(aviso, cor)
 
 
-func _prazo(c: Dictionary) -> String:
-	var faltam := int(c.get("vencimento", 0)) - Game.state.dia
-	if faltam < 0:
-		return "Vencida há %d dia(s). O boleto não esquece." % -faltam
-	return "Vence hoje" if faltam == 0 else "Vence em %s · faltam %d dias" % [GameClock.formatar_data(int(c.get("vencimento", 0))), faltam]
+## Gancho do celular (Celular.avisar): o aviso vai para a linha do app.
+func mostrar_aviso(texto: String) -> void:
+	_mostrar_aviso(texto, TemaCelularV4.CREME)
 
 
-func _moeda(valor: int) -> String:
-	return Finance.formatar_moeda(valor, Game.state.moeda)
+func _mostrar_aviso(texto: String, cor: Color) -> void:
+	_aviso.text = texto
+	_aviso.tooltip_text = texto
+	_aviso.add_theme_color_override("font_color", cor)
 
 
-func _texto(texto: String, cor: Color = Paleta.PAPEL, tamanho: int = 18) -> Label:
-	var r := Label.new()
-	r.text = texto
-	r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	r.add_theme_font_size_override("font_size", tamanho)
-	r.add_theme_color_override("font_color", cor)
-	_conteudo.add_child(r)
-	return r
+func primeiro_foco() -> Control:
+	if _aba == 0 and not _botoes_pagar.is_empty():
+		for id in _botoes_pagar:
+			var b := _botoes_pagar[id] as Button
+			if not b.disabled:
+				return b
+	return _abas[_aba]
+
+
+# ---------- Peças ----------
+
+func _rolagem(pai: Control, nome: String, r: Rect2) -> VBoxContainer:
+	var s := ScrollContainer.new()
+	s.name = nome
+	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_por_em(pai, s, r)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	s.add_child(v)
+	return v
+
+
+func _painel(pai: Control, r: Rect2, nome: String) -> Panel:
+	var p := Panel.new()
+	p.name = nome
+	p.add_theme_stylebox_override("panel", TemaCelularV4.caixa(TemaCelularV4.FUNDO, TemaCelularV4.LILAS, 1))
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_por_em(pai, p, r)
+	return p
+
+
+func _linha(pai: Control, texto: String, r: Rect2, tamanho: int, cor: Color) -> Label:
+	var l := _rotulo(texto, tamanho, cor)
+	l.clip_text = true
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	l.tooltip_text = texto
+	_por_em(pai, l, r)
+	return l
+
+
+func _rotulo(texto: String, tamanho: int, cor: Color) -> Label:
+	var l := Label.new()
+	l.text = texto
+	l.add_theme_font_size_override("font_size", tamanho)
+	l.add_theme_color_override("font_color", cor)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+
+func _textura(caminho: String, tam: Vector2) -> TextureRect:
+	var t := TextureRect.new()
+	t.texture = load(caminho)
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.custom_minimum_size = tam
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return t
+
+
+func _botao(texto: String, largura: float, altura: float, primario := false) -> Button:
+	var b := Button.new()
+	b.text = texto
+	b.custom_minimum_size = Vector2(largura, altura)
+	b.add_theme_font_size_override("font_size", 17)
+	b.clip_text = true
+	TemaCelularV4.aplicar(b, false, primario)
+	return b
+
+
+func _moeda(centavos: int) -> String:
+	return Finance.formatar_moeda(centavos, Game.state.moeda)
+
+
+## Prende à borda direita da linha: a linha estica com a rolagem e o botão acompanha.
+func _direita(c: Control, margem: float, largura: float, y: float, altura: float) -> void:
+	c.anchor_left = 1.0
+	c.anchor_right = 1.0
+	c.anchor_top = 0.0
+	c.anchor_bottom = 0.0
+	c.offset_left = -margem - largura
+	c.offset_right = -margem
+	c.offset_top = y
+	c.offset_bottom = y + altura
+
+
+func _por(no: Control, r: Rect2) -> void:
+	_por_em(self, no, r)
+
+
+func _por_em(pai: Control, no: Control, r: Rect2) -> void:
+	pai.add_child(no)
+	no.position = r.position
+	no.size = r.size

@@ -51,8 +51,12 @@ const CUIDADOS := {
 		"relato": "O terapeuta perguntou se o prazo é real ou só ansiedade do gerente."},
 	"pet": {"nome": "Cuidar do pet", "minutos": 20, "custo_base": 0, "energia": -5, "humor": 10, "estresse": -8,
 		"relato": "Tempo de qualidade longe da tela."},
+	# Academia V1 (aprovada pelo proprietário em 2026-12-27): 60 min, R$ 30 na Paraíba (escala
+	# pela região), energia −15, humor +8, estresse −12, uma vez por dia como os demais.
+	"academia": {"nome": "Academia", "minutos": 60, "custo_base": 3000, "energia": -15, "humor": 8, "estresse": -12,
+		"relato": "Hoje o único peso foi o halter."},
 }
-const ORDEM_CUIDADOS := ["caminhada", "lanche", "terapia", "pet"]
+const ORDEM_CUIDADOS := ["caminhada", "lanche", "terapia", "academia", "pet"]
 
 
 static func preparar(s: GameState) -> void:
@@ -277,22 +281,17 @@ static func efetivar_demissao(s: GameState) -> Array[String]:
 
 
 ## Avalia todas as consequências diárias ao acordar em um novo dia.
-static func ao_dormir(s: GameState, apagou: bool) -> Array[String]:
+## `estresse_do_dia`: estresse antes do sono. Burnout, AVC e o alerta de saúde olham o pico
+## do dia; sem isso, a redução de 30% do sono esconderia três dias seguidos no limite.
+static func ao_dormir(s: GameState, apagou: bool, estresse_do_dia := -1) -> Array[String]:
 	preparar(s)
 	if encerrado(s):
 		return []
 	var eventos: Array[String] = []
 	var inicio := int(s.saude.get("inicio_dia", 1))
 
-	# 1. Qualidade do sono (estresse extremo causa insônia e reduz o alívio)
-	if apagou:
-		s.estresse = clampi(s.estresse + 6, 0, 100)
-		s.humor = clampi(s.humor - 6, 0, 100)
-	else:
-		var alivio := 2 if s.estresse >= ESTRESSE_BURNOUT else 8
-		s.estresse = clampi(s.estresse - alivio, 0, 100)
-		if contas_vencidas(s).is_empty() and s.estresse < ESTRESSE_BURNOUT:
-			s.humor = clampi(s.humor + 4, 0, 100)
+	# 1. O sono em si (energia +45%, estresse ×0,70 e a penalidade de quem apagou) já foi
+	# aplicado por Simulation.dormir via Balanceamento.sono. O sono não muda o humor.
 
 	# 2. Efeito diário do pet (ou ausência dele)
 	var pet := efeito_pet(s)
@@ -355,18 +354,19 @@ static func ao_dormir(s: GameState, apagou: bool) -> Array[String]:
 
 	# 7. Saúde crítica -> AVC / Burnout (com aviso prévio antes do colapso)
 	if s.dia >= inicio:
+		var pico := maxi(s.estresse, estresse_do_dia)
 		var dias_avc := int(s.saude.get("dias_avc", 0))
-		if s.estresse >= ESTRESSE_AVC:
+		if pico >= ESTRESSE_AVC:
 			dias_avc += 1
-		elif s.estresse < ESTRESSE_ALERTA:
+		elif pico < ESTRESSE_ALERTA:
 			dias_avc = maxi(0, dias_avc - 1)
 		s.saude["dias_avc"] = dias_avc
 
 		var dias_burnout := int(s.saude.get("dias_burnout", 0))
-		var em_burnout := (s.estresse >= ESTRESSE_BURNOUT and s.humor <= HUMOR_BURNOUT) or s.humor <= HUMOR_COLAPSO
+		var em_burnout := (pico >= ESTRESSE_BURNOUT and s.humor <= HUMOR_BURNOUT) or s.humor <= HUMOR_COLAPSO
 		if em_burnout:
 			dias_burnout += 1
-		elif s.humor >= 35 and s.estresse <= 70:
+		elif s.humor >= 35 and pico <= 70:
 			dias_burnout = maxi(0, dias_burnout - 1)
 		s.saude["dias_burnout"] = dias_burnout
 
@@ -381,7 +381,7 @@ static func ao_dormir(s: GameState, apagou: bool) -> Array[String]:
 			eventos.append("fim_de_jogo")
 			return eventos
 
-		if (s.estresse >= ESTRESSE_ALERTA or em_burnout) and int(s.saude.get("aviso_saude_dia", 0)) != s.dia:
+		if (pico >= ESTRESSE_ALERTA or em_burnout) and int(s.saude.get("aviso_saude_dia", 0)) != s.dia:
 			s.saude["aviso_saude_dia"] = s.dia
 			eventos.append("alerta_saude")
 

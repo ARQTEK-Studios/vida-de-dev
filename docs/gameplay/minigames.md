@@ -1,6 +1,6 @@
 # Minigames
 
-`core/desafios_trabalho.gd` e `ui/computador_trabalho.gd`.
+`core/desafios_trabalho.gd`, `core/quadro_sprint.gd` e `ui/computador_trabalho.gd`. A tela candidata é o Editor de Gambiarra do Expediente V4.
 
 Há três atividades por especialidade: front, mobile, back, devops e dados. Cada uma tem quatro alternativas embaralhadas: uma correta, uma parcial com bug e duas erradas. Front e mobile mostram prévia. Back e dados mostram comando. DevOps monta três nós e acumula o erro das etapas.
 
@@ -12,7 +12,7 @@ Habilidades vão de 0 a 5. N1 elimina um erro. N2 dá +30 minutos. N3 elimina um
 
 A contratação congela a stack. Um desafio antigo mantém as alternativas até ser respondido.
 
-Durante o desafio, se a combinação for paper doll, um recorte de 56×52 mostra o rosto do jogador. Esse recorte pisca. Não é a vez de fala.
+Durante o desafio, o cabeçalho do editor mostra um recorte do rosto do jogador por `FiguraPersonagem` (Paper Doll quando a combinação fecha; senão o desenho provisório). Esse recorte não é a vez de fala. Executar fica desligado até haver escolha. Voltar pede confirmação e devolve o quadro sem avaliar.
 
 ## Planejado para a V1 (não implementado)
 

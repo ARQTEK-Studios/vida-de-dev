@@ -47,3 +47,7 @@ A pose de programar de frente foi reprovada. A direção de três quartos de cos
 Reduzir movimento mostra a cabeça da expressão atual e o corpo base. Os relógios podem continuar, para as fases não sincronizarem quando a opção desliga. A pausa da árvore para o `_process`. Sair da árvore limpa os timers da figura.
 
 O cache do `PaperDoll` reaproveita PNG e máscara. A chave inclui caminho, cor e deslocamento, então inspirar e outra cor não colidem com a montagem base.
+
+## Saúde V2
+
+Depois de concluir uma atividade, `scenes/celular/app_saude.gd` emite `animacao_solicitada(atividade, animacao, envolve_pet)`. O cuidado do pet toca a animação existente no `CompositorPet` do painel, respeitando reduzir movimento. Nenhuma animação nova do personagem foi criada.

@@ -185,3 +185,28 @@ func test_fim_da_sprint_leva_pendencias_e_revisa_por_pontos() -> void:
 	igual(s.trabalho["sprint"]["versao"], 2)
 	igual(s.trabalho["sprint"]["tarefas"].size(), tarefas, "nada concluído: todas as pendências voltam")
 	igual(QuadroSprint.indicadores(s.trabalho["sprint"])["planejados"], QuadroSprint.CAPACIDADE)
+
+## Balanceamento (2026-12-27): trabalhar desgasta pela complexidade do card, uma vez por bloco.
+func test_desgaste_do_trabalho_pela_complexidade() -> void:
+	var vistos := {}
+	var s := partida()
+	iniciar(s)
+	for i in s.trabalho["sprint"]["tarefas"].size():
+		var card: Dictionary = s.trabalho["sprint"]["tarefas"][i]
+		var chave := Balanceamento.chave_trabalho(int(card.get("pontos", 1)), str(card.get("tipo", "atividade")) == "bug")
+		if vistos.has(chave) or str(card.get("etapa", "")) != "a_fazer":
+			continue
+		var t := partida()
+		iniciar(t)
+		t.trabalho["jornada"].erase("ajuda")
+		t.trabalho.erase("manual") # sem as reduções de modo manual e ajuda do colega
+		t.estresse = 10
+		responder(t, i, "correta")
+		var esperado := Balanceamento.desgaste(chave)
+		igual(100 - t.energia, int(esperado["energia"]), "energia de %s" % chave)
+		igual(t.estresse - 10, int(esperado["estresse"]), "estresse de %s, mesmo correta" % chave)
+		var energia := t.energia
+		Trabalho.agir(t, "responder", 0)
+		igual(t.energia, energia, "resposta repetida não desgasta de novo")
+		vistos[chave] = true
+	verdadeiro(vistos.size() >= 2, "pelo menos duas complexidades conferidas: %s" % str(vistos.keys()))

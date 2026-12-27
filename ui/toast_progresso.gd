@@ -9,6 +9,8 @@ const LARGURA := 400.0
 const ALTURA_MAX := 28.0
 ## Casa: chips da HUD terminam em y=66. Expediente: título termina em y=44; o desktop começa em y=76.
 const AREA_SEGURA := Rect2(222, 46, 400, 28)
+## Expediente V4: o quadro começa em y=8; o toast fica na faixa da daily, sem cobrir o rodapé.
+const AREA_EXPEDIENTE_V4 := Rect2(222, 90, 400, 22)
 
 var _painel: PanelContainer
 var _titulo: Label
@@ -84,6 +86,9 @@ func painel() -> PanelContainer:
 	return _painel
 
 func area_segura() -> Rect2:
+	var cena := get_tree().current_scene if get_tree() else null
+	if cena != null and str(cena.scene_file_path).ends_with("trabalho.tscn"):
+		return AREA_EXPEDIENTE_V4
 	return AREA_SEGURA
 
 func _proximo() -> void:
@@ -107,7 +112,8 @@ func _proximo() -> void:
 func _posicionar() -> void:
 	var tela := _painel.get_viewport_rect().size
 	var escala := tela.x / 844.0
-	var area := Rect2(AREA_SEGURA.position * escala, AREA_SEGURA.size * escala)
+	var segura := area_segura()
+	var area := Rect2(segura.position * escala, segura.size * escala)
 	_painel.size = Vector2(minf(LARGURA * escala, area.size.x), minf(ALTURA_MAX * escala, area.size.y))
 	var destino := Vector2(area.position.x + (area.size.x - _painel.size.x) * 0.5, area.position.y)
 	if Settings.reduzir_movimento:

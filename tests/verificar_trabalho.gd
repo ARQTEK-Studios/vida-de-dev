@@ -24,7 +24,7 @@ func captura(nome: String) -> void:
 
 func apertar(prefixo: String) -> void:
 	for b in cena.find_children("*", "Button", true, false):
-		if b.text.begins_with(prefixo) and not b.disabled:
+		if (b.text.begins_with(prefixo) or str(b.name).begins_with(prefixo)) and not b.disabled:
 			b.pressed.emit()
 			await acomodar()
 			return
@@ -34,8 +34,15 @@ func limites() -> void:
 	var area := Rect2(cena.get_node("Palco").global_position, Vector2(844, 390))
 	verificar(area.encloses(cena._scroll.get_global_rect()), "rolagem cabe no palco")
 	verificar(cena._conteudo.size.x <= cena._scroll.size.x, "textos não alargam expediente")
-	for b in [cena._casa, cena._pausa]:
-		verificar(area.encloses(b.get_global_rect()), "rodapé cabe")
+	var rodape: Array = [cena._casa, cena._pausa]
+	if cena._computador.visible and not cena._rodape.visible:
+		for nome in ["Casa", "Pausar"]:
+			var acao := cena._computador._conteudo.get_node_or_null(nome) as Button
+			if acao:
+				rodape.append(acao)
+	for b in rodape:
+		if b.visible:
+			verificar(area.encloses(b.get_global_rect()), "rodapé cabe")
 
 func abrir() -> void:
 	if is_instance_valid(cena):
@@ -86,11 +93,13 @@ func rodar() -> void:
 	if d.has("opcoes") and d.has("correta"):
 		await apertar(str(d["opcoes"][int(d["correta"])]))
 		await apertar("Executar")
+		await apertar("Voltar ao quadro")
 		await apertar("T-") # correta conclui; abre o próximo card
 		d = game.state.trabalho["jornada"].get("desafio", {})
 		if d.has("opcoes") and d.has("correta"):
 			await apertar(str(d["opcoes"][int(d["correta"])]))
 			await apertar("Executar")
+			await apertar("Voltar ao quadro")
 			await apertar("Combinar outro")
 			await apertar("Cumprir restante")
 	verificar(game.state.trabalho["jornada"]["fase"] == "concluido", "home office encerra em casa")

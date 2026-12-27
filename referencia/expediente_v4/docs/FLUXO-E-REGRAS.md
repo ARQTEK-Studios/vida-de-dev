@@ -1,0 +1,30 @@
+# Fluxo e contrato funcional
+
+## Fonte da verdade
+Este lote é redesign do expediente + apresentação/improvação do desafio **de trabalho**, não uma reescrita do RPG. Ler os ADRs e código atuais, mapear métodos reais e estados antes de agir. Não confundir XP do DevLab (estudos) e do trabalho. Se o Claude estiver integrando DevLab em paralelo, limitar o diff aos arquivos do expediente e coordenar quaisquer componentes compartilhados. Não substituir saves nem alterar schema sem uma aprovação explícita.
+
+## Quadro
+- Mostrar dia de sprint, prazo, feature ativa (id/nome, pontos quando disponíveis), planejado, retrabalho, concluído, restante, nível e XP, relógio, energia e estresse. Compactar em duas linhas internas de header se preciso; não usar o espaço vazio atual.
+- Usar a contagem oficial: pontos planejados + retrabalho = escopo atualizado; concluído / escopo atualizado; restante = escopo atualizado - concluído, quando as regras de domínio confirmarem essa identidade. No caso ilustrado: 30 + 12 = 42; 30/42 = 71,43%; 12 restantes. Se o domínio tiver categorias distintas, mostrar rótulos semanticamente corretos, sem somar duas vezes. Nunca recalcular alteração de domínio só na UI.
+- Se total for zero, mostrar 0/0 e barra vazia sem divisão por zero. Feature de 13 pts mantém custo original e retrabalho identificado separadamente. Fibonacci já aprovado: 1,2,3,5,8,13,21; não substituir por estimativa nova.
+- IDs e títulos vêm do modelo. Cada card tem ID, título, tipo, pts, status e CTA apropriado. Estado da UI não é status da atividade. Não duplicar nome da feature em todos os cards; se necessário, selo curto ou detalhe.
+- Ao selecionar um card elegível, abrir ação Iniciar/Continuar; ao executar, usar o mesmo ticket id; cards em revisão e concluídos exibem detalhes e CTAs válidos. Empty state discreto. Scroll independente com clip e rodapé fixo.
+- Garantir regras de daily, onboarding, interrupção com pop-up e ausência, jornada, pausas/saída e salvar/menu existentes. Quando daily for necessária, não iniciar um ticket se domínio bloquear; explicar motivo sem botão que parece ativo.
+
+## Editor de gambiarra
+- Header único: avatar proporcional, ticket real, stack, pts, HUD cronômetro do jogo (não cronômetro de parede) e Zlack. Briefing com contexto do ticket real. Não misturar exemplos: o L-12 SQL no quadro não abre desafio de mensageria; os mockups usam tickets meramente ilustrativos.
+- Área de evidência dinâmica por tipo: código, logs, SQL/plano de execução, layout comparativo, métricas/infra, fluxo de IA, casos de teste. Código e logs selecionáveis/roláveis, legíveis, syntax highlighting quando pertinente. Não gerar barras decorativas como código. Em desafios práticos usar componente apropriado já existente, sem forçá-los em múltipla escolha.
+- Área de resposta: pergunta contextualizada, alternativas plausíveis do mesmo nível de formalidade e tamanho, até 4 opções com quebra de linha; ordem embaralhada conforme regra vigente, IDs estáveis. Se catálogo atual define menos opções, não inventar. Inicialmente nenhuma seleção; seleção única marcada visualmente; amarelo de seleção nunca revela gabarito.
+- Executar desabilitado sem escolha válida, em busy, em timeout, em modal ou depois de commit. Escolher não consome pontos, bugs ou XP: somente confirmar a ação. Guard de domínio idempotente/deduplicação conforme regra existente. Impedir duplo clique, toque duplo e repetição por teclado.
+- Habilidades N1/N2/N3/N5 etc. vêm da regra já implementada (não inventar novo N4 ou cooldown). N5 Claudete bloqueado se skill 2/5; tooltip/descrição acessível. Não confundir valor de skill com cargas disponíveis. Aplicar efeitos somente pelo domínio; não criar nova API de IA nem execução de código arbitrário.
+- Cronômetro: respeitar pausa automática da daily, retorno ao mesmo desafio com seleção e tempo remanescente (não cobrar duas vezes), diálogos e cancelamento. Voltar confirma abandono apenas se for necessário pela regra existente; não perder progresso silenciosamente. Zlack não intercepta entrada do editor.
+- Consequência aprovada: correta sem bugs, parcial gera 2 bugs, errada gera 10 bugs; preservar regras de XP e geração de retrabalho existentes. XP trabalho 50 por ponto concluído uma vez por card elegível conforme lote 3, correta/parcial; sem XP para resposta errada ou card de bug. Habilidades podem ajustar consequências conforme implementação. Não supor 1 bug = 1 pt se o modelo usar outra estimativa. Após resultado, indicar pontos, bugs novos, XP efetivamente concedido, tempo afetado, explicação e frase satírica; toast de nível fora dos botões.
+- Se uma regra existente divergir, registrar e pedir aprovação antes de alterar. Casos de teste devem usar as regras confirmadas, não reimplementar domínio na view.
+
+## Exemplo de qualidade técnica (não alterar catálogo automaticamente)
+Título: “Pedido caiu no limbo da fila”. Restrição: RabbitMQ at-least-once, PostgreSQL, persistência e evento devem ficar consistentes após crash; há um consumidor downstream. Evidência: ACK antes de persistência; logs mostram ACK e timeout no banco. Pergunta: como evitar perda do processamento e efeitos de negócio duplicados sem exigir exatamente-uma-vez do broker?
+- A: ACK depois de persistir, retentativas limitadas e DLQ; sem idempotência/outbox. Parcial: limita perdas antes do commit, mas pode duplicar efeitos ou perder publicação.
+- B: ACK após commit atômico de registro de idempotência, mudança de negócio e outbox; relay com retry/publicação confirmada e downstream idempotente. Correta sob as restrições.
+- C: ACK após publish, deduplicação em cache com TTL; não há atomicidade entre banco e evento. Errada.
+- D: ACK após persistir, retry ilimitado e ACK em finally. Errada.
+Exibir explicação **após** execução, não referenciar resposta por letra fixa. Exemplo deve passar revisão técnica humana; ajustar perguntas ao nível e stack. A alternativa B no mockup ficou incompleta (não explicita outbox/downstream); o texto acima esclarece o caso. Não trocar as regras nem o catálogo de trabalho sem autorização.

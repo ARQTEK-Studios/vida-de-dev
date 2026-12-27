@@ -3,8 +3,9 @@ extends RefCounted
 ## Regras que mudam o estado do jogo. Funções puras: recebem o estado, alteram
 ## e devolvem a lista de eventos para a interface reagir. Nada aqui conhece cenas.
 
-const ENERGIA_AO_ACORDAR := 100
-const ENERGIA_SE_APAGOU := 80
+## Sono (Balanceamento): recupera 45% da energia e mantém 70% do estresse; o sono não mexe no humor.
+## Último descanso aplicado, só em memória (não entra no save), para o aviso ao acordar.
+static var ultimo_descanso: Dictionary = {}
 
 
 ## Cria a partida a partir das escolhas do Novo jogo:
@@ -74,11 +75,16 @@ static func dormir(s: GameState) -> Array[String]:
 	NecessidadesPet.avancar(s, float(minutos_noite))
 	if not s.emprego.is_empty():
 		s.emprego["pagamentos"] = Contratacao.proximos_pagamentos(s.emprego, s.dia)
-	s.energia = ENERGIA_SE_APAGOU if apagou else ENERGIA_AO_ACORDAR
+	var estresse_do_dia := s.estresse
+	var descanso := Balanceamento.sono(s.energia, s.estresse, apagou)
+	s.energia = int(descanso["energia"])
+	s.estresse = int(descanso["estresse"])
+	ultimo_descanso = descanso
+	eventos.append("descanso_concluido")
 	if apagou:
 		eventos.append("acordou_cansado")
 	eventos.append_array(Banco.atualizar(s))
-	eventos.append_array(Consequencias.ao_dormir(s, apagou))
+	eventos.append_array(Consequencias.ao_dormir(s, apagou, estresse_do_dia))
 	if Consequencias.encerrado(s):
 		return eventos
 	for conta in Banco.contas_abertas(s):

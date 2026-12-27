@@ -1,0 +1,30 @@
+{
+  "version": "expediente-v4-candidate",
+  "logical_size": [844, 390],
+  "filter": "nearest",
+  "font": "VT323 from existing repository",
+  "title_font": "existing approved font, preferably VT323 for compact headers",
+  "palette": {
+    "background": "#0D101D", "panel": "#181B2B", "surface": "#111525",
+    "border": "#635B80", "muted": "#AAA7B8", "text": "#F3E9D5",
+    "gold": "#FFC75C", "gold_on": "#171522", "mint": "#65D9A4",
+    "cyan": "#83D4F0", "coral": "#F27E88", "focus": "#78C9FF",
+    "disabled_bg": "#292838", "disabled_text": "#8D899D"
+  },
+  "spacing_px": [4, 6, 8, 10, 12],
+  "border_px": 1,
+  "corner_px": 3,
+  "primary_touch_min_px": 42,
+  "text_px_proposed": {"title": 19, "body": 15, "secondary": 13, "code": 15},
+  "state_rules": {
+    "normal": "surface, border, text",
+    "hover": "panel and lighter border",
+    "focused": "2px cyan outline; no reflow; distinguish from selected",
+    "selected": "gold outline and radio mark; not a correctness signal",
+    "primary": "gold colored fill with gold_on text",
+    "disabled": "disabled_bg + disabled_text; no input; lock / reason when appropriate",
+    "success": "mint only after outcome",
+    "error": "coral only after outcome; bug type can use coral",
+    "scroll": "thin visible thumb and touch drag; independent containers"
+  }
+}

@@ -212,7 +212,7 @@ func test_save_v14_migra_sem_orcamento_divida_nem_gate() -> void:
 		igual(lido.trabalho["experiencia"]["back"], 7, "experiência intacta")
 		igual(lido.dividas, s.dividas, "mesma dívida")
 		igual(lido.saldo, s.saldo, "mesmo saldo")
-		igual(lido.to_dict()["schema_version"], 15)
+		igual(lido.to_dict()["schema_version"], GameState.SCHEMA_VERSION, "migra até o schema atual")
 
 
 func test_normalizar_limita_valores_corrompidos() -> void:
@@ -227,3 +227,31 @@ func test_normalizar_limita_valores_corrompidos() -> void:
 	igual(p["atributos"]["back"], 7)
 	igual(typeof(p["atributos"]["back"]), TYPE_INT)
 	igual(p["operacoes"], 3)
+
+
+func test_confirmacao_so_antes_da_primeira_atribuicao_da_partida() -> void:
+	for primeiro in ["carisma", "front"]:
+		var s := _partida("faculdade")
+		verdadeiro(Progressao.precisa_confirmar(s), primeiro + ": partida nova pede confirmação")
+		verdadeiro(not Progressao.atribuir(s, primeiro, Progressao.POOL_LIVRES, "op-9"), "operação inválida")
+		verdadeiro(Progressao.precisa_confirmar(s), "atribuição recusada mantém a confirmação")
+		verdadeiro(Progressao.atribuir(s, primeiro, Progressao.POOL_LIVRES, Progressao.proxima_operacao(s)))
+		verdadeiro(not Progressao.precisa_confirmar(s), primeiro + ": depois da primeira atribuição")
+		var d := s.to_dict()
+		igual(int(d["schema_version"]), GameState.SCHEMA_VERSION)
+		var lido := GameState.from_dict(JSON.parse_string(JSON.stringify(d)))
+		verdadeiro(not Progressao.precisa_confirmar(lido), "carregar o save mantém a atribuição direta")
+		_distribuir(lido, ["back"])
+		verdadeiro(Progressao.comecar_carreira(lido))
+		lido.progressao = Progressao.normalizar(lido.progressao, lido.origem)
+		verdadeiro(not Progressao.precisa_confirmar(lido), "a carreira continua sem confirmação")
+		verdadeiro(Progressao.precisa_confirmar(_partida("faculdade")), "outra partida nova pede confirmação")
+
+	var antigo := _partida("bootcamp").to_dict()
+	antigo.erase("progressao")
+	antigo["schema_version"] = 14
+	var migrado := GameState.from_dict(antigo)
+	verdadeiro(Progressao.precisa_confirmar(migrado), "save antigo sem atribuições pede confirmação")
+	Progressao.conceder_xp(migrado, 200, "fixture-legado")
+	verdadeiro(Progressao.atribuir(migrado, "qa", Progressao.POOL_TECNICOS, Progressao.proxima_operacao(migrado)))
+	verdadeiro(not Progressao.precisa_confirmar(migrado), "save antigo depois da primeira atribuição")

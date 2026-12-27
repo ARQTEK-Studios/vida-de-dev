@@ -38,6 +38,9 @@ python3 tools/validar_audio.py
 python3 tools/validar_celular_v4.py
 python3 tools/validar_evolucao_v1.py
 godot --headless -s tests/verificar_evolucao.gd
+godot --headless -s tests/verificar_videochamada_v3.gd
+godot --headless -s tests/verificar_refinamento_visual.gd
+godot --headless -s tests/verificar_expediente_v4.gd
 ```
 
 Capturas com janela: `godot -s tests/verificar_<nome>.gd -- --capturas`. Saída em `/tmp/`.
@@ -60,7 +63,10 @@ Capturas com janela: `godot -s tests/verificar_<nome>.gd -- --capturas`. Saída 
 - Em autoload, `load()`, não `preload()`.
 - Cores só pela `Paleta`. Estilo pelo tema (`theme_type_variation`).
 - Cena nova: raiz em tela cheia, `Fundo`, `Palco` 844×390 centralizado.
+- Agenda V2: calendário mensal em `scenes/celular/app_agenda.gd`; consulta em `core/agenda_calendario.gd`. Candidata a aceite. Ver `docs/art/production/agenda-v2-integracao.md`.
+- Saúde V2: `scenes/celular/app_saude.gd`, com abas Saúde, Autocuidado e Pet. Candidata a aceite; atividades novas aguardam aprovação. Ver `docs/art/production/saude-v2-integracao.md`.
 - App do celular: no máximo 548×204. Texto longo em `ScrollContainer`. Botões numa barra fixa.
+- Dormir pela interface: `Game.iniciar_sono()` abre a cutscene Sono V1; `Game.dormir()` aplica a regra no preto completo. Ver `docs/art/production/sono-v1-integracao.md`.
 
 ## Restrições
 
@@ -84,9 +90,12 @@ Capturas com janela: `godot -s tests/verificar_<nome>.gd -- --capturas`. Saída 
 - A moradia V3B.1 é candidata. A casa jogável anda só nos presets com arte. Altura alta ainda não atravessa a porta.
 - A mobília V1.2 é candidata. A quitinete inicial usa cama horizontal e estação em 3/4. Upgrade, apartamento e casa continuam no V1. A chegada espera o personagem e o pet saírem do vão. Não declare aceite visual antes da revisão.
 - A introdução de partida nova é candidata. Novo Jogo abre direto a quitinete, e `CinematicaChegada` acompanha a chegada de `Moradores` com relógio parado. `scenes/mudanca` é rollback. Aparência sem caminhada ou sem passagem entra por corte curto. Teste: `godot --headless -s tests/verificar_introducao.gd`.
-- O Celular V4 é candidato a aceite em janela real. Telefone retrato fixo à direita e um painel único à esquerda; nada gira para paisagem. `vagas` é Linkadão. `empregos` é Contratos. Overlay em `CanvasLayer`. Linkadão V4 no painel inteiro, candidatura com confirmação e status apenas apresentados (`StatusCandidaturaV4`). V3 só para rollback em `referencia/celular/v3_rollback/`. Pose de contato não entra enquanto `pose_aprovada` for falso. Não declare aceite visual antes da revisão.
-- A progressão do lote Evolução V1 é candidata (ADR 0015, schema 15). `Progressao` é a única fonte de XP e pontos; a interface chama `Game.atribuir_ponto`, que só confirma depois de gravar. Distribuição inicial obrigatória depois da chegada (`GateHabilidades`, z 405, abaixo da pausa) e app Evolução na página 2 do celular. `s.stacks` 0–5 segue intacto com os consumidores atuais. Nenhuma fonte de XP e nenhum efeito de atributo estão ligados. Estudos continua planejado. Não declare aceite antes da revisão.
+- O Celular V4 é candidato a aceite em janela real. Telefone retrato fixo à direita e um painel único à esquerda; nada gira para paisagem. `vagas` é Linkadão. `empregos` é Contratos. Overlay em `CanvasLayer`. Linkadão V4 no painel inteiro, candidatura com confirmação e status apenas apresentados (`StatusCandidaturaV4`). V3 só para rollback em `referencia/celular/v3_rollback/`. Pose de contato não entra enquanto `pose_aprovada` for falso. Não declare aceite visual antes da revisão.- Entrada no expediente (ADR 0027, candidata): o celular não tem mais o aplicativo Expediente; as rotas antigas `trabalho` e `expediente` abrem Contratos, e AbreFácil ocupa o espaço como indisponível. Contratos, o botão Trabalhar da casa, o relógio e a Agenda usam `ui/entrada_trabalho.gd`, com validação por id em `core/entrada_trabalho.gd`. Verificação: `godot --headless -s tests/verificar_entrada_trabalho.gd`. Detalhes em `docs/gameplay/workday.md`.
+- A progressão do lote Evolução V1 é candidata (ADR 0015, schema 15). `Progressao` é a única fonte de XP e pontos; a interface chama `Game.atribuir_ponto`, que só confirma depois de gravar. Distribuição inicial obrigatória depois da chegada (`GateHabilidades`, z 405, abaixo da pausa) e app Evolução na página 2 do celular. A confirmação de atribuição aparece só antes do primeiro ponto da partida, na distribuição inicial e no app Evolução. Cancelar ou Esc não atribui ponto, e a confirmação volta no próximo "+". Depois da primeira atribuição gravada, o "+" atribui diretamente habilidades técnicas e atributos pessoais. A regra usa `progressao.operacoes`, sem campo novo no save. `s.stacks` 0–5 segue intacto com os consumidores atuais. Nenhuma fonte de XP e nenhum efeito de atributo estão ligados. Não declare aceite antes da revisão.
+- O DevLab V1 (ADR 0019, schema 16) é candidato: notebook da quitinete → `JanelaDevLab` → `DevLab`. Regras e catálogo em `core/estudos.gd`, `core/devlab_regras.gd` e `data/devlab/`. Relógio parado com o DevLab aberto (`Game.MOTIVO_ESTUDO`); só a confirmação consome tempo e energia. Os sete modos são pilotos de estado finito; não finja simulação completa. Não declare aceite antes da revisão.
 - A Entrevista V2 é candidata a aceite visual e funcional (ADR 0023). Videochamada em notebook, 7 respostas com delta de −3 a +5, diálogos em `data/entrevista_v2/dialogos.json`, motor `DialogoEntrevista`. Aprovado vira proposta, não contrato. Sem campo novo no save. Rollback em `referencia/entrevista_v2/rollback_v1/`. Não declare aceite antes da revisão.
+- A Videochamada V3 das reuniões do expediente é candidata a aceite visual e funcional (ADR 0025). `ui/videochamada_v3/` apresenta; `ui/videochamada_trabalho.gd` adapta as ações de `Trabalho`. Palco inteiro, sem botões globais por trás, relógio parado (`daily` e `Game.MOTIVO_REUNIAO`). O principal aproxima o busto em 2×. Daily e conversa desligam Encerrar. Onboarding e call só usam a resposta de saída existente. Todo colega e o chefe Tito declaram `cabelo` com arte. Teste: `godot --headless -s tests/verificar_videochamada_v3.gd`. Não declare aceite antes da revisão.
+- O Kanban do expediente é candidato a aceite visual e funcional (ADR 0025). Cabeçalho com o relógio oficial, indicadores da sprint, daily em faixa própria, três colunas e botões escuros. Teste: `godot --headless -s tests/verificar_refinamento_visual.gd`. Não declare aceite antes da revisão. Lote 4 não começou.
 - A HUD e o controle temporal são candidatos (ADR 0024). Normal: 1 hora de jogo em 60 s reais. Pausar fica na HUD. Motivos de pausa ficam em `Game`. Não declare aceite antes da revisão.
 
 ## Fluxo

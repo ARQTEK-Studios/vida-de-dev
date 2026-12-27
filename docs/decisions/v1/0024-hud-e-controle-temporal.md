@@ -55,7 +55,8 @@ Pausa automática:
 |---|---|---|
 | `introducao` | chegada da partida nova | fim da cinematográfica |
 | `gate` | distribuição inicial de atributos | Começar carreira |
-| `expediente` | evento `hora_trabalho` | abrir o celular ou entrar no expediente |
+| `expediente` | decisão de entrada pendente (`Trabalho.decisao_entrada_pendente`) | iniciar, sair para o trabalho ou Agora não |
+| `entrada_modal` | modal unificado de entrada aberto (ADR 0027) | fechar o modal |
 | `daily` | convite da daily | entrar ou adiar |
 | `entrevista` | cena da entrevista | sair da cena |
 | `teste` | cena do teste técnico | sair da cena |

@@ -15,6 +15,8 @@ Nenhum lote funcional começa sem aprovação dos parâmetros do ADR corresponde
 
 ## Prioridade atual
 
+Sono V1 (2026-12-27): implementado e testado, aguardando aprovação visual e funcional. Ver [Sono V1](../art/production/sono-v1-integracao.md).
+
 Em 2026-12-19 a prioridade do projeto passou a ser a evolução visual. A implementação das novas funcionalidades dos pets fica temporariamente adiada. O candidato já integrado permanece. O ADR [0011](../decisions/0011-cuidados-pets-v2.md) registra o sistema RPG de pets como PROPOSTO, sem aprovar regra nova.
 
 A prioridade atual é:
@@ -27,6 +29,18 @@ A prioridade atual é:
 - Consistência entre personagens, pets e ambientes.
 - Melhoria das animações e transições.
 - Experiência visual em Android e iOS.
+
+## Unificação de Contratos e Expediente
+
+Implementada em 2026-12-27 como pedido independente e **CANDIDATA A ACEITE VISUAL/FUNCIONAL**. Ver [ADR 0027](../decisions/v1/0027-unificacao-contratos-e-expediente.md). Múltiplos empregos simultâneos, AbreFácil e animações de caminhada até a mesa ou a porta continuam pendentes. O lote 4 do Expediente V2 não começou.
+
+## Saúde V2
+
+Implementada parcialmente em 2026-12-27 como pedido independente e CANDIDATA A ACEITE VISUAL/FUNCIONAL. Interface integrada com as regras existentes. Novas atividades, estresse do pet e migração aguardam aprovação. Ver [integração](../art/production/saude-v2-integracao.md) e [ADR 0026](../decisions/v1/0026-saude-v2-autocuidado-e-pet.md).
+
+## Agenda V2
+
+Implementada em 2026-12-27 como pedido independente e CANDIDATA A ACEITE VISUAL/FUNCIONAL. Ver [integração](../art/production/agenda-v2-integracao.md). O lote 4 do Expediente V2 não começou.
 
 ## Implementado e validado
 
@@ -54,7 +68,7 @@ A suíte de 2026-12-19, depois da integração candidata do Novo Jogo V2, passou
 - Cliente existe como papel de aparência, sem cena.
 - Zlack e o convite da daily são texto, sem boca.
 - Apps Mochila, Imóveis, Casa e AbreFácil estão desenhados e desligados. Estudos continua planejado.
-- Progressão Evolução V1 (ADR 0015) candidata: nível, XP, oito atributos 1–100, distribuição inicial obrigatória depois da chegada e app Evolução. Schema 15. Sem fonte de XP ligada e sem efeito de atributo em gameplay; esses vêm em lote próprio.
+- Progressão Evolução V1 (ADR 0015) candidata: desde 2026-12-27, confirmação apenas na primeira atribuição da partida, na distribuição inicial e no app Evolução; nível, XP, oito atributos 1–100, distribuição inicial obrigatória depois da chegada e app Evolução. Schema 15. Sem fonte de XP ligada e sem efeito de atributo em gameplay; esses vêm em lote próprio.
 - Áudio autorizado integrado: trilha do título, digitação, clique, erro, vibração, bug e ambiente do expediente.
 
 ## Planejado

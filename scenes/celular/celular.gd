@@ -8,6 +8,8 @@ extends Control
 ## A carcaça paisagem V3 ficou só para rollback em referencia/celular/v3_rollback/.
 
 signal fechado
+## Estudos: a casa abre o DevLab depois que o celular terminar de guardar.
+signal estudos_pedido
 
 const APPS := {
 	"inicio": preload("res://scenes/celular/app_inicio.gd"),
@@ -15,7 +17,6 @@ const APPS := {
 	"mensagens": preload("res://scenes/celular/app_mensagens.gd"),
 	"empregos": preload("res://scenes/celular/app_empregos.gd"),
 	"agenda": preload("res://scenes/celular/app_agenda.gd"),
-	"trabalho": preload("res://scenes/celular/app_trabalho.gd"),
 	"transporte": preload("res://scenes/celular/app_transporte.gd"),
 	"banco": preload("res://scenes/celular/app_banco.gd"),
 	"saude": preload("res://scenes/celular/app_saude.gd"),
@@ -192,6 +193,33 @@ func rect_painel() -> Rect2:
 	return Rect2(_painel.position, _painel.size)
 
 
+## Cutscene de autocuidado (Academia V1): ocupa a tela inteira acima do telefone e do painel,
+## que ficam ocultos durante a cena e voltam como estavam quando ela sai da árvore.
+var _cutscene: Control
+
+
+func mostrar_cutscene(cena: Control) -> void:
+	if is_instance_valid(_cutscene):
+		return
+	_cutscene = cena
+	cancelar_confirmacao()
+	_overlay.add_child(cena)
+	cena.z_index = 120
+	_palco.visible = false
+	cena.tree_exited.connect(func() -> void:
+		_cutscene = null
+		if is_instance_valid(_palco):
+			_palco.visible = true
+			if _app != null:
+				var foco := _app.primeiro_foco()
+				if foco:
+					foco.grab_focus.call_deferred(), CONNECT_ONE_SHOT)
+
+
+func cutscene() -> Control:
+	return _cutscene if is_instance_valid(_cutscene) else null
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if get_tree().paused:
 		return
@@ -227,6 +255,9 @@ func voltar_uma_etapa() -> String:
 func abrir_app(id: String) -> void:
 	if _guardando:
 		return
+	# A rota antiga do aplicativo Expediente abre Contratos (ADR 0027).
+	if id in ["trabalho", "expediente"]:
+		id = "empregos"
 	if id == "inicio":
 		fechar_painel()
 		return
@@ -263,6 +294,8 @@ func abrir_app(id: String) -> void:
 
 ## Toque no ícone da home. O app já aberto não é remontado: mantém filtro, seleção e rolagem.
 func selecionar_app(id: String) -> void:
+	if id in ["trabalho", "expediente"]:
+		id = "empregos"
 	if id == _app_id and _app != null and painel_aberto():
 		var foco_atual := _app.primeiro_foco()
 		if foco_atual:
@@ -319,6 +352,13 @@ func atualizar_cabecalho() -> void:
 func abrir_proposta(id: String) -> void:
 	abrir_app("mensagens")
 	_app.call("abrir_proposta", id)
+
+
+func pedir_estudos() -> void:
+	if _guardando:
+		return
+	estudos_pedido.emit()
+	fechar()
 
 
 func fechar() -> void:
@@ -495,15 +535,28 @@ func _devolver_foco(retorno: Control) -> void:
 
 ## Ação preservada da API antiga. A home V4 não tem botão Dormir: a moradia mantém o dela.
 func dormir() -> void:
+	if Game.sono_em_andamento():
+		return
 	if not Trabalho.pode_dormir(Game.state):
 		avisar("Volte para casa antes de dormir. Abra o expediente.")
 		return
-	Game.dormir()
-	Game.rodando = not Consequencias.encerrado(Game.state)
-	fechar()
+	if not Game.pode_iniciar_sono():
+		Game.dormir()
+		Game.rodando = not Consequencias.encerrado(Game.state)
+		fechar()
+		return
+	Game.iniciar_sono(self, func(sucesso: bool) -> void:
+		if not sucesso:
+			return
+		Game.rodando = not Consequencias.encerrado(Game.state)
+		if is_instance_valid(self):
+			fechar())
 
 
 func avisar(texto: String) -> void:
+	if painel_aberto() and _app.has_method("mostrar_aviso"):
+		_app.call("mostrar_aviso", texto)
+		return
 	if painel_aberto():
 		_aviso.text = texto
 		_aviso.show()
