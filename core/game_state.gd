@@ -81,7 +81,7 @@ func to_dict() -> Dictionary:
 		"saude": saude.duplicate(true),
 		"fim_de_jogo": fim_de_jogo.duplicate(true),
 		"progressao": progressao.duplicate(true),
-		"estudos": estudos.duplicate(true),
+		"estudos": Estudos.normalizar(estudos), # forma canônica: save vai e volta igual
 	}
 
 

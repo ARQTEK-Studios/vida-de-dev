@@ -56,3 +56,10 @@ res://ui/devlab/devlab.gd
 res://tests/verificar_devlab_jogo.gd
 res://core/progressao.gd
 res://tests/gravar_evolucao_v1.gd
+res://ui/paleta.gd
+res://core/contratos_v2.gd
+res://core/pets_v2/necessidades_pet.gd
+res://tests/verificar_contratos_v2.gd
+res://tests/verificar_saude_v2.gd
+res://ui/celular_v4/tema_saude_v2.gd
+res://tests/verificar_agenda_v2.gd

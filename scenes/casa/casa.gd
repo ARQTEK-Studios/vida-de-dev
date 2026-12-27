@@ -72,8 +72,8 @@ func _ready() -> void:
 	_montar_hud()
 	var trabalho := Button.new()
 	trabalho.text = "Trabalhar"
-	trabalho.visible = not Game.state.emprego.is_empty()
-	trabalho.pressed.connect(func(): Transicao.ir_para("res://scenes/trabalho/trabalho.tscn"))
+	trabalho.visible = true
+	trabalho.pressed.connect(func(): Game.entrada_trabalho_controlador().call("abrir", "casa"))
 	$Palco/Botoes.add_child(trabalho)
 	trabalho.name = "Trabalhar"
 	trabalho.custom_minimum_size = Vector2(0, 30)
@@ -269,7 +269,7 @@ func _atualizar(s: GameState) -> void:
 	_periodo.texture = TemaHudV1.icone(TemaHudV1.ICONE_LUA if GameClock.eh_noite(s.minuto) else TemaHudV1.ICONE_SOL)
 	_atualizar_controles()
 	if has_node("Palco/Botoes/Trabalhar"):
-		$Palco/Botoes/Trabalhar.visible = not s.emprego.is_empty()
+		$Palco/Botoes/Trabalhar.visible = true
 		$Palco/Botoes/Trabalhar.disabled = Game.pausa_manual()
 	_moradores.definir_base(Expressoes.do_jogador(s))
 	_quarto.aplicar_estado(s)
@@ -290,7 +290,7 @@ func _on_evento(nome: String) -> void:
 			_moradores.reagir_cuidado()
 	match nome:
 		"hora_trabalho":
-			_avisar("Hora de se preparar para o trabalho. Abra o Expediente no celular.")
+			_avisar("Hora de se preparar para o trabalho. Seus contratos ficam em Contratos, no celular.")
 		"fim_do_dia":
 			Game.rodando = false
 			Game.pausar(Game.MOTIVO_FIM_DO_DIA, Game.TIPO_AUTOMATICA)

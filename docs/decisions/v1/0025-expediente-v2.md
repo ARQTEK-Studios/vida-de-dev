@@ -27,7 +27,7 @@ O pedido citava uma "janela de liberação de 30 segundos". Ela não existia no 
 - Remoto recebe o aviso na abertura da janela (`Trabalho.aviso_entrada`); presencial continua com 120 minutos de antecedência para o trajeto. Remoto não tem deslocamento.
 - `Trabalho.decisao_entrada_pendente(s)`: enquanto a entrada não for decidida, `Game` mantém a pausa automática `expediente` em qualquer cena. Abrir o celular e trocar de cena não retomam mais o relógio. Saem da decisão: iniciar (remoto), sair para o trabalho (presencial) ou "Agora não".
 - `_entrar` registra `jornada.entrada_minuto` uma vez só. Atraso = max(0, minuto efetivo − início): na janela ou exatamente no horário não há atraso, penalidade nem conversa. No presencial o minuto efetivo é a chegada; atraso de trajeto continua real.
-- Modal global de entrada (no mesmo `ConviteDaily` da daily): "Iniciar expediente" (remoto, registra a entrada com o relógio parado e só depois troca de cena), "Ir para o trabalho" (presencial) e "Agora não".
+- Modal global de entrada (originalmente no mesmo `ConviteDaily` da daily; desde o [ADR 0027](0027-unificacao-contratos-e-expediente.md), em `ui/entrada_trabalho.gd`): "Iniciar expediente" (remoto, registra a entrada com o relógio parado e só depois troca de cena), "Ir para o trabalho" (presencial) e "Agora não".
 - Sem campo novo no save: os dados ficam em `trabalho.jornada` (schema 15).
 
 ## Decisões dos lotes seguintes (confirmadas em 2026-12-24)
@@ -157,6 +157,14 @@ Apresentação e wiring. Regras de XP, Fibonacci, bugs, daily e catálogo não m
 - `voltar_desafio` devolve a fase ao quadro sem avaliar. O desafio permanece. Reabrir o mesmo card retoma seleção e prazo. Não há campo novo no save.
 - O exemplo RabbitMQ do mockup não entrou no catálogo de produção.
 
+### Agenda V2 (2026-12-27, candidata)
+
+Pedido independente do proprietário para redesenhar o aplicativo Agenda. Calendário mensal e lista diária leem os sistemas existentes por `core/agenda_calendario.gd`. As ações revalidam as regras atuais no momento do clique. Sem mudança de regras ou do schema 16. Detalhes em [agenda-v2-integracao.md](../../art/production/agenda-v2-integracao.md). O lote 4 não começou.
+
+### Unificação de Contratos e Expediente (2026-12-27, candidata)
+
+O aplicativo Expediente foi removido do celular, e o acesso passou para Contratos. As regras internas do expediente foram preservadas. Ver [ADR 0027](0027-unificacao-contratos-e-expediente.md). O lote 4 não começou.
+
 ## Pendências
 
-Agenda mensal (lote 4; não iniciado). Revisar o texto dos 45 desafios e o custo de "Não participar". Integrar atributos de Evolução ao Linkadão, ao teste técnico e às entrevistas, no lugar da dependência permanente das stacks congeladas. Aceite visual do lote 3, da Videochamada V3, do Kanban e do Expediente V4. Reunião com PO não existe no jogo.
+Agenda mensal (lote 4; não iniciado). A Agenda V2, feita como pedido independente, aguarda aceite visual e funcional. Revisar o texto dos 45 desafios e o custo de "Não participar". Integrar atributos de Evolução ao Linkadão, ao teste técnico e às entrevistas, no lugar da dependência permanente das stacks congeladas. Aceite visual do lote 3, da Videochamada V3, do Kanban e do Expediente V4. Reunião com PO não existe no jogo.

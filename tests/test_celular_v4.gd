@@ -48,8 +48,10 @@ func test_cena_v4_retrato_fixo_e_painel_unico() -> void:
 
 func test_rotas_reais_e_planejados_sem_rota() -> void:
 	var inicio := FileAccess.get_file_as_string("res://scenes/celular/app_inicio.gd")
-	for par in [["vagas", "Linkadão"], ["empregos", "Contratos"], ["trabalho", "Expediente"], ["transporte", "Garagem"], ["banco", "Banco"], ["mensagens", "Mensagens"], ["agenda", "Agenda"], ["saude", "Saúde"]]:
+	for par in [["vagas", "Linkadão"], ["empregos", "Contratos"], ["transporte", "Garagem"], ["banco", "Banco"], ["mensagens", "Mensagens"], ["agenda", "Agenda"], ["saude", "Saúde"]]:
 		verdadeiro(inicio.contains("[\"%s\", \"%s\"" % par), "rota " + par[1])
+	verdadeiro(not inicio.contains("[\"trabalho\", \"Expediente\""), "Expediente saiu da navegação")
+	verdadeiro(inicio.contains("[\"startup\", \"AbreFácil\", \"startup.png\", 0, \"bloqueado\"]"), "AbreFácil ocupa o lugar, indisponível")
 	# DevLab V1 (ADR 0019): Estudos deixou de ser planejado e abre o DevLab pela casa.
 	verdadeiro(inicio.contains("[\"estudos\", \"Estudos\", \"estudos.png\", 1, \"ativo\"]"), "Estudos com rota real (DevLab)")
 	verdadeiro(inicio.contains("Game.estudo_bloqueio()") and inicio.contains("celular.pedir_estudos()"), "Estudos respeita o bloqueio e pede o DevLab à casa")

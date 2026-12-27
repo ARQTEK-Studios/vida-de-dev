@@ -52,8 +52,8 @@ check(separate(p['scroll_detalhe'],p['rodape']),'detalhe e rodapé')
 check(separate(p['scroll_lista'],p['busca_filtro']),'lista e busca')
 check(t['grade'][2:]==[t['celula'][0]*3,t['celula'][1]*3],'grade 3x3')
 active={a['id']:a['rotulo'] for a in m['apps'] if a['status']=='ativo'}
-check(active=={'vagas':'Linkadão','empregos':'Contratos','banco':'Banco','mensagens':'Mensagens','agenda':'Agenda','saude':'Saúde','trabalho':'Expediente','transporte':'Garagem'},'mapeamento de rotas')
-check([sum(a['pagina']==i for a in m['apps']) for i in [0,1]]==[9,5],'duas páginas')
+check(active=={'vagas':'Linkadão','empregos':'Contratos','banco':'Banco','mensagens':'Mensagens','agenda':'Agenda','saude':'Saúde','transporte':'Garagem'},'mapeamento de rotas')
+check([sum(a['pagina']==i for a in m['apps']) for i in [0,1]]==[9,4],'duas páginas')
 for a in m['apps']: check((ui/a['icone']).is_file(),a['rotulo'])
 check(set(copy['grupos'])=={'aguardando','nao_selecionado','proxima_etapa','contratado'},'4 grupos')
 for name,c in copy['grupos'].items():

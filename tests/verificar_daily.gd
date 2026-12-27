@@ -89,8 +89,15 @@ func rodar() -> void:
 	var celular: Control = cena.get_node("Palco/Celular")
 	celular.abrir_app("agenda")
 	await captura("agenda")
-	verificar(celular._app._texto.text.contains("ausência registrada"), "agenda mostra falta")
-	verificar(celular._app._entrar.disabled, "não entra em chamada encerrada")
+	var hoje: int = game.state.dia
+	var diaria: Dictionary = celular._app._evento_atual("daily:%d" % hoje, hoje)
+	verificar(diaria.get("status", "") == "perdido", "agenda mostra falta")
+	verificar(diaria.get("acao", "") == "", "não entra em chamada encerrada")
+	var acao_diaria := false
+	for b in celular._app.find_children("Acao", "Button", true, false):
+		if str(b.get_meta("evento", "")) == "daily:%d" % hoje:
+			acao_diaria = true
+	verificar(not acao_diaria, "agenda não oferece entrada em chamada encerrada")
 	cena.queue_free()
 	await process_frame
 	print("Daily, agenda e diálogo: %d falhas" % falhas)

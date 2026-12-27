@@ -17,7 +17,6 @@ const APPS := {
 	"mensagens": preload("res://scenes/celular/app_mensagens.gd"),
 	"empregos": preload("res://scenes/celular/app_empregos.gd"),
 	"agenda": preload("res://scenes/celular/app_agenda.gd"),
-	"trabalho": preload("res://scenes/celular/app_trabalho.gd"),
 	"transporte": preload("res://scenes/celular/app_transporte.gd"),
 	"banco": preload("res://scenes/celular/app_banco.gd"),
 	"saude": preload("res://scenes/celular/app_saude.gd"),
@@ -229,6 +228,9 @@ func voltar_uma_etapa() -> String:
 func abrir_app(id: String) -> void:
 	if _guardando:
 		return
+	# A rota antiga do aplicativo Expediente abre Contratos (ADR 0027).
+	if id in ["trabalho", "expediente"]:
+		id = "empregos"
 	if id == "inicio":
 		fechar_painel()
 		return
@@ -265,6 +267,8 @@ func abrir_app(id: String) -> void:
 
 ## Toque no ícone da home. O app já aberto não é remontado: mantém filtro, seleção e rolagem.
 func selecionar_app(id: String) -> void:
+	if id in ["trabalho", "expediente"]:
+		id = "empregos"
 	if id == _app_id and _app != null and painel_aberto():
 		var foco_atual := _app.primeiro_foco()
 		if foco_atual:
@@ -513,6 +517,9 @@ func dormir() -> void:
 
 
 func avisar(texto: String) -> void:
+	if painel_aberto() and _app.has_method("mostrar_aviso"):
+		_app.call("mostrar_aviso", texto)
+		return
 	if painel_aberto():
 		_aviso.text = texto
 		_aviso.show()

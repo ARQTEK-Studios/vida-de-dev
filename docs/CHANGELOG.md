@@ -1,5 +1,21 @@
 # Registro
 
+## 2026-12-27 — Unificação de Contratos e Expediente candidata
+
+[ADR 0027](decisions/v1/0027-unificacao-contratos-e-expediente.md). O aplicativo Expediente saiu do celular, e AbreFácil ocupa sua posição como indisponível. As rotas antigas abrem Contratos. Contratos, o botão Trabalhar da casa, o convite automático e a Agenda usam um único controlador de entrada por id do contrato. Transporte, daily, sprint, atividades, minigames e XP preservados. Sem mudança econômica, de progressão ou do schema 16. Testes: 472, 0 falharam. Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**. Lote 4 não começou.
+
+## 2026-12-27 — Saúde V2 candidata
+
+[ADR 0026](decisions/v1/0026-saude-v2-autocuidado-e-pet.md). App Saúde redesenhado no painel completo, com abas Saúde, Autocuidado e Pet. Mostra indicadores reais, alertas, bônus ativos, hard skills e necessidades do pet. As atividades existentes agora pedem confirmação de uso único. Novas atividades aparecem indisponíveis até a aprovação do balanceamento. Sem mudança econômica, de progressão ou de schema. Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**.
+
+## 2026-12-27 — Contratos V2 candidato
+
+[ADR 0017](decisions/v1/0017-recrutamento-entrevista-e-estagio.md). App Contratos redesenhado conforme a prancha (`referencia/contratos_v2/`): abas Meu contrato e Propostas, gestor pelo Paper Doll, Abrir expediente com motivo quando bloqueado, aceitar e recusar com confirmação. Interface pronta para vários vínculos; a regra continua um vínculo por vez. Sem schema novo e sem mudança econômica. Novos: `core/contratos_v2.gd`, `tests/test_contratos_v2.gd`, `tests/verificar_contratos_v2.gd`. `verificar_celular.gd` passou a esperar o título CONTRATOS e `verificar_linkadao.gd` a rota real de Estudos (mudanças de regra já aprovadas). `verificar_devlab_jogo.gd`: limite de tempo maior com `--capturas` (antes cortava a rodada com janela sem aviso). `GameState.to_dict()` grava `estudos` já normalizado, para o save voltar idêntico (sem mudança de schema). Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**.
+
+## 2026-12-27 — Agenda V2 candidata
+
+[ADR 0004](decisions/0004-celular-menu.md) e [ADR 0025](decisions/v1/0025-expediente-v2.md). A Agenda passou a mostrar calendário mensal e compromissos do dia, derivados dos sistemas existentes. Sem schema novo e sem mudança de regras. Testes: `tests/test_agenda_calendario.gd` e `tests/verificar_agenda_v2.gd`. Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**. Lote 4 não começou.
+
 ## 2026-12-27 — Confirmação só na primeira atribuição de pontos
 
 [ADR 0015](decisions/v1/0015-progressao-origens-e-atributos.md). A confirmação de atribuição aparece só antes do primeiro ponto da partida, na distribuição inicial e no app Evolução. Cancelar ou Esc não atribui ponto, e a confirmação volta no próximo "+". Depois da primeira atribuição gravada, o "+" atribui diretamente habilidades técnicas e atributos pessoais. Usa `progressao.operacoes`, sem mudança no schema 16. Testes: `tests/test_progressao.gd`, `tests/verificar_evolucao.gd` e `tests/verificar_introducao.gd`. Aceite visual e funcional: PENDENTE.

@@ -1,6 +1,6 @@
 # Transporte
 
-`core/transporte.gd` e o app Garagem.
+`core/transporte.gd` e o app Garagem. A ida para o trabalho presencial ou híbrido em dia de escritório é escolhida no modal unificado (`ui/entrada_trabalho.gd`, ADR 0027), que mostra tempo, custo, energia e chegada prevista. A volta continua na cena do expediente.
 
 Tempos e custos base de um trecho, em centavos, antes do ajuste regional:
 

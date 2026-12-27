@@ -15,6 +15,7 @@ var _pausado := false
 var _chave := ""
 var _confirmar_saida := false
 var _reconstruindo := false
+var _contrato_id := ""
 
 func _ready() -> void:
 	if Game.state == null:
@@ -23,6 +24,14 @@ func _ready() -> void:
 		Transicao.ir_para.call_deferred("res://scenes/fim_de_jogo/fim_de_jogo.tscn")
 		return
 	if Progressao.gate_pendente(Game.state):
+		Transicao.ir_para.call_deferred("res://scenes/casa/casa.tscn")
+		return
+	# O expediente aberto continua ligado ao contrato escolhido durante toda a cena.
+	_contrato_id = Game.contrato_expediente
+	if _contrato_id.is_empty():
+		_contrato_id = EntradaTrabalho.id_de(Game.state)
+	elif _contrato_id != EntradaTrabalho.id_de(Game.state):
+		Game.contrato_expediente = ""
 		Transicao.ir_para.call_deferred("res://scenes/casa/casa.tscn")
 		return
 	$Fundo.color = Paleta.FUNDO_TERMINAL
@@ -102,6 +111,7 @@ func _ready() -> void:
 		create_tween().tween_property($Palco, "modulate:a", 1.0, 0.2)
 
 func _exit_tree() -> void:
+	Game.contrato_expediente = ""
 	Game.rodando = false
 	Game.retomar(Game.MOTIVO_TRABALHO)
 	Game.retomar(Game.MOTIVO_EXPEDIENTE)
@@ -415,11 +425,23 @@ func _transportes(volta: bool) -> void:
 	else:
 		_texto("Compra de veículos: Celular → Garagem. Tarifas aparecem antes de sair.", Paleta.CINZA_CLARO, 16)
 
+func _contexto_valido() -> bool:
+	return _contrato_id.is_empty() or _contrato_id == EntradaTrabalho.id_de(Game.state)
+
+
 func _agir(acao: String, valor: int = 0) -> void:
-	if _pausado:
+	if _pausado or not _contexto_valido():
 		return
 	var tinha_bug := _tem_bug()
-	Game.acao_trabalho(acao, valor)
+	match acao:
+		"iniciar":
+			Game.executar_entrada(_contrato_id, "iniciar")
+		"adiar_entrada":
+			Game.executar_entrada(_contrato_id, "adiar")
+		"home":
+			Game.executar_entrada(_contrato_id, "home")
+		_:
+			Game.acao_trabalho(acao, valor)
 	if not tinha_bug and _tem_bug():
 		Som.bug()
 	var resultado := ""
@@ -442,9 +464,12 @@ func _tem_bug() -> bool:
 	return false
 
 func _viajar(modo: String, volta: bool) -> void:
-	if _pausado:
+	if _pausado or not _contexto_valido():
 		return
-	Game.viajar(modo, volta)
+	if volta:
+		Game.viajar(modo, true)
+	else:
+		Game.executar_entrada(_contrato_id, "viajar", modo)
 	_scroll.scroll_vertical = 0
 	_agendar()
 

@@ -20,7 +20,7 @@ const PAINEL := Rect2(20, 18, 584, 354)
 const PNG_PAINEL := "res://assets/art/ui/celular_v4/componentes/painel.png"
 const PNG_TELEFONE := "res://assets/art/ui/celular_v4/componentes/carcaca-vertical.png"
 const FOLGA := 2.0
-const APPS_ATIVOS := ["Linkadão", "Contratos", "Banco", "Mensagens", "Agenda", "Saúde", "Expediente", "Garagem"]
+const APPS_ATIVOS := ["Linkadão", "Contratos", "Banco", "Mensagens", "Agenda", "Saúde", "Garagem"]
 
 var _falhas: Array[String] = []
 var _checagens := 0
@@ -404,6 +404,28 @@ func _verificar_textos(raiz: Control, contexto: String) -> void:
 
 func _verificar_painel(contexto: String) -> void:
 	await _f(2)
+	# Saúde V2 desenha a própria moldura fina sobre o painel.
+	if _celular.has_method("app_atual") and _celular.call("app_atual") == "saude":
+		var painel: Control = _celular.get_node("%Painel")
+		var app: Control = _celular.call("app")
+		var fundo := app.find_child("FundoSaude", true, false) as Control
+		_verificar(fundo != null and fundo.get_global_rect().is_equal_approx(painel.get_global_rect()), contexto + ": moldura própria da Saúde V2")
+		for c in _controles(app):
+			var no := c as Control
+			if no == fundo or not _desenha(no):
+				continue
+			var dentro := false
+			var pai := no.get_parent()
+			while pai and pai != app:
+				if pai is ScrollContainer:
+					dentro = true
+					break
+				pai = pai.get_parent()
+			if not dentro:
+				_verificar(painel.get_global_rect().grow(0.5).encloses(no.get_global_rect()), contexto + ": controle dentro da Saúde V2: " + str(no.name))
+		_verificar_conteineres(painel, contexto)
+		_verificar_textos(painel, contexto)
+		return
 	_verificar_moldura(_celular.get_node("%Painel"), PNG_PAINEL, PAINEL, contexto)
 
 
@@ -601,7 +623,7 @@ func _testar_home() -> void:
 	await _verificar_telefone("home página 1")
 	await _capturar("01-telefone-pagina-1")
 	await _clicar(home.get_node("Paginacao/Proxima"))
-	_verificar(home.pagina() == 1 and home.botoes().size() == 5, "seta › (clique) vai para a página 2")
+	_verificar(home.pagina() == 1 and home.botoes().size() == 4, "seta › (clique) vai para a página 2")
 	await _verificar_telefone("home página 2")
 	await _capturar("02-telefone-pagina-2")
 	# Bloqueado: toque não abre painel nem inventa rota. Estudos (DevLab V1) não abre painel
@@ -616,7 +638,7 @@ func _testar_home() -> void:
 func _testar_apps() -> void:
 	if _celular == null:
 		return
-	var rotas := {"Contratos": "empregos", "Banco": "banco", "Mensagens": "mensagens", "Agenda": "agenda", "Saúde": "saude", "Expediente": "trabalho", "Garagem": "transporte"}
+	var rotas := {"Contratos": "empregos", "Banco": "banco", "Mensagens": "mensagens", "Agenda": "agenda", "Saúde": "saude", "Garagem": "transporte"}
 	var i := 0
 	for rotulo in rotas:
 		var b := _botao_home(rotulo)

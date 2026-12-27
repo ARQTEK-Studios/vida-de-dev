@@ -1,0 +1,4 @@
+ERROR: beckett-probe-done-186599347979-4040297561
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _initialize (res://addons/beckett/core/warning_probe.gd:66)

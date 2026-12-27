@@ -10,6 +10,7 @@ const VERMELHO := Color(0.8784, 0.2784, 0.3529) # #e0475a
 const ROSA := Color(0.9373, 0.4353, 0.5608) # #ef6f8f
 const AZUL_NOITE := Color(0.1137, 0.1686, 0.3922) # #1d2b64
 const AZUL := Color(0.2471, 0.4353, 0.7686) # #3f6fc4
+const CIANO := Color("#5EDCE5")
 const AZUL_FOCO := Color(0.4863, 0.7686, 0.9412) # #7cc4f0
 const CINZA_CLARO := Color(0.7882, 0.8118, 0.8784) # #c9cfe0
 const LILAS := Color(0.5412, 0.5412, 0.7216) # #8a8ab8

@@ -48,6 +48,8 @@ O áudio usa os arquivos autorizados em `assets/audio/`. `Som` toca trilha do t�
 
 O Celular V4 é candidato a aceite em janela real (o V3 paisagem foi reprovado e ficou só para rollback em `referencia/celular/v3_rollback/`). Smartphone retrato fixo à direita (624,18,190,354), um único painel de app à esquerda (20,18,584,354), home sempre interativa, Esc em camadas (modal → app → painel → celular). IDs intactos: `vagas` é Linkadão, `empregos` é Contratos. Overlay em `CanvasLayer`. Na quitinete o HUD some durante a consulta e volta ao fechar. Pose de contato não entra enquanto `pose_aprovada` for falso. Detalhe em `docs/art/production/celular-v4-integracao.md`.
 
+Entrada no expediente (ADR 0027, candidata): o celular não tem mais o aplicativo Expediente; as rotas antigas `trabalho` e `expediente` abrem Contratos, e AbreFácil ocupa o espaço como indisponível. Contratos, o botão Trabalhar da casa, o relógio e a Agenda usam `ui/entrada_trabalho.gd`, com validação por id em `core/entrada_trabalho.gd`. Verificação: `godot --headless -s tests/verificar_entrada_trabalho.gd`. Detalhes em `docs/gameplay/workday.md`.
+
 ## Comandos
 
 ```bash
@@ -143,6 +145,14 @@ NPCs vêm de listas e de `Aparencia.gerar_npc`. Não há um entrevistador único
 `Aparencia.CAMADAS` e a âncora (64, 120) são do boneco antigo. Não mande no paper doll. `paper/v1/` não é o renderizador.
 
 Detalhe: [docs/art/character-system.md](docs/art/character-system.md), [docs/art/paper-doll.md](docs/art/paper-doll.md).
+
+## Agenda
+
+Agenda V2 (`scenes/celular/app_agenda.gd`, `core/agenda_calendario.gd`): calendário mensal somente leitura, candidato a aceite. Ver [docs/art/production/agenda-v2-integracao.md](docs/art/production/agenda-v2-integracao.md).
+
+## Saúde
+
+Saúde V2 (`scenes/celular/app_saude.gd`): abas Saúde, Autocuidado e Pet, candidata a aceite. Atividades existentes pedem confirmação. Atividades novas aguardam aprovação do balanceamento; save no schema atual. Ver [docs/art/production/saude-v2-integracao.md](docs/art/production/saude-v2-integracao.md) e [ADR 0026](docs/decisions/v1/0026-saude-v2-autocuidado-e-pet.md).
 
 ## Animações
 

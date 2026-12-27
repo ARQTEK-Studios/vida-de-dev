@@ -36,12 +36,11 @@ const APPS := [
 	["mensagens", "Mensagens", "mensagens.png", 0, "ativo"],
 	["agenda", "Agenda", "agenda.png", 0, "ativo"],
 	["saude", "Saúde", "saude.png", 0, "ativo"],
-	["trabalho", "Expediente", "expediente.png", 0, "ativo"],
+	["startup", "AbreFácil", "startup.png", 0, "bloqueado"],
 	["transporte", "Garagem", "garagem.png", 0, "ativo"],
 	["imoveis", "Imóveis", "imoveis.png", 0, "bloqueado"],
 	["casa", "Casa", "casa.png", 1, "bloqueado"],
 	["mochila", "Mochila", "mochila.png", 1, "bloqueado"],
-	["startup", "AbreFácil", "startup.png", 1, "bloqueado"],
 	["estudos", "Estudos", "estudos.png", 1, "ativo"],
 	["evolucao", "Evolução", "evolucao.png", 1, "ativo"],
 ]

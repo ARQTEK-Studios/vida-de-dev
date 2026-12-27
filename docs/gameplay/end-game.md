@@ -14,3 +14,7 @@ Avisos de saúde e de falência acontecem antes do fim. A migração v12 não pu
 O rosto do fim usa `Expressoes.do_fim`: aposentadoria feliz, burnout cansado, falência e AVC desesperados. A figura respira se o movimento reduzido estiver desligado. Não há fala nessa cena.
 
 Não há outros finais implementados.
+
+## Saúde V2
+
+A aba Saúde mostra separadamente os alertas de estresse crítico e de burnout, com os contadores existentes. As condições de encerramento e a aposentadoria em dois cliques foram preservadas. Ver [integração](../art/production/saude-v2-integracao.md).

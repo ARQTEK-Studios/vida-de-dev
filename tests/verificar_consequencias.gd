@@ -65,8 +65,8 @@ func rodar() -> void:
 	casa.get_node("Palco").add_child(celular)
 	await acomodar()
 	var botao_saude: Button
-	for b in celular.get_node("%TelaHome").find_children("*", "Button", true, false):
-		if b.tooltip_text == "Saúde":
+	for b in celular.home().botoes():
+		if str(b.get_meta("rotulo", "")) == "Saúde":
 			botao_saude = b
 			break
 	verificar(botao_saude != null, "botão Saúde existe na home")
@@ -74,25 +74,31 @@ func rodar() -> void:
 	await acomodar()
 	var app: Control = celular._app
 	verificar(app.titulo() == "SAÚDE", "dock abre app Saúde")
-	var area := Rect2(app.global_position, Vector2(536, 204))
-	verificar(area.encloses(app.get("_rolagem").get_global_rect()), "rolagem cabe na tela do celular")
-	verificar(area.encloses(app.get("_status").get_global_rect()), "rodapé cabe na tela do celular")
+	var area: Rect2 = celular.get_node("%Painel").get_global_rect()
+	verificar(area.encloses(app.get("_rolagem").get_global_rect()), "rolagem cabe no painel do celular")
+	verificar(area.encloses(app.get("_status").get_global_rect()), "rodapé cabe no painel do celular")
 	verificar(app.get("_rolagem").get_global_rect().end.y <= app.get("_status").global_position.y, "conteúdo não cobre rodapé")
 	await captura("app-saude")
 
-	# 3. Executa Caminhada pelo botão real e verifica atualização.
+	# 3. Executa Caminhada com confirmação e verifica atualização.
 	var estresse_antes: int = game.state.estresse
 	var humor_antes: int = game.state.humor
-	for b in app.find_children("*", "Button", true, false):
-		if b.text.begins_with("Caminhada"):
-			b.pressed.emit()
-			break
+	(app.find_child("AbasSaude", true, false) as TabContainer).current_tab = 1
+	var caminhada := app.find_child("Acao_caminhada", true, false) as Button
+	verificar(caminhada != null, "botão Caminhada existe")
+	if caminhada:
+		caminhada.pressed.emit()
+	await acomodar()
+	verificar(game.state.estresse == estresse_antes, "abrir confirmação não executa a caminhada")
+	var confirmar := app.find_child("ConfirmarSaude", true, false) as Button
+	verificar(confirmar != null, "confirmação da caminhada aparece")
+	if confirmar:
+		confirmar.pressed.emit()
 	await acomodar()
 	verificar(game.state.estresse == estresse_antes - 10, "caminhada reduz estresse")
 	verificar(game.state.humor == humor_antes + 6, "caminhada melhora humor")
-	for b in app.find_children("*", "Button", true, false):
-		if b.text.begins_with("Caminhada"):
-			verificar(b.disabled, "botão desativa após uso diário")
+	caminhada = app.find_child("Acao_caminhada", true, false) as Button
+	verificar(caminhada != null and caminhada.disabled, "botão desativa após uso diário")
 
 	# 4. Aposentadoria em 2 cliques dentro do app Saúde.
 	game.state.saldo = Consequencias.meta_aposentadoria(game.state)

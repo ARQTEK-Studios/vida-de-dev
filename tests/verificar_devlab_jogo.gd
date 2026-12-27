@@ -64,7 +64,11 @@ func correta(d: Dictionary) -> String:
 	return ""
 
 func rodar() -> void:
-	create_timer(60).timeout.connect(func(): quit(1))
+	# Com janela, cada captura espera o desenho: 60 s cortava a rodada no meio, sem aviso.
+	var limite := 300.0 if OS.get_cmdline_user_args().has("--capturas") else 60.0
+	create_timer(limite).timeout.connect(func() -> void:
+		printerr("DevLab no jogo: excedeu %d s." % int(limite))
+		quit(1))
 	ok_script = script_save("OK")
 	falha_script = script_save("ERR_CANT_CREATE")
 	root.get_node("SaveSystem").set_script(ok_script)

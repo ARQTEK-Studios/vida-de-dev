@@ -16,6 +16,7 @@ const MOTIVO_GATE := "gate"
 const MOTIVO_FIM_DO_DIA := "fim_do_dia"
 const MOTIVO_DAILY := "daily"
 const MOTIVO_EXPEDIENTE := "expediente"
+const MOTIVO_ENTRADA_MODAL := "entrada_modal"
 const MOTIVO_ENTREVISTA := "entrevista"
 const MOTIVO_TESTE := "teste"
 const MOTIVO_TRABALHO := "trabalho"
@@ -34,6 +35,9 @@ var entrevista_candidatura := "" # candidatura da entrevista que vai acontecer a
 var chegada_pendente := false # cinematográfica da quitinete; não entra no save
 var retorno_celular: Dictionary = {} # Entrevista V2: reabrir o Linkadão na volta para casa; não entra no save
 var velocidade_id := GameClock.VELOCIDADE_NORMAL
+## Contrato associado ao expediente aberto pelo controlador de entrada. Não entra no save:
+## ao carregar, o contexto é derivado do vínculo atual.
+var contrato_expediente := ""
 
 var _minutos_acumulados := 0.0
 var _saindo := false
@@ -58,6 +62,7 @@ func comecar_partida(escolhas: Dictionary) -> void:
 	_minutos_acumulados = 0.0
 	_motivos.clear()
 	chegada_pendente = true
+	contrato_expediente = ""
 	retorno_celular = {}
 	salvar()
 
@@ -70,6 +75,7 @@ func continuar() -> bool:
 	_minutos_acumulados = 0.0
 	_motivos.clear()
 	chegada_pendente = false
+	contrato_expediente = ""
 	retorno_celular = {}
 	var eventos := Banco.atualizar(state)
 	if not eventos.is_empty():
@@ -157,7 +163,36 @@ func minutos_acumulados() -> float:
 
 
 func acao_bloqueada_pela_pausa() -> bool:
-	return pausa_manual()
+	return pausa_manual() or tem_motivo(MOTIVO_ENTRADA_MODAL)
+
+
+func entrada_trabalho_controlador() -> CanvasLayer:
+	var c := get_node_or_null("EntradaTrabalho") as CanvasLayer
+	if c == null:
+		c = load("res://ui/entrada_trabalho.gd").new()
+		c.name = "EntradaTrabalho"
+		add_child(c)
+	return c
+
+
+## Ações do controlador de entrada. Revalida o contrato no domínio e grava como as demais.
+func executar_entrada(id: String, acao: String, modo: String = "") -> bool:
+	if state == null or pausa_manual():
+		return false
+	var eventos: Array[String] = []
+	match acao:
+		"iniciar":
+			eventos = EntradaTrabalho.iniciar(state, id)
+		"viajar":
+			eventos = EntradaTrabalho.viajar(state, id, modo)
+		"adiar":
+			eventos = EntradaTrabalho.adiar(state, id)
+		"home":
+			eventos = EntradaTrabalho.pedir_home(state, id)
+	var ok := _resultado_trabalho(eventos)
+	if ok:
+		_sincronizar_pausas_automaticas()
+	return ok
 
 
 # ---------- Progressão (ADR 0015) ----------
@@ -319,6 +354,21 @@ func cuidar_saude(acao: String) -> bool:
 	_emitir(eventos)
 	tempo_mudou.emit(state)
 	return true
+
+
+## Saúde V2: executa somente a atividade confirmada, uma única vez.
+## Devolve "" em caso de sucesso ou o motivo da recusa.
+func confirmar_cuidado_saude(confirmacao: Dictionary) -> String:
+	if state == null:
+		return "Sem partida."
+	var consumo = load("res://core/consumo_autocuidado.gd")
+	var bloqueio := "O jogo está pausado." if acao_bloqueada_pela_pausa() else ""
+	var motivo := str(consumo.validar(state, confirmacao, bloqueio))
+	if not motivo.is_empty():
+		return motivo
+	if not cuidar_saude(str(confirmacao["id"])):
+		return "A atividade não está mais disponível."
+	return ""
 
 
 func aposentar() -> bool:
@@ -486,6 +536,7 @@ func _instalar_convites() -> void:
 	var convite: CanvasLayer = load("res://ui/convite_daily.gd").new()
 	convite.name = "ConviteDaily"
 	add_child(convite)
+	entrada_trabalho_controlador()
 	var toast: CanvasLayer = load("res://ui/toast_progresso.gd").new()
 	toast.name = "ToastProgresso"
 	add_child(toast)

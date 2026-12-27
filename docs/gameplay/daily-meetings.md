@@ -6,7 +6,7 @@ Faltar tira 6 de confiança uma vez e exige justificativa ao entrar, inclusive n
 
 As reuniões aparecem na Videochamada V3 (candidata; [integração](../art/production/videochamada-v3-integracao.md)). Daily: chefe, você e o colega do dia. Onboarding e conversa sobre ausência (1:1): chefe e você. Interrupção: o colega chama, você e o chefe de câmera desligada. Quem fala tem a borda do quadro destacada e mexe a boca; os outros só piscam. Escolher uma resposta aplica a ação de `Trabalho` e fecha a reunião. O relógio fica parado enquanto a reunião está na tela (daily pelo motivo `daily`; as outras pelo motivo `reuniao`). Daily e conversa são obrigatórias: Encerrar fica desligado e o motivo aparece no rodapé. Onboarding e interrupção pedem confirmação e usam a resposta de saída que já existe. O convite automático, a pausa do relógio e o retorno ao desafio interrompido permanecem.
 
-O app Agenda mostra horário e status. O quadro não inicia bloco de 90 minutos que atravesse a daily pendente.
+O app Agenda V2 mostra um calendário mensal e os compromissos do dia selecionado, com horário, categoria, status, duração e ações permitidas ([integração](../art/production/agenda-v2-integracao.md)). O quadro não inicia bloco de 90 minutos que atravesse a daily pendente.
 
 O chat Zlack no desktop é texto. Não há boca nele. O convite da daily é um painel sem personagem.
 

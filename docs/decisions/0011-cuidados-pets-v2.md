@@ -203,3 +203,7 @@ Seção acrescentada em 2026-12-21 para seguir o modelo do [índice](README.md#g
 | Compatibilidade | Saves do schema 14 mantêm necessidades; sem punição retroativa |
 
 Relação com o roadmap: pets fazem parte do escopo da V1 ([ADR 0014](0014-escopo-e-evolucao-do-jogo.md)). Este ADR continua sendo a única decisão sobre as regras novas de pet, citado pelo [ADR 0020](v1/0020-vida-domestica-e-qualidade-visual.md) sem duplicação. As mecânicas novas seguem pendentes de aprovação.
+
+## Revisão 2026-12-27 — Saúde V2
+
+A aba Pet da Saúde V2 lê as necessidades existentes por `NecessidadesPet.resumo()` e mantém o cuidado diário atual, agora com confirmação. Alimentar, dar água, brincar, dar petisco e o passeio compartilhado aparecem indisponíveis. O estresse do pet ainda não existe no save. As propostas de valores e de migração estão no [ADR 0026](v1/0026-saude-v2-autocuidado-e-pet.md) e não foram aplicadas.

@@ -82,6 +82,20 @@ Candidaturas abertas mantêm condições congeladas. Saves antigos sem atributos
 
 Opção A ou B, Faculdade +5, unidade do ajuste, redução da penalidade com experiência, parâmetros do estágio, efeito mecânico das empresas (hoje `efeitos_habilitados` é falso em todas).
 
+## Revisão 2026-12-27 — Contratos V2 (candidato)
+
+Decisão do proprietário: fazer agora a interface pronta para N vínculos, mantendo a regra atual de um vínculo por vez, e planejar múltiplos vínculos como lote separado. Sem schema novo e sem regra nova.
+
+- `core/contratos_v2.gd`: modelo de exibição puro (contratos com id estável, total contratado dos ativos, propostas pendentes e respondidas, motivo do atalho de expediente, sobreposição de jornadas, frases).
+- `scenes/celular/app_empregos.gd`: Contratos V2 conforme a prancha `referencia/contratos_v2/prancha-contratos-v2.png`.
+- Aceite: PENDENTE (CANDIDATA A ACEITE VISUAL/FUNCIONAL).
+
+Lote futuro de múltiplos vínculos (PROPOSTO, não aprovado): `emprego` vira lista com id; jornada, sprint, daily, confiança e pagamentos por contrato; Expediente abre o contrato escolhido; Agenda, Banco e Mensagens identificam a empresa; regra para jornadas sobrepostas. Exige ADR 0003 (schema) e aprovação dos parâmetros.
+
 ## Status
 
 Parcialmente CONFIRMADA; fórmula PROPOSTA. Execução PLANEJADA.
+
+## Revisão 2026-12-27 — Entrada unificada no expediente
+
+**Abrir expediente**, em Contratos, abre o modal de `ui/entrada_trabalho.gd` para o id selecionado. Continua existindo um vínculo por vez. Ver [ADR 0027](0027-unificacao-contratos-e-expediente.md).

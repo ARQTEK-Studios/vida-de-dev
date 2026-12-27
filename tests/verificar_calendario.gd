@@ -76,9 +76,13 @@ func rodar() -> void:
 	Trabalho.preparar(game.state)
 	celular.abrir_app("agenda")
 	await captura("feriado")
-	verificar(celular._app._texto.text.contains("Dia do Trabalho"), "agenda informa feriado do país")
-	verificar(celular._app._entrar.disabled, "daily desativada no feriado")
-	verificar(Rect2(Vector2.ZERO, Vector2(536, 204)).encloses(Rect2(celular._app._entrar.position, celular._app._entrar.size)), "botão cabe no celular")
+	var textos_agenda := ""
+	for l in celular._app.find_children("*", "Label", true, false):
+		textos_agenda += (l as Label).text + "\n"
+	verificar(textos_agenda.contains("Dia do Trabalho"), "agenda informa feriado do país")
+	verificar(celular._app.find_children("Acao", "Button", true, false).is_empty(), "daily desativada no feriado")
+	var fechar_agenda: Control = celular._app.find_child("FecharAgenda", true, false)
+	verificar(fechar_agenda != null and Rect2(Vector2.ZERO, Vector2(584, 354)).encloses(Rect2(fechar_agenda.global_position - celular._app.global_position, fechar_agenda.size)), "botão cabe no celular")
 	celular.queue_free()
 	cena.queue_free()
 	await process_frame

@@ -28,6 +28,18 @@ A prioridade atual é:
 - Melhoria das animações e transições.
 - Experiência visual em Android e iOS.
 
+## Unificação de Contratos e Expediente
+
+Implementada em 2026-12-27 como pedido independente e **CANDIDATA A ACEITE VISUAL/FUNCIONAL**. Ver [ADR 0027](../decisions/v1/0027-unificacao-contratos-e-expediente.md). Múltiplos empregos simultâneos, AbreFácil e animações de caminhada até a mesa ou a porta continuam pendentes. O lote 4 do Expediente V2 não começou.
+
+## Saúde V2
+
+Implementada parcialmente em 2026-12-27 como pedido independente e CANDIDATA A ACEITE VISUAL/FUNCIONAL. Interface integrada com as regras existentes. Novas atividades, estresse do pet e migração aguardam aprovação. Ver [integração](../art/production/saude-v2-integracao.md) e [ADR 0026](../decisions/v1/0026-saude-v2-autocuidado-e-pet.md).
+
+## Agenda V2
+
+Implementada em 2026-12-27 como pedido independente e CANDIDATA A ACEITE VISUAL/FUNCIONAL. Ver [integração](../art/production/agenda-v2-integracao.md). O lote 4 do Expediente V2 não começou.
+
 ## Implementado e validado
 
 A suíte de 2026-12-19, depois da integração candidata do Novo Jogo V2, passou 249 testes. O baseline imediatamente anterior era 243. Estes sistemas têm regra em `core/`, cena ou app, e teste automático:

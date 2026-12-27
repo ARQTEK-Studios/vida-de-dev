@@ -116,7 +116,7 @@ func _rodar() -> void:
 	_verificar(_celular.app_atual() == "inicio", "sem app no painel")
 	var home: Control = _celular.home()
 	_verificar(home.botoes().size() == 9, "página 1 com 3×3")
-	var rotas := {"Linkadão": "vagas", "Contratos": "empregos", "Banco": "banco", "Mensagens": "mensagens", "Agenda": "agenda", "Saúde": "saude", "Expediente": "trabalho", "Garagem": "transporte"}
+	var rotas := {"Linkadão": "vagas", "Contratos": "empregos", "Banco": "banco", "Mensagens": "mensagens", "Agenda": "agenda", "Saúde": "saude", "Garagem": "transporte"}
 	for rotulo in rotas:
 		var b := _botao_home(rotulo)
 		_verificar(b != null and str(b.get_meta("app_id")) == rotas[rotulo] and str(b.get_meta("estado")) == "ativo", "rota real " + rotulo)
@@ -132,9 +132,10 @@ func _rodar() -> void:
 	await _capturar("01-home-pagina-1")
 	home.mostrar_pagina(1)
 	await _acomodar()
-	_verificar(home.pagina() == 1 and home.botoes().size() == 5, "página 2 com os demais ícones")
+	_verificar(home.pagina() == 1 and home.botoes().size() == 4, "página 2 com os demais ícones")
 	var estudos := _botao_home("Estudos")
-	_verificar(estudos != null and str(estudos.get_meta("app_id")) == "" and str(estudos.get_meta("estado")) == "planejado", "Estudos sem rota inventada")
+	# DevLab V1 (ADR 0019): Estudos ganhou rota real; abre o DevLab pela casa (verificar_devlab_jogo).
+	_verificar(estudos != null and str(estudos.get_meta("app_id")) == "estudos" and str(estudos.get_meta("estado")) == "ativo", "Estudos com rota real (DevLab)")
 	var evolucao := _botao_home("Evolução")
 	_verificar(evolucao != null and str(evolucao.get_meta("app_id")) == "evolucao" and str(evolucao.get_meta("estado")) == "ativo", "Evolução abre o app real")
 	await _capturar("02-home-pagina-2")

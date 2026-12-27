@@ -39,3 +39,7 @@ Seção acrescentada em 2026-12-21 para seguir o modelo do [índice](README.md#g
 | Critérios de aceite | Save antigo carrega pelo `migrar` sem punição retroativa |
 | Pendências | Próximo schema só com campo aprovado (ver 0015 a 0020) |
 | Compatibilidade | É a própria estratégia de compatibilidade do projeto |
+
+## Revisão 2026-12-27 — Saúde V2
+
+A Saúde V2 não altera o schema 16. A proposta de migração para o estresse do pet e para os contadores de novas atividades está no [ADR 0026](v1/0026-saude-v2-autocuidado-e-pet.md), aguardando aprovação.

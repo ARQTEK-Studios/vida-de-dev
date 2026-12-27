@@ -154,11 +154,11 @@
       "status": "ativo"
     },
     {
-      "id": "trabalho",
-      "rotulo": "Expediente",
-      "icone": "icones/expediente.png",
+      "id": "startup",
+      "rotulo": "AbreFácil",
+      "icone": "icones/startup.png",
       "pagina": 0,
-      "status": "ativo"
+      "status": "bloqueado"
     },
     {
       "id": "transporte",
@@ -185,13 +185,6 @@
       "id": "mochila",
       "rotulo": "Mochila",
       "icone": "icones/mochila.png",
-      "pagina": 1,
-      "status": "bloqueado"
-    },
-    {
-      "id": "startup",
-      "rotulo": "AbreFácil",
-      "icone": "icones/startup.png",
       "pagina": 1,
       "status": "bloqueado"
     },

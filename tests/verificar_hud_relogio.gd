@@ -297,7 +297,12 @@ func rodar() -> void:
 	# Expediente V2 (ADR 0025): às 09:00 de dia útil a decisão de entrada está aberta e
 	# congela o relógio (velocidades desabilitadas). "Agora não" fecha a decisão.
 	if Trabalho.decisao_entrada_pendente(game.state):
-		game.acao_trabalho("adiar_entrada")
+		var entrada: Node = game.get_node_or_null("EntradaTrabalho")
+		if entrada != null and bool(entrada.call("aberto")):
+			_tocar(entrada.find_child("AgoraNao", true, false) as Button)
+			await create_timer(0.4).timeout
+		else:
+			game.acao_trabalho("adiar_entrada")
 		await acomodar(4)
 	_tocar(casa.get_node("%Rapido"))
 	await acomodar(4)
