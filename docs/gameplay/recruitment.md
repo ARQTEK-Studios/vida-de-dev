@@ -6,7 +6,7 @@ Implementado em `core/processo_seletivo.gd` e no app Linkadão (`app_vagas.gd`).
 
 O app tem duas abas (Vagas e Candidaturas), busca por cargo, empresa, stack ou setor, e seis filtros: região (mercado da empresa), senioridade, tecnologia, modalidade, contratação e faixa salarial. A faixa salarial é relativa ao salário de pleno do lugar do jogador: até 70%, de 70% a 120%, acima de 120% e "a combinar". Os filtros só oferecem valores que existem no feed.
 
-O cartão mostra logo, cargo, empresa, senioridade, stack, contratação, local, região, salário e estado. O detalhe mostra a frase satírica da empresa, remuneração, modalidade, jornada, requisito, teste técnico, nível do jogador na stack, vantagens (empresa e benefício da vaga), desvantagens (empresa e "Na prática") e cultura. O botão do detalhe segue o `ProcessoSeletivo`: candidatar, fazer teste, entrar na chamada, ver proposta ou só informar.
+O cartão mostra logo, cargo, empresa, senioridade, stack, contratação, local, região, salário e estado. O detalhe mostra a frase satírica da empresa, remuneração, modalidade, jornada, requisito, teste técnico, habilidades técnicas exigidas, vantagens (empresa e benefício da vaga), desvantagens (empresa e "Na prática") e cultura. O botão do detalhe segue o `ProcessoSeletivo`: candidatar, fazer teste, entrar na chamada, ver proposta ou só informar.
 
 As empresas vêm de `data/linkadao/empresas_v1.json`, sempre da região do jogador. O setor escolhe o tipo de empresa e os perfis escolhem a stack. Ver o [ADR 0013](../decisions/0013-linkadao-v1.md).
 
@@ -24,4 +24,8 @@ A cena do teste é `scenes/teste/teste_tecnico`. Título e progresso ficam em li
 
 ## Planejado para a V1 (não implementado)
 
-Ajuste de origem na entrevista (Bootcamp −3, Autodidata −4), atributos na nota e vaga de estágio. A fórmula aguarda aprovação. Ver [ADR 0017](../decisions/v1/0017-recrutamento-entrevista-e-estagio.md). Feed social do Linkadão é V2 ([ADR 0021](../decisions/v2/0021-linkadao-rede-social.md)).
+Ajuste de origem na entrevista (Bootcamp −3, Autodidata −4), atributos na nota e contrato específico de estágio. A fórmula aguarda aprovação. Ver [ADR 0017](../decisions/v1/0017-recrutamento-entrevista-e-estagio.md). Feed social do Linkadão é V2 ([ADR 0021](../decisions/v2/0021-linkadao-rede-social.md)).
+
+## Carreira V1, lote 1 (2026-12-27, candidato)
+
+O detalhe da vaga no Linkadão mostra o cargo, as responsabilidades e, na última seção, a compatibilidade técnica: percentual, dificuldade estimada e cada habilidade com valor atual e exigido. A candidatura é livre (revisão 2026-12-27 do ADR 0028): habilidades insuficientes deixam o teste mais curto, com menos ajudas e nota mínima maior, e a entrevista mais tensa. Na avaliação final, sem as habilidades exigidas não há proposta. A reprovação traz uma frase satírica do motivo real. Com as flags padrão, o feed gera júnior, pleno e sênior. Os sete cargos novos, incluindo Estagiário, têm testes e entrevistas próprios e podem ser liberados individualmente. Ver [Carreira V1](career-v1.md).

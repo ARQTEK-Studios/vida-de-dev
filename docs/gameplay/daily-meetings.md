@@ -11,3 +11,7 @@ O app Agenda V2 mostra um calendário mensal e os compromissos do dia selecionad
 O chat Zlack no desktop é texto. Não há boca nele. O convite da daily é um painel sem personagem.
 
 Save v9 dispensa a daily do dia da migração.
+
+## Entregas V1
+
+As ações de [entregas V1](entregas-v1.md) podem começar antes da daily se houver tempo para a ação e para a reunião até o fim do expediente. A daily interrompe a ação, fecha o painel e, ao terminar, o tempo restante da ação é consumido. O D20 não é rolado novamente.

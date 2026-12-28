@@ -19,6 +19,7 @@ func _verificar(condicao: bool, mensagem: String) -> void:
 
 
 func _proposta(vaga_id: String) -> Dictionary:
+	load("res://tests/apoio_carreira.gd").qualificar(_game.state, Catalogo.vaga(vaga_id))
 	ProcessoSeletivo.candidatar(_game.state, Catalogo.vaga(vaga_id))
 	var c := ProcessoSeletivo.situacao(_game.state, vaga_id)
 	c["etapa"] = "entrevista"

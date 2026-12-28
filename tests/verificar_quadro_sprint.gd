@@ -143,6 +143,30 @@ func rodar() -> void:
 	await captura("04-desafio-senioridade")
 	for b in desktop._conteudo.find_children("*", "Button", true, false):
 		verificar(area.encloses(b.get_global_rect()), "botão do desafio cabe: " + b.text.left(30))
+	# Deploy antecipado (2026-12-27): backlog zerado antes do prazo vira card de deploy.
+	Trabalho.agir(s, "voltar_desafio")
+	for c in sprint["tarefas"]:
+		c["etapa"] = "concluida"
+	Trabalho.preparar(s)
+	var deploy_id := -1
+	for c in sprint["tarefas"]:
+		if QuadroSprint.eh_deploy(c):
+			deploy_id = int(c["id"])
+	verificar(deploy_id >= 0, "card de deploy criado com o backlog vazio")
+	s.trabalho["jornada"]["fase"] = "quadro"
+	s.minuto = 620
+	cena._computador.atualizar()
+	await acomodar()
+	var card_deploy := desktop.find_child("D-1", true, false) as Button
+	verificar(card_deploy != null and card_deploy.text.begins_with("Deploy da sprint") and card_deploy.text.contains("Iniciar"), "card de deploy no A fazer")
+	verificar(card_deploy != null and area.encloses(card_deploy.get_global_rect()), "card de deploy cabe no quadro")
+	await captura("05-deploy-disponivel")
+	responder(deploy_id, "correta")
+	s.trabalho["jornada"]["fase"] = "quadro"
+	cena._computador.atualizar()
+	await acomodar()
+	verificar(QuadroSprint.deploy_concluido(sprint), "deploy concluído")
+	await captura("06-deploy-concluido")
 	settings.reduzir_movimento = reduzir_original
 	print("Quadro de sprint V2: %d falhas" % falhas)
 	quit(0 if falhas == 0 else 1)

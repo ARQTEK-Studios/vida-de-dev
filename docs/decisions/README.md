@@ -10,7 +10,7 @@ Antes de implementar, leia o [ADR 0014](0014-escopo-e-evolucao-do-jogo.md) e con
 |---|---|---|---|
 | [0001](0001-godot-gdscript.md) | Godot 4.8 e GDScript | Transversal | em uso |
 | [0002](0002-core-e-eventos.md) | Regras puras e eventos | Transversal | em uso |
-| [0003](0003-persistencia-versionada.md) | Save versionado | Transversal | em uso, schema 16 |
+| [0003](0003-persistencia-versionada.md) | Save versionado | Transversal | em uso, schema 17 |
 | [0004](0004-celular-menu.md) | Celular como menu | Transversal | em uso; Agenda V2 candidata |
 | [0005](0005-paper-doll.md) | Paper doll e FiguraPersonagem | Transversal | em uso |
 | [0006](0006-arte-externa-e-mascara.md) | Arte externa e recoloração por máscara | Transversal | em uso |
@@ -35,6 +35,9 @@ Antes de implementar, leia o [ADR 0014](0014-escopo-e-evolucao-do-jogo.md) e con
 | [0025](v1/0025-expediente-v2.md) | Expediente V2: pontualidade, sprint, daily, reuniões, XP e Agenda | V1 | parâmetros CONFIRMADOS; lotes 1–3, Videochamada V3, Kanban e Expediente V4 candidatos |
 | [0026](v1/0026-saude-v2-autocuidado-e-pet.md) | Saúde V2: autocuidado e companheiro | V1 | interface CONFIRMADA; balanceamento e migração PROPOSTOS; execução PARCIAL |
 | [0027](v1/0027-unificacao-contratos-e-expediente.md) | Unificação de Contratos e Expediente | V1 | CONFIRMADO, execução candidata |
+| [0028](v1/0028-carreira-v1-cargos-e-elegibilidade.md) | Carreira V1: cargos e elegibilidade | V1 | CONFIRMADO quanto ao bloqueio e aos novos cargos; balanceamento PROPOSTO; execução candidata |
+| [0029](v1/0029-motor-d20.md) | Motor de probabilidades D20 | V1 | Regras CONFIRMADAS; balanceamento do piloto PROPOSTO; execução candidata |
+| [0030](v1/0030-entregas-deploy-rollback.md) | Releases, deploy, rollback e sustentação | V1 | Ciclo solicitado; balanceamento PROPOSTO; execução candidata |
 
 ## Governança
 

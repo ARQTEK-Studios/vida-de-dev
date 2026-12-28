@@ -23,3 +23,5 @@ Eventos que as regras emitem hoje incluem, entre outros:
 A lista completa é o conjunto de strings devolvidas por `core/`. Não há enumeração central. Um nome novo precisa de quem escuta, ou o sinal passa sem efeito visual.
 
 `Expressoes.EVENTOS` traduz parte desses nomes em rosto temporário. Isso é apresentação, não uma segunda regra de jogo.
+
+As entregas V1 (ADR 0030) reutilizam `trabalho_atualizado`, os eventos do D20 e os eventos da daily. O painel de entregas fecha quando a daily é convocada ou o expediente termina.

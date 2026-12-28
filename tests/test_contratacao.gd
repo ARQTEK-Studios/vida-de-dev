@@ -1,9 +1,11 @@
 extends "res://tests/caso_de_teste.gd"
+const ApoioCarreira = preload("res://tests/apoio_carreira.gd")
 
 
 func _proposta(s: GameState, vaga_id := "technorte_jr", mudancas := {}) -> Dictionary:
 	var v := Catalogo.vaga(vaga_id).duplicate(true)
 	v.merge(mudancas, true)
+	ApoioCarreira.qualificar(s, v)
 	ProcessoSeletivo.candidatar(s, v)
 	var c := ProcessoSeletivo.situacao(s, str(v["id"]))
 	c["etapa"] = "entrevista"
@@ -26,6 +28,7 @@ func test_proposta_revela_salario_e_guarda_condicoes() -> void:
 func test_proposta_independe_do_feed_e_da_regiao_atual() -> void:
 	var s := Simulation.nova_partida({"semente": 42})
 	var v: Dictionary = s.vagas[0].duplicate(true)
+	ApoioCarreira.qualificar(s, v)
 	ProcessoSeletivo.candidatar(s, v)
 	var c := ProcessoSeletivo.situacao(s, v["id"])
 	var salario := Catalogo.salario_da_vaga(v, s.regiao_grupo, s.regiao_lugar)
@@ -122,6 +125,7 @@ func test_trocar_emprego_preserva_processos_e_muda_chefe() -> void:
 	var s := GameState.new()
 	var a := _proposta(s)
 	var b := _proposta(s, "kaboom_jr")
+	ApoioCarreira.qualificar(s, Catalogo.vaga("itaqua_jr"))
 	ProcessoSeletivo.candidatar(s, Catalogo.vaga("itaqua_jr"))
 	var terceira := s.candidaturas[-1].duplicate(true)
 	Contratacao.aceitar(s, a["id"])
@@ -286,6 +290,7 @@ func test_fluxo_completo_da_candidatura_ao_contrato() -> void:
 	var v := Catalogo.vaga("technorte_jr").duplicate(true)
 	v["ghosting"] = 0.0
 	v["resposta"] = [180, 180]
+	ApoioCarreira.qualificar(s, v)
 	ProcessoSeletivo.candidatar(s, v)
 	var c := ProcessoSeletivo.situacao(s, v["id"])
 	Simulation.avancar_tempo(s, 180)

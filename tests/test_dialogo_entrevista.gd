@@ -1,4 +1,5 @@
 extends "res://tests/caso_de_teste.gd"
+const ApoioCarreira = preload("res://tests/apoio_carreira.gd")
 ## Entrevista V2 (ADR 0023): catálogo, roteiro, embaralhamento, deltas, idempotência e registro real.
 
 
@@ -14,6 +15,7 @@ func _rng() -> RandomNumberGenerator:
 
 ## Mesmo caminho do test_processo_seletivo: candidatura real até a etapa de entrevista.
 func _ate_entrevista(s: GameState, vaga_id: String) -> Dictionary:
+	ApoioCarreira.qualificar(s, Catalogo.vaga(vaga_id))
 	ProcessoSeletivo.candidatar(s, Catalogo.vaga(vaga_id), _rng())
 	var c := ProcessoSeletivo.situacao(s, vaga_id)
 	c["teste_em"] = ProcessoSeletivo.agora(s) + 180
@@ -389,7 +391,7 @@ func test_save_nao_ganha_campo_novo() -> void:
 	igual(s.to_dict(), antes, "responder não mexe no save antes do fim")
 	_responder_tudo(sessao, true)
 	DialogoEntrevista.registrar(s, sessao)
-	igual(GameState.SCHEMA_VERSION, 16)
+	igual(GameState.SCHEMA_VERSION, 17)
 	var dados := s.to_dict()
 	igual(dados.keys(), antes.keys(), "mesmos campos de save")
 	# A candidatura fica com os mesmos campos do registro direto do domínio (fluxo V1).

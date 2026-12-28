@@ -168,3 +168,21 @@ O aplicativo Expediente foi removido do celular, e o acesso passou para Contrato
 ## Pendências
 
 Agenda mensal (lote 4; não iniciado). A Agenda V2, feita como pedido independente, aguarda aceite visual e funcional. Revisar o texto dos 45 desafios e o custo de "Não participar". Integrar atributos de Evolução ao Linkadão, ao teste técnico e às entrevistas, no lugar da dependência permanente das stacks congeladas. Aceite visual do lote 3, da Videochamada V3, do Kanban e do Expediente V4. Reunião com PO não existe no jogo.
+
+## Revisão 2026-12-27 — deploy quando o backlog zera antes do prazo (candidato)
+
+Problema: a sprint só fechava ao fim dos 10 dias. Quem concluía todas as atividades e bugs antes do prazo ficava com o quadro vazio até o dia 10.
+
+Decisão do proprietário:
+
+- Quando todos os cards da sprint (atividades e bugs) estão concluídos e o prazo não acabou, surge o card **Deploy da sprint** (`D-<n>`, tipo `deploy`, 0 ponto) no A fazer (`QuadroSprint.garantir_deploy`, chamado ao concluir um card e em `Trabalho.preparar`, o que cobre saves que já estavam com o quadro vazio).
+- O card abre um desafio rápido do catálogo `deploy` de `data/expediente_v2/desafios.json`, igual para todas as stacks. Só a resposta correta conclui. Parcial ou errada fazem **rollback**: o card volta ao A fazer, sem card de bug, e a próxima tentativa usa outro item.
+- Com o deploy concluído, o review acontece no **fim daquele expediente** e a próxima sprint começa no dia seguinte. O resumo informa em que dia o deploy foi feito.
+- **Recompensa:** só a confiança que o review já dava para sprint cumprida (+8). O deploy não vale pontos, não entra no esforço nem nos indicadores e não paga XP. Nada novo na economia.
+- Se o dia 10 chegar sem o deploy, a sprint fecha como antes, e o card de deploy não passa para a próxima sprint.
+
+Testes: cinco novos em `test_sprint_v2.gd` e uma etapa nova em `verificar_quadro_sprint.gd`, com capturas em `_arquivo_local/relatorios_validacao/deploy_sprint/`. Aceite: PENDENTE.
+
+## Revisão 2026-12-27 — Carreira e Produção V1, lote 3 (candidato)
+
+Com `entregas_v1` ligada, o ciclo do [ADR 0030](0030-entregas-deploy-rollback.md) substitui o card **Deploy da sprint**. Concluir as atividades planejadas libera a preparação da release, e a sprint mantém o calendário depois da publicação. Fibonacci, respostas, bugs, retrabalho e XP permanecem. Com a flag desligada, vale o card anterior.

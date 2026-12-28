@@ -1,5 +1,14 @@
 # Pendências conhecidas
 
+- Entregas V1, lote 3 (2026-12-27, ADR 0030): aguardando aceite funcional e visual e aprovação do balanceamento. A flag `entregas_v1` vem desligada. Atividades complementares não dão XP; qualquer recompensa nova precisa de aprovação. A autorização de publicação excepcional aguarda os eventos do PO do lote 4. O histórico de releases não é reduzido. Teste em Android e iOS pendente. Ver [entregas V1](../gameplay/entregas-v1.md).
+- D20 V1, lote 2 (2026-12-27, ADR 0029): aguardando aceite funcional e visual e aprovação do balanceamento do piloto. A flag `piloto_d20` vem desligada. O histórico de tentativas não é reduzido. Teste em Android e iOS pendente. Ver [D20 V1](../gameplay/d20-v1.md). A arte D20 V1 aguarda aprovação visual. As estratégias do piloto não têm exposição definida no domínio.
+
+- Alvos de toque para futura adequação mobile (2026-12-27): a auditoria do Beckett encontrou cinco controles abaixo de 44 px no Linkadão e no celular: `Voltar` e `Acao` (170×24), paginação `Anterior` e `Proxima` (26×22) e `FecharCelular` (100×23). O quadro do expediente também mantém os botões da daily com 24 px quando o piloto D20 está desligado. Adequar em tarefa futura de mobile.
+
+- Carreira V1, lote 1 (2026-12-27, ADR 0028): regras funcionais aprovadas; aguardando aceite visual, aprovação do balanceamento e liberação dos sete cargos novos. O Estagiário usa os contratos existentes das empresas. O feed ainda não gera vagas exclusivas de IA, QA e Full Stack. Múltiplos contratos e transição das stacks antigas são propostas. Teste em Android e iOS pendente. Ver [Carreira V1](../gameplay/career-v1.md).
+
+- Popup de notificação (2026-12-27): na validação com Beckett, fechar o popup depois de trocar de aplicativo registrou erro ao devolver o foco a um controle já removido (`scenes/celular/celular.gd`, `_devolver_foco`). O popup fechou normalmente.
+
 - Sono V1 (2026-12-27): CANDIDATA A ACEITE VISUAL/FUNCIONAL. Faltam o aceite do proprietário e o teste em Android e iOS. Casas e localidades sem arte específica usam paisagens neutras. Ver [Sono V1](../art/production/sono-v1-integracao.md).
 
 - Unificação de Contratos e Expediente (2026-12-27, ADR 0027): CANDIDATA A ACEITE VISUAL/FUNCIONAL. A partida ainda tem um vínculo por vez; a seleção entre várias empresas foi testada com contextos em memória. `scenes/celular/app_trabalho.gd` está desconectado do jogo ativo e só é referenciado pela cópia de rollback do celular. Falta teste em Android e iOS.

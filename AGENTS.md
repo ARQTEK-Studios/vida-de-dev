@@ -117,7 +117,7 @@ flowchart LR
 - Sinais: `tempo_mudou(state)` e `evento(nome)`.
 - Dinheiro em centavos. Formatação só na interface, com `Finance`.
 - JSON devolve float. Use `int()`.
-- Campo novo: `to_dict`, `from_dict`, passo em `migrar`, `SCHEMA_VERSION` maior. A versão atual é 14.
+- Campo novo: `to_dict`, `from_dict`, passo em `migrar`, `SCHEMA_VERSION` maior. A versão atual é 17.
 - Cores só pela `Paleta`. Estilo pelo tema.
 - Cena nova: raiz em tela cheia, `Fundo`, `Palco` 844×390 com offsets −422, −195, 422, 195.
 - App do celular: no máximo 536×204 (área segura (24,54) do painel V4).
@@ -201,6 +201,10 @@ Pipeline: [docs/art/asset-pipeline.md](docs/art/asset-pipeline.md).
 Sono V1: os pontos de entrada de Dormir chamam `Game.iniciar_sono()`. A cutscene em primeira pessoa usa `CatalogoSono` e aplica `Game.dormir()` uma vez, no preto completo. Detalhe em [docs/art/production/sono-v1-integracao.md](docs/art/production/sono-v1-integracao.md).
 
 ## Regras que já estão no código
+
+- Carreira V1, lote 1 (ADR 0028, regras funcionais aprovadas): `data/carreira/cargos_v1.json` tem dez cargos e nove especialidades. A candidatura é livre; `Carreira` calcula a compatibilidade técnica pela Evolução, que define a dificuldade do processo, e a avaliação final exige as habilidades. O feed gera júnior, pleno e sênior; os sete cargos novos têm conteúdo próprio e flags desligadas. Ver [docs/gameplay/career-v1.md](docs/gameplay/career-v1.md).
+- D20 V1, lote 2 (ADR 0029, candidato): `core/motor_d20.gd` é o motor central; `core/piloto_d20.gd` é o piloto, desligada por `feature_flags.piloto_d20` em `data/carreira/d20_v1.json` (ou ligada na sessão com `-- --piloto-d20`). UI em `ui/painel_d20.gd`. Apresentação animada em `ui/d20_apresentador.gd`, com arte em `assets/art/ui/d20_v1/`. Save `GameState.d20`, schema 17. Ver [docs/gameplay/d20-v1.md](docs/gameplay/d20-v1.md).
+- Entregas V1, lote 3 (ADR 0030, candidato): `core/releases.gd` controla releases, deploy, rollback e sustentação com `MotorD20`. Flag `feature_flags.entregas_v1` desligada por padrão; liga na sessão com `-- --entregas-v1`. Dados opcionais em `trabalho.entregas`, schema 17. UI em `ui/painel_entregas.gd`. Ver [docs/gameplay/entregas-v1.md](docs/gameplay/entregas-v1.md).
 
 Não copie números de memória. Os valores abaixo foram lidos do código nesta auditoria. Se for mudar um número, mude o teste junto.
 

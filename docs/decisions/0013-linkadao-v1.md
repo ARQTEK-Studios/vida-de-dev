@@ -41,7 +41,7 @@ Vaga do save: ganhou só o campo opcional `empresa_id`. Vagas antigas não têm 
 - `Linkadao.candidatar` só decide qual popup mostrar: vaga encerrada, candidatura duplicada, bloqueada por 30 dias ou enviada. A candidatura em si é `ProcessoSeletivo.candidatar`.
 - Teste, entrevista e proposta seguem as cenas e o app Empregos de antes.
 - A aba Candidaturas lista `s.candidaturas` com a etapa e o próximo passo.
-- "Requisitos insuficientes" não bloqueia nada, porque essa regra não existe. O detalhe mostra o nível do jogador na stack da vaga e o efeito que já existe no teste técnico (mais tempo e alternativas eliminadas).
+- Habilidades técnicas não bloqueiam candidaturas (revisão 2 de 2026-12-27, abaixo). O detalhe mostra a compatibilidade técnica na última seção. O componente antigo de detalhe ainda mostra o nível do jogador na stack anterior.
 
 ## Vantagens e desvantagens
 
@@ -115,3 +115,20 @@ Seção acrescentada em 2026-12-21 para seguir o modelo do [índice](README.md#g
 O pacote `vida-de-dev-adr-roadmap-v1-v2-v3.zip` trazia um ADR "Linkadão e recrutamento" (número 0016 no pacote). Ele não virou ADR separado, para não duplicar este. O que era novo, atributos e origem na entrevista e o estágio, está no [ADR 0017](v1/0017-recrutamento-entrevista-e-estagio.md). O feed social é V2, no [ADR 0021](v2/0021-linkadao-rede-social.md).
 
 Atualização de 2026-12-21: a apresentação do app passou ao layout V4 (painel inteiro à esquerda do telefone retrato), com confirmação de candidatura, aba Candidaturas com grupos visuais e detalhe da candidatura. A decisão deste ADR (catálogo, camadas e regras de recrutamento existentes) não mudou. Detalhe em `docs/art/production/celular-v4-integracao.md`. Aceite visual pendente.
+
+## Revisão 2026-12-27 — elegibilidade técnica aprovada
+
+O proprietário aprovou o bloqueio de novas candidaturas quando o jogador não possui as habilidades técnicas mínimas da vaga ([ADR 0028](v1/0028-carreira-v1-cargos-e-elegibilidade.md)). Na decisão original, requisitos insuficientes não bloqueavam candidaturas.
+
+- Todas as vagas permanecem visíveis.
+- O nível geral não bloqueia candidaturas.
+- A elegibilidade técnica depende somente de Front-end, Back-end, DevOps, IA e QA da Evolução.
+- `ProcessoSeletivo.candidatar` recusa a candidatura, e o Linkadão desativa o botão e informa quais habilidades desenvolver.
+- Candidaturas anteriores continuam normalmente. Contratos existentes permanecem válidos.
+- Os sete cargos novos entram no feed somente com sua feature flag ligada e conteúdo completo.
+
+Esta revisão não altera o save. Desligar `exigir_requisitos` em `data/carreira/cargos_v1.json` reverte o bloqueio por habilidades.
+
+## Revisão 2026-12-27 (2) — liberdade de candidatura restaurada
+
+O bloqueio por habilidades técnicas foi **revogado** ([ADR 0028](v1/0028-carreira-v1-cargos-e-elegibilidade.md), revisão 2). Vale de novo a decisão original deste ADR: qualquer vaga visível aceita candidatura, e o botão só reflete as regras de recrutamento existentes (duplicada, 30 dias, vaga encerrada) e cargos ainda não liberados por feature flag. As habilidades agora informam a compatibilidade técnica e a dificuldade do processo, e a avaliação final exige os requisitos para haver proposta. A chave `exigir_requisitos` não existe mais.

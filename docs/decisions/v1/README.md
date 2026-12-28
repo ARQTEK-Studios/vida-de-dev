@@ -67,5 +67,8 @@ Rótulos de planejamento, não versões publicadas nem nomes de asset.
 - [0025 — Expediente V2](0025-expediente-v2.md)
 - [0026 — Saúde V2: autocuidado e companheiro](0026-saude-v2-autocuidado-e-pet.md)
 - [0027 — Unificação de Contratos e Expediente](0027-unificacao-contratos-e-expediente.md)
+- [0028 — Carreira V1: cargos e elegibilidade](0028-carreira-v1-cargos-e-elegibilidade.md)
+- [0029 — Motor de probabilidades D20](0029-motor-d20.md)
+- [0030 — Releases, deploy, rollback e sustentação](0030-entregas-deploy-rollback.md)
 
 ADRs anteriores que também servem à V1 e ficam na raiz: [0011 — Pets](../0011-cuidados-pets-v2.md), [0012 — Débito técnico](../0012-melhorias-e-debito-tecnico.md), [0013 — Linkadão V1](../0013-linkadao-v1.md).

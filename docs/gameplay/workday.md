@@ -23,3 +23,7 @@ Não há hora extra. O expediente encerra no horário. Bloco novo precisa de 90 
 Colegas e chefes do catálogo de reunião declaram combinação com Paper Doll. Quem não tem paper doll completo, como o cabelo `baguncado` ou `cavanhaque` sem arquivo, continua no `BonecoDev`.
 
 A pose padrão na sala é a frontal em pé do paper doll, com respiração. Se `PostoV1.preset_de` reconhecer a aparência, e a fase não for trajeto nem conversa, a sala mostra a estação no lugar da figura em pé. Isso inclui os 10 defaults legados e as geometrias V2 com cabelo e acessórios que têm arquivo. O proprietário aprovou o Posto de Trabalho V2 em 2026-12-19. Daily, justificativa, onboarding e interrupção continuam com o rosto frontal. Não há sprite de andar ou de café. A digitação existe só na estação.
+
+## Releases, deploy e sustentação (ADR 0030)
+
+Com `entregas_v1` ligada, o quadro abre **Release e sustentação**. Preparação, deploy, rollback e atividades complementares consomem tempo pelas regras do expediente. Se uma dessas ações cruzar a daily, o painel fecha e a ação continua depois da reunião. O painel pausa o relógio enquanto o jogador decide. Ver [entregas V1](entregas-v1.md).

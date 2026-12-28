@@ -1,0 +1,508 @@
+{
+  "versao": 1,
+  "nota": "Carreira e Produção V1, lote 3. Balanceamento candidato a aceite. Sem XP em deploy, rollback ou atividades complementares.",
+  "dificuldade": {
+    "deploy": 11,
+    "rollback": 10,
+    "migracao": 1,
+    "servico_degradado": 2
+  },
+  "tempos": {
+    "preparar": 10,
+    "confirmar": 0,
+    "adiar": 5,
+    "investigar": 15,
+    "investigar_critica": 30,
+    "corrigir": 30,
+    "expandir": 15
+  },
+  "limites": {
+    "tentativas_deploy_por_dia": 3,
+    "tentativas_rollback_por_dia": 2,
+    "sustentacao_por_sprint": 4
+  },
+  "energia": {
+    "deploy": 3,
+    "rollback": 3,
+    "preparacao": 1,
+    "recuperacao": 1,
+    "sustentacao": 2
+  },
+  "ordem_cenarios": [
+    "monolito_replicado",
+    "servidor_unico",
+    "microsservicos",
+    "legado_irreversivel"
+  ],
+  "cenarios": {
+    "monolito_replicado": {
+      "nome": "Monólito com três instâncias",
+      "descricao": "Três instâncias atrás de um balanceador. A versão nova e a anterior leem os mesmos dados.",
+      "infraestrutura": "balanceador",
+      "arquitetura": "monolito",
+      "instancias": 3,
+      "versoes_compativeis": true,
+      "dados_compativeis": true,
+      "migracao": "nenhuma",
+      "cobertura": 80,
+      "rollback": true,
+      "monitoramento": true,
+      "divida": 1,
+      "complexidade": 1,
+      "estrategias": [
+        "direto",
+        "rolling",
+        "canary",
+        "feature_flags",
+        "adiar"
+      ],
+      "exposicoes": {
+        "rolling": 34,
+        "canary": 10,
+        "feature_flags": 25
+      }
+    },
+    "servidor_unico": {
+      "nome": "Aplicação em servidor único",
+      "descricao": "Um único servidor, sem balanceador. A aplicação anterior fica guardada como artefato.",
+      "infraestrutura": "servidor_unico",
+      "arquitetura": "monolito",
+      "instancias": 1,
+      "versoes_compativeis": true,
+      "dados_compativeis": true,
+      "migracao": "reversivel",
+      "cobertura": 55,
+      "rollback": true,
+      "monitoramento": false,
+      "divida": 2,
+      "complexidade": 0,
+      "estrategias": [
+        "direto",
+        "adiar"
+      ],
+      "exposicoes": {}
+    },
+    "microsservicos": {
+      "nome": "Microsserviços com ambientes paralelos",
+      "descricao": "Serviços em contêineres, dois ambientes completos e monitoramento. As APIs mudaram e as versões não convivem bem.",
+      "infraestrutura": "conteineres",
+      "arquitetura": "microsservicos",
+      "instancias": 4,
+      "versoes_compativeis": false,
+      "dados_compativeis": true,
+      "migracao": "reversivel",
+      "cobertura": 85,
+      "rollback": true,
+      "monitoramento": true,
+      "divida": 1,
+      "complexidade": 2,
+      "estrategias": [
+        "direto",
+        "rolling",
+        "canary",
+        "blue_green",
+        "feature_flags",
+        "adiar"
+      ],
+      "exposicoes": {
+        "rolling": 25,
+        "canary": 10,
+        "feature_flags": 20
+      }
+    },
+    "legado_irreversivel": {
+      "nome": "Sistema legado com migração de banco",
+      "descricao": "A release converte registros do banco e remove a coluna antiga. Voltar o código não desfaz essa conversão.",
+      "infraestrutura": "duas_instancias",
+      "arquitetura": "monolito",
+      "instancias": 2,
+      "versoes_compativeis": true,
+      "dados_compativeis": false,
+      "migracao": "irreversivel",
+      "cobertura": 60,
+      "rollback": true,
+      "monitoramento": true,
+      "divida": 3,
+      "complexidade": 2,
+      "estrategias": [
+        "direto",
+        "rolling",
+        "canary",
+        "feature_flags",
+        "adiar"
+      ],
+      "exposicoes": {
+        "rolling": 50,
+        "canary": 10,
+        "feature_flags": 25
+      }
+    }
+  },
+  "estrategias": {
+    "direto": {
+      "nome": "Deploy direto",
+      "icone": "dado",
+      "tempo": 15,
+      "exposicao": 100,
+      "exposicao_final": 100,
+      "descricao": "Substitui a versão atual de uma vez. É rápido, e todos os usuários recebem a nova versão.",
+      "regras": [
+        {
+          "nome": "Servidor único, procedimento simples",
+          "quando": "servidor_unico",
+          "valor": 1
+        },
+        {
+          "nome": "Cobertura de testes alta",
+          "quando": "cobertura_alta",
+          "valor": 1
+        },
+        {
+          "nome": "Cobertura de testes baixa",
+          "quando": "cobertura_baixa",
+          "valor": -2
+        },
+        {
+          "nome": "Migração de banco",
+          "quando": "migracao",
+          "valor": -1
+        }
+      ]
+    },
+    "rolling": {
+      "nome": "Rolling update",
+      "icone": "validar",
+      "tempo": 40,
+      "exposicao": 50,
+      "exposicao_final": 100,
+      "descricao": "Atualiza as instâncias em lotes. Começa pelo primeiro lote e, se concluir, chega a todos os usuários.",
+      "regras": [
+        {
+          "nome": "Versões convivem durante a troca",
+          "quando": "compativel",
+          "valor": 1
+        },
+        {
+          "nome": "Versões incompatíveis convivendo",
+          "quando": "incompativel",
+          "valor": -3
+        },
+        {
+          "nome": "Dívida técnica alta",
+          "quando": "divida_alta",
+          "valor": -1
+        },
+        {
+          "nome": "Monitoramento ativo",
+          "quando": "monitoramento",
+          "valor": 1
+        }
+      ]
+    },
+    "canary": {
+      "nome": "Canary",
+      "icone": "canary",
+      "tempo": 50,
+      "exposicao": 10,
+      "exposicao_final": 10,
+      "descricao": "Envia a versão nova a uma pequena parcela dos usuários e mantém essa parcela até você ampliar a exposição.",
+      "regras": [
+        {
+          "nome": "Monitoramento do canary",
+          "quando": "monitoramento",
+          "valor": 2
+        },
+        {
+          "nome": "Versões incompatíveis convivendo",
+          "quando": "incompativel",
+          "valor": -3
+        },
+        {
+          "nome": "Complexidade do cenário",
+          "quando": "complexo",
+          "valor": -1
+        },
+        {
+          "nome": "Bugs conhecidos observados em grupo pequeno",
+          "quando": "bugs",
+          "valor": 1
+        }
+      ]
+    },
+    "blue_green": {
+      "nome": "Blue-green",
+      "icone": "validar",
+      "tempo": 45,
+      "exposicao": 100,
+      "exposicao_final": 100,
+      "descricao": "Prepara um ambiente paralelo e troca todo o tráfego. O ambiente anterior facilita o rollback.",
+      "regras": [
+        {
+          "nome": "Versões incompatíveis sem convivência",
+          "quando": "incompativel",
+          "valor": 2
+        },
+        {
+          "nome": "Ambiente anterior disponível",
+          "quando": "rollback",
+          "valor": 1
+        },
+        {
+          "nome": "Complexidade de dois ambientes",
+          "quando": "complexo",
+          "valor": -1
+        },
+        {
+          "nome": "Dívida técnica alta",
+          "quando": "divida_alta",
+          "valor": -2
+        }
+      ]
+    },
+    "feature_flags": {
+      "nome": "Feature flags",
+      "icone": "validar",
+      "tempo": 35,
+      "exposicao": 25,
+      "exposicao_final": 25,
+      "descricao": "Publica o código para todos e ativa a primeira funcionalidade para parte dos usuários. Defeitos fora dela afetam todos.",
+      "regras": [
+        {
+          "nome": "Funcionalidade protegida por flag",
+          "quando": "sempre",
+          "valor": 1
+        },
+        {
+          "nome": "Dívida técnica alta",
+          "quando": "divida_alta",
+          "valor": -1
+        },
+        {
+          "nome": "Cobertura de testes baixa",
+          "quando": "cobertura_baixa",
+          "valor": -1
+        },
+        {
+          "nome": "Complexidade do cenário",
+          "quando": "complexo",
+          "valor": -1
+        }
+      ]
+    },
+    "adiar": {
+      "nome": "Adiar publicação",
+      "icone": "urgente",
+      "tempo": 5,
+      "exposicao": 0,
+      "exposicao_final": 0,
+      "descricao": "Mantém a produção atual. A publicação fica disponível no próximo dia.",
+      "regras": []
+    }
+  },
+  "modificadores": {
+    "divida_alta": -1,
+    "bugs": -1,
+    "manual": 1,
+    "recuperacao": 1
+  },
+  "sustentacao": {
+    "code_review": {
+      "nome": "Code review",
+      "tempo": 30,
+      "quando": "antes",
+      "efeito": "revisao",
+      "descricao": "Revisa o código da release. Dá +1 ao próximo deploy."
+    },
+    "refatoracao": {
+      "nome": "Refatoração",
+      "tempo": 45,
+      "quando": "divida",
+      "efeito": "divida",
+      "descricao": "Reduz em 1 a dívida técnica do contrato."
+    },
+    "documentacao": {
+      "nome": "Documentação",
+      "tempo": 30,
+      "quando": "sempre",
+      "efeito": "documentacao",
+      "descricao": "Documenta a reversão. Dá +1 aos rollbacks desta sprint."
+    },
+    "correcao_bugs": {
+      "nome": "Correção de bugs",
+      "tempo": 90,
+      "quando": "bugs",
+      "efeito": "bug",
+      "descricao": "Abre o desafio do bug existente, com as regras atuais de retrabalho."
+    },
+    "monitoramento": {
+      "nome": "Monitoramento",
+      "tempo": 30,
+      "quando": "producao",
+      "efeito": "monitoramento",
+      "descricao": "Confere os sinais da versão publicada e ativa o monitoramento para as próximas operações desta sprint."
+    },
+    "revisao_testes": {
+      "nome": "Revisão de testes",
+      "tempo": 40,
+      "quando": "testes",
+      "efeito": "testes",
+      "descricao": "Aumenta em 20 pontos a cobertura de testes do contrato, até 100%."
+    },
+    "ajuda_colegas": {
+      "nome": "Ajuda a colegas",
+      "tempo": 30,
+      "quando": "sempre",
+      "efeito": "ajuda",
+      "descricao": "Ajuda um colega e deixa a ajuda disponível para o próximo bloco de trabalho do dia."
+    },
+    "refinamento_backlog": {
+      "nome": "Refinamento de backlog",
+      "tempo": 30,
+      "quando": "sempre",
+      "efeito": "refinamento",
+      "descricao": "Esclarece o próximo trabalho. Reduz em 1 a complexidade da próxima release."
+    }
+  },
+  "estados": {
+    "em_desenvolvimento": "Em desenvolvimento",
+    "em_preparacao": "Em preparação",
+    "pronta_para_deploy": "Pronta para deploy",
+    "deploy_em_andamento": "Deploy em andamento",
+    "publicada": "Publicada",
+    "falha_publicacao": "Falha na publicação",
+    "rollback_em_andamento": "Rollback em andamento",
+    "rollback_concluido": "Rollback concluído",
+    "em_sustentacao": "Em sustentação"
+  },
+  "migracoes": {
+    "nenhuma": "Sem migração",
+    "reversivel": "Migração reversível",
+    "irreversivel": "Migração irreversível"
+  },
+  "servicos": {
+    "estavel": "Estável",
+    "degradado": "Degradado"
+  },
+  "mensagens": {
+    "publicada_bugs": "Pipeline verde. Clientes vermelhos.",
+    "falha": "Na minha máquina passou.",
+    "falha_critica": "A homologação caiu antes dos clientes. Pelo menos a vergonha ficou em ambiente interno.",
+    "sexta": "Deploy de sexta é uma forma de organizar o fim de semana.",
+    "rollback": "Rollback concluído. A feature agora é uma lembrança.",
+    "rollback_falha": "O rollback não voltou. A versão publicada continua no ar, esperando uma explicação.",
+    "rollback_critica": "O rollback piorou o serviço. Agora temos dois problemas com o mesmo responsável.",
+    "sustentacao": "Terminou antes do prazo? O PO encontrou mais uma coisinha.",
+    "corrigido": "O problema foi resolvido. Agora precisamos de uma reunião para entender por quê.",
+    "adiar": "Publicação adiada. A produção continua igual, e a ansiedade ganhou mais um dia.",
+    "direto": "Deploy direto concluído. Todo mundo recebeu a novidade ao mesmo tempo.",
+    "rolling": "Rolling update concluído. As instâncias trocaram de versão em fila, sem interromper o serviço.",
+    "canary": "Canary no ar. Poucos usuários são pioneiros sem saber.",
+    "blue_green": "Blue-green concluído. O ambiente azul ficou de prontidão, olhando o verde.",
+    "feature_flags": "Feature flag ligada. A funcionalidade existe, mas só para alguns escolhidos.",
+    "critico": "Deploy impecável. Alguém já está desconfiando do painel.",
+    "investigar": "Logs investigados. A causa apareceu depois de abrir o arquivo certo.",
+    "expandir": "Exposição ampliada. Agora a funcionalidade é problema de todo mundo.",
+    "atividade": "Atividade concluída. O quadro continua com cara de quem espera outra tarefa."
+  },
+  "textos": {
+    "abrir": "Release e sustentação",
+    "titulo_resumo": "Sprint e release",
+    "titulo_resumo_pronta": "Sprint pronta para entrega",
+    "titulo_preparacao": "Preparação do deploy",
+    "titulo_rolagem": "Rolagem do D20",
+    "titulo_resultado": "Resultado da publicação",
+    "titulo_resultado_rollback": "Resultado do rollback",
+    "titulo_rollback": "Rollback",
+    "titulo_sustentacao": "Sustentação",
+    "titulo_historico": "Histórico de releases",
+    "cabecalho": "%s · %s · %s",
+    "voltar_quadro": "Voltar ao quadro",
+    "voltar_resumo": "Resumo",
+    "preparar": "Preparar release · %d min",
+    "continuar_preparacao": "Escolher estratégia",
+    "ver_preparacao": "Ver deploy",
+    "confirmar": "Confirmar estratégia",
+    "adiar": "Adiar publicação · %d min",
+    "publicar": "Publicar · D20",
+    "mudar": "Mudar estratégia",
+    "investigar": "Investigar falha · %d min",
+    "corrigir": "Corrigir causa · %d min",
+    "rollback": "Rollback",
+    "fazer_rollback": "Fazer rollback · D20",
+    "sustentacao": "Sustentação",
+    "historico": "Histórico",
+    "ver_resultado": "Ver último resultado",
+    "pular": "Pular animação",
+    "continuar": "Continuar",
+    "nova_release": "Preparar release corretiva",
+    "expandir": "Ampliar para 100%% · %d min",
+    "sprint": "Sprint %d",
+    "sprint_andamento": "Sprint em andamento · %d dia(s) restante(s), contando hoje",
+    "indicadores": "Pontos planejados: %d\nPontos concluídos: %d\nPontos restantes: %d\nPontos de retrabalho: %d",
+    "bugs": "Bugs abertos: %d\nBugs corrigidos: %d\nBugs em produção: %d",
+    "estado": "Estado da release: %s",
+    "producao": "Produção",
+    "versao_ativa": "Versão ativa: %s",
+    "versao_anterior": "Versão anterior: %s",
+    "nenhuma": "nenhuma",
+    "exposicao_atual": "Exposição atual: %d%%",
+    "estrategia_usada": "Estratégia: %s",
+    "servico": "Serviços: %s",
+    "release": "Release %s",
+    "contexto": "Contexto técnico",
+    "tecnico": "%s\n%s\nVersões compatíveis: %s · Dados compatíveis: %s\n%s\nCobertura de testes: %d%% · Monitoramento: %s\nRollback disponível na infraestrutura: %s\nDívida técnica: %d · Complexidade: %d",
+    "sim": "sim",
+    "nao": "não",
+    "pipeline": "Pipeline",
+    "atividades_concluidas": "Atividades concluídas (%d)",
+    "ticket": "%s · %s · %d pts",
+    "bugs_conhecidos": "Bugs conhecidos (%d)",
+    "bug": "%s · %d bug(s) · %s",
+    "sem_bugs": "Nenhum bug conhecido.",
+    "excepcional": "Publicação excepcional autorizada: %s",
+    "estrategias": "Estratégias",
+    "estrategia_linha": "%s%s · %d min",
+    "estrategia_detalhe": "%d%% sucesso · %d%% exposição",
+    "sem_rolagem": "Sem rolagem · 0% de nova exposição",
+    "previsao": "Previsão",
+    "dificuldade": "Dificuldade",
+    "modificadores": "Modificadores",
+    "total": "Total dos modificadores",
+    "chance": "%d%% de sucesso operacional",
+    "tempo": "Tempo necessário: %d min",
+    "exposicao": "Exposição inicial: %d%%",
+    "exposicao_rolling": "Exposição inicial: %d%% · ao concluir os lotes: %d%%",
+    "risco": "Risco de exposição: %d bug(s) conhecido(s), até %d%% dos usuários.",
+    "risco_zero": "Risco de exposição: nenhum bug conhecido nesta release.",
+    "risco_adiar": "Risco de exposição: nenhuma exposição nova.",
+    "flag": "Funcionalidade protegida: %s",
+    "criticos": "1 natural: falha crítica. 20 natural: sucesso crítico. O dado não corrige bugs.",
+    "pendente": "Operação interrompida pela daily. O resultado está salvo e será aplicado depois da reunião.",
+    "resultado": "%s · D20 %d · total %d / CD %d",
+    "bugs_publicados": "Bugs publicados nesta tentativa: %d",
+    "nao_publicou": "Esta tentativa não chegou à produção.",
+    "tentativas": "Tentativas (%d)",
+    "tentativa": "%s · dia %d · %s · %s",
+    "tipo_deploy": "Deploy",
+    "tipo_rollback": "Rollback",
+    "em_andamento": "em andamento",
+    "rollback_info": "Versão atual: %s\nVersão a restaurar: %s\nDados compatíveis: %s\n%s\nServiços: %s",
+    "rollback_explica": "O rollback preserva tickets concluídos, XP e histórico. Os bugs da versão revertida não são corrigidos.",
+    "alternativa": "Alternativa: corrija os bugs existentes e publique uma release corretiva (roll-forward).",
+    "correcao_pendente": "É preciso corrigir a causa da reversão de %s antes da próxima publicação.",
+    "limite_sustentacao": "Atividades complementares: %d de %d nesta sprint",
+    "atividade": "%s · %d min",
+    "sem_xp": "Atividades complementares, deploy e rollback não concedem XP adicional.",
+    "historico_item": "%s · %s%s",
+    "arquivada": " · não publicada, levada à sprint seguinte",
+    "bug_producao": "%s · %d bug(s) · exposição %d%%",
+    "aguardando": "Aguardando o resultado do D20…",
+    "sem_release": "Nenhuma release disponível.",
+    "conclua": "Conclua as atividades planejadas para liberar a preparação da release.",
+    "pronto_explicacao": "Todas as atividades planejadas foram concluídas. Prepare a release ou faça atividades complementares. A sprint continua até o fim do prazo.",
+    "salvo": "Resultado salvo antes da animação.",
+    "dia": "Dia %d",
+    "card_legado": "Use Release e sustentação.",
+    "aguardando_curto": "Aguardando resultado"
+  }
+}

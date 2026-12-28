@@ -1,4 +1,5 @@
 extends "res://tests/caso_de_teste.gd"
+const ApoioCarreira = preload("res://tests/apoio_carreira.gd")
 
 
 func _partida() -> GameState:
@@ -13,6 +14,7 @@ func _rng() -> RandomNumberGenerator:
 
 ## Candidata com resposta em exatas 3 horas e sem ghosting, para os testes serem previsíveis.
 func _candidatar(s: GameState, vaga_id: String) -> Dictionary:
+	ApoioCarreira.qualificar(s, Catalogo.vaga(vaga_id))
 	ProcessoSeletivo.candidatar(s, Catalogo.vaga(vaga_id), _rng())
 	var c := ProcessoSeletivo.situacao(s, vaga_id)
 	c["teste_em"] = ProcessoSeletivo.agora(s) + 180
@@ -52,6 +54,7 @@ func test_teste_chega_tres_horas_depois() -> void:
 func test_nao_candidata_duas_vezes() -> void:
 	var s := _partida()
 	_candidatar(s, "kaboom_jr")
+	ApoioCarreira.qualificar(s, Catalogo.vaga("kaboom_jr"))
 	igual(ProcessoSeletivo.candidatar(s, Catalogo.vaga("kaboom_jr"), _rng()).size(), 0)
 	igual(s.candidaturas.size(), 1)
 
@@ -148,6 +151,7 @@ func test_tempo_de_resposta_varia_por_empresa() -> void:
 	vaga["ghosting"] = 0.0
 	for i in 20:
 		vaga["id"] = "v%d" % i
+		ApoioCarreira.qualificar(s, vaga)
 		ProcessoSeletivo.candidatar(s, vaga, _rng())
 		var espera: int = ProcessoSeletivo.situacao(s, vaga["id"])["teste_em"] - ProcessoSeletivo.agora(s)
 		verdadeiro(espera >= vaga["resposta"][0] and espera <= vaga["resposta"][1], str(espera))
@@ -157,6 +161,7 @@ func test_ghosting_some_sem_mensagem() -> void:
 	var s := _partida()
 	var vaga := Catalogo.vaga("itaqua_jr").duplicate()
 	vaga["ghosting"] = 1.0
+	ApoioCarreira.qualificar(s, vaga)
 	ProcessoSeletivo.candidatar(s, vaga, _rng())
 	for i in 9:
 		Simulation.dormir(s)

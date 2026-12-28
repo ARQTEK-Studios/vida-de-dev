@@ -24,3 +24,9 @@ Pagamentos em meses que o calendário civil descreve na interface, sem alterar o
 Confiança muda com atraso, falta, saída antecipada, daily e entregas. PIP e demissão estão em `Consequencias`: PIP abaixo de 20, recuperação em 35, demissão em 10, depois de review. Confiança não altera o salário contratado.
 
 Não há negociação de proposta nesta versão.
+
+## Senioridade por contrato (2026-12-27)
+
+`Carreira.contratos(s)` lê a senioridade do contrato atual e dos anteriores, sem alterar o save. `ContratosV2.contratos` expõe esse valor em `cargo_id`. A tela de Contratos continua mostrando o cargo como antes. Contratos existentes mantêm salário, cargo e condições. Ver [Carreira V1](career-v1.md).
+
+Os sete cargos novos usam atividades e desafios próprios quando sua feature flag está ligada. O proprietário deseja vários empregos simultâneos; o diagnóstico e a migração proposta estão em [múltiplos contratos](../architecture/multiple-contracts-proposal.md). Atualmente continua existindo um vínculo ativo por vez.

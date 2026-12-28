@@ -13,3 +13,5 @@ Valores iniciais no script: saldo 150000, aluguel 65000, energia 100, humor 70, 
 `from_dict` converte números do JSON com `int()`. Listas aninhadas de contrato, extrato, contas e folhas também são normalizadas.
 
 Dia 1 é segunda. O minuto começa em `GameClock.INICIO_DIA` (420, 07:00) e o dia jogável termina em 1380 (23:00).
+
+Com `entregas_v1` ligada, `trabalho.entregas` guarda as releases e a produção do contrato atual. Contratos anteriores ficam em `trabalho.entregas_anteriores`. Os dois campos são opcionais no schema 17.

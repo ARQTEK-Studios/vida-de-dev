@@ -47,12 +47,16 @@ Capturas com janela: `godot -s tests/verificar_<nome>.gd -- --capturas`. Saída 
 
 ## Arquitetura
 
+- Carreira V1, lote 1 (ADR 0028, regras funcionais aprovadas): `CatalogoCargos` lê `data/carreira/`; a candidatura é livre e `Carreira` calcula a compatibilidade técnica pela Evolução e lê a senioridade por contrato. Os sete cargos novos dependem de `feature_flags`, todas desligadas. Ver `docs/gameplay/career-v1.md`.
+- D20 V1, lote 2 (ADR 0029, candidato): `MotorD20` centraliza as rolagens; um piloto no expediente, desligado por padrão. Apresentação com a arte D20 V1 em `ui/painel_d20.gd` e `ui/d20_apresentador.gd`. Ver `docs/gameplay/d20-v1.md`.
+- Entregas V1, lote 3 (ADR 0030, candidato): `Releases` controla deploy, rollback e sustentação; flag `entregas_v1` desligada por padrão. Ver `docs/gameplay/entregas-v1.md`.
+
 - `core/`: regras puras. Funções estáticas recebem `GameState` e devolvem `Array[String]`. Sem nós, cenas ou autoloads.
 - Autoloads: `Settings`, `SaveSystem`, `UiTheme`, `Transicao`, `Game`, `Som`.
 - Cenas leem `Game.state` e reagem a `tempo_mudou` e `evento`.
 - Personagem completo: `FiguraPersonagem` + `PaperDoll`. `BonecoDev` e `RetratoDev` só cobrem combinação incompleta.
 - `ControladorExpressao` lê `CatalogoPaper` com `load()`, não pelo nome global.
-- Save em `user://save.json`. `SCHEMA_VERSION` atual: 14. Campo novo exige `to_dict`, `from_dict` e passo em `migrar`.
+- Save em `user://save.json`. `SCHEMA_VERSION` atual: 17. Campo novo exige `to_dict`, `from_dict` e passo em `migrar`.
 
 ## Convenções
 

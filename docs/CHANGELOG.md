@@ -1,5 +1,43 @@
 # Registro
 
+## 2026-12-27 — Carreira e Produção V1, lote 3: entregas (candidata)
+
+[ADR 0030](decisions/v1/0030-entregas-deploy-rollback.md). 3A: releases persistentes com estados explícitos, sem encerrar a sprint antecipadamente. 3B: estratégias de deploy, exposição, bugs em produção e rollback com o D20. 3C: oito atividades complementares, limitadas a quatro por sprint. Flag `entregas_v1` desligada por padrão, schema 17 e XP preservados. Corrigido o fechamento do painel D20 quando controles do quadro já tinham sido removidos. 580 testes, 0 falhas. Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**.
+
+## 2026-12-27 — Integração da apresentação D20 V1 (candidata)
+
+[ADR 0029](decisions/v1/0029-motor-d20.md). Nova preparação e animação do piloto D20 com 52 PNG do pacote D20 V1, quatro efeitos, opção de pular e redução de movimento. Regras, flag desligada por padrão e save schema 17 preservados. 562 testes, 0 falhas. Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**.
+
+## 2026-12-27 — Deploy da sprint quando o backlog zera (candidato)
+
+[ADR 0025](decisions/v1/0025-expediente-v2.md). Com todas as atividades e bugs concluídos antes do dia 10, aparece o card "Deploy da sprint", com um desafio rápido. Acertou: o review sai no fim do expediente e a próxima sprint começa no dia seguinte. Errou: rollback, sem bug, e o card volta. Recompensa só pela confiança do review. Sem pontos, XP ou mudança de save. Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**.
+
+## 2026-12-27 — Carreira e Produção V1, lote 2: motor D20 (candidato)
+
+[ADR 0029](decisions/v1/0029-motor-d20.md). Motor central, tentativas persistentes no save schema 17, painel reutilizável e um piloto desligado por feature flag. Finalização do lote 1: compatibilidade desconta o valor base 1 e limita a 99% quando falta requisito; corrigido o erro de parse de `verificar_introducao.gd`. 551 testes, 0 falhas. Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**.
+
+## 2026-12-27 — Carreira V1: candidatura livre e compatibilidade técnica (candidato)
+
+[ADR 0028](decisions/v1/0028-carreira-v1-cargos-e-elegibilidade.md), revisão 2. Revogado o bloqueio de candidaturas por habilidades: o CTA "Candidatar-se" fica disponível para qualquer vaga, respeitando duplicidade, 30 dias, vaga encerrada e cargo desligado. A compatibilidade técnica (percentual e faixa) é registrada no envio e endurece teste e entrevista. A avaliação final exige as habilidades para haver proposta. Reprovações com frases satíricas por motivo real em `data/carreira/reprovacoes_v1.json`. Novos: `core/catalogo_reprovacoes.gd`, `tests/test_compatibilidade_carreira.gd`. Testes de bloqueio substituídos em `test_carreira.gd` e `verificar_carreira.gd` (com `--resolucao-atual` para capturas reais). [ADR 0013](decisions/0013-linkadao-v1.md) volta à liberdade de candidatura. Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**.
+
+## 2026-12-27 — Carreira V1, lote 1: bloqueio ativo e novos cargos (candidato)
+
+[ADR 0028](decisions/v1/0028-carreira-v1-cargos-e-elegibilidade.md) e revisão do [ADR 0013](decisions/0013-linkadao-v1.md). Novas candidaturas exigem as habilidades técnicas da Evolução. Nove especialidades, com as equivalências aprovadas. Sete cargos novos com processo seletivo e trabalho próprios, desligados por feature flags. Propostas documentadas para múltiplos contratos, stacks antigas e D20. Save sem alteração, schema 16. Aceite visual pendente.
+
+## 2026-12-27 — DevLab com 100 desafios por área (candidato)
+
+[ADR 0019](decisions/v1/0019-estudo-e-banco-de-questoes.md). O catálogo do DevLab passou de 25 para 500 desafios: 100 por área, 20 por faixa, nos modos existentes. Ids do piloto preservados; motor, custos, XP e save sem mudança. "Próximo desafio" deixa de travar após o primeiro acerto da faixa. Ajustados pela mudança de conteúdo: `verificar_devlab_jogo.gd` (contagens da trilha agora vêm do catálogo) e `test_estudos.gd` (dois testes novos). Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**.
+
+## 2026-12-27 — Resumo das habilidades técnicas no Linkadão (candidato)
+
+O detalhe da vaga mostra, na última seção, um resumo somente com as habilidades técnicas exigidas. As responsabilidades ficam no início. Sem mudança nas regras ou no save. Aceite visual pendente.
+
+
+## 2026-12-27 — Carreira V1, lote 1: cargos e elegibilidade (parcial, candidato)
+
+[ADR 0028](decisions/v1/0028-carreira-v1-cargos-e-elegibilidade.md). Catálogo de dez cargos e oito especialidades, comparação das vagas com a Evolução no detalhe do Linkadão e leitura da senioridade por contrato. O bloqueio de candidaturas está implementado e desligado até aprovação. O feed continua gerando júnior, pleno e sênior. Save sem alteração, schema 16. 512 testes, 0 falharam. Aceite visual pendente.
+
+
 ## 2026-12-27 — Sono V1 com cutscene de dormir (candidata)
 
 [ADR 0026](decisions/v1/0026-saude-v2-autocuidado-e-pet.md). Todos os pontos de entrada de Dormir abrem uma cutscene em primeira pessoa com o imóvel, a localização e o período atuais. O sono existente é aplicado uma vez, no preto completo. Novos: `core/catalogo_sono.gd`, `ui/cutscene_sono.gd`, `ui/cutscene_sono.gdshader`, `ui/fluxo_sono.gd`, `assets/art/autocuidado/sono_v1/`, `tests/test_sono_v1.gd` e `tests/verificar_sono_v1.gd`. Regras de recuperação e save (schema 16) preservados. Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**.

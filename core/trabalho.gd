@@ -48,12 +48,20 @@ static func preparar(s: GameState) -> void:
 		return
 	var vinculo := str(s.emprego.get("candidatura", "emprego"))
 	if s.trabalho.get("vinculo", "") != vinculo:
+		var anteriores: Array = (s.trabalho.get("entregas_anteriores", []) as Array).duplicate(true)
+		if s.trabalho.has("entregas"):
+			anteriores.append((s.trabalho["entregas"] as Dictionary).duplicate(true))
 		s.trabalho = {"vinculo": vinculo, "onboarding": false, "manual": false, "confianca": 60,
 			"sprint_numero": 0, "historico": [], "resumo": "", "ultimo_dia": s.dia - 1}
+		if not anteriores.is_empty():
+			s.trabalho["entregas_anteriores"] = anteriores
 		_nova_sprint(s)
 	# Expediente V2: sprint de save antigo vira quadro com pontos, sem mudar dias nem estado.
 	if not QuadroSprint.eh_v2(s.trabalho.get("sprint", {})):
 		QuadroSprint.migrar_legado(s)
+	# Backlog zerado antes do prazo (inclusive em saves que já estavam assim): card de deploy.
+	if not Releases.ativa(s):
+		QuadroSprint.garantir_deploy(s.trabalho["sprint"])
 	var j: Dictionary = s.trabalho.get("jornada", {})
 	if int(j.get("dia", 0)) != s.dia:
 		s.trabalho["aviso"] = ""
@@ -62,6 +70,8 @@ static func preparar(s: GameState) -> void:
 			"interrupcao": false, "fechada": false, "colega": posmod(s.semente + s.dia, COLEGAS.size())}
 
 	AgendaTrabalho.preparar(s)
+	if Releases.ativa(s):
+		Releases.sincronizar(s)
 
 ## Expediente V2: sprint de 10 dias úteis com features e atividades em pontos Fibonacci
 ## (QuadroSprint). Pendências da sprint anterior entram primeiro, com a feature de origem.
@@ -94,6 +104,10 @@ static func _gastar(s: GameState, minutos: int, energia: int = 0, estresse: int 
 		return Simulation.avancar_tempo(s, usado)
 	return Simulation.avancar_tempo(s, minutos)
 
+
+## Tempo das entregas do lote 3, pela mesma regra das demais ações do expediente.
+static func gastar_tempo_entrega(s: GameState, minutos: int, energia: int = 0, estresse: int = 0) -> Array[String]:
+	return _gastar(s, minutos, energia, estresse)
 
 ## Consome o saldo de uma ação interrompida pela daily. Energia e estresse já foram
 ## cobrados na primeira parte; aqui só o tempo restante anda.
@@ -181,6 +195,8 @@ static func atualizar(s: GameState) -> Array[String]:
 	if j.has("saldo_acao") and status_daily in ["concluida", "recusada", "faltou", "dispensada"] \
 			and str(j.get("fase", "")) != "daily":
 		eventos.append_array(_retomar_saldo(s))
+	if s.trabalho.has("entregas"):
+		Releases.retomar(s)
 	if j.get("desafio", {}).has("prazo") and s.minuto >= int(j["desafio"]["prazo"]) \
 			and str(j.get("fase", "")) in ["desafio", "quadro"]:
 		eventos.append_array(agir(s, "tempo_esgotado"))
@@ -240,17 +256,24 @@ static func _fechar_dia(s: GameState) -> void:
 	elif s.minuto < int(horario(s)["fim"]):
 		_confianca(s, -5)
 	var sprint: Dictionary = t["sprint"]
+	# O dia terminou com uma entrega interrompida: o resultado já sorteado é aplicado uma vez.
+	if t.has("entregas") and not (t["entregas"].get("pendente", {}) as Dictionary).is_empty():
+		Releases.concluir_pendente(s)
 	sprint["decorridos"] = int(sprint["decorridos"]) + 1
 	t["resumo"] = "%s · %d entrega(s), %d min de atraso. Confiança: %d/100." % [
 		"Expediente encerrado" if j.get("iniciou", false) else "Falta registrada", int(j["entregas"]), int(j["atraso"]), int(t["confianca"])]
-	if int(sprint["decorridos"]) >= int(sprint["dias"]) and QuadroSprint.eh_v2(sprint):
+	var deploy := QuadroSprint.eh_v2(sprint) and QuadroSprint.deploy_concluido(sprint)
+	if (int(sprint["decorridos"]) >= int(sprint["dias"]) or deploy) and QuadroSprint.eh_v2(sprint):
+		if t.has("entregas"):
+			Releases.encerrar_sprint(s)
 		var ind := QuadroSprint.indicadores(sprint)
 		var cumprida := QuadroSprint.meta_cumprida(sprint)
 		_confianca(s, 8 if cumprida else -8)
 		Consequencias.avaliar_sprint(s, cumprida)
 		t["resumo"] += "\nReview da sprint %d: %d de %d pontos (%d de retrabalho). %s" % [int(t["sprint_numero"]),
 			int(ind["concluidos"]), int(ind["esforco"]), int(ind["retrabalho"]),
-			"As features planejadas foram entregues." if cumprida else "Pendências voltam ao backlog da próxima sprint."]
+			("Deploy feito no dia %d de %d. A próxima sprint começa amanhã." % [int(sprint["decorridos"]), int(sprint["dias"])]) if deploy
+			else ("As features planejadas foram entregues." if cumprida else "Pendências voltam ao backlog da próxima sprint.")]
 		_nova_sprint(s, QuadroSprint.pendencias(sprint))
 	elif int(sprint["decorridos"]) >= int(sprint["dias"]):
 		var entregas := int(sprint["entregas"])
@@ -326,7 +349,7 @@ static func viajar(s: GameState, modo: String, volta: bool = false) -> Array[Str
 	return ["trabalho_atualizado", "banco_atualizado"]
 
 static func desafio(s: GameState, id: int) -> Dictionary:
-	if QuadroSprint.eh_v2(s.trabalho["sprint"]):
+	if QuadroSprint.eh_v2(s.trabalho["sprint"]) or CatalogoCargos.eh_novo(QuadroSprint.nivel_do_emprego(s)):
 		return QuadroSprint.criar_desafio(s, id)
 	return DesafiosTrabalho.criar(s, id, s.trabalho["sprint"]["tarefas"][id]["etapa"] == "revisao")
 
@@ -408,6 +431,10 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 		return ["trabalho_atualizado"]
 	if j["fechada"] or s.minuto >= int(horario(s)["fim"]):
 		return []
+	if t.has("entregas") and not (t["entregas"].get("pendente", {}) as Dictionary).is_empty() \
+			and acao in ["tarefa", "pausa", "almoco", "cumprir", "interrupcao"]:
+		_nota(s, "Há uma entrega interrompida pela daily. Conclua a reunião para continuar.")
+		return []
 	if acao == "onboarding" and fase == "onboarding" and valor in [0, 1, 2]:
 		t["onboarding"] = true
 		t["manual"] = valor == 0
@@ -440,6 +467,10 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 		if valor < 0 or valor >= tarefas.size() or tarefas[valor]["etapa"] == "concluida" or s.energia < 10 or AgendaTrabalho.bloqueia_bloco(s) or s.minuto > int(horario(s)["fim"]) - 90:
 			return []
 		var tarefa: Dictionary = tarefas[valor]
+		if Releases.ativa(s) and QuadroSprint.eh_deploy(tarefa):
+			return []
+		if Releases.ativa(s) and (j.has("saldo_acao") or not (Releases.estado_entrega(s).get("pendente", {}) as Dictionary).is_empty()):
+			return []
 		# Retoma o mesmo desafio se o jogador voltou ao quadro sem responder.
 		if j.has("desafio") and int(j["desafio"].get("tarefa", -1)) == valor:
 			j["fase"] = "desafio"
@@ -497,7 +528,7 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 			# Expediente V2: um desafio decide o card. Correta conclui; parcial conclui com 2 bugs;
 			# errada (ou tempo esgotado) não conclui e abre 10 bugs. Bugs viram card de retrabalho.
 			var r := QuadroSprint.aplicar_resultado(s, int(d["tarefa"]), "correta" if acertou else ("parcial" if parcial else "errada"))
-			if r["concluiu"] and str(tarefa.get("tipo", "atividade")) != "bug":
+			if r["concluiu"] and str(tarefa.get("tipo", "atividade")) not in ["bug", QuadroSprint.TIPO_DEPLOY]:
 				Consequencias.registrar_entrega(s)
 				j["entregas"] = int(j["entregas"]) + 1
 				# Lote 3: XP é a única recompensa de progressão (50 por ponto, uma vez por atividade).
@@ -527,7 +558,17 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 		j.erase("desafio")
 		j["fase"] = "interrupcao" if int(j["blocos"]) == 2 and not j["interrupcao"] else "quadro"
 		if QuadroSprint.eh_v2(t["sprint"]):
-			_nota(s, ("Boa! Concluída sem bug. " if acertou else ("Concluída, mas abriu 2 bugs. " if parcial else ("Tempo esgotado: 10 bugs. " if valor == -1 else "Não concluiu e abriu 10 bugs. "))) + str(d["explicacao"]))
+			if bool(d.get("deploy", false)):
+				_nota(s, ("Deploy no ar. O review da sprint sai no fim do expediente e a próxima começa amanhã. " if acertou
+					else "Deploy falhou e voltou pelo rollback. Nada quebrou em produção, mas o card voltou para A fazer. ") + str(d["explicacao"]))
+			else:
+				_nota(s, ("Boa! Concluída sem bug. " if acertou else ("Concluída, mas abriu 2 bugs. " if parcial else ("Tempo esgotado: 10 bugs. " if valor == -1 else "Não concluiu e abriu 10 bugs. "))) + str(d["explicacao"]))
+				if Releases.ativa(s):
+					Releases.sincronizar(s)
+					if QuadroSprint.meta_cumprida(t["sprint"]) and str(Releases.atual(s).get("estado", "")) == "em_desenvolvimento":
+						_nota(s, "Atividades concluídas: a release está disponível para preparação. A sprint continua até o fim do prazo. " + str(s.trabalho.get("aviso", "")))
+				elif QuadroSprint.garantir_deploy(t["sprint"]):
+					_nota(s, "Backlog zerado antes do prazo: o card de deploy apareceu no A fazer. " + str(s.trabalho.get("aviso", "")))
 		else:
 			_nota(s, ("Boa! " if acertou else ("Funciona, mas gerou bug. Corrija na revisão. " if parcial else ("Tempo esgotado. " if valor == -1 else "Retrabalho. "))) + str(d["explicacao"]))
 		# Desgaste pela tabela central (Balanceamento): complexidade pelos pontos do card, card de

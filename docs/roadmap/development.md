@@ -15,6 +15,12 @@ Nenhum lote funcional começa sem aprovação dos parâmetros do ADR corresponde
 
 ## Prioridade atual
 
+Carreira e Produção V1, lote 1 (2026-12-27): regras funcionais aprovadas pelo proprietário. Candidatura livre com compatibilidade técnica (bloqueio por habilidades revogado em 2026-12-27); sete cargos novos implementados com flags desligadas; balanceamento proposto. Ver [Carreira V1](../gameplay/career-v1.md).
+
+Carreira e Produção V1, [lote 2, motor D20](../gameplay/d20-v1.md) (2026-12-27): implementado e candidato a aceite, com um piloto desligado por feature flag. Apresentação com o pacote de arte D20 V1 integrada, também candidata a aceite.
+
+Carreira e Produção V1, [lote 3, sprint, deploy, rollback e sustentação](../gameplay/entregas-v1.md) (2026-12-27): sublotes 3A, 3B e 3C implementados e candidatos a aceite visual e funcional, com a flag `entregas_v1` desligada por padrão. Lotes 4 a 7 não iniciados.
+
 Sono V1 (2026-12-27): implementado e testado, aguardando aprovação visual e funcional. Ver [Sono V1](../art/production/sono-v1-integracao.md).
 
 Em 2026-12-19 a prioridade do projeto passou a ser a evolução visual. A implementação das novas funcionalidades dos pets fica temporariamente adiada. O candidato já integrado permanece. O ADR [0011](../decisions/0011-cuidados-pets-v2.md) registra o sistema RPG de pets como PROPOSTO, sem aprovar regra nova.

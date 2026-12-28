@@ -14,6 +14,10 @@ func _init() -> void:
 		if not (arquivo.begins_with("test_") and arquivo.ends_with(".gd")):
 			continue
 		var script: GDScript = load(PASTA + arquivo)
+		if script == null or not script.can_instantiate():
+			falharam += 1
+			printerr("  FALHA %s :: não foi possível carregar o teste" % arquivo)
+			continue
 		for metodo in script.get_script_method_list():
 			var nome: String = metodo["name"]
 			if not nome.begins_with("test_"):

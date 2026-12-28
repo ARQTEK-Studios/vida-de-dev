@@ -99,3 +99,7 @@ Parcialmente CONFIRMADA; fórmula PROPOSTA. Execução PLANEJADA.
 ## Revisão 2026-12-27 — Entrada unificada no expediente
 
 **Abrir expediente**, em Contratos, abre o modal de `ui/entrada_trabalho.gd` para o id selecionado. Continua existindo um vínculo por vez. Ver [ADR 0027](0027-unificacao-contratos-e-expediente.md).
+
+## Revisão 2026-12-27 — elegibilidade e novos cargos
+
+Novas candidaturas exigem as habilidades técnicas mínimas da Evolução; o nível geral continua sem bloquear. O Estagiário e outros seis cargos novos têm testes, entrevistas e trabalho próprios, atrás de feature flags desligadas. O Estagiário usa os tipos de contrato existentes; um contrato específico de estágio continua pendente. O proprietário deseja múltiplos empregos simultâneos, ainda não implementados. Ver [ADR 0028](0028-carreira-v1-cargos-e-elegibilidade.md).

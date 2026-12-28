@@ -599,6 +599,63 @@ func acao_trabalho(acao: String, valor: int = 0) -> bool:
 	return ok
 
 
+## D20 (ADR 0029): rolagem, consequências e tempo são gravados juntos antes de aparecer.
+## Se a gravação falhar, o estado inteiro volta ao que era.
+func executar_piloto_d20(id: String, estrategia: String) -> Dictionary:
+	if state == null:
+		return {"ok": false, "motivo": "invalida"}
+	if acao_bloqueada_pela_pausa():
+		return {"ok": false, "motivo": "pausado"}
+	var antes: Dictionary = {}
+	for p in state.get_property_list():
+		if int(p["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			var valor: Variant = state.get(p["name"])
+			if valor is Dictionary or valor is Array:
+				valor = valor.duplicate(true)
+			antes[p["name"]] = valor
+	var r := PilotoD20.executar(state, state.emprego, state.trabalho, id, estrategia)
+	if not bool(r.get("ok", false)) or bool(r.get("repetida", false)):
+		return r
+	if not salvar_ok():
+		for nome in antes:
+			state.set(nome, antes[nome])
+		return {"ok": false, "motivo": "falha_salvar"}
+	var eventos: Array[String] = []
+	eventos.assign(r.get("eventos", []))
+	_sincronizar_pausas_automaticas()
+	_emitir(eventos)
+	tempo_mudou.emit(state)
+	return r
+
+
+func executar_entrega(operacao: String, parametros: Dictionary, revisao: int) -> Dictionary:
+	if state == null:
+		return {"ok": false, "motivo": "Nenhuma partida aberta."}
+	if acao_bloqueada_pela_pausa():
+		return {"ok": false, "motivo": "O jogo está pausado."}
+	var antes: Dictionary = {}
+	for p in state.get_property_list():
+		if int(p["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			var valor: Variant = state.get(p["name"])
+			if valor is Dictionary or valor is Array:
+				valor = valor.duplicate(true)
+			antes[p["name"]] = valor
+	var regras: GDScript = load("res://core/releases.gd")
+	var r: Dictionary = regras.executar(state, operacao, parametros, revisao)
+	if not bool(r.get("ok", false)) or not salvar_ok():
+		for nome in antes:
+			state.set(nome, antes[nome])
+		if bool(r.get("ok", false)):
+			return {"ok": false, "motivo": "Não foi possível gravar. Tente de novo."}
+		return r
+	var eventos: Array[String] = []
+	eventos.assign(r.get("eventos", []))
+	_sincronizar_pausas_automaticas()
+	_emitir(eventos)
+	tempo_mudou.emit(state)
+	return r
+
+
 func viajar(modo: String, volta: bool = false) -> bool:
 	if acao_bloqueada_pela_pausa() or (state != null and Progressao.gate_pendente(state)):
 		return false

@@ -19,6 +19,54 @@ var _resultado_aberto := false
 var _resultado_aviso := ""
 var _confirmar_voltar := false
 const Tema := preload("res://ui/expediente_v4/tema_expediente_v4.gd")
+const Piloto := preload("res://core/piloto_d20.gd")
+const Motor := preload("res://core/motor_d20.gd")
+const PainelD20 := preload("res://ui/painel_d20.gd")
+
+
+func _abrir_d20() -> void:
+	var s := Game.state
+	if s == null or not Piloto.habilitado() or Game.pausa_manual():
+		return
+	var pai := get_parent()
+	if pai == null or pai.get_node_or_null("PainelD20") != null:
+		return
+	var id := Piloto.id_tentativa(s.trabalho, s.dia)
+	var painel: Control = PainelD20.new()
+	painel.name = "PainelD20"
+	painel.configurar(id, Piloto.montar(s, s.emprego, s.trabalho), Game.executar_piloto_d20, _bloqueio_d20.bind(id))
+	painel.fechou.connect(func():
+		atualizar()
+		var b := _conteudo.get_node_or_null("AbrirD20") as Button
+		if b != null:
+			b.grab_focus())
+	pai.add_child(painel)
+
+
+func _abrir_entregas() -> void:
+	var s := Game.state
+	if s == null or not Releases.ativa(s) or Game.pausa_manual():
+		return
+	var pai := get_parent()
+	if pai == null or pai.get_node_or_null("PainelD20") != null or pai.get_node_or_null("PainelEntregas") != null:
+		return
+	var painel: Control = load("res://ui/painel_entregas.gd").new()
+	painel.name = "PainelEntregas"
+	painel.connect("fechou", func():
+		atualizar()
+		var b := _conteudo.get_node_or_null("AbrirEntregas") as Button
+		if b != null:
+			b.grab_focus())
+	pai.add_child(painel)
+
+
+func _bloqueio_d20(estrategia: String, id: String) -> String:
+	var s := Game.state
+	if s == null:
+		return "invalida"
+	if id != Piloto.id_tentativa(s.trabalho, s.dia):
+		return "contrato_mudou"
+	return Piloto.bloqueio(s, s.emprego, s.trabalho, Piloto.montar(s, s.emprego, s.trabalho), estrategia)
 
 
 func _ready() -> void:
@@ -112,6 +160,11 @@ func _botao(pai: Control, texto: String, rect: Rect2, callback: Callable, primar
 func atualizar() -> void:
 	if not is_inside_tree():
 		return
+	var painel := get_parent().get_node_or_null("PainelD20") if get_parent() != null else null
+	if painel == null and get_parent() != null:
+		painel = get_parent().get_node_or_null("PainelEntregas")
+	if painel != null:
+		painel.call_deferred("_isolar_fundo")
 	for c in _conteudo.get_children():
 		_conteudo.remove_child(c)
 		c.queue_free()
@@ -207,18 +260,36 @@ func _quadro() -> void:
 	daily.name = "Daily"
 	daily.clip_text = true
 	daily.autowrap_mode = TextServer.AUTOWRAP_OFF
+	var com_entregas := Releases.ativa(s)
+	var com_d20 := Piloto.habilitado() or com_entregas
+	var rect_daily := Rect2(430, 75, 198, 44) if com_d20 else Rect2(640, 88, 188, 24)
+	if Piloto.habilitado():
+		daily.size.x = 408
+		var id_d20 := Piloto.id_tentativa(s.trabalho, s.dia)
+		var feita := not Motor.tentativa(s, id_d20).is_empty()
+		var d20 := _botao(_conteudo, Motor.texto("ver_resultado" if feita else "abrir"), Rect2(636, 75, 192, 44), _abrir_d20)
+		d20.name = "AbrirD20"
+	if com_entregas:
+		var entregas := _botao(_conteudo, str(Releases.dados()["textos"]["abrir"]), Rect2(636, 75, 192, 44), _abrir_entregas)
+		entregas.name = "AbrirEntregas"
+		if Piloto.habilitado():
+			daily.size.x = 270
+			rect_daily = Rect2(290, 75, 170, 44)
+			var piloto := _conteudo.get_node("AbrirD20") as Button
+			piloto.position.x = 466
+			piloto.size.x = 164
 	if AgendaTrabalho.pode_entrar(s):
-		_botao(_conteudo, "Entrar na daily", Rect2(640, 88, 188, 24), func(): agir.emit("entrar_daily", 0))
+		_botao(_conteudo, "Entrar na daily", rect_daily, func(): agir.emit("entrar_daily", 0))
 	elif j.get("agenda_daily", {}).get("status", "") in ["agendada", "adiada"]:
-		_botao(_conteudo, "Aguardar chamada", Rect2(640, 88, 188, 24), func(): agir.emit("esperar_daily", 0))
-	var y_col := 116.0
+		_botao(_conteudo, "Aguardar chamada", rect_daily, func(): agir.emit("esperar_daily", 0))
+	var y_col := 123.0 if com_d20 else 116.0
 	var aviso_visivel := not _aviso_zlack.is_empty() and Time.get_ticks_msec() < _aviso_ate_ms
 	if aviso_visivel:
-		var aviso_l := _label(_conteudo, "# Zlack · " + _aviso_zlack, Rect2(16, 112, 812, 16), 13, Paleta.VERDE)
+		var aviso_l := _label(_conteudo, "# Zlack · " + _aviso_zlack, Rect2(16, 120 if com_d20 else 112, 812, 16), 13, Paleta.VERDE)
 		aviso_l.name = "ZlackAviso"
 		aviso_l.clip_text = true
 		aviso_l.autowrap_mode = TextServer.AUTOWRAP_OFF
-		y_col = 130.0
+		y_col = 139.0 if com_d20 else 130.0
 	var bloqueado := AgendaTrabalho.bloqueia_bloco(s) or s.energia < 10 or s.minuto > int(Trabalho.horario(s)["fim"]) - 90
 	var motivo := ""
 	if AgendaTrabalho.bloqueia_bloco(s):
@@ -255,6 +326,8 @@ func _quadro() -> void:
 		var quantidade := 0
 		for t in sprint["tarefas"]:
 			if QuadroSprint.coluna(t) != col:
+				continue
+			if com_entregas and QuadroSprint.eh_deploy(t):
 				continue
 			quantidade += 1
 			lista.add_child(_card(t, col, bloqueado, motivo, str(t.get("feature", "")) == str(atual.get("id", "-"))))
@@ -314,16 +387,21 @@ func _card(t: Dictionary, col: int, bloqueado: bool, motivo: String, destaque: b
 	var bug := str(t.get("tipo", "atividade")) == "bug"
 	var etapa := str(t.get("etapa", "a_fazer"))
 	var estado := "Concluído" if col == 2 else ("Bloqueado" if bloqueado else ("Continuar" if etapa == "andamento" else "Iniciar"))
-	var tipo := "bug" if bug else "atividade"
+	var deploy := QuadroSprint.eh_deploy(t)
+	var tipo := "bug" if bug else ("deploy" if deploy else "atividade")
 	var codigo := str(t.get("codigo", "T-%02d" % (int(t["id"]) + 1)))
 	var titulo := str(t.get("titulo", ""))
 	var b := Button.new()
 	b.name = codigo.replace(".", "_")
-	b.text = "%s\n%s · %d pts · %s · %s" % [titulo, codigo, int(t.get("pontos", 1)), tipo, estado]
+	if deploy:
+		# Sem pontos: o deploy fecha a sprint, não entra no esforço.
+		b.text = "%s\n%s · %s · %s" % [titulo, codigo, tipo, estado]
+	else:
+		b.text = "%s\n%s · %d pts · %s · %s" % [titulo, codigo, int(t.get("pontos", 1)), tipo, estado]
 	if int(t.get("bugs", 0)) > 0 and not bug:
 		b.text += " · %d bug%s" % [int(t["bugs"]), "" if int(t["bugs"]) == 1 else "s"]
-	var faixa: Color = Paleta.VERMELHO if bug else (Paleta.AMARELO if destaque and col != 2 else Paleta.LILAS)
-	var texto: Color = Paleta.ROSA if bug else (Paleta.AMARELO if destaque and col != 2 else Paleta.PAPEL)
+	var faixa: Color = Paleta.VERMELHO if bug else (Paleta.AMARELO if (destaque or deploy) and col != 2 else Paleta.LILAS)
+	var texto: Color = Paleta.ROSA if bug else (Paleta.AMARELO if (destaque or deploy) and col != 2 else Paleta.PAPEL)
 	if col == 2:
 		faixa = Paleta.VERDE.darkened(0.3)
 		texto = Paleta.VERDE

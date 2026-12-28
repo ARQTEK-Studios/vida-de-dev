@@ -16,12 +16,12 @@ const CATALOGO := "res://data/entrevista_v2/dialogos.json"
 const SCHEMA := 1
 const DELTA_MIN := -3
 const DELTA_MAX := 5
-const NIVEIS := ["estagiario", "junior", "pleno", "senior"]
+const NIVEIS := ["estagiario", "junior", "pleno", "senior", "especialista", "tech_lead", "arquiteto", "principal_engineer", "engineering_manager", "cto"]
 const NIVEIS_DO_JOGO := ["junior", "pleno", "senior"]
 const STACKS_DO_JOGO := ["geral", "front", "back", "mobile", "devops", "dados"]
 ## Quantas respostas cada caminho de uma árvore tem, por categoria.
 const CATEGORIAS := {"tecnica": 2, "comportamental": 2, "fechamento": 1}
-const ESPECIALIZACOES := ["front", "backend", "mobile", "devops", "dados", "ia", "qa", "comportamental"]
+const ESPECIALIZACOES := ["front", "backend", "mobile", "devops", "dados", "ia", "qa", "comportamental", "cargo"]
 ## Stack da vaga (GeradorVagas) → especializações do catálogo. IA e QA ficam guardadas
 ## para o ADR 0018; nenhuma vaga do MVP usa essas stacks ainda.
 const ESPECIALIZACOES_DA_STACK := {
@@ -227,6 +227,12 @@ static func candidatas(dados: Dictionary, categoria: String, stack: String, nive
 			continue
 		if nivel not in e.get("senioridades", []):
 			continue
+		if CatalogoCargos.eh_novo(nivel):
+			# Entrevista do cargo novo: somente árvores escritas para ele.
+			if not str(e.get("id", "")).begins_with("carreira_" + nivel + "_"):
+				continue
+			saida.append(e)
+			continue
 		if categoria == "tecnica" and str(e.get("especializacao", "")) not in especs:
 			continue
 		saida.append(e)
@@ -304,6 +310,9 @@ static func semente_da_candidatura(c: Dictionary) -> int:
 static func nova_sessao(s: GameState, c: Dictionary, dados: Dictionary = {}, semente = null) -> Dictionary:
 	if dados.is_empty():
 		dados = carregar()
+		if CatalogoCargos.eh_novo(str(c.get("nivel", ""))):
+			dados = dados.duplicate()
+			dados["entrevistas"] = (dados.get("entrevistas", []) as Array) + (CatalogoCargos.conteudo(str(c["nivel"])).get("entrevistas", []) as Array)
 	var stack := str(c.get("stack", "geral"))
 	var nivel := str(c.get("nivel", "junior"))
 	var recrutador := str(c.get("recrutador", "lia"))
@@ -457,7 +466,7 @@ static func nota(sessao: Dictionary) -> int:
 
 
 static func meta(sessao: Dictionary) -> int:
-	return int(ProcessoSeletivo.IMPRESSAO_MINIMA.get(str(sessao["nivel"]), 65))
+	return ProcessoSeletivo.impressao_minima(str(sessao["nivel"]))
 
 
 ## Registra no processo seletivo real, uma vez só. Sem candidatura (modo exemplo) não registra.

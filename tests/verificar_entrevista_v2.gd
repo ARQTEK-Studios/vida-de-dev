@@ -265,6 +265,7 @@ func _ate_entrevista(vaga_id: String) -> Dictionary:
 	var s: GameState = _game.state
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 42
+	load("res://tests/apoio_carreira.gd").qualificar(s, Catalogo.vaga(vaga_id))
 	ProcessoSeletivo.candidatar(s, Catalogo.vaga(vaga_id), rng)
 	var c := ProcessoSeletivo.situacao(s, vaga_id)
 	c["teste_em"] = ProcessoSeletivo.agora(s)

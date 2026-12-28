@@ -28,6 +28,9 @@ const PLANOS := [[13, 8], [8, 8, 5], [13, 5, 3], [21]]
 const NIVEIS := ["junior", "pleno", "senior"]
 const ARQUIVO := "res://data/expediente_v2/desafios.json"
 const COLUNAS := ["A FAZER", "EM ANDAMENTO / REVISÃO", "CONCLUÍDO"]
+## Card que aparece quando o backlog da sprint zera antes do prazo. Concluído, a sprint faz o
+## review no fim do expediente e a próxima começa no dia seguinte. Não vale pontos nem XP.
+const TIPO_DEPLOY := "deploy"
 
 static var _dados: Dictionary = {}
 
@@ -47,12 +50,12 @@ static func eh_v2(sprint: Dictionary) -> bool:
 ## Senioridade do emprego atual: nível da candidatura, ou o cargo ("Júnior", "Pleno", "Sênior").
 static func nivel_do_emprego(s: GameState) -> String:
 	var nivel := str(s.emprego.get("nivel", ""))
-	if not NIVEIS.has(nivel):
+	if not NIVEIS.has(nivel) and not CatalogoCargos.eh_novo(nivel):
 		for c in s.candidaturas:
 			if str(c.get("id", "")) == str(s.emprego.get("candidatura", "")):
 				nivel = str(c.get("nivel", ""))
 				break
-	if NIVEIS.has(nivel):
+	if NIVEIS.has(nivel) or CatalogoCargos.eh_novo(nivel):
 		return nivel
 	var cargo := str(s.emprego.get("cargo", "")).to_lower()
 	if cargo.contains("sênior") or cargo.contains("senior"):
@@ -84,6 +87,11 @@ static func criar_sprint(s: GameState, numero: int, carregados: Array = [], feat
 	var catalogo: Dictionary = dados()
 	var nomes_features: Array = catalogo.get("features", {}).get(stack, ["Feature"])
 	var nomes_atividades: Array = catalogo.get("atividades", {}).get(stack, ["Atividade"])
+	var nivel := nivel_do_emprego(s)
+	if CatalogoCargos.eh_novo(nivel):
+		var proprio := CatalogoCargos.conteudo(nivel)
+		nomes_features = proprio.get("features", [])
+		nomes_atividades = proprio.get("atividades", [])
 	var restante := 0
 	for c in carregados:
 		if str(c.get("etapa", "")) != "concluida":
@@ -204,7 +212,43 @@ static func indicadores(sprint: Dictionary, feature_id: String = "") -> Dictiona
 
 # ---------- Desafio ----------
 
+## Cria o card de deploy quando todos os outros cards da sprint estão concluídos e o prazo
+## ainda não acabou. Devolve true se criou agora. Idempotente.
+static func garantir_deploy(sprint: Dictionary) -> bool:
+	if not eh_v2(sprint) or int(sprint.get("decorridos", 0)) >= int(sprint.get("dias", DIAS_SPRINT)):
+		return false
+	var tarefas: Array = sprint.get("tarefas", [])
+	if tarefas.is_empty():
+		return false
+	for c in tarefas:
+		if str(c.get("tipo", "")) == TIPO_DEPLOY:
+			return false
+		if str(c.get("etapa", "")) != "concluida":
+			return false
+	tarefas.append({
+		"id": tarefas.size(), "codigo": "D-%d" % int(sprint.get("numero", 1)), "feature": "", "tipo": TIPO_DEPLOY,
+		"titulo": "Deploy da sprint", "pontos": 0, "etapa": "a_fazer", "bugs": 0, "tentativas": 0,
+		"variante": 0, "bug": false,
+	})
+	return true
+
+
+static func eh_deploy(card: Dictionary) -> bool:
+	return str(card.get("tipo", "")) == TIPO_DEPLOY
+
+
+## Deploy concluído nesta sprint: o review acontece no fim do expediente.
+static func deploy_concluido(sprint: Dictionary) -> bool:
+	for c in sprint.get("tarefas", []):
+		if eh_deploy(c) and str(c.get("etapa", "")) == "concluida":
+			return true
+	return false
+
+
 static func _pool(s: GameState, card: Dictionary) -> Array:
+	var nivel := nivel_do_emprego(s)
+	if CatalogoCargos.eh_novo(nivel):
+		return CatalogoCargos.conteudo(nivel).get("trabalho", [])
 	var stack := DesafiosTrabalho.stack(s)
 	var por_stack: Dictionary = dados().get(stack, dados().get("back", {}))
 	return por_stack.get(nivel_do_emprego(s), por_stack.get("junior", []))
@@ -216,7 +260,10 @@ static func _pool(s: GameState, card: Dictionary) -> Array:
 ## de bug, o desafio de revisão. Cards ímpares usam o catálogo novo por stack e senioridade.
 static func criar_desafio(s: GameState, id: int) -> Dictionary:
 	var card: Dictionary = s.trabalho["sprint"]["tarefas"][id]
-	if id % 2 == 0:
+	if eh_deploy(card):
+		return _desafio_deploy(s, id, card)
+	var proprio := CatalogoCargos.eh_novo(nivel_do_emprego(s))
+	if id % 2 == 0 and not proprio:
 		var classico := DesafiosTrabalho.criar(s, id, str(card.get("tipo", "")) == "bug")
 		classico["nivel"] = nivel_do_emprego(s)
 		if str(card.get("tipo", "")) == "bug":
@@ -244,6 +291,29 @@ static func criar_desafio(s: GameState, id: int) -> Dictionary:
 		"eliminadas": [], "poderes": [], "selecao": -1}
 
 
+## Desafio rápido do deploy: catálogo próprio, igual para todas as stacks. Cada nova tentativa
+## (depois de um rollback) pega outro item.
+static func _desafio_deploy(s: GameState, id: int, card: Dictionary) -> Dictionary:
+	var pool: Array = dados().get("deploy", [])
+	var item: Dictionary = pool[posmod(s.semente + int(card.get("tentativas", 0)), pool.size())]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([s.semente, int(s.trabalho.get("sprint_numero", 1)), id, int(card.get("tentativas", 0)), "deploy"])
+	var ordem := [0, 1, 2, 3]
+	for i in range(3, 0, -1):
+		var k := rng.randi_range(0, i)
+		var tmp = ordem[i]
+		ordem[i] = ordem[k]
+		ordem[k] = tmp
+	var opcoes: Array[String] = []
+	for k in ordem:
+		opcoes.append(str(item["opcoes"][k]))
+	return {"tarefa": id, "stack": DesafiosTrabalho.stack(s), "nivel": nivel_do_emprego(s), "tipo": "codigo",
+		"pergunta": str(item["pergunta"]), "titulo": str(item["titulo"]), "item": str(item["id"]),
+		"opcoes": opcoes, "correta": ordem.find(0), "parcial": ordem.find(1),
+		"explicacao": str(item["explicacao"]), "inicio": s.minuto, "prazo": s.minuto + 60,
+		"eliminadas": [], "poderes": [], "selecao": -1, "deploy": true}
+
+
 # ---------- Resultado ----------
 
 ## Aplica a regra 0/2/10 no card. resposta: "correta", "parcial" ou "errada".
@@ -260,6 +330,15 @@ static func aplicar_resultado(s: GameState, id: int, resposta: String) -> Dictio
 	card["resultado_aplicado"] = true
 	card["tentativas"] = int(card.get("tentativas", 0)) + 1
 	var r := {"concluiu": false, "bugs": 0, "bug_card": -1}
+	# Deploy: só a resposta correta sobe. Parcial ou errada fazem rollback, sem bug; o card volta.
+	if eh_deploy(card):
+		r["deploy"] = true
+		if resposta == "correta":
+			card["etapa"] = "concluida"
+			r["concluiu"] = true
+		else:
+			card["etapa"] = "a_fazer"
+		return r
 	match resposta:
 		"correta":
 			card["etapa"] = "concluida"
@@ -302,7 +381,7 @@ static func _abrir_bug(sprint: Dictionary, origem: Dictionary, bugs: int) -> int
 ## Fim da sprint: meta cumprida quando todas as atividades planejadas foram concluídas.
 static func meta_cumprida(sprint: Dictionary) -> bool:
 	for c in sprint.get("tarefas", []):
-		if str(c.get("tipo", "atividade")) != "bug" and str(c.get("etapa", "")) != "concluida":
+		if str(c.get("tipo", "atividade")) not in ["bug", TIPO_DEPLOY] and str(c.get("etapa", "")) != "concluida":
 			return false
 	return true
 
@@ -312,7 +391,7 @@ static func pendencias(sprint: Dictionary) -> Dictionary:
 	var cards: Array = []
 	var ids := {}
 	for c in sprint.get("tarefas", []):
-		if str(c.get("etapa", "")) != "concluida":
+		if str(c.get("etapa", "")) != "concluida" and not eh_deploy(c):
 			cards.append((c as Dictionary).duplicate(true))
 			ids[str(c.get("feature", ""))] = true
 	var features: Array = []

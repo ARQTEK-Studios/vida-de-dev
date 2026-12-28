@@ -144,8 +144,17 @@ func rodar() -> void:
 			itens += 1
 			if b.disabled:
 				bloqueados += 1
-	verificar(itens == 5, "trilha Front-end com 5 desafios (%d)" % itens)
-	verificar(bloqueados == 2, "faixas 4 e 5 bloqueadas com Front-end 60 (%d)" % bloqueados)
+	# Catálogo completo (2026-12-27): 100 por área, 20 por faixa. Contagens vêm do catálogo.
+	var esperados := 0
+	var esperados_bloqueados := 0
+	for d in Estudos.catalogo():
+		if str(d["area"]) == "front":
+			esperados += 1
+			if int(d["faixa"]) >= 4:
+				esperados_bloqueados += 1
+	verificar(esperados == 100, "catálogo Front-end com 100 desafios (%d)" % esperados)
+	verificar(itens == esperados, "trilha Front-end mostra todos (%d de %d)" % [itens, esperados])
+	verificar(bloqueados == esperados_bloqueados, "faixas 4 e 5 bloqueadas com Front-end 60 (%d de %d)" % [bloqueados, esperados_bloqueados])
 	conferir_ctas("trilhas")
 	await captura("02-trilhas-front")
 

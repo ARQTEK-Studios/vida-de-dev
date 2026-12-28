@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "cell": [
+    192,
+    192
+  ],
+  "roll": {
+    "file": "dado_rolagem.png",
+    "columns": 8,
+    "frames": 32,
+    "fps": 20
+  },
+  "settle": {
+    "pattern": "dado_assentar_%02d.png",
+    "columns": 4,
+    "frames": 12,
+    "fps": 20
+  },
+  "face": {
+    "pattern": "dado_face_%02d.png",
+    "min": 1,
+    "max": 20
+  },
+  "fx": {
+    "pattern": "fx_%s.png",
+    "columns": 4,
+    "frames": 16,
+    "fps": 20,
+    "keys": [
+      "sucesso",
+      "critico_sucesso",
+      "falha",
+      "critico_falha"
+    ]
+  },
+  "timeline_seconds": {
+    "roll": 1.6,
+    "settle": 0.6,
+    "reveal": 0.35,
+    "fx": 0.8
+  },
+  "face_number_map": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    19,
+    20,
+    6,
+    7,
+    8,
+    15,
+    13,
+    14,
+    18,
+    16,
+    17,
+    9,
+    10,
+    11,
+    12
+  ],
+  "opposite_sum": 21,
+  "license": "Arte original gerada para Vida de Dev; sem assets de jogos terceiros."
+}

@@ -5,6 +5,9 @@ extends RefCounted
 ## → nota mínima por nível → convite na manhã seguinte → entrevista no próximo dia útil às 10h
 ## → proposta ou recusa. Reprovou, faltou ou perdeu o prazo: a mesma vaga só daqui a 30 dias.
 
+# Caminho explícito: funciona mesmo antes de o editor registrar a classe global.
+const Reprovacoes = preload("res://core/catalogo_reprovacoes.gd")
+
 const MINUTOS_POR_DIA := 24 * 60
 const DIAS_PARA_REFAZER := 30
 const DIAS_PARA_FAZER_TESTE := 3     # o teste vence às 23:00 do terceiro dia (contando o dia em que chegou)
@@ -58,10 +61,50 @@ static func proximo_dia_util(dia: int, pais: String = "") -> int:
 	return d
 
 
+static func quantidade_perguntas(nivel: String) -> int:
+	if PERGUNTAS.has(nivel):
+		return int(PERGUNTAS[nivel])
+	return CatalogoCargos.parametro(nivel, "perguntas", 5)
+
+
+static func nota_minima(nivel: String) -> int:
+	if NOTA_MINIMA.has(nivel):
+		return int(NOTA_MINIMA[nivel])
+	return CatalogoCargos.parametro(nivel, "nota_minima", 60)
+
+
+static func impressao_minima(nivel: String) -> int:
+	if IMPRESSAO_MINIMA.has(nivel):
+		return int(IMPRESSAO_MINIMA[nivel])
+	return CatalogoCargos.parametro(nivel, "impressao_minima", 65)
+
+
 @warning_ignore("integer_division")
 static func acertos_necessarios(nivel: String) -> int:
-	var total: int = PERGUNTAS[nivel]
-	return (total * NOTA_MINIMA[nivel] + 99) / 100
+	var total := quantidade_perguntas(nivel)
+	return (total * nota_minima(nivel) + 99) / 100
+
+
+## Nota mínima do teste para esta candidatura: a do cargo mais o acréscimo da dificuldade
+## registrada no envio (compatibilidade técnica, ADR 0028). Teto de 100%.
+static func nota_minima_da(c: Dictionary) -> int:
+	var extra := int(Carreira.dificuldade_da_candidatura(c).get("nota_extra", 0))
+	return mini(100, nota_minima(str(c.get("nivel", ""))) + extra)
+
+
+@warning_ignore("integer_division")
+static func acertos_necessarios_da(c: Dictionary) -> int:
+	var total := quantidade_perguntas(str(c.get("nivel", "")))
+	return (total * nota_minima_da(c) + 99) / 100
+
+
+## Nota mínima que uma candidatura nova a esta vaga teria agora (mostrada no detalhe).
+static func nota_minima_para(s: GameState, v: Dictionary) -> int:
+	var r := Carreira.avaliar(s, v)
+	if not bool(r["valida"]):
+		return nota_minima(str(v.get("nivel", "")))
+	var f: Dictionary = r["faixa"]
+	return mini(100, nota_minima(str(v.get("nivel", ""))) + int(f.get("nota_extra", 0)))
 
 
 # ---------- Candidatura ----------
@@ -105,10 +148,13 @@ static func candidatar(s: GameState, vaga: Dictionary, rng: RandomNumberGenerato
 	var eventos: Array[String] = []
 	if not pode_candidatar(s, vaga["id"]):
 		return eventos
+	if not Carreira.motivo_bloqueio(s, vaga).is_empty():
+		return eventos
 	if rng == null:
 		rng = RandomNumberGenerator.new()
 		rng.randomize()
 	var resposta: Array = vaga.get("resposta", [180, 180])
+	var compat := Carreira.avaliar(s, vaga)
 	s.candidaturas.append({
 		"id": _novo_id(s, "c"),
 		"vaga": vaga["id"],
@@ -128,6 +174,12 @@ static func candidatar(s: GameState, vaga: Dictionary, rng: RandomNumberGenerato
 		# Anúncio "A combinar": o valor fica guardado, mas só aparece na proposta.
 		"salario_oculto": bool(vaga.get("salario_oculto", false)),
 	})
+	# Compatibilidade técnica no envio: define a dificuldade deste processo. A avaliação final
+	# relê a Evolução. Vagas sem requisitos conhecidos seguem o processo anterior.
+	if bool(compat["valida"]):
+		var nova: Dictionary = s.candidaturas[-1]
+		nova["compatibilidade"] = int(compat["compatibilidade"])
+		nova["dificuldade"] = str((compat["faixa"] as Dictionary).get("id", "normal"))
 	eventos.append("candidatura_enviada")
 	return eventos
 
@@ -184,8 +236,9 @@ static func atualizar(s: GameState) -> Array[String]:
 static func montar_teste(s: GameState, c: Dictionary, banco: Array, rng: RandomNumberGenerator) -> Dictionary:
 	var nivel: String = c["nivel"]
 	var stack: String = c["stack"]
-	var sorteadas := BancoPerguntas.sortear(banco, stack, nivel, PERGUNTAS[nivel], rng)
-	var ajudas := mini(int(s.stacks.get(stack, 0)), sorteadas.size() >> 1)
+	var sorteadas := BancoPerguntas.sortear(banco, stack, nivel, quantidade_perguntas(nivel), rng)
+	var dif := Carreira.dificuldade_da_candidatura(c)
+	var ajudas := floori(mini(int(s.stacks.get(stack, 0)), sorteadas.size() >> 1) * float(dif.get("ajudas", 1.0)))
 	var perguntas: Array = []
 	for i in sorteadas.size():
 		var p: Dictionary = sorteadas[i]
@@ -205,14 +258,15 @@ static func montar_teste(s: GameState, c: Dictionary, banco: Array, rng: RandomN
 	return {
 		"candidatura": c["id"],
 		"perguntas": perguntas,
-		"segundos": tempo_por_pergunta(s, stack),
-		"necessarios": acertos_necessarios(nivel),
-		"nota_minima": NOTA_MINIMA[nivel],
+		"segundos": tempo_por_pergunta(s, stack, c),
+		"necessarios": acertos_necessarios_da(c),
+		"nota_minima": nota_minima_da(c),
 	}
 
 
-static func tempo_por_pergunta(s: GameState, stack: String) -> int:
+static func tempo_por_pergunta(s: GameState, stack: String, c: Dictionary = {}) -> int:
 	var segundos := SEGUNDOS_BASE + SEGUNDOS_POR_PONTO_DE_STACK * int(s.stacks.get(stack, 0))
+	segundos += int(Carreira.dificuldade_da_candidatura(c).get("segundos", 0))
 	if s.energia < ENERGIA_CANSADO:
 		segundos -= PENALIDADE_CANSACO
 	return maxi(segundos, 12)
@@ -223,10 +277,10 @@ static func registrar_resultado(s: GameState, id: String, acertos: int) -> Array
 	var c := candidatura(s, id)
 	if c.is_empty() or c["etapa"] != "teste":
 		return eventos
-	var total: int = PERGUNTAS[c["nivel"]]
+	var total := quantidade_perguntas(str(c["nivel"]))
 	c["dia_resultado"] = s.dia
 	c["acertos"] = acertos
-	if acertos >= acertos_necessarios(c["nivel"]):
+	if acertos >= acertos_necessarios_da(c):
 		c["etapa"] = "aprovada"
 		c["convite_em"] = (s.dia + 1) * MINUTOS_POR_DIA + HORA_CONVITE
 		enviar_mensagem(s, "RH · " + c["empresa"], "Você passou no teste!",
@@ -234,8 +288,9 @@ static func registrar_resultado(s: GameState, id: String, acertos: int) -> Array
 		eventos.append("teste_aprovado")
 	else:
 		c["etapa"] = "reprovada"
+		var frase := _reprovar(c, "teste")
 		enviar_mensagem(s, "RH · " + c["empresa"], "Retorno do processo seletivo",
-			"Agradecemos o interesse. Você acertou %d de %d, e a nota mínima era %d%%. Neste momento seguiremos com outros candidatos que se alinham melhor ao perfil da vaga. Dá para tentar de novo em %d dias." % [acertos, total, NOTA_MINIMA[c["nivel"]], DIAS_PARA_REFAZER])
+			"%s\n\nVocê acertou %d de %d, e a nota mínima era %d%%. Dá para tentar de novo em %d dias." % [frase, acertos, total, nota_minima_da(c), DIAS_PARA_REFAZER])
 		eventos.append("teste_reprovado")
 	eventos.append("mensagem_nova")
 	return eventos
@@ -282,6 +337,7 @@ static func impressao_inicial(s: GameState, c: Dictionary) -> int:
 
 static func nervoso_inicial(s: GameState, c: Dictionary = {}) -> int:
 	var base := NERVOSO_CANSADO if s.energia < ENERGIA_CANSADO else NERVOSO_INICIAL
+	base += int(Carreira.dificuldade_da_candidatura(c).get("nervoso_extra", 0))
 	if c.has("recrutador"):
 		base += int(Catalogo.recrutador(c["recrutador"])["nervoso"])
 	return clampi(base, 0, 100)
@@ -314,15 +370,27 @@ static func registrar_entrevista(s: GameState, id: String, impressao: int, nervo
 	var nota := nota_final_entrevista(impressao, nervoso)
 	c["dia_resultado"] = s.dia
 	c["nota_entrevista"] = nota
-	if nota >= IMPRESSAO_MINIMA[c["nivel"]]:
+	# Avaliação final: teste já aprovado, impressão na entrevista, critérios do cargo
+	# (impressão mínima) e habilidades exigidas lidas da Evolução agora.
+	var entrevista_ok := nota >= impressao_minima(str(c["nivel"]))
+	var tecnica := Carreira.avaliacao_final(s, c)
+	var habilidades_ok := bool(tecnica["atende"])
+	if entrevista_ok and habilidades_ok:
 		c["etapa"] = "proposta"
 		Contratacao.oferecer(s, c)
 		eventos.append("entrevista_aprovada")
 	else:
 		c["etapa"] = "reprovada"
+		var motivo := "habilidades" if entrevista_ok else ("entrevista" if habilidades_ok else "entrevista_habilidades")
+		var frase := _reprovar(c, motivo)
+		var detalhe := "Decidimos seguir com outro perfil para %s neste momento." % c["cargo"]
+		if not habilidades_ok:
+			detalhe += " Habilidades abaixo do exigido: %s." % str(tecnica["faltas"])
 		enviar_mensagem(s, _de(c), "Retorno da entrevista",
-			"Obrigado pela conversa. Decidimos seguir com outro perfil para %s neste momento. Seu currículo fica no nosso banco de talentos (que ninguém consulta). Dá para tentar de novo em %d dias." % [c["cargo"], DIAS_PARA_REFAZER])
+			"%s\n\n%s Dá para tentar de novo em %d dias." % [frase, detalhe, DIAS_PARA_REFAZER])
 		eventos.append("entrevista_reprovada")
+		if not habilidades_ok:
+			eventos.append("avaliacao_final_reprovada")
 	eventos.append("mensagem_nova")
 	return eventos
 
@@ -369,7 +437,7 @@ static func _mensagem_teste(s: GameState, c: Dictionary) -> void:
 	var nivel: String = c["nivel"]
 	enviar_mensagem(s, "RH · " + c["empresa"], "Teste técnico: " + c["cargo"],
 		"Olá, %s! Gostamos do seu perfil. Faça o teste técnico até %s. São %d perguntas e a nota mínima é %d%%. Boa sorte, e não vale pedir ajuda pro colega." % [
-			s.nome, formatar_momento(int(c["prazo"])), PERGUNTAS[nivel], NOTA_MINIMA[nivel]],
+			s.nome, formatar_momento(int(c["prazo"])), quantidade_perguntas(nivel), nota_minima_da(c)],
 		{"tipo": "teste", "candidatura": c["id"]})
 
 
@@ -379,6 +447,15 @@ static func _mensagem_convite(s: GameState, c: Dictionary) -> void:
 		"Oi, %s! Aqui é %s (%s, %s). Sua entrevista ficou para %s, por chamada de vídeo. O link abre 15 minutos antes. Se não puder, dá para remarcar uma vez." % [
 			s.nome, r["nome"], r["cargo"], c["empresa"], formatar_momento(int(c["entrevista_em"]))],
 		{"tipo": "entrevista", "candidatura": c["id"]})
+
+
+## Registra o motivo real e a frase satírica da reprovação na candidatura. Devolve a frase.
+static func _reprovar(c: Dictionary, motivo: String) -> String:
+	var esp := CatalogoCargos.especialidade_da_vaga({"stack": c.get("stack", ""), "cargo": c.get("cargo", "")})
+	var m: Dictionary = Reprovacoes.escolher(motivo, str(c.get("nivel", "")), esp, str(c.get("id", "")) + motivo)
+	c["motivo_reprovacao"] = motivo
+	c["frase_reprovacao"] = str(m.get("texto", ""))
+	return str(c["frase_reprovacao"])
 
 
 static func _novo_id(s: GameState, prefixo: String) -> String:

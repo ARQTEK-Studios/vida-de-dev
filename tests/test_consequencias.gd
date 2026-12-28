@@ -1,4 +1,5 @@
 extends "res://tests/caso_de_teste.gd"
+const ApoioCarreira = preload("res://tests/apoio_carreira.gd")
 
 
 func test_todas_as_racas_tem_efeito_de_pet() -> void:
@@ -117,6 +118,7 @@ func test_avc_por_estresse_critico() -> void:
 
 func test_pip_e_demissao_na_review_preservam_recebiveis() -> void:
 	var s := Simulation.nova_partida({"origem": "autodidata", "semente": 15})
+	ApoioCarreira.qualificar(s, Catalogo.vaga("technorte_jr"))
 	ProcessoSeletivo.candidatar(s, Catalogo.vaga("technorte_jr"))
 	var c := ProcessoSeletivo.situacao(s, "technorte_jr")
 	c["etapa"] = "entrevista"

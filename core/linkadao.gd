@@ -99,6 +99,12 @@ static func regiao(s: GameState, v: Dictionary) -> String:
 	return str(Catalogo.REGIOES.get(s.regiao_grupo, {}).get("nome", ""))
 
 
+static func nome_nivel(nivel: String) -> String:
+	if GeradorVagas.NOME_NIVEL.has(nivel):
+		return str(GeradorVagas.NOME_NIVEL[nivel])
+	return CatalogoCargos.nome_cargo(nivel)
+
+
 static func nome_stack(stack: String) -> String:
 	return CatalogoLinkadao.texto("stacks." + stack, stack.capitalize())
 
@@ -129,7 +135,7 @@ static func oportunidade(s: GameState, v: Dictionary) -> Dictionary:
 		"cor": str(v.get("cor", "3f6fc4")),
 		"cargo": str(v.get("cargo", "")),
 		"nivel": nivel,
-		"nivel_nome": str(GeradorVagas.NOME_NIVEL.get(nivel, nivel)),
+		"nivel_nome": str(nome_nivel(nivel)),
 		"stack": str(v.get("stack", "")),
 		"stack_nome": nome_stack(str(v.get("stack", ""))),
 		"modalidade": modalidade(v),
@@ -150,8 +156,10 @@ static func oportunidade(s: GameState, v: Dictionary) -> Dictionary:
 		"expira_dia": int(v.get("expira_dia", s.dia)),
 		"nova": int(v.get("postada_dia", -1)) == s.dia,
 		"stack_jogador": int(s.stacks.get(str(v.get("stack", "")), 0)),
-		"perguntas": int(ProcessoSeletivo.PERGUNTAS.get(nivel, 5)),
-		"nota_minima": int(ProcessoSeletivo.NOTA_MINIMA.get(nivel, 60)),
+		"carreira": compatibilidade(s, v),
+		"perguntas": ProcessoSeletivo.quantidade_perguntas(nivel),
+		"nota_minima": ProcessoSeletivo.nota_minima_para(s, v),
+		"nota_minima_base": ProcessoSeletivo.nota_minima(nivel),
 	}
 
 
@@ -192,7 +200,7 @@ static func opcoes(s: GameState, campo: String) -> Array:
 	var ordem: Array = []
 	match campo:
 		"nivel":
-			ordem = NIVEIS
+			ordem = CatalogoCargos.dados()["cargos"].keys()
 		"stack":
 			ordem = GeradorVagas.TITULOS.keys()
 		"modalidade":
@@ -212,7 +220,7 @@ static func opcoes(s: GameState, campo: String) -> Array:
 static func rotulo_opcao(s: GameState, campo: String, valor: String) -> String:
 	match campo:
 		"nivel":
-			return str(GeradorVagas.NOME_NIVEL.get(valor, valor))
+			return nome_nivel(valor)
 		"stack":
 			return nome_stack(valor)
 		"modalidade":
@@ -236,7 +244,7 @@ static func filtrar(s: GameState, filtros: Dictionary, busca := "") -> Array:
 		if passa and not termo.is_empty():
 			var e := empresa_da_vaga(v)
 			var alvo := _normalizar(" ".join([v.get("cargo", ""), v.get("empresa", ""), nome_stack(str(v.get("stack", ""))),
-				e.get("setor", ""), v.get("local", ""), GeradorVagas.NOME_NIVEL.get(str(v.get("nivel", "")), "")]))
+				e.get("setor", ""), v.get("local", ""), nome_nivel(str(v.get("nivel", "")))]))
 			passa = alvo.contains(termo)
 		if passa:
 			lista.append(v)
@@ -267,12 +275,32 @@ static func vaga_aberta(s: GameState, vaga_id: String) -> Dictionary:
 	return {}
 
 
+## Compatibilidade técnica exibida no detalhe. Só informa: nunca impede a candidatura.
+## Uma candidatura já enviada mantém a dificuldade registrada no envio.
+static func compatibilidade(s: GameState, v: Dictionary) -> Dictionary:
+	var r := Carreira.avaliar(s, v)
+	var c := ProcessoSeletivo.situacao(s, str(v.get("id", "")))
+	if bool(r["valida"]) and (s.emprego.get("vaga", "") == str(v.get("id", "")) or ProcessoSeletivo.ATIVAS.has(str(c.get("etapa", "")))):
+		r["aviso"] = CatalogoCargos.texto("existente")
+		if c.has("dificuldade"):
+			r["dificuldade"] = str(Carreira.dificuldade_da_candidatura(c).get("nome", r["dificuldade"]))
+	return r
+
+
 ## O que o botão da vaga faz agora: {texto, acao, destaque, dica}.
 ## acao: "candidatar", "teste", "entrevista", "proposta" ou "" (só informa).
 static func estado(s: GameState, vaga_id: String) -> Dictionary:
 	var c := ProcessoSeletivo.situacao(s, vaga_id)
 	var r := {"texto": "", "acao": "", "destaque": false, "dica": "", "etapa": str(c.get("etapa", ""))}
 	if ProcessoSeletivo.pode_candidatar(s, vaga_id):
+		var aberta := vaga_aberta(s, vaga_id)
+		if not aberta.is_empty():
+			# Só cargos ainda não liberados impedem; habilidades nunca (ADR 0028, revisão 2026-12-27).
+			var motivo := Carreira.motivo_bloqueio(s, aberta)
+			if not motivo.is_empty():
+				r["texto"] = CatalogoCargos.texto("botao_indisponivel")
+				r["dica"] = motivo
+				return r
 		var de_novo: bool = c.get("etapa", "") == "sem_resposta"
 		r["texto"] = _t("estados.candidatar_de_novo" if de_novo else "estados.candidatar")
 		if de_novo:
@@ -323,6 +351,9 @@ static func candidatar(s: GameState, vaga_id: String) -> Dictionary:
 		if not c.is_empty() and ProcessoSeletivo.ATIVAS.has(c.get("etapa", "")):
 			return {"ok": false, "popup": "candidatura_duplicada", "dias": 0, "eventos": []}
 		return {"ok": false, "popup": "bloqueada", "dias": ProcessoSeletivo.dias_para_refazer(s, vaga_id), "eventos": []}
+	var motivo := Carreira.motivo_bloqueio(s, v)
+	if not motivo.is_empty():
+		return {"ok": false, "popup": "cargo_indisponivel", "dias": 0, "eventos": [], "motivo": motivo}
 	var eventos := ProcessoSeletivo.candidatar(s, v)
 	return {"ok": not eventos.is_empty(), "popup": "candidatura_enviada" if not eventos.is_empty() else "candidatura_duplicada", "dias": 0, "eventos": eventos}
 
@@ -341,7 +372,7 @@ static func candidaturas(s: GameState) -> Array:
 			"empresa": str(c.get("empresa", "")),
 			"empresa_id": str(e.get("id_proposto", "")),
 			"cargo": str(c.get("cargo", "")),
-			"nivel_nome": str(GeradorVagas.NOME_NIVEL.get(str(c.get("nivel", "")), "")),
+			"nivel_nome": str(nome_nivel(str(c.get("nivel", "")))),
 			"etapa": str(c.get("etapa", "")),
 			"etapa_nome": CatalogoLinkadao.texto("etapas." + str(c.get("etapa", "")), str(c.get("etapa", ""))),
 			"dia_envio": int(c.get("dia_envio", 0)),
