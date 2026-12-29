@@ -28,6 +28,12 @@ No ritmo normal, 1 hora de jogo dura 60 segundos reais. A HUD da casa controla p
 
 ## Abrir o jogo
 
+O plugin de desenvolvimento Beckett é um submódulo Git em `addons/beckett`. Depois de clonar o projeto ou trazer essa mudança, baixe-o antes de abrir o Godot:
+
+```bash
+git submodule update --init
+```
+
 ```bash
 godot --path .
 ```
