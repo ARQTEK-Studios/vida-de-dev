@@ -291,7 +291,12 @@ func mostrar_inicio() -> void:
 		next_btn.tooltip_text = "Sem desafio recomendado disponível; confira trilhas e energia."
 	if EnergiaAtividade.ativa():
 		_com_custo(next_btn, recommendation)
-		var sem_energia := EnergiaAtividade.motivo_valor(int(perfil.get("energia",0)), EnergiaAtividade.custo("estudo_tecnico"))
+		var menor := 0
+		for d in catalogo:
+			if _allowed(d) and _history(d.id).is_empty():
+				var custo_d := int(DevLabRegras.custo(int(d.faixa)).energia)
+				menor = custo_d if menor == 0 else mini(menor, custo_d)
+		var sem_energia := EnergiaAtividade.motivo_valor(int(perfil.get("energia",0)), menor) if menor > 0 else ""
 		if first.is_empty() and not sem_energia.is_empty():
 			next_btn.tooltip_text = sem_energia
 			_label(_base,sem_energia,24,296,560,26,12,RED,true)

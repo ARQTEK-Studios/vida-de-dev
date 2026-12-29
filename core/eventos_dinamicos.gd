@@ -94,6 +94,30 @@ static func decisao_obrigatoria(s: GameState) -> Dictionary:
 	return {}
 
 
+## Decisão obrigatória sem nenhuma resposta possível até o fim do expediente expira,
+## para o relógio e o encerramento do dia não ficarem presos.
+static func expirar_sem_saida(s: GameState) -> void:
+	var ev := decisao_obrigatoria(s)
+	if ev.is_empty() or str(ev["tipo"]) == "incidente":
+		return
+	var j: Dictionary = s.trabalho.get("jornada", {})
+	if str(j.get("fase", "")) != "quadro" or j.has("saldo_acao") or j.has("desafio"):
+		return
+	if str(j.get("agenda_daily", {}).get("status", "")) in ["convocada", "em_andamento"]:
+		return
+	if not (estado(s).get("pendente", {}) as Dictionary).is_empty() \
+			or not (Releases.estado_entrega(s).get("pendente", {}) as Dictionary).is_empty():
+		return
+	if Progressao.gate_pendente(s):
+		return
+	for op: Dictionary in opcoes(s, ev):
+		if bool(op["disponivel"]) and bloqueio(s, int(op["tempo"])).is_empty():
+			return
+	_encerrar(s, ev, "expirado", "O expediente terminou sem uma decisão.")
+	var d := estado(s)
+	d["revisao"] = int(d["revisao"]) + 1
+
+
 static func daily(s: GameState) -> Dictionary:
 	if not ativa(s):
 		return {}

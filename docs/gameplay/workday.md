@@ -35,3 +35,7 @@ Com `entregas_v1` ligada, o quadro abre **Release e sustentação**. Preparaçã
 ## Eventos dinâmicos e incidentes (ADR 0031)
 
 Com `eventos_v1` ligada, o expediente gera até 2 eventos por dia, com intervalo de 120 minutos, além da daily. O botão **Eventos** do quadro abre a lista e o histórico. Decisões obrigatórias congelam o relógio. Ver [eventos V1](eventos-v1.md).
+
+## Continuidade e energia (ADR 0039, candidato)
+
+Com `continuidade_v1`, o quadro vazio mostra uma ação contextual para deploy, recuperação, incidente ou refinamento. Cards e botões mostram o custo de energia. Quando falta energia, uma única mensagem aparece no quadro e os itens bloqueados mostram cadeado e tooltip. Ver [Continuidade do expediente](continuidade-expediente.md).

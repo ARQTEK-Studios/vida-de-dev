@@ -24,11 +24,37 @@ func captura(nome: String) -> void:
 	var toast := game.get_node_or_null("ToastProgresso") as CanvasLayer
 	if toast != null:
 		toast.visible = false
-	await RenderingServer.frame_post_draw
+	# Desenha na hora: com a janela encoberta, frame_post_draw pode não chegar.
+	RenderingServer.force_draw(false)
 	var img := root.get_texture().get_image()
 	var destino := "%s/%dx%d" % [pasta, img.get_width(), img.get_height()]
 	DirAccess.make_dir_recursive_absolute(destino)
 	img.save_png("%s/%s.png" % [destino, nome])
+
+
+## Pressiona e solta no mesmo quadro para o mouse real da janela não interromper o clique.
+func mouse(nome: String) -> void:
+	if DisplayServer.get_name() != "headless":
+		await _f(2)
+	var b := no(nome)
+	verificar(b != null, "mouse: " + nome)
+	if b == null:
+		return
+	var p := b.get_global_rect().get_center()
+	for pressionado in [true, false]:
+		var m := InputEventMouseMotion.new()
+		m.position = p
+		m.global_position = p
+		m.button_mask = 0 if pressionado else MOUSE_BUTTON_MASK_LEFT
+		root.push_input(m, true)
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = pressionado
+		e.position = p
+		e.global_position = p
+		e.button_mask = MOUSE_BUTTON_MASK_LEFT if pressionado else 0
+		root.push_input(e, true)
+	await _f(2)
 
 
 func foto(nome: String) -> void:
@@ -70,7 +96,9 @@ func abrir_cena(s: GameState) -> void:
 	cena = load("res://scenes/trabalho/trabalho.tscn").instantiate()
 	root.add_child(cena)
 	current_scene = cena
+	game.rodando = false
 	await _f(5)
+	game.rodando = false
 	painel = quadro()
 
 
@@ -145,7 +173,7 @@ func rodar() -> void:
 
 	# Energia no quadro e no editor.
 	var s := C.partida(false)
-	C.tarefa(s, 1)["pontos"] = 2
+	C.tarefa(s, 1)["pontos"] = 3
 	await abrir_cena(s)
 	iniciar_fluxo("energia")
 	var nome_card := str(C.tarefa(s, 1)["codigo"]).replace(".", "_")
@@ -173,7 +201,7 @@ func rodar() -> void:
 	s.energia = 5
 	await atualizar()
 	var outro := str(C.tarefa(s, 0)["codigo"]).replace(".", "_")
-	verificar(botao(outro).disabled and botao(outro).text.contains("Energia em 5%"), "5% bloqueia e explica")
+	verificar(botao(outro).disabled and botao(outro).tooltip_text.contains("Energia em 5%") and no("AvisoEnergia") != null, "5% bloqueia e explica")
 	verificar(not botao("Pausa").disabled and not botao("Almoco").disabled and not botao("Celular").disabled, "recuperação e celular livres")
 	await foto("06-sem-energia")
 	await acionar("Pausa", "mouse")
@@ -242,6 +270,34 @@ func rodar() -> void:
 	await foto("16-novas-atividades")
 	iniciar_fluxo("")
 
+	# Agenda registra o refinamento.
+	await acionar("Celular", "mouse")
+	await _f(10)
+	var celular := cena.get_node_or_null("Palco/Celular") as Control
+	verificar(celular != null, "celular abre no expediente")
+	if celular != null:
+		painel = celular
+		for b: Button in celular.call("home").call("botoes"):
+			if str(b.get_meta("rotulo")) == "Agenda":
+				await mouse(str(b.name))
+				break
+		await _f(20)
+		verificar(str(celular.call("app_atual")) == "agenda", "Agenda abre pelo celular")
+		var registrado := false
+		for l: Label in celular.find_children("*", "Label", true, false):
+			if l.text.contains(ContinuidadeExpediente.texto("agenda")):
+				registrado = true
+		var rolagem := celular.find_child("RolagemCompromissos", true, false) as ScrollContainer
+		if rolagem != null:
+			rolagem.scroll_vertical = int(rolagem.get_v_scroll_bar().max_value)
+		verificar(registrado, "Agenda mostra o refinamento")
+		await foto("16b-agenda")
+		celular.get_parent().remove_child(celular)
+		celular.queue_free()
+		game.limpar_pausas()
+		game.rodando = false
+		await atualizar()
+
 	# Segundo ciclo por toque e teclado, e saída sem custo.
 	for modo: String in ["toque", "teclado"]:
 		s.minuto = 660
@@ -273,8 +329,8 @@ func rodar() -> void:
 	A.concluir_atividades(s)
 	C.publicar(s)
 	await atualizar()
-	verificar(texto("DescricaoContextual").contains("refinou"), "limite explicado")
-	await foto("17-limite")
+	verificar(no("AcaoContextual") != null and botao("AcaoContextual").text.begins_with("Iniciar refinamento"), "quarto ciclo liberado")
+	await foto("17-quarto-ciclo")
 
 	# Falha de deploy.
 	s = C.partida()
@@ -325,7 +381,7 @@ func rodar() -> void:
 	await foto("24-backlog-resultado")
 	await acionar("Resposta0", "mouse")
 	await atualizar()
-	verificar(texto("DescricaoContextual").contains("backlog"), "quadro explica o backlog")
+	verificar(texto("DescricaoContextual").contains("Próximo objetivo"), "quadro explica o backlog")
 	await foto("25-backlog-quadro")
 	await acionar("AbrirEntregas", "mouse")
 	painel = entregas()
@@ -404,13 +460,13 @@ func rodar() -> void:
 	await _f(4)
 	var achou := false
 	for b: Button in lab.find_children("*", "Button", true, false):
-		if b.text.contains("−8 energia"):
+		if b.text.contains("−4 energia"):
 			achou = true
 	verificar(achou, "DevLab mostra custo no início")
 	await foto("33-devlab")
 	lab.call("abrir_desafio", "FE-01", "teste")
 	await _f(4)
-	verificar((lab.get("_confirm") as Button).text.contains("−8 energia"), "DevLab mostra custo ao confirmar")
+	verificar((lab.get("_confirm") as Button).text.contains("−4 energia"), "DevLab mostra custo ao confirmar")
 	await foto("34-devlab-confirmar")
 	lab.queue_free()
 	await _f(2)

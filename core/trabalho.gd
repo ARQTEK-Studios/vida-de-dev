@@ -104,9 +104,7 @@ static func _nota(s: GameState, texto: String) -> void:
 	s.trabalho["aviso"] = texto
 
 static func _confianca(s: GameState, delta: int) -> void:
-	var antes := int(s.trabalho.get("confianca", 60))
-	s.trabalho["confianca"] = clampi(antes + delta, 0, 100)
-	Desempenho.observar_confianca(s, int(s.trabalho["confianca"]) - antes)
+	s.trabalho["confianca"] = clampi(int(s.trabalho.get("confianca", 60)) + delta, 0, 100)
 
 static func _gastar(s: GameState, minutos: int, energia: int = 0, estresse: int = 0, trabalho_efetivo := false) -> Array[String]:
 	var custo := {"energia": energia, "estresse": estresse}
@@ -168,7 +166,6 @@ static func _pagar_xp(s: GameState, card: Dictionary) -> Array[String]:
 		return []
 	var evento := "trabalho:%s:%s" % [str(s.emprego.get("candidatura", "emprego")), str(card.get("codigo", card.get("id", "")))]
 	var quantidade := XP_POR_PONTO * maxi(1, int(card.get("pontos", 1)))
-	var xp_antes := int(s.progressao.get("xp", 0))
 	var r := Progressao.conceder_xp(s, quantidade, evento)
 	if not r["ok"]:
 		# Evento já creditado (save/load ou replay): marca o card e não paga de novo.
@@ -176,7 +173,6 @@ static func _pagar_xp(s: GameState, card: Dictionary) -> Array[String]:
 			card["xp_pago"] = true
 		return []
 	card["xp_pago"] = true
-	Desempenho.observar_xp(s, int(s.progressao.get("xp", 0)) - xp_antes)
 	s.trabalho["ultimo_xp"] = {"xp": quantidade, "card": str(card.get("codigo", "")), "de": int(r["de"]), "para": int(r["para"]), "minuto": s.minuto, "dia": s.dia}
 	var ev: Array[String] = ["progressao", "xp_ganho"]
 	if int(r["niveis"]) > 0:
@@ -373,9 +369,8 @@ static func _encerrar_sprint_v2(s: GameState, proximo_inicio: int, deploy: bool 
 	if sem_trabalho:
 		mensagem = "Sprint sem dias de trabalho no contrato. As pendências continuam no backlog."
 	else:
-		var confianca_antes := int(t.get("confianca", 60))
 		_confianca(s, 8 if cumprida else -8)
-		Desempenho.registrar_sprint(s, sprint, cumprida, confianca_antes)
+		Desempenho.registrar_sprint(s, sprint, cumprida)
 		Empresas.registrar(s, "meta_cumprida" if cumprida else "meta_perdida", "%s:%d" % [str(t.get("vinculo", "")), int(t["sprint_numero"])])
 		Consequencias.avaliar_sprint(s, cumprida)
 		if deploy:
@@ -490,6 +485,8 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 		return AgendaTrabalho.recusar(s)
 	if acao == "daily_sem_energia":
 		return _daily_sem_energia(s)
+	if acao == "reuniao_sem_energia":
+		return _reuniao_sem_energia(s)
 	if acao == "adiar_entrada":
 		# "Agora não": o relógio volta a andar; entrar depois do início conta atraso real.
 		if not decisao_entrada_pendente(s):
@@ -872,10 +869,38 @@ static func _daily_sem_energia(s: GameState) -> Array[String]:
 	a["status"] = "recusada"
 	a["alerta"] = false
 	a["sem_energia"] = true
-	var delta := int(EnergiaAtividade.cfg().get("daily_sem_energia_confianca", 0))
-	if delta != 0:
-		_confianca(s, delta)
 	_nota(s, EnergiaAtividade.texto("daily_saiu"))
 	var eventos := _retomar_saldo(s)
 	eventos.append("trabalho_atualizado")
 	return eventos
+
+
+## Motivo de falta de energia da conversa aberta. Vazio se a conversa pode seguir.
+static func motivo_energia_reuniao(s: GameState) -> String:
+	if not EnergiaAtividade.ativa():
+		return ""
+	var fase := str(s.trabalho.get("jornada", {}).get("fase", ""))
+	if fase == "daily":
+		return motivo_energia_daily(s)
+	if fase in ["onboarding", "interrupcao"]:
+		return EnergiaAtividade.motivo(s, custo_reuniao(s, fase, 0))
+	return ""
+
+
+## Saída do onboarding ou da call do colega só por falta de energia. Sem penalidade.
+static func _reuniao_sem_energia(s: GameState) -> Array[String]:
+	var j: Dictionary = s.trabalho["jornada"]
+	var fase := str(j.get("fase", ""))
+	if fase == "daily":
+		return _daily_sem_energia(s)
+	if j.get("fechada", false) or fase not in ["onboarding", "interrupcao"] or motivo_energia_reuniao(s).is_empty():
+		return []
+	if fase == "onboarding":
+		s.trabalho["onboarding"] = true
+		s.trabalho["manual"] = false
+	else:
+		j["interrupcao"] = true
+	j["reuniao_sem_energia"] = fase
+	j["fase"] = "quadro"
+	_nota(s, EnergiaAtividade.texto("reuniao_saiu"))
+	return ["trabalho_atualizado"]

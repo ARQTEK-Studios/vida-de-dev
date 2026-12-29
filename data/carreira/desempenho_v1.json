@@ -14,7 +14,6 @@
   "janela_dias": 20,
   "janela_eventos": 12,
   "historico_maximo": 24,
-  "extra_maximo": 200,
   "qualidade": {
     "pesos": {"entregas": 40, "retrabalho": 25, "producao": 20, "decisoes": 15},
     "nota_tentativa": {"correta": 100, "parcial": 50, "errada": 0},
@@ -67,7 +66,7 @@
     "avaliacao": "Avaliação de desempenho",
     "composicao": "Composição do indicador",
     "sem_dados": "Sem registros ainda: nota neutra.",
-    "observacao": "Só observa o trabalho. Hora extra não aumenta a nota.",
+    "observacao": "Só observa o trabalho. Hora extra não dá bônus nem penalidade.",
     "historico": "Última sprint: %d · %s",
     "cumprida": "cumprida",
     "perdida": "não cumprida",

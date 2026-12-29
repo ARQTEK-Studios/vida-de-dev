@@ -223,6 +223,7 @@
     "sem_progressao": "Conclua a distribuição inicial da Evolução.",
     "sem_tempo": "Não há tempo para esta estratégia antes da daily ou do fim do expediente.",
     "sem_energia": "Energia insuficiente. Faça uma pausa ou almoce.",
+    "evento_pendente": "Há uma decisão pendente em Eventos e incidentes.",
     "contrato_mudou": "O contrato ou o dia mudou. Feche e abra esta tela novamente.",
     "pausado": "O jogo está pausado.",
     "falha_salvar": "Não foi possível gravar. Tente de novo.",

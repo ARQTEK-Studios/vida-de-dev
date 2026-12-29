@@ -46,3 +46,7 @@ A negociação salarial tem flag própria e está em [Negociação Salarial V1](
 ## Save
 
 Campos opcionais em `trabalho`, schema 17. A face, a dificuldade, os modificadores e o resultado ficam gravados. Recarregar não sorteia de novo.
+
+## Continuidade e energia (ADR 0039, candidato)
+
+O refinamento usa `RpgSocial.previa` e `MotorD20.calcular_social` mesmo com `rpg_social_v1` desligada. Com `continuidade_v1`, os custos novos passam pelo multiplicador de hora extra uma única vez. Ver [Continuidade do expediente](continuidade-expediente.md).

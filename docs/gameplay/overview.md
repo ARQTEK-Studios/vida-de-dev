@@ -13,3 +13,7 @@ Textos em português do Brasil, curtos, sem empresas reais. A sátira fica em no
 ## Saúde V2
 
 O app Saúde tem as abas Saúde, Autocuidado e Pet. As atividades existentes exigem confirmação e mantêm seus valores e o limite de uma vez por dia cada. As novas atividades estão indisponíveis até a aprovação do balanceamento. Ver [integração](../art/production/saude-v2-integracao.md).
+
+## Continuidade e energia (ADR 0039, candidato)
+
+Lote corretivo com `continuidade_v1` desligada: ciclo contínuo do expediente, refinamento e consumo de energia por atividade. Ver [Continuidade do expediente](continuidade-expediente.md).

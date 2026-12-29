@@ -1,8 +1,12 @@
 # Registro
 
-## 2026-12-29 — Assets em submódulo
+## 2026-12-29 — Ajustes finais da continuidade do expediente (candidato)
 
-`assets/` passou a ser o submódulo `vida-de-dev-assets`, com conteúdo idêntico e no mesmo caminho. Nenhum `res://assets/...` mudou. Baixe com `git submodule update --init`.
+[ADR 0039](decisions/v1/0039-continuidade-expediente-energia.md) e [ADR 0036](decisions/v1/0036-desempenho-profissional.md). Saíram os limites fixos de três refinamentos por sprint e 13 pontos de backlog; o ciclo exige trabalho concluído e o quadro mostra o próximo objetivo quando a capacidade acaba. Desenvolvimento simples custa 4, estudos custam 4, 8 ou 12 e rollback custa 8 em qualquer origem. Sair de uma reunião por falta de energia não penaliza. O quadro tem um único aviso de energia, com cadeado e tooltip nos itens bloqueados. Hora extra passou a ser neutra no desempenho. `verificar_integracao_expediente.gd` roda com todas as flags relacionadas; eventos dinâmicos deixaram de cobrir o resultado do ticket e as telas de jornada, e uma decisão obrigatória sem saída expira. O commit `aa05cc89` está descrito no ADR 0039. Flags seguem desligadas por padrão. 756 testes, 0 falhas. Status: **CANDIDATO A ACEITE VISUAL/FUNCIONAL**.
+
+## 2026-12-29 — Continuidade do expediente, refinamento e energia (candidato)
+
+[ADR 0039](decisions/v1/0039-continuidade-expediente-energia.md). Com o quadro vazio, uma ação contextual leva ao deploy, à recuperação, ao incidente ou ao refinamento. O refinamento na Videochamada V3 usa o motor social, gera atividades contextualizadas dentro da capacidade restante e manda o excedente ao backlog. Energia até 5% bloqueia trabalho e estudo, e cada atividade mostra e cobra o custo da tabela candidata. Flag `continuidade_v1` desligada. Schema 17, dados opcionais. `verificar_d20.gd` passou a desligar `eventos_v1`, que cobria o painel do piloto. 747 testes, 0 falhas. Status: **CANDIDATO A ACEITE VISUAL/FUNCIONAL**.
 
 ## 2026-12-29 — Promoções e carreira V1: 6A, 6B e 6C (candidato)
 

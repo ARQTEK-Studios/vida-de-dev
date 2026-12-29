@@ -35,3 +35,5 @@ Com as flags do ADR 0034, o fim do horário emite `trabalho_atualizado` sem fech
 `Game.negociar_salario` emite `salario_negociado` depois de gravar (ADR 0035). A chamada salarial pausa o relógio com o motivo `negociacao_salarial`.
 
 `Game.promocao` emite `promocao_avaliada`, `promocao_negociada`, `promocao_aceita`, `promocao_recusada` ou `promocao_convite` depois de gravar (ADR 0038). `Simulation.dormir` pode emitir `promocao_convite`. A reunião de promoção pausa o relógio com o motivo `promocao`.
+
+`Game.refinar` grava o refinamento e depois emite `trabalho_atualizado` (ADR 0039). A reunião pausa o relógio com o motivo `refinamento`, e `ControladorEventos` não abre eventos durante reuniões, estudo, cutscene, resultado do ticket ou telas do `ControladorJornada`. `Game._sincronizar_pausas_automaticas` chama `EventosDinamicos.expirar_sem_saida`.

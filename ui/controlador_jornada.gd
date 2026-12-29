@@ -90,6 +90,11 @@ func _atualizar(_s: GameState) -> void:
 		return
 	if _modo in ["resultado", "banco", "salario"]:
 		return
+	# Uma decisão obrigatória ainda possível vem antes do fim do expediente.
+	EventosDinamicos.expirar_sem_saida(s)
+	if not EventosDinamicos.decisao_obrigatoria(s).is_empty():
+		_mostrar_camada(false)
+		return
 	if JornadaFlexivel.decisao_pendente(s):
 		_mostrar("fim", RpgSocial.texto("hora_extra"), "O horário da jornada terminou.")
 		return

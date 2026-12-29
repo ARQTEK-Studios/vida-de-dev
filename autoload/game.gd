@@ -549,6 +549,7 @@ func _sincronizar_pausas_automaticas() -> void:
 		pausar(MOTIVO_EXPEDIENTE, TIPO_AUTOMATICA)
 	else:
 		retomar(MOTIVO_EXPEDIENTE)
+	EventosDinamicos.expirar_sem_saida(state)
 	if not EventosDinamicos.decisao_obrigatoria(state).is_empty():
 		pausar(MOTIVO_EVENTO_DINAMICO, TIPO_AUTOMATICA)
 	else:

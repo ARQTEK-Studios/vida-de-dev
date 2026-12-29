@@ -1,5 +1,43 @@
 # Testes
 
+## Ajustes finais da continuidade do expediente (2026-12-29)
+
+Linha de base registrada antes dos ajustes: 747 testes, 0 falhas. Depois: 756 testes, 0 falhas. `tests/test_continuidade.gd` tem 29 testes, `tests/test_energia_atividade.gd` tem 26 e `tests/test_desempenho.gd` tem 14. Execuções com `HOME` isolado em `/tmp/continuidade-ajustes`.
+
+| Comando | Resultado |
+|---|---|
+| `godot --headless -s tests/rodar_testes.gd` | 756 testes, 0 falhas |
+| `verificar_integracao_expediente.gd` sem janela, 844×390 e 1688×780 | 359 verificações, 0 falhas em cada |
+| `verificar_continuidade.gd` | 618 verificações, 0 falhas |
+| Beckett MCP em editor isolado | 48 verificações, 0 falhas |
+| `verificar_desempenho.gd` com cópia de save empregado | 770 verificações, 0 falhas |
+| `verificar_promocoes.gd` com cópia de save empregado | 1203 verificações, 0 falhas |
+| `verificar_d20.gd` | 611 verificações, 0 falhas |
+| `verificar_entregas.gd` | 2338 verificações, 0 falhas |
+| `verificar_eventos.gd` | 2592 verificações, 0 falhas |
+| `verificar_videochamada_v3.gd` | 908 checagens, 0 falhas |
+| `verificar_regressoes`, `verificar_d20_apresentacao`, `verificar_empresas`, `verificar_daily`, `verificar_agenda_v2`, `verificar_devlab_jogo`, `verificar_expediente_v4`, `verificar_expediente_lote3`, `verificar_quadro_sprint`, `verificar_sprint_cinco_dias`, `verificar_rpg_social_jornada`, `verificar_negociacao_salarial`, `verificar_carreira`, `verificar_contratos_v2`, `verificar_celular_v4_interacao`, `verificar_entrada_trabalho`, `verificar_saude_v2`, `verificar_sono_v1`, `verificar_hud_relogio` | 0 falhas |
+
+`tests/verificar_integracao_expediente.gd` estende `verificar_continuidade.gd` e liga as 11 flags de `data/carreira/d20_v1.json` ao mesmo tempo, incluindo `eventos_v1` e `entregas_v1`. Cobre eventos durante D20, deploy, refinamento, daily, onboarding, call do colega, resultado do ticket, banco de horas e fim do expediente. Os verificadores que isolam `eventos_v1` continuam como estavam.
+
+Aceite visual e funcional: PENDENTE.
+
+## Validação da continuidade do expediente (2026-12-29)
+
+Linha de base registrada antes das alterações: 700 testes, 0 falhas. Depois: 747 testes, 0 falhas, com 26 testes em `tests/test_continuidade.gd` e 21 em `tests/test_energia_atividade.gd`, apoiados por `tests/apoio_continuidade.gd`. Execuções com `HOME` isolado em `/tmp/continuidade-expediente`.
+
+| Comando | Resultado |
+|---|---|
+| `godot --headless -s tests/rodar_testes.gd` | 747 testes, 0 falhas |
+| `verificar_continuidade.gd` sem janela, 844×390 e 1688×780 | 618 verificações, 0 falhas em cada |
+| Beckett MCP em editor isolado | 82 verificações, 0 falhas |
+| `verificar_d20.gd` | 611 verificações, 0 falhas |
+| `verificar_regressoes`, `verificar_d20_apresentacao`, `verificar_entregas`, `verificar_eventos`, `verificar_daily`, `verificar_agenda_v2`, `verificar_devlab_jogo`, `verificar_expediente_v4`, `verificar_expediente_lote3`, `verificar_quadro_sprint`, `verificar_sprint_cinco_dias`, `verificar_videochamada_v3`, `verificar_rpg_social_jornada`, `verificar_promocoes`, `verificar_desempenho`, `verificar_negociacao_salarial`, `verificar_carreira`, `verificar_contratos_v2`, `verificar_celular_v4_interacao`, `verificar_entrada_trabalho`, `verificar_saude_v2`, `verificar_sono_v1`, `verificar_hud_relogio` | 0 falhas |
+
+`verificar_d20.gd` tinha 187 verificações e 32 falhas. A causa era `eventos_v1`, ligada por padrão: depois da rolagem de 45 minutos, um evento dinâmico abria sobre o quadro e impedia reabrir o painel do piloto. O verificador passou a desligar só essa flag, sem mudar expectativas. O fluxo de eventos continua coberto por `verificar_eventos.gd`.
+
+Aceite visual e funcional: PENDENTE.
+
 ## Validação de promoções e carreira 6A–6C (2026-12-29)
 
 Linha de base registrada antes das alterações: 660 testes, 0 falhas. Depois: 700 testes, 0 falhas, com 13 testes em `tests/test_desempenho.gd`, 12 em `tests/test_promocoes_6b.gd` e 15 em `tests/test_promocoes_6c.gd`. Execuções com `HOME` isolado em `/tmp/promocoes-v1`.

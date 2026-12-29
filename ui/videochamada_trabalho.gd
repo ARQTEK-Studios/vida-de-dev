@@ -99,12 +99,7 @@ func atualizar() -> void:
 		opcoes.append({"id": str(i), "texto": str(c["respostas"][i])})
 	if EnergiaAtividade.ativa():
 		_opcoes_com_energia(s, opcoes)
-	var aparte := str(c["aparte"])
-	if EnergiaAtividade.ativa():
-		var aviso_energia := _motivo_energia(s, opcoes)
-		if not aviso_energia.is_empty():
-			aparte = aviso_energia if aparte.is_empty() else aviso_energia + "\n" + aparte
-	_v3.mostrar_turno(str(c["falante"]), str(c["texto"]), opcoes, aparte)
+	_v3.mostrar_turno(str(c["falante"]), str(c["texto"]), opcoes, str(c["aparte"]))
 	if _fase == "daily" and not EventosDinamicos.daily(s).is_empty():
 		var botoes_daily := _v3.respostas()
 		for i in botoes_daily.size():
@@ -112,7 +107,7 @@ func atualizar() -> void:
 			if id_daily == "sem_energia":
 				continue
 			botoes_daily[i].disabled = not EventosDinamicos.daily_permitida(s, int(id_daily))
-	if int(c["saida"]) < 0:
+	if int(c["saida"]) < 0 and Trabalho.motivo_energia_reuniao(s).is_empty():
 		_v3.definir_encerrar(false, motivo_reuniao_obrigatoria(str(c["tipo"])))
 	else:
 		_v3.definir_encerrar(true)
@@ -272,7 +267,7 @@ func _ao_escolher(id: String) -> void:
 		_escolher_refinamento(id)
 		return
 	if id == "sem_energia":
-		agir.emit("daily_sem_energia", 0)
+		agir.emit("daily_sem_energia" if _fase == "daily" else "reuniao_sem_energia", 0)
 		_chave = ""
 		atualizar()
 		return
@@ -307,19 +302,18 @@ func _custo_opcao(s: GameState, i: int) -> int:
 func _opcoes_com_energia(s: GameState, opcoes: Array) -> void:
 	for i in opcoes.size():
 		opcoes[i]["texto"] = EnergiaAtividade.rotulo(str(opcoes[i]["texto"]), _custo_opcao(s, i))
-	if _fase == "daily" and not Trabalho.motivo_energia_daily(s).is_empty():
-		opcoes.push_front({"id": "sem_energia", "texto": EnergiaAtividade.texto("daily_sair")})
-
-
-func _motivo_energia(s: GameState, opcoes: Array) -> String:
+	if Trabalho.motivo_energia_reuniao(s).is_empty():
+		return
 	if _fase == "daily":
-		var motivo_d := Trabalho.motivo_energia_daily(s)
-		return "" if motivo_d.is_empty() else EnergiaAtividade.texto("daily_aviso", {"motivo": motivo_d})
+		opcoes.push_front({"id": "sem_energia", "texto": EnergiaAtividade.texto("daily_sair")})
+		return
+	# A saída com penalidade dá lugar ao aviso por falta de energia.
+	var saida := str(int(_conteudo.get("saida", -1)))
 	for i in opcoes.size():
-		var custo := _custo_opcao(s, i)
-		if custo > 0 and not EnergiaAtividade.motivo(s, custo).is_empty():
-			return EnergiaAtividade.motivo(s, custo)
-	return ""
+		if str(opcoes[i]["id"]) == saida:
+			opcoes.remove_at(i)
+			break
+	opcoes.push_front({"id": "sem_energia", "texto": EnergiaAtividade.texto("reuniao_sair")})
 
 
 func _bloquear_por_energia(s: GameState) -> void:
@@ -336,7 +330,11 @@ func _bloquear_por_energia(s: GameState) -> void:
 			b.disabled = true
 			b.tooltip_text = motivo
 			motivo_geral = motivo
-	if not motivo_geral.is_empty():
+	var saida := Trabalho.motivo_energia_reuniao(s)
+	if not saida.is_empty():
+		_v3._instrucao.text = EnergiaAtividade.texto("reuniao_rodape", {"energia": s.energia})
+		_v3._instrucao.tooltip_text = EnergiaAtividade.texto("daily_aviso" if _fase == "daily" else "reuniao_aviso", {"motivo": saida})
+	elif not motivo_geral.is_empty():
 		_v3._instrucao.text = motivo_geral
 		_v3._instrucao.tooltip_text = motivo_geral
 
@@ -359,6 +357,11 @@ func _pedir_encerrar() -> void:
 		return
 	if _conteudo.is_empty() or _v3.bloqueado():
 		return
+	var jogo_saida := _jogo()
+	if jogo_saida != null and jogo_saida.state != null and not Trabalho.motivo_energia_reuniao(jogo_saida.state).is_empty():
+		_v3.pedir_confirmacao(EnergiaAtividade.texto("reuniao_aviso", {"motivo": Trabalho.motivo_energia_reuniao(jogo_saida.state)}),
+			EnergiaAtividade.texto("reuniao_sair"), ContinuidadeExpediente.texto("ficar"))
+		return
 	var saida := int(_conteudo["saida"])
 	if saida >= 0:
 		_v3.pedir_confirmacao("Sair da chamada agora conta como \"%s\"." % str(_conteudo["respostas"][saida]), "Sair da chamada", "Continuar na chamada")
@@ -370,12 +373,18 @@ func _encerrar_confirmado() -> void:
 	if _salario:
 		salario_encerrado.emit()
 		return
+	var b: Array[Button] = _v3.respostas()
+	for botao in b:
+		if str(botao.get_meta("opcao", "")) == "sem_energia":
+			botao.pressed.emit()
+			return
 	var saida := int(_conteudo.get("saida", -1))
 	if saida < 0:
 		return
-	var b: Array[Button] = _v3.respostas()
-	if saida < b.size():
-		b[saida].pressed.emit() # mesmo caminho da alternativa: bloqueio de clique duplo incluído
+	for botao in b:
+		if str(botao.get_meta("opcao", "")) == str(saida):
+			botao.pressed.emit() # mesmo caminho da alternativa: bloqueio de clique duplo incluído
+			return
 
 
 # ---------- Negociação salarial (ADR 0035) ----------
@@ -601,8 +610,20 @@ func _escolher_refinamento(id: String) -> void:
 			salario_encerrado.emit()
 		return
 	var jogo := _jogo()
+	if id == "sem_energia":
+		salario_encerrado.emit()
+		return
 	var r: Dictionary = jogo.refinar(_refinamento, id, dado_teste)
 	if not bool(r.get("ok", false)):
+		var estado_r: GameState = jogo.state
+		var sem_energia := EnergiaAtividade.motivo(estado_r, ContinuidadeExpediente.custo_refinamento(estado_r))
+		if not sem_energia.is_empty():
+			_v3.mostrar_turno(ContinuidadeExpediente.texto("po"), EnergiaAtividade.texto("reuniao_aviso", {"motivo": sem_energia}),
+				[{"id": "sem_energia", "texto": EnergiaAtividade.texto("reuniao_sair")}])
+			_v3._instrucao.text = sem_energia
+			_prender_foco()
+			_v3.focar_primeira.call_deferred()
+			return
 		_v3.liberar_respostas()
 		_v3._instrucao.text = str(r.get("motivo", ""))
 		return

@@ -114,3 +114,7 @@ Os dados ficam no campo opcional `trabalho.entregas`, criado somente com a flag 
 ## Validação
 
 Ver [testes](../technical/testing.md). Evidências por sublote em `_arquivo_local/relatorios_validacao/entregas_v1/`.
+
+## Continuidade e energia (ADR 0039, candidato)
+
+Com `continuidade_v1`, cada ciclo de refinamento abre uma nova release na mesma sprint por `Releases.abrir_ciclo`. Os custos de energia vêm de `data/expediente_v2/continuidade_v1.json`, o rollback custa 8 e entregas podem ocorrer em hora extra. Ver [Continuidade do expediente](continuidade-expediente.md).

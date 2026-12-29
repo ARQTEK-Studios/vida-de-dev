@@ -79,8 +79,11 @@ static func chave_card(card: Dictionary) -> String:
 	var mapa: Dictionary = cfg()["categorias"]
 	if mapa.has(categoria):
 		return str(mapa[categoria])
-	if int(card.get("pontos", 1)) >= int(cfg()["pontos_complexo"]):
+	var pontos := int(card.get("pontos", 1))
+	if pontos >= int(cfg()["pontos_complexo"]):
 		return "desenvolvimento_complexo"
+	if pontos <= int(cfg()["pontos_simples"]):
+		return "desenvolvimento_simples"
 	return "desenvolvimento_intermediario"
 
 
@@ -177,7 +180,7 @@ static func base_evento(ev: Dictionary, tipo: String, escolha: String) -> int:
 	if str(ev.get("tipo", "")) == "incidente":
 		if tipo == "investigar":
 			return custo(str(inc["investigar"]))
-		if inc.has(escolha) and escolha in ["mitigacao", "incorreta"]:
+		if inc.has(escolha) and escolha in ["mitigacao", "incorreta", "rollback"]:
 			return custo(str(inc[escolha]))
 		var critico := str(ev.get("severidade", "")) in ["P0", "P1"]
 		return custo(str(inc["critico" if critico else "comum"]))
@@ -185,3 +188,14 @@ static func base_evento(ev: Dictionary, tipo: String, escolha: String) -> int:
 	if not mapa.has(escolha):
 		return 0
 	return custo(str(mapa[escolha]))
+
+
+# ---------- Estudos ----------
+
+## Faixa do DevLab (1 a 5) para o nível de estudo.
+static func chave_estudo(faixa: int) -> String:
+	return str(cfg()["estudos"].get(str(clampi(faixa, 1, 5)), "estudo_intermediario"))
+
+
+static func custo_estudo(faixa: int) -> int:
+	return custo(chave_estudo(faixa))

@@ -52,6 +52,9 @@ func _process(_delta: float) -> void:
 	var p := painel()
 	if p != null:
 		p.visible = not Game.pausa_manual()
+		var jornada_aberta := Game.get_node_or_null("ControladorJornada") as CanvasLayer
+		if jornada_aberta != null and jornada_aberta.visible and EV.decisao_obrigatoria(s).is_empty():
+			p.call("fechar")
 		return
 	if not _cena_permitida() or Game.pausa_manual() or get_tree().paused or Game.sono_em_andamento():
 		return
@@ -71,9 +74,20 @@ func _process(_delta: float) -> void:
 				break
 	if ev.is_empty():
 		return
-	if Game.tem_motivo("refinamento"):
+	for motivo: String in ["refinamento", "negociacao_salarial", "promocao", Game.MOTIVO_ESTUDO,
+			Game.MOTIVO_CUTSCENE, Game.MOTIVO_REUNIAO, Game.MOTIVO_ENTREVISTA, Game.MOTIVO_TESTE,
+			Game.MOTIVO_GATE]:
+		if Game.tem_motivo(motivo):
+			return
+	if Game.tem_motivo(Game.MOTIVO_JORNADA) and EV.decisao_obrigatoria(s).is_empty():
+		return
+	var jornada := Game.get_node_or_null("ControladorJornada") as CanvasLayer
+	if jornada != null and jornada.visible:
 		return
 	var cena := get_tree().current_scene
+	var computador: Variant = cena.get("_computador")
+	if computador is Control and is_instance_valid(computador) and bool((computador as Control).get("_resultado_aberto")):
+		return
 	for nome in ["PainelEntregas", "PainelD20"]:
 		if cena.find_child(nome, true, false) != null:
 			return
