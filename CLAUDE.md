@@ -47,12 +47,20 @@ Capturas com janela: `godot -s tests/verificar_<nome>.gd -- --capturas`. Saída 
 
 ## Arquitetura
 
+- Carreira V1, lote 1 (ADR 0028, regras funcionais aprovadas): `CatalogoCargos` lê `data/carreira/`; a candidatura é livre e `Carreira` calcula a compatibilidade técnica pela Evolução e lê a senioridade por contrato. Os sete cargos novos dependem de `feature_flags`, todas desligadas. Ver `docs/gameplay/career-v1.md`.
+- D20 V1, lote 2 (ADR 0029, candidato): `MotorD20` centraliza as rolagens; um piloto no expediente, desligado por padrão. Apresentação com a arte D20 V1 em `ui/painel_d20.gd` e `ui/d20_apresentador.gd`. Ver `docs/gameplay/d20-v1.md`.
+- Entregas V1, lote 3 (ADR 0030, candidato): `Releases` controla deploy, rollback e sustentação; flag `entregas_v1` ligada por padrão desde 2026-12-27. Ver `docs/gameplay/entregas-v1.md`.
+- Eventos V1, lote 4 (ADR 0031, candidato): `EventosDinamicos` controla eventos, dailys contextuais e incidentes; flag `eventos_v1` ligada por padrão desde 2026-12-27 e dependente de `entregas_v1`. Ver `docs/gameplay/eventos-v1.md`.
+- RPG Social V1, jornada e banco de horas (ADR 0034, candidato): flags `rpg_social_v1`, `jornada_flexivel_v2` e `banco_horas_v1` desligadas. Ver `docs/gameplay/rpg-social-jornada.md`.
+- Negociação Salarial V1 (ADR 0035, candidato): flag `negociacao_salarial_v1` desligada. Ver `docs/gameplay/negociacao-salarial.md`.
+- Desempenho e promoções (ADR 0036–0038, candidatos): flags `desempenho_v1` e `promocoes_v1` desligadas. Ver `docs/gameplay/promocoes-carreira.md`.
+
 - `core/`: regras puras. Funções estáticas recebem `GameState` e devolvem `Array[String]`. Sem nós, cenas ou autoloads.
 - Autoloads: `Settings`, `SaveSystem`, `UiTheme`, `Transicao`, `Game`, `Som`.
 - Cenas leem `Game.state` e reagem a `tempo_mudou` e `evento`.
 - Personagem completo: `FiguraPersonagem` + `PaperDoll`. `BonecoDev` e `RetratoDev` só cobrem combinação incompleta.
 - `ControladorExpressao` lê `CatalogoPaper` com `load()`, não pelo nome global.
-- Save em `user://save.json`. `SCHEMA_VERSION` atual: 14. Campo novo exige `to_dict`, `from_dict` e passo em `migrar`.
+- Save em `user://save.json`. `SCHEMA_VERSION` atual: 17. Campo novo exige `to_dict`, `from_dict` e passo em `migrar`.
 
 ## Convenções
 
@@ -96,6 +104,7 @@ Capturas com janela: `godot -s tests/verificar_<nome>.gd -- --capturas`. Saída 
 - A Entrevista V2 é candidata a aceite visual e funcional (ADR 0023). Videochamada em notebook, 7 respostas com delta de −3 a +5, diálogos em `data/entrevista_v2/dialogos.json`, motor `DialogoEntrevista`. Aprovado vira proposta, não contrato. Sem campo novo no save. Rollback em `referencia/entrevista_v2/rollback_v1/`. Não declare aceite antes da revisão.
 - A Videochamada V3 das reuniões do expediente é candidata a aceite visual e funcional (ADR 0025). `ui/videochamada_v3/` apresenta; `ui/videochamada_trabalho.gd` adapta as ações de `Trabalho`. Palco inteiro, sem botões globais por trás, relógio parado (`daily` e `Game.MOTIVO_REUNIAO`). O principal aproxima o busto em 2×. Daily e conversa desligam Encerrar. Onboarding e call só usam a resposta de saída existente. Todo colega e o chefe Tito declaram `cabelo` com arte. Teste: `godot --headless -s tests/verificar_videochamada_v3.gd`. Não declare aceite antes da revisão.
 - O Kanban do expediente é candidato a aceite visual e funcional (ADR 0025). Cabeçalho com o relógio oficial, indicadores da sprint, daily em faixa própria, três colunas e botões escuros. Teste: `godot --headless -s tests/verificar_refinamento_visual.gd`. Não declare aceite antes da revisão. Lote 4 não começou.
+- Novas sprints: 5 dias corridos (ADR 0033). Sprints salvas anteriormente mantêm o calendário original. Ver `docs/gameplay/sprint-cinco-dias.md`.
 - A HUD e o controle temporal são candidatos (ADR 0024). Normal: 1 hora de jogo em 60 s reais. Pausar fica na HUD. Motivos de pausa ficam em `Game`. Não declare aceite antes da revisão.
 
 ## Fluxo

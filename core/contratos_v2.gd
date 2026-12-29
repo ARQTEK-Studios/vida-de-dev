@@ -58,6 +58,7 @@ static func contratos(s: GameState) -> Array[Dictionary]:
 		"empresa": str(e.get("empresa", "")),
 		"empresa_id": _empresa_id(str(e.get("empresa", ""))),
 		"cargo": _cargo(s, e),
+		"cargo_id": str(Carreira.contrato(s, id if not id.is_empty() else "emprego_atual").get("cargo_id", "")),
 		"salario": int(e.get("salario", 0)),
 		"regime": regime(str(e.get("contrato", ""))),
 		"modalidade": modalidade(str(e.get("contrato", ""))),

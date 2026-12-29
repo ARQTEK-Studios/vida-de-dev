@@ -19,6 +19,60 @@ var _resultado_aberto := false
 var _resultado_aviso := ""
 var _confirmar_voltar := false
 const Tema := preload("res://ui/expediente_v4/tema_expediente_v4.gd")
+const Piloto := preload("res://core/piloto_d20.gd")
+const Motor := preload("res://core/motor_d20.gd")
+const PainelD20 := preload("res://ui/painel_d20.gd")
+
+
+func _abrir_d20() -> void:
+	var s := Game.state
+	if s == null or not Piloto.habilitado() or Game.pausa_manual():
+		return
+	var pai := get_parent()
+	if pai == null or pai.get_node_or_null("PainelD20") != null:
+		return
+	var id := Piloto.id_tentativa(s.trabalho, s.dia)
+	var painel: Control = PainelD20.new()
+	painel.name = "PainelD20"
+	painel.configurar(id, Piloto.montar(s, s.emprego, s.trabalho), Game.executar_piloto_d20, _bloqueio_d20.bind(id))
+	painel.fechou.connect(func():
+		atualizar()
+		var b := _conteudo.get_node_or_null("AbrirD20") as Button
+		if b != null:
+			b.grab_focus())
+	pai.add_child(painel)
+
+
+func _abrir_entregas() -> void:
+	var s := Game.state
+	if s == null or not Releases.ativa(s) or Game.pausa_manual():
+		return
+	var pai := get_parent()
+	if pai == null or pai.get_node_or_null("PainelD20") != null or pai.get_node_or_null("PainelEntregas") != null:
+		return
+	var painel: Control = load("res://ui/painel_entregas.gd").new()
+	painel.name = "PainelEntregas"
+	painel.connect("fechou", func():
+		atualizar()
+		var b := _conteudo.get_node_or_null("AbrirEntregas") as Button
+		if b != null:
+			b.grab_focus())
+	pai.add_child(painel)
+
+
+func _abrir_eventos() -> void:
+	var controlador := Game.get_node_or_null("ControladorEventos")
+	if controlador != null:
+		controlador.call("abrir")
+
+
+func _bloqueio_d20(estrategia: String, id: String) -> String:
+	var s := Game.state
+	if s == null:
+		return "invalida"
+	if id != Piloto.id_tentativa(s.trabalho, s.dia):
+		return "contrato_mudou"
+	return Piloto.bloqueio(s, s.emprego, s.trabalho, Piloto.montar(s, s.emprego, s.trabalho), estrategia)
 
 
 func _ready() -> void:
@@ -82,6 +136,10 @@ func _label(pai: Control, texto: String, rect: Rect2, tamanho: int = 16, cor: Co
 	return l
 
 
+func _largura_texto(l: Label, texto: String) -> float:
+	return l.get_theme_font("font").get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+
+
 func _icone(pai: Control, nome: String, pos: Vector2, cor: Color = Paleta.PAPEL) -> TextureRect:
 	var t := TextureRect.new()
 	t.texture = Tema.icone(nome)
@@ -112,6 +170,11 @@ func _botao(pai: Control, texto: String, rect: Rect2, callback: Callable, primar
 func atualizar() -> void:
 	if not is_inside_tree():
 		return
+	var painel := get_parent().get_node_or_null("PainelD20") if get_parent() != null else null
+	if painel == null and get_parent() != null:
+		painel = get_parent().get_node_or_null("PainelEntregas")
+	if painel != null:
+		painel.call_deferred("_isolar_fundo")
 	for c in _conteudo.get_children():
 		_conteudo.remove_child(c)
 		c.queue_free()
@@ -194,6 +257,21 @@ func _quadro() -> void:
 	var li := _label(_conteudo, texto_ind, Rect2(16, 54, 808, 16), 13, Paleta.CINZA_CLARO)
 	li.name = "Indicadores"
 	li.clip_text = true
+	if QuadroSprint.corrida(sprint):
+		var plano: Dictionary = sprint.get("planejamento", {})
+		li.text += " · Sprint até %s" % GameClock.formatar_data_compacta(int(sprint["fim_dia"]))
+		li.mouse_filter = Control.MOUSE_FILTER_PASS
+		li.tooltip_text = "Sprint de %s a %s: 5 dias corridos.\n%d dia(s) de trabalho e %d de descanso.\nCapacidade: %d pontos de complexidade. %d h %02d min disponíveis, já descontadas reuniões, almoço e reserva para release.\nCada atividade é um bloco de 90 min." % [
+			GameClock.formatar_data_compacta(int(sprint["inicio_dia"])), GameClock.formatar_data_compacta(int(sprint["fim_dia"])),
+			int(plano.get("dias_trabalho", 0)), int(plano.get("dias_livres", 0)), int(sprint.get("capacidade", 0)),
+			int(int(plano.get("minutos_disponiveis", 0)) / 60.0), int(plano.get("minutos_disponiveis", 0)) % 60]
+		if s.dia < int(sprint["inicio_dia"]):
+			li.text = texto_ind.replace("Dia %d/%d" % [dia_sprint, dias], "Começa %s" % GameClock.formatar_data_compacta(int(sprint["inicio_dia"])))
+		elif _largura_texto(li, li.text) > li.size.x:
+			var data_fim := Calendario.data(int(sprint["fim_dia"]))
+			li.text = texto_ind + " · fim %02d/%02d" % [int(data_fim["dia"]), int(data_fim["mes"])]
+			if _largura_texto(li, li.text) > li.size.x:
+				li.text = texto_ind
 	li.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_caixa(_conteudo, Rect2(16, 72, 400, 8), Paleta.AZUL_NOITE)
 	var progresso := 0.0 if esforco == 0 else float(ind["progresso"])
@@ -207,26 +285,86 @@ func _quadro() -> void:
 	daily.name = "Daily"
 	daily.clip_text = true
 	daily.autowrap_mode = TextServer.AUTOWRAP_OFF
-	if AgendaTrabalho.pode_entrar(s):
-		_botao(_conteudo, "Entrar na daily", Rect2(640, 88, 188, 24), func(): agir.emit("entrar_daily", 0))
+	var com_entregas := Releases.ativa(s)
+	var com_d20 := Piloto.habilitado() or com_entregas
+	var rect_daily := Rect2(430, 75, 198, 44) if com_d20 else Rect2(640, 88, 188, 24)
+	if Piloto.habilitado():
+		daily.size.x = 408
+		var id_d20 := Piloto.id_tentativa(s.trabalho, s.dia)
+		var feita := not Motor.tentativa(s, id_d20).is_empty()
+		var d20 := _botao(_conteudo, Motor.texto("ver_resultado" if feita else "abrir"), Rect2(636, 75, 192, 44), _abrir_d20)
+		d20.name = "AbrirD20"
+	if com_entregas:
+		var entregas := _botao(_conteudo, str(Releases.dados()["textos"]["abrir"]), Rect2(636, 75, 192, 44), _abrir_entregas)
+		entregas.name = "AbrirEntregas"
+		if Piloto.habilitado():
+			daily.size.x = 270
+			rect_daily = Rect2(290, 75, 170, 44)
+			var piloto := _conteudo.get_node("AbrirD20") as Button
+			piloto.position.x = 466
+			piloto.size.x = 164
+	if EventosDinamicos.ativa(s):
+		var abertos := 0
+		var dados_ev := EventosDinamicos.estado(s)
+		for id_ev in dados_ev.get("ordem", []):
+			var ev: Dictionary = dados_ev["eventos"][id_ev]
+			if EventosDinamicos.aberto(ev) and str(ev["canal"]) != "daily":
+				abertos += 1
+		var rotulo := "Eventos (%d)" % abertos if abertos > 0 else "Eventos"
+		var entregas_b := _conteudo.get_node("AbrirEntregas") as Button
+		entregas_b.position.x = 686
+		entregas_b.size.x = 142
+		var eventos_b := _botao(_conteudo, rotulo, Rect2(570, 75, 110, 44), _abrir_eventos)
+		eventos_b.name = "AbrirEventos"
+		eventos_b.tooltip_text = "Eventos e incidentes"
+		daily.size.x = 270
+		rect_daily = Rect2(290, 75, 274, 44)
+		if Piloto.habilitado():
+			var piloto_b := _conteudo.get_node("AbrirD20") as Button
+			piloto_b.position.x = 430
+			piloto_b.size.x = 134
+			rect_daily = Rect2(290, 75, 134, 44)
+	if AgendaTrabalho.pode_entrar(s) and EnergiaAtividade.ativa():
+		var sem_energia := Trabalho.motivo_energia_daily(s)
+		if sem_energia.is_empty():
+			var entrar := _botao(_conteudo, EnergiaAtividade.rotulo(EnergiaAtividade.texto("entrar_daily"), Trabalho.custo_daily(s)), rect_daily, func(): agir.emit("entrar_daily", 0))
+			entrar.name = "EntrarDaily"
+		else:
+			var sair := _botao(_conteudo, EnergiaAtividade.texto("daily_sair"), rect_daily, func(): agir.emit("daily_sem_energia", 0))
+			sair.name = "DailySemEnergia"
+			sair.tooltip_text = sem_energia
+			daily.text = sem_energia
+			daily.tooltip_text = sem_energia
+			daily.mouse_filter = Control.MOUSE_FILTER_PASS
+			daily.add_theme_color_override("font_color", Paleta.ROSA)
+	elif AgendaTrabalho.pode_entrar(s):
+		_botao(_conteudo, "Entrar na daily", rect_daily, func(): agir.emit("entrar_daily", 0))
 	elif j.get("agenda_daily", {}).get("status", "") in ["agendada", "adiada"]:
-		_botao(_conteudo, "Aguardar chamada", Rect2(640, 88, 188, 24), func(): agir.emit("esperar_daily", 0))
-	var y_col := 116.0
+		_botao(_conteudo, "Aguardar chamada", rect_daily, func(): agir.emit("esperar_daily", 0))
+	var y_col := 123.0 if com_d20 else 116.0
 	var aviso_visivel := not _aviso_zlack.is_empty() and Time.get_ticks_msec() < _aviso_ate_ms
 	if aviso_visivel:
-		var aviso_l := _label(_conteudo, "# Zlack · " + _aviso_zlack, Rect2(16, 112, 812, 16), 13, Paleta.VERDE)
+		var aviso_l := _label(_conteudo, "# Zlack · " + _aviso_zlack, Rect2(16, 120 if com_d20 else 112, 812, 16), 13, Paleta.VERDE)
 		aviso_l.name = "ZlackAviso"
 		aviso_l.clip_text = true
 		aviso_l.autowrap_mode = TextServer.AUTOWRAP_OFF
-		y_col = 130.0
-	var bloqueado := AgendaTrabalho.bloqueia_bloco(s) or s.energia < 10 or s.minuto > int(Trabalho.horario(s)["fim"]) - 90
+		y_col = 139.0 if com_d20 else 130.0
+	var bloqueado := AgendaTrabalho.bloqueia_bloco(s) or s.energia < 10 or s.minuto > JornadaFlexivel.limite_acoes(s) - 90
 	var motivo := ""
 	if AgendaTrabalho.bloqueia_bloco(s):
 		motivo = "Daily primeiro; tickets depois."
 	elif s.energia < 10:
 		motivo = "Energia baixa: faça uma pausa ou almoce."
-	elif s.minuto > int(Trabalho.horario(s)["fim"]) - 90:
+	elif s.minuto > JornadaFlexivel.limite_acoes(s) - 90:
 		motivo = "Sem tempo para outro bloco de 90 min."
+	if EnergiaAtividade.ativa():
+		bloqueado = AgendaTrabalho.bloqueia_bloco(s) or s.minuto > JornadaFlexivel.limite_acoes(s) - 90
+		motivo = ""
+		if AgendaTrabalho.bloqueia_bloco(s):
+			motivo = "Daily primeiro; tickets depois."
+		elif bloqueado:
+			motivo = "Sem tempo para outro bloco de 90 min."
+	var contextual := ContinuidadeExpediente.acao_contextual(s)
 	var h_rodape := 44.0
 	var y_acao := 338.0
 	var h_col := y_acao - y_col - 6.0
@@ -256,8 +394,13 @@ func _quadro() -> void:
 		for t in sprint["tarefas"]:
 			if QuadroSprint.coluna(t) != col:
 				continue
+			if com_entregas and QuadroSprint.eh_deploy(t):
+				continue
 			quantidade += 1
 			lista.add_child(_card(t, col, bloqueado, motivo, str(t.get("feature", "")) == str(atual.get("id", "-"))))
+		if col == 0 and not contextual.is_empty():
+			_contextual(lista, contextual)
+			continue
 		if quantidade == 0:
 			var vazio := Label.new()
 			vazio.text = vazios[col]
@@ -286,6 +429,11 @@ func _rodape_quadro(j: Dictionary, y_acao: float, h_rodape: float) -> void:
 		elif i == 1:
 			b.disabled = bool(j.get("almoco", false))
 			b.tooltip_text = "Almoço de 1h, uma vez por dia."
+		elif i == 2 and EnergiaAtividade.ativa():
+			var custo := Trabalho.custo_cumprir_restante(Game.state)
+			if custo > 0:
+				b.text = "%s\n%s" % [EnergiaAtividade.texto("cumprir"), EnergiaAtividade.texto("custo", {"custo": custo})]
+				b.add_theme_font_size_override("font_size", 12)
 		elif i == 3:
 			b.disabled = not Trabalho.pode_dormir(Game.state)
 			b.tooltip_text = "Voltar à casa" if not b.disabled else "Ainda não dá para ir para casa."
@@ -311,19 +459,37 @@ func _acao_rodape(i: int) -> void:
 
 
 func _card(t: Dictionary, col: int, bloqueado: bool, motivo: String, destaque: bool) -> Button:
+	var custo := 0
+	var motivo_energia := ""
+	if col != 2 and EnergiaAtividade.ativa():
+		custo = EnergiaAtividade.custo_card(Game.state, t)
+		motivo_energia = ContinuidadeExpediente.motivo_card(Game.state, t)
+		if not motivo_energia.is_empty():
+			bloqueado = true
+			if motivo.is_empty():
+				motivo = motivo_energia
 	var bug := str(t.get("tipo", "atividade")) == "bug"
 	var etapa := str(t.get("etapa", "a_fazer"))
 	var estado := "Concluído" if col == 2 else ("Bloqueado" if bloqueado else ("Continuar" if etapa == "andamento" else "Iniciar"))
-	var tipo := "bug" if bug else "atividade"
+	var deploy := QuadroSprint.eh_deploy(t)
+	var tipo := "bug" if bug else ("deploy" if deploy else "atividade")
 	var codigo := str(t.get("codigo", "T-%02d" % (int(t["id"]) + 1)))
 	var titulo := str(t.get("titulo", ""))
 	var b := Button.new()
 	b.name = codigo.replace(".", "_")
-	b.text = "%s\n%s · %d pts · %s · %s" % [titulo, codigo, int(t.get("pontos", 1)), tipo, estado]
+	if deploy:
+		# Sem pontos: o deploy fecha a sprint, não entra no esforço.
+		b.text = "%s\n%s · %s · %s" % [titulo, codigo, tipo, estado]
+	else:
+		b.text = "%s\n%s · %d pts · %s · %s" % [titulo, codigo, int(t.get("pontos", 1)), tipo, estado]
 	if int(t.get("bugs", 0)) > 0 and not bug:
 		b.text += " · %d bug%s" % [int(t["bugs"]), "" if int(t["bugs"]) == 1 else "s"]
-	var faixa: Color = Paleta.VERMELHO if bug else (Paleta.AMARELO if destaque and col != 2 else Paleta.LILAS)
-	var texto: Color = Paleta.ROSA if bug else (Paleta.AMARELO if destaque and col != 2 else Paleta.PAPEL)
+	if custo > 0:
+		b.text += "\n" + EnergiaAtividade.texto("custo", {"custo": custo})
+		if not motivo_energia.is_empty():
+			b.text += " · " + motivo_energia
+	var faixa: Color = Paleta.VERMELHO if bug else (Paleta.AMARELO if (destaque or deploy) and col != 2 else Paleta.LILAS)
+	var texto: Color = Paleta.ROSA if bug else (Paleta.AMARELO if (destaque or deploy) and col != 2 else Paleta.PAPEL)
 	if col == 2:
 		faixa = Paleta.VERDE.darkened(0.3)
 		texto = Paleta.VERDE
@@ -331,10 +497,71 @@ func _card(t: Dictionary, col: int, bloqueado: bool, motivo: String, destaque: b
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.disabled = col == 2 or bloqueado
 	var estimativa: String = str(QuadroSprint.ESTIMATIVA.get(int(t.get("pontos", 1)), "?"))
-	b.tooltip_text = motivo if b.disabled and col != 2 and not motivo.is_empty() else ("Estimativa %s. Um bloco de 90 min com um desafio." % estimativa)
+	b.tooltip_text = motivo if b.disabled and col != 2 and not motivo.is_empty() else ("Complexidade: %d pts. Estimativa de planejamento: %s. Execução: um bloco de 90 min com um desafio." % [int(t.get("pontos", 1)), estimativa])
 	if col != 2:
 		b.pressed.connect(func(): agir.emit("tarefa", int(t["id"])))
 	return b
+
+
+func _contextual(lista: VBoxContainer, a: Dictionary) -> void:
+	var desc := Label.new()
+	desc.name = "DescricaoContextual"
+	desc.text = str(a["descricao"])
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	desc.add_theme_font_size_override("font_size", 14)
+	desc.add_theme_color_override("font_color", Paleta.PAPEL)
+	lista.add_child(desc)
+	if str(a["tipo"]) == "aguardar":
+		return
+	_botao_contextual(lista, a, "AcaoContextual", true)
+	if a.has("alternativa"):
+		_botao_contextual(lista, a["alternativa"], "AcaoAlternativa", false)
+
+
+func _botao_contextual(lista: VBoxContainer, a: Dictionary, nome: String, primario: bool) -> void:
+	var b := Button.new()
+	b.name = nome
+	b.text = str(a["rotulo"])
+	if int(a.get("custo", 0)) > 0:
+		b.text += "\n" + EnergiaAtividade.texto("custo", {"custo": int(a["custo"])})
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.custom_minimum_size = Vector2(0, 44)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	Tema.pintar(b, primario, false)
+	var motivo := str(a.get("motivo", ""))
+	b.disabled = not motivo.is_empty()
+	b.tooltip_text = motivo
+	b.pressed.connect(_executar_contextual.bind(a))
+	lista.add_child(b)
+	if not motivo.is_empty():
+		var l := Label.new()
+		l.name = "Motivo" + nome
+		l.text = motivo
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.add_theme_font_size_override("font_size", 13)
+		l.add_theme_color_override("font_color", Paleta.ROSA)
+		lista.add_child(l)
+
+
+func _executar_contextual(a: Dictionary) -> void:
+	match str(a["tipo"]):
+		"preparar_deploy":
+			if bool(a.get("abrir_ciclo", false)):
+				var e := Releases.estado_entrega(Game.state)
+				Game.executar_entrega("ciclo", {"release_id": str(Releases.atual(Game.state).get("id", ""))}, int(e.get("revisao", 0)))
+			_abrir_entregas()
+		"continuar_recuperacao":
+			_abrir_entregas()
+		"investigar_incidente":
+			var controlador := Game.get_node_or_null("ControladorEventos")
+			if controlador != null:
+				var painel: Control = controlador.call("abrir")
+				if painel != null:
+					painel.call("_abrir_evento", str(a["evento"]))
+		"iniciar_refinamento":
+			var jornada := Game.get_node_or_null("ControladorJornada")
+			if jornada != null and not Game.pausa_manual():
+				jornada.call("abrir_refinamento", atualizar)
 
 
 func _chat_view() -> void:
@@ -524,6 +751,27 @@ func _rodape_editor(s: GameState, d: Dictionary) -> void:
 	executar.name = "Executar"
 	executar.icon = Tema.icone("executar")
 	executar.disabled = int(d.get("selecao", -1)) < 0 or _executando or _confirmar_voltar
+	if EnergiaAtividade.ativa():
+		var card: Dictionary = s.trabalho["sprint"]["tarefas"][int(d["tarefa"])]
+		var custo := EnergiaAtividade.custo_etapa(s, card, d)
+		var motivo := EnergiaAtividade.motivo(s, custo)
+		var n := EnergiaAtividade.etapas(d)
+		var linha := EnergiaAtividade.texto("custo", {"custo": custo})
+		if n > 1:
+			linha = EnergiaAtividade.texto("etapa", {"etapa": int(d.get("passo", 0)) + 1, "total": n, "custo": custo})
+		executar.text = executar_txt + "\n" + EnergiaAtividade.texto("custo", {"custo": custo})
+		executar.add_theme_font_size_override("font_size", 13)
+		var aviso := _label(_conteudo, linha, Rect2(290, 12, 204, 34), 13, Paleta.VERDE)
+		aviso.name = "CustoEnergia"
+		aviso.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		if not motivo.is_empty():
+			executar.disabled = true
+			executar.tooltip_text = motivo
+			(_conteudo.get_node("Poder3") as Button).disabled = true
+			aviso.text = EnergiaAtividade.texto("editor_bloqueado", {"custo": maxi(custo, int(EnergiaAtividade.cfg()["bloqueio_ate"]) + 1), "energia": s.energia})
+			aviso.tooltip_text = motivo
+			aviso.add_theme_color_override("font_color", Paleta.ROSA)
+			aviso.add_theme_font_size_override("font_size", 12)
 
 
 func _modal_voltar() -> void:
@@ -535,6 +783,20 @@ func _modal_voltar() -> void:
 	fundo.mouse_filter = Control.MOUSE_FILTER_STOP
 	_conteudo.add_child(fundo)
 	_caixa(_conteudo, Rect2(172, 120, 500, 150), Paleta.FUNDO_MENU)
+	var aberto: Dictionary = Game.state.trabalho.get("jornada", {}).get("desafio", {})
+	if EnergiaAtividade.ativa() and not EnergiaAtividade.executou(aberto) and int(aberto.get("passo", 0)) == 0:
+		_label(_conteudo, EnergiaAtividade.texto("cancelar_aviso"), Rect2(188, 132, 468, 56), 16, Paleta.PAPEL)
+		_botao(_conteudo, EnergiaAtividade.texto("ficar_editor"), Rect2(180, 210, 150, 42), func():
+			_confirmar_voltar = false
+			atualizar())
+		var cancelar := _botao(_conteudo, EnergiaAtividade.texto("cancelar"), Rect2(336, 210, 170, 42), func():
+			_confirmar_voltar = false
+			agir.emit("cancelar_desafio", 0))
+		cancelar.name = "CancelarDesafio"
+		_botao(_conteudo, EnergiaAtividade.texto("voltar_quadro"), Rect2(512, 210, 152, 42), func():
+			_confirmar_voltar = false
+			agir.emit("voltar_desafio", 0), true)
+		return
 	_label(_conteudo, "O ticket continua em andamento. O tempo do desafio segue. Nada é executado ao voltar.", Rect2(188, 132, 468, 56), 16, Paleta.PAPEL)
 	_botao(_conteudo, "Ficar no editor", Rect2(188, 210, 220, 42), func():
 		_confirmar_voltar = false

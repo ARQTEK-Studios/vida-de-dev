@@ -915,7 +915,7 @@ func _responder(opcao: String) -> void:
 		return
 	if is_inside_tree() and get_tree().paused:
 		return
-	var r := DialogoEntrevista.escolher(_sessao, opcao)
+	var r := DialogoEntrevista.escolher(_sessao, opcao, Game.state)
 	if r.is_empty():
 		return
 	_aguardando = "reacao"
@@ -1019,7 +1019,9 @@ func _finalizar() -> void:
 		Simulation.avancar_tempo(Game.state, MINUTOS_GASTOS)
 		Game.salvar()
 	_estado_final = DialogoEntrevista.estado_final(Game.state, _sessao)
-	var aprovado := DialogoEntrevista.aprovado(_sessao)
+	# Avaliação final (ADR 0028): a impressão boa não garante proposta; o rosto e a fala
+	# seguem o resultado real registrado. No modo exemplo vale a conta da sessão.
+	var aprovado := DialogoEntrevista.aprovado(_sessao) if _estado_final in ["exemplo", "nao_registrada"] else _estado_final == "proposta"
 	for b in _botoes:
 		b.disabled = true
 	_aplicar_fase("encerramento")
@@ -1039,6 +1041,9 @@ func _finalizar() -> void:
 	_reagir(5 if aprovado else -3)
 	_falar(_legenda, "%s: %s" % [_recrutador["nome"], _recrutador["aprovado"] if aprovado else _recrutador["reprovado"]], _quadro_entrevistador)
 	_traducao.text = DialogoEntrevista.traducao(_sessao)
+	var registrada := ProcessoSeletivo.candidatura(Game.state, str(_sessao.get("candidatura", "")))
+	if _estado_final == "reprovada" and not bool(_sessao.get("encerrada_antes", false)) and str(registrada.get("frase_reprovacao", "")) != "":
+		_traducao.text = str(registrada["frase_reprovacao"])
 	_recolocar()
 	_progresso.text = ("Você desligou depois de %d de %d" if bool(_sessao["encerrada_antes"]) else "Respondidas %d de %d") % [DialogoEntrevista.respondidas(_sessao), int(_sessao["total"])]
 	_mostrar_acao("Voltar ao Linkadão ›")
@@ -1052,6 +1057,9 @@ func _textos_do_status(estado: String) -> Array:
 		"proposta":
 			return ["Aprovado na entrevista", "Proposta nas Mensagens. Contrato só se você aceitar."]
 		"reprovada":
+			var c := ProcessoSeletivo.candidatura(Game.state, str(_sessao.get("candidatura", "")))
+			if str(c.get("motivo_reprovacao", "")) in ["habilidades", "entrevista_habilidades"]:
+				return ["Reprovado na avaliação final", "Faltaram habilidades técnicas exigidas. O retorno do RH está nas Mensagens."]
 			return ["Não seguiu no processo", "O retorno do RH está nas Mensagens."]
 		"exemplo":
 			return ["Chamada de treino", "Nada foi registrado no Linkadão."]

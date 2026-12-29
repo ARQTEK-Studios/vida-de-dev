@@ -247,6 +247,13 @@ func _mostrar() -> void:
 		"daily":
 			_chefe()
 			_texto("DAILY · só quinze minutinhos", Paleta.AMARELO, 24)
+			var contextual := EventosDinamicos.daily(s)
+			if not contextual.is_empty():
+				_texto(EventosDinamicos.descricao(s, contextual))
+				var lista_daily := EventosDinamicos.opcoes(s, contextual)
+				for i in lista_daily.size():
+					_acao(str(lista_daily[i]["nome"]), "daily", i, not bool(lista_daily[i]["disponivel"]))
+				return
 			_texto("%s: %s" % [Trabalho.colega(s)["nome"], Trabalho.colega(s)["fala"]])
 			_acao("Informar progresso e plano do dia", "daily", 0)
 			_acao("Pedir ajuda com os impedimentos", "daily", 1)
@@ -379,7 +386,7 @@ func _quadro() -> void:
 	var j: Dictionary = t["jornada"]
 	var sprint: Dictionary = t["sprint"]
 	var ind := QuadroSprint.indicadores(sprint)
-	_texto("SPRINT %d · dia útil %d/%d · %d de %d pts" % [int(t["sprint_numero"]), int(sprint["decorridos"]) + 1, int(sprint["dias"]), int(ind["concluidos"]), int(ind["esforco"])], Paleta.AMARELO, 22)
+	_texto("SPRINT %d · %s %d/%d · %d de %d pts" % [int(t["sprint_numero"]), "dia" if QuadroSprint.corrida(sprint) else "dia útil", clampi(int(sprint["decorridos"]) + 1, 1, int(sprint["dias"])), int(sprint["dias"]), int(ind["concluidos"]), int(ind["esforco"])], Paleta.AMARELO, 22)
 	_texto(AgendaTrabalho.descricao(s), Paleta.AZUL_FOCO, 18)
 	if AgendaTrabalho.pode_entrar(s):
 		_acao("Entrar na daily ▶", "entrar_daily")
@@ -402,7 +409,7 @@ func _quadro() -> void:
 	var daily_proxima := AgendaTrabalho.bloqueia_bloco(s)
 	if daily_proxima:
 		_texto("A daily acontece antes do próximo bloco de 90 min. Atenda ou aguarde a chamada.", Paleta.AMARELO, 17)
-	var pouco_tempo := s.minuto > int(Trabalho.horario(s)["fim"]) - 90
+	var pouco_tempo := s.minuto > JornadaFlexivel.limite_acoes(s) - 90
 	if pouco_tempo or s.energia < 10:
 		_texto("Sem tempo para outro bloco de 90 min." if pouco_tempo else "Energia baixa: faça uma pausa ou almoce.", Paleta.ROSA)
 	for tarefa in sprint["tarefas"]:

@@ -10,7 +10,7 @@ Antes de implementar, leia o [ADR 0014](0014-escopo-e-evolucao-do-jogo.md) e con
 |---|---|---|---|
 | [0001](0001-godot-gdscript.md) | Godot 4.8 e GDScript | Transversal | em uso |
 | [0002](0002-core-e-eventos.md) | Regras puras e eventos | Transversal | em uso |
-| [0003](0003-persistencia-versionada.md) | Save versionado | Transversal | em uso, schema 16 |
+| [0003](0003-persistencia-versionada.md) | Save versionado | Transversal | em uso, schema 17 |
 | [0004](0004-celular-menu.md) | Celular como menu | Transversal | em uso; Agenda V2 candidata |
 | [0005](0005-paper-doll.md) | Paper doll e FiguraPersonagem | Transversal | em uso |
 | [0006](0006-arte-externa-e-mascara.md) | Arte externa e recoloração por máscara | Transversal | em uso |
@@ -35,6 +35,17 @@ Antes de implementar, leia o [ADR 0014](0014-escopo-e-evolucao-do-jogo.md) e con
 | [0025](v1/0025-expediente-v2.md) | Expediente V2: pontualidade, sprint, daily, reuniões, XP e Agenda | V1 | parâmetros CONFIRMADOS; lotes 1–3, Videochamada V3, Kanban e Expediente V4 candidatos |
 | [0026](v1/0026-saude-v2-autocuidado-e-pet.md) | Saúde V2: autocuidado e companheiro | V1 | interface CONFIRMADA; balanceamento e migração PROPOSTOS; execução PARCIAL |
 | [0027](v1/0027-unificacao-contratos-e-expediente.md) | Unificação de Contratos e Expediente | V1 | CONFIRMADO, execução candidata |
+| [0028](v1/0028-carreira-v1-cargos-e-elegibilidade.md) | Carreira V1: cargos e elegibilidade | V1 | CONFIRMADO quanto ao bloqueio e aos novos cargos; balanceamento PROPOSTO; execução candidata |
+| [0029](v1/0029-motor-d20.md) | Motor de probabilidades D20 | V1 | Regras CONFIRMADAS; balanceamento do piloto PROPOSTO; execução candidata |
+| [0030](v1/0030-entregas-deploy-rollback.md) | Releases, deploy, rollback e sustentação | V1 | Ciclo solicitado; balanceamento PROPOSTO; execução candidata |
+| [0031](v1/0031-eventos-dinamicos-incidentes.md) | Eventos dinâmicos e incidentes | V1 | Sistema solicitado; balanceamento APLICADO (revisão 2026-12-28); execução candidata |
+| [0032](v1/0032-evolucao-corporativa.md) | Evolução corporativa (empresas dinâmicas) | V1 | Sistema solicitado; valores PROPOSTOS; flag desligada; execução candidata |
+| [0033](v1/0033-sprint-cinco-dias-corridos.md) | Sprint de cinco dias corridos | V1 | Duração CONFIRMADA; capacidade candidata; execução implementada |
+| [0034](v1/0034-rpg-social-jornada-banco.md) | RPG Social V1, jornada flexível e banco de horas | V1 | Regras CONFIRMADAS; flags desligadas; execução candidata |
+| [0035](v1/0035-negociacao-salarial.md) | Negociação Salarial V1 | V1 | Regras CONFIRMADAS; flag desligada; execução candidata |
+| [0036](v1/0036-desempenho-profissional.md) | Desempenho profissional (6A) | V1 | Parâmetros candidatos; flag desligada; execução candidata |
+| [0037](v1/0037-d20-promocao.md) | Avaliação e D20 de promoção (6B) | V1 | Política do D20 CONFIRMADA; flag desligada; execução candidata |
+| [0038](v1/0038-promocao-proposta-contrato.md) | Reunião, proposta e contrato da promoção (6C) | V1 | Balanceamento candidato; flag desligada; execução candidata |
 
 ## Governança
 

@@ -21,4 +21,16 @@ Regras em [ADR 0015](../decisions/v1/0015-progressao-origens-e-atributos.md). Fi
 - Distribuição inicial: depois da chegada na quitinete (concluída ou pulada), "Defina suas habilidades" pede os pontos livres da origem (Faculdade 10 no nível 5, Bootcamp 4 no nível 2, Autodidata 4 no nível 1). O relógio e a casa ficam parados até "Começar carreira".
 - Durante o jogo, o app Evolução (celular, página 2) mostra nível, XP da faixa e saldos e distribui os pontos novos.
 - O trabalho concede 50 XP por ponto Fibonacci de atividade concluída, uma vez por card. Bug não paga. A distribuição inicial pendente impede começar o expediente.
-- Os atributos novos ainda não mudam entrevista, teste técnico, Linkadão nem medidores. O minigame lê o maior entre a stack congelada e o atributo correspondente ÷ 20. Save antigo entra no nível da origem, com 0 pontos e sem a distribuição inicial.
+- As habilidades técnicas da Evolução determinam a compatibilidade técnica das vagas no Linkadão (dificuldade do processo e avaliação final). Não impedem candidaturas. Os atributos ainda não mudam entrevista, teste técnico nem medidores. O minigame lê o maior entre a stack congelada e o atributo correspondente ÷ 20. Save antigo entra no nível da origem, com 0 pontos e sem a distribuição inicial.
+
+## Carreira V1, lote 1 (2026-12-27)
+
+A Evolução é a fonte oficial de conhecimento técnico. Desde a revisão de 2026-12-27, o Linkadão não bloqueia candidaturas por habilidades: elas definem a dificuldade do processo e a avaliação final. Os atributos, o XP e a distribuição de pontos não mudaram. Teste técnico, entrevista e fim de jogo mantêm os consumidores anteriores. Mapa completo e transição proposta em [stacks antigas](legacy-stacks-transition.md). Ver também [Carreira V1](career-v1.md).
+
+## Entregas V1 (2026-12-27)
+
+Deploy, rollback e atividades complementares do [ciclo de entregas](entregas-v1.md) não concedem XP novo. Cada atividade planejada elegível continua dando o XP existente, uma única vez. O rollback não remove XP.
+
+## Eventos V1 (2026-12-27)
+
+Os [eventos dinâmicos](eventos-v1.md) registram indicadores profissionais para integração futura, sem iniciar evolução de empresas ou promoções. Investigação, hotfix, mitigação, rollback e roll-forward não concedem XP adicional. Cards de refatoração e code review com desafio técnico e pontos válidos seguem a regra existente de 50 XP por ponto.

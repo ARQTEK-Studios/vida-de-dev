@@ -156,3 +156,13 @@ Ajustes do mesmo dia, depois da revisão do proprietário:
 CONFIRMADA pelo pedido do proprietário. A confirmação de atribuição aparece só antes do primeiro ponto da partida, na distribuição inicial e no app Evolução. Cancelar ou Esc não atribui ponto, e a confirmação volta no próximo "+". Depois da primeira atribuição gravada, o "+" atribui diretamente habilidades técnicas e atributos pessoais.
 
 `Progressao.precisa_confirmar` usa o contador existente `GameState.progressao.operacoes`. Ele é gravado na mesma operação que o ponto e desfeito junto se a gravação falhar. Não há campo novo nem migração; o schema continua 16. Saves com atribuições anteriores passam a atribuir diretamente. Saves sem atribuições, incluindo os migrados do schema 14 que ainda não atribuíram pontos, mostram a confirmação uma vez. Uma partida nova também a mostra. Permanência, saldos, limites e IDs de operação continuam iguais. Aceite visual e funcional: PENDENTE.
+
+## Revisão 2026-12-27 — Carreira V1
+
+O proprietário definiu a Evolução como fonte oficial de conhecimento técnico e aprovou equivalências para a elegibilidade: Mobile (Front-end principal; Back-end e QA complementares), Full Stack (Front-end e Back-end), Ciência de Dados (IA principal; Back-end e QA complementares) e Engenharia de Dados (Back-end principal; DevOps e IA complementares). A elegibilidade do Linkadão já usa somente a Evolução. Os demais consumidores antigos continuam como estavam, e nenhum valor foi convertido. Ver [ADR 0028](0028-carreira-v1-cargos-e-elegibilidade.md) e [transição das stacks antigas](../../gameplay/legacy-stacks-transition.md).
+
+## Revisão 2026-12-27 — Entregas V1
+
+O [ciclo de entregas](../../gameplay/entregas-v1.md) usa DevOps da Evolução no D20. Deploy, rollback e atividades complementares não concedem XP novo. As atividades planejadas e a correção de bugs mantêm as regras existentes.
+
+Os [eventos dinâmicos](../../gameplay/eventos-v1.md) preservam 50 XP por ponto nas atividades técnicas elegíveis. Os cards de refatoração e code review criados nesses eventos têm desafio técnico e usam essa regra.

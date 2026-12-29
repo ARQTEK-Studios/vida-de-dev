@@ -10,4 +10,14 @@ O app Agenda V2 mostra um calendário mensal e os compromissos do dia selecionad
 
 O chat Zlack no desktop é texto. Não há boca nele. O convite da daily é um painel sem personagem.
 
+Com `rpg_social_v1` ligada, a daily faz uma rolagem social invisível de dificuldade 12. A confiança e o efeito da resposta escolhida não mudam; só a reação do texto pode ganhar uma frase. Ver [RPG Social e jornada](rpg-social-jornada.md).
+
 Save v9 dispensa a daily do dia da migração.
+
+## Entregas V1
+
+As ações de [entregas V1](entregas-v1.md) podem começar antes da daily se houver tempo para a ação e para a reunião até o fim do expediente. A daily interrompe a ação, fecha o painel e, ao terminar, o tempo restante da ação é consumido. O D20 não é rolado novamente.
+
+## Eventos V1
+
+Com `eventos_v1` ligada, a daily escolhe um assunto conforme incidente, bugs, prazo, release publicada ou planejamento do dia. Cada resposta tem efeito no quadro, no apoio do time ou nos indicadores. A mesma Videochamada V3 mostra as reuniões com o PO e o gestor. Ver [eventos V1](eventos-v1.md).

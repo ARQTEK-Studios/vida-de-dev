@@ -16,12 +16,12 @@ const CATALOGO := "res://data/entrevista_v2/dialogos.json"
 const SCHEMA := 1
 const DELTA_MIN := -3
 const DELTA_MAX := 5
-const NIVEIS := ["estagiario", "junior", "pleno", "senior"]
+const NIVEIS := ["estagiario", "junior", "pleno", "senior", "especialista", "tech_lead", "arquiteto", "principal_engineer", "engineering_manager", "cto"]
 const NIVEIS_DO_JOGO := ["junior", "pleno", "senior"]
 const STACKS_DO_JOGO := ["geral", "front", "back", "mobile", "devops", "dados"]
 ## Quantas respostas cada caminho de uma árvore tem, por categoria.
 const CATEGORIAS := {"tecnica": 2, "comportamental": 2, "fechamento": 1}
-const ESPECIALIZACOES := ["front", "backend", "mobile", "devops", "dados", "ia", "qa", "comportamental"]
+const ESPECIALIZACOES := ["front", "backend", "mobile", "devops", "dados", "ia", "qa", "comportamental", "cargo"]
 ## Stack da vaga (GeradorVagas) → especializações do catálogo. IA e QA ficam guardadas
 ## para o ADR 0018; nenhuma vaga do MVP usa essas stacks ainda.
 const ESPECIALIZACOES_DA_STACK := {
@@ -227,6 +227,12 @@ static func candidatas(dados: Dictionary, categoria: String, stack: String, nive
 			continue
 		if nivel not in e.get("senioridades", []):
 			continue
+		if CatalogoCargos.eh_novo(nivel):
+			# Entrevista do cargo novo: somente árvores escritas para ele.
+			if not str(e.get("id", "")).begins_with("carreira_" + nivel + "_"):
+				continue
+			saida.append(e)
+			continue
 		if categoria == "tecnica" and str(e.get("especializacao", "")) not in especs:
 			continue
 		saida.append(e)
@@ -304,6 +310,9 @@ static func semente_da_candidatura(c: Dictionary) -> int:
 static func nova_sessao(s: GameState, c: Dictionary, dados: Dictionary = {}, semente = null) -> Dictionary:
 	if dados.is_empty():
 		dados = carregar()
+		if CatalogoCargos.eh_novo(str(c.get("nivel", ""))):
+			dados = dados.duplicate()
+			dados["entrevistas"] = (dados.get("entrevistas", []) as Array) + (CatalogoCargos.conteudo(str(c["nivel"])).get("entrevistas", []) as Array)
 	var stack := str(c.get("stack", "geral"))
 	var nivel := str(c.get("nivel", "junior"))
 	var recrutador := str(c.get("recrutador", "lia"))
@@ -404,7 +413,7 @@ static func nervoso_do_delta(delta: int) -> int:
 
 ## Aplica a resposta uma única vez e avança. Id que não é do nó atual (toque duplo,
 ## tecla repetida, sessão já encerrada) volta vazio e não muda nada.
-static func escolher(sessao: Dictionary, opcao_global: String) -> Dictionary:
+static func escolher(sessao: Dictionary, opcao_global: String, s: GameState = null, dado_teste := 0) -> Dictionary:
 	if bool(sessao["finalizada"]):
 		return {}
 	var pergunta := pergunta_atual(sessao)
@@ -417,14 +426,32 @@ static func escolher(sessao: Dictionary, opcao_global: String) -> Dictionary:
 			break
 	if escolhida.is_empty():
 		return {}
-	var delta := clampi(int(escolhida["impressao"]), DELTA_MIN, DELTA_MAX)
+	var delta_tecnico := clampi(int(escolhida["impressao"]), DELTA_MIN, DELTA_MAX)
+	var delta := delta_tecnico
+	var social := {}
+	if s != null and RpgSocial.ativa():
+		var id := "entrevista:%s:%d:%s" % [str(sessao.get("candidatura", "")), int(sessao.get("semente", 0)), opcao_global]
+		var rolagem := RpgSocial.rolar(s, id, "entrevista", [], dado_teste)
+		if bool(rolagem.get("ok", false)):
+			social = rolagem["tentativa"]
+			delta = RpgSocial.impressao_final(delta_tecnico, str(social.get("resultado", "")))
+	# Nervoso segue a qualidade técnica da resposta, não o resultado social.
 	sessao["impressao"] = clampi(int(sessao["impressao"]) + delta, 0, 100)
-	sessao["nervoso"] = clampi(int(sessao["nervoso"]) + nervoso_do_delta(delta), 0, 100)
+	sessao["nervoso"] = clampi(int(sessao["nervoso"]) + nervoso_do_delta(delta_tecnico), 0, 100)
 	var resposta := {
 		"chave": pergunta["chave"], "opcao": opcao_global, "texto": escolhida["texto"],
-		"delta": delta, "reacao": escolhida["reacao"],
+		"delta": delta, "delta_tecnico": delta_tecnico, "reacao": escolhida["reacao"],
 		"impressao": sessao["impressao"], "nervoso": sessao["nervoso"],
 	}
+	if not social.is_empty():
+		resposta["social"] = {
+			"dado": int(social.get("dado", 0)),
+			"dificuldade": int(social.get("dificuldade", 0)),
+			"resultado": str(social.get("resultado", "")),
+			"modificadores": social.get("modificadores", []),
+		}
+		if not str(social.get("reacao", "")).is_empty():
+			resposta["reacao"] = "%s %s" % [str(escolhida["reacao"]), str(social["reacao"])]
 	sessao["respostas"].append(resposta)
 	var prox = escolhida["proximo"]
 	if prox != null:
@@ -457,7 +484,7 @@ static func nota(sessao: Dictionary) -> int:
 
 
 static func meta(sessao: Dictionary) -> int:
-	return int(ProcessoSeletivo.IMPRESSAO_MINIMA.get(str(sessao["nivel"]), 65))
+	return ProcessoSeletivo.impressao_minima(str(sessao["nivel"]))
 
 
 ## Registra no processo seletivo real, uma vez só. Sem candidatura (modo exemplo) não registra.

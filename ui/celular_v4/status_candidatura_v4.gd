@@ -6,6 +6,7 @@ extends RefCounted
 ## Copy em data/linkadao/frases_candidaturas_v4.json.
 
 const ARQUIVO := "res://data/linkadao/frases_candidaturas_v4.json"
+const Reprovacoes = preload("res://core/catalogo_reprovacoes.gd")
 const GRUPOS := ["aguardando", "proxima_etapa", "nao_selecionado", "contratado"]
 ## Etapa real → grupo visual. Proposta NÃO é contratado. Sem resposta (ghosting) não é
 ## rejeição: fica em aguardando. Expirou, faltou, proposta recusada/expirada e encerrada
@@ -65,6 +66,9 @@ static func rotulo_etapa(etapa: String) -> String:
 ## ao rerenderizar, reabrir ou carregar o save. Hash próprio, nunca o RNG da partida.
 static func frase(c: Dictionary) -> String:
 	var etapa := str(c.get("etapa", ""))
+	# Reprovação com motivo real registrado: a frase vem do catálogo de reprovações (ADR 0028).
+	if etapa == "reprovada" and str(c.get("frase_reprovacao", "")) != "":
+		return str(c["frase_reprovacao"])
 	var g := grupo(etapa)
 	var lista: Array = []
 	var chave_contexto := str(CONTEXTO_DA_ETAPA.get(etapa, ""))
@@ -100,19 +104,25 @@ static func historico(s: GameState, c: Dictionary) -> Array:
 	if c.has("dia_envio"):
 		linhas.append("Candidatura enviada em %s." % GameClock.formatar_data_curta(int(c["dia_envio"])))
 	if c.has("acertos"):
-		var total := int(ProcessoSeletivo.PERGUNTAS.get(str(c.get("nivel", "junior")), 5))
+		var total := ProcessoSeletivo.quantidade_perguntas(str(c.get("nivel", "junior")))
 		linhas.append("Teste técnico: %d de %d acertos." % [int(c["acertos"]), total])
 	elif str(c.get("etapa", "")) == "teste" and int(c.get("prazo", 0)) > 0:
 		var prazo := int(c["prazo"])
 		linhas.append("Teste técnico disponível até %s, %s." % [
 			GameClock.formatar_data_curta(ProcessoSeletivo.dia_de(prazo)),
 			GameClock.formatar_hora(prazo % ProcessoSeletivo.MINUTOS_POR_DIA)])
+	if c.has("compatibilidade"):
+		linhas.append("Compatibilidade técnica no envio: %d%% (dificuldade %s)." % [
+			int(c["compatibilidade"]), str(Carreira.dificuldade_da_candidatura(c).get("nome", "")).to_lower()])
 	if c.has("entrevista_em"):
 		var em := int(c["entrevista_em"])
 		var texto := "Entrevista em %s, %s." % [GameClock.formatar_data_curta(ProcessoSeletivo.dia_de(em)), GameClock.formatar_hora(em % ProcessoSeletivo.MINUTOS_POR_DIA)]
 		if bool(c.get("remarcada", false)):
 			texto += " Remarcada uma vez."
 		linhas.append(texto)
+	var motivo := str(c.get("motivo_reprovacao", ""))
+	if motivo != "":
+		linhas.append(str(Reprovacoes.dados().get("motivos", {}).get(motivo, "")))
 	var d := data(c)
 	if not d.is_empty() and str(d["rotulo"]) == "Atualizada":
 		linhas.append("Última atualização em %s." % GameClock.formatar_data_curta(int(d["dia"])))

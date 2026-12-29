@@ -3,7 +3,7 @@ extends RefCounted
 ## Estado completo de uma partida. Só guarda dados: as regras ficam em Simulation.
 ## Dinheiro sempre em centavos (int) da moeda da região.
 
-const SCHEMA_VERSION := 16
+const SCHEMA_VERSION := 17
 const DIAS_ENTRE_ALUGUEIS := 30
 
 var nome: String = "Dev"
@@ -43,7 +43,9 @@ var semente: int = 0                      # sorteios da partida (vagas do dia) s
 var saude: Dictionary = {}                # autocuidado, alertas de saúde/inadimplência e contadores
 var fim_de_jogo: Dictionary = {}          # vazio enquanto jogando; preenchido ao encerrar a carreira
 var progressao: Dictionary = {}           # nível, XP e oito atributos de build (ver Progressao). Vazio = sem progressão
+var d20: Dictionary = {}                  # tentativas do D20 por id (ADR 0029); vazio = nenhuma
 var estudos: Dictionary = {}              # DevLab (ADR 0019): histórico por desafio, tentativas aplicadas (ver Estudos)
+var empresas: Dictionary = {}             # Evolução corporativa (ADR 0032); vazio = flag nunca ligada. Campo opcional, schema igual
 
 
 func to_dict() -> Dictionary:
@@ -82,6 +84,8 @@ func to_dict() -> Dictionary:
 		"fim_de_jogo": fim_de_jogo.duplicate(true),
 		"progressao": progressao.duplicate(true),
 		"estudos": Estudos.normalizar(estudos), # forma canônica: save vai e volta igual
+		"d20": d20.duplicate(true),
+		"empresas": empresas.duplicate(true),
 	}
 
 
@@ -123,6 +127,10 @@ static func from_dict(dados: Dictionary) -> GameState:
 	for c in s.candidaturas:
 		_normalizar_contrato(c.get("condicoes", {}))
 		_normalizar_contrato(c.get("proposta", {}))
+		if c.get("promocoes") is Dictionary:
+			c["promocoes"] = _inteiros(c["promocoes"])
+		if c.get("desempenho_final") is Dictionary:
+			c["desempenho_final"] = _inteiros(c["desempenho_final"])
 	s.mensagens.assign(d.get("mensagens", []))
 	s.contador_ids = int(d.get("contador_ids", 0))
 	s.vagas.assign(d.get("vagas", []))
@@ -131,6 +139,11 @@ static func from_dict(dados: Dictionary) -> GameState:
 	s.fim_de_jogo = _inteiros(d.get("fim_de_jogo", {}))
 	s.progressao = Progressao.normalizar(d.get("progressao", {}), s.origem)
 	s.estudos = Estudos.normalizar(d.get("estudos", {}))
+	var d20_salvo: Variant = d.get("d20", {})
+	s.d20 = _inteiros(d20_salvo) if d20_salvo is Dictionary else {}
+	# Opcional desde o Lote 5: save antigo não tem o campo e começa vazio, sem migração.
+	var empresas_salvo: Variant = d.get("empresas", {})
+	s.empresas = _inteiros(empresas_salvo) if empresas_salvo is Dictionary else {}
 	s.extrato.assign(d.get("extrato", []))
 	s.contas.assign(d.get("contas", []))
 	s.folhas.assign(d.get("folhas", []))
@@ -157,6 +170,12 @@ static func _normalizar_contrato(contrato: Dictionary) -> void:
 		contrato["dias_de_trabalho"] = dias
 	for pagamento in contrato.get("pagamentos", []):
 		pagamento["dia"] = int(pagamento.get("dia", 1))
+	if contrato.get("negociacao_salarial") is Dictionary:
+		contrato["negociacao_salarial"] = _inteiros(contrato["negociacao_salarial"])
+	if contrato.get("promocoes") is Dictionary:
+		contrato["promocoes"] = _inteiros(contrato["promocoes"])
+	if contrato.get("desempenho") is Dictionary:
+		contrato["desempenho"] = _inteiros(contrato["desempenho"])
 
 
 ## Atualiza saves antigos para o formato atual. Cada versão nova ganha um passo aqui.
@@ -306,6 +325,10 @@ static func migrar(dados: Dictionary) -> Dictionary:
 		# sem XP retroativo nem tentativa aberta.
 		d["estudos"] = {}
 		versao = 16
+	if versao < 17:
+		# v17: tentativas do D20 (ADR 0029). Save antigo começa sem tentativas.
+		d["d20"] = {}
+		versao = 17
 	d["schema_version"] = versao
 	return d
 

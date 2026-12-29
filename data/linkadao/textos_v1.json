@@ -7,7 +7,12 @@
    "titulo": "Candidatura enviada",
    "mensagem": "Seu currículo entrou na fila. Agora começa o verdadeiro teste de paciência."
   },
-  "candidatura_duplicada": {
+   "cargo_indisponivel": {
+    "tipo": "alerta",
+    "titulo": "Cargo indisponível",
+    "mensagem": "Este cargo ainda não está disponível para novas candidaturas."
+   },
+   "candidatura_duplicada": {
    "tipo": "alerta",
    "titulo": "Candidatura já realizada",
    "mensagem": "Calma, dev! Mandar o currículo duas vezes não dobra suas chances."

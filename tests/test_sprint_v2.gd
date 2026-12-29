@@ -1,5 +1,5 @@
 extends "res://tests/caso_de_teste.gd"
-## Expediente V2, lote 2 (ADR 0025): sprint de 10 dias úteis, Fibonacci, bugs 0/2/10.
+## Expediente V2, lote 2 (ADR 0025): sprint de 5 dias corridos, Fibonacci, bugs 0/2/10.
 
 func partida(area: String = "back", nivel: String = "pleno") -> GameState:
 	var s := Simulation.nova_partida({"semente": 42, "origem": "autodidata"})
@@ -36,11 +36,11 @@ func responder(s: GameState, id: int, tipo: String) -> void:
 			Trabalho.agir(s, "responder", int(d["correta"]))
 	Trabalho.agir(s, "responder", valor)
 
-func test_sprint_nova_tem_10_dias_e_pontos_que_fecham() -> void:
+func test_sprint_nova_tem_5_dias_e_pontos_que_fecham() -> void:
 	var s := partida()
 	var sprint: Dictionary = s.trabalho["sprint"]
 	igual(sprint["versao"], 2)
-	igual(sprint["dias"], 10)
+	igual(sprint["dias"], 5)
 	var total := 0
 	for f in sprint["features"]:
 		verdadeiro(QuadroSprint.FIBONACCI.has(int(f["pontos"])), "feature em Fibonacci")
@@ -52,7 +52,7 @@ func test_sprint_nova_tem_10_dias_e_pontos_que_fecham() -> void:
 				verdadeiro(QuadroSprint.FIBONACCI.has(int(c["pontos"])), "atividade em Fibonacci")
 		igual(soma, int(f["pontos"]), "atividades somam a feature " + str(f["id"]))
 		verdadeiro(int(f["prazo_dia"]) >= int(f["inicio_dia"]))
-	igual(total, QuadroSprint.CAPACIDADE)
+	igual(total, int(sprint["capacidade"]))
 
 func test_tabela_fibonacci_aprovada() -> void:
 	igual(QuadroSprint.ESTIMATIVA, {1: "4 h", 2: "1 dia", 3: "2 dias", 5: "3 dias", 8: "4 dias", 13: "5 dias", 21: "1 sprint"})
@@ -176,6 +176,9 @@ func test_catalogo_tem_tres_por_stack_e_nivel() -> void:
 func test_fim_da_sprint_leva_pendencias_e_revisa_por_pontos() -> void:
 	var s := partida()
 	var tarefas := int(s.trabalho["sprint"]["tarefas"].size())
+	var codigos: Array = []
+	for c: Dictionary in s.trabalho["sprint"]["tarefas"]:
+		codigos.append(str(c["codigo"]))
 	for i in 23:
 		if int(s.trabalho["sprint_numero"]) > 1:
 			break
@@ -183,25 +186,28 @@ func test_fim_da_sprint_leva_pendencias_e_revisa_por_pontos() -> void:
 	igual(s.trabalho["sprint_numero"], 2)
 	verdadeiro(str(s.trabalho["resumo"]).contains("pontos"))
 	igual(s.trabalho["sprint"]["versao"], 2)
-	igual(s.trabalho["sprint"]["tarefas"].size(), tarefas, "nada concluído: todas as pendências voltam")
-	igual(QuadroSprint.indicadores(s.trabalho["sprint"])["planejados"], QuadroSprint.CAPACIDADE)
+	verdadeiro(int(s.trabalho["sprint"]["tarefas"].size()) >= tarefas)
+	for i in tarefas:
+		igual(str(s.trabalho["sprint"]["tarefas"][i]["codigo"]), str(codigos[i]), "nada concluído: todas as pendências voltam")
+	var planejados := 0
+	for c: Dictionary in s.trabalho["sprint"]["tarefas"]:
+		if str(c["codigo"]) in codigos:
+			planejados += int(c["pontos"])
+	igual(QuadroSprint.indicadores(s.trabalho["sprint"])["planejados"], maxi(planejados, int(s.trabalho["sprint"]["capacidade"])))
 
 ## Balanceamento (2026-12-27): trabalhar desgasta pela complexidade do card, uma vez por bloco.
 func test_desgaste_do_trabalho_pela_complexidade() -> void:
 	var vistos := {}
-	var s := partida()
-	iniciar(s)
-	for i in s.trabalho["sprint"]["tarefas"].size():
-		var card: Dictionary = s.trabalho["sprint"]["tarefas"][i]
-		var chave := Balanceamento.chave_trabalho(int(card.get("pontos", 1)), str(card.get("tipo", "atividade")) == "bug")
-		if vistos.has(chave) or str(card.get("etapa", "")) != "a_fazer":
-			continue
+	var pontos_teste := [1, 3, 5]
+	for pontos in pontos_teste:
 		var t := partida()
 		iniciar(t)
 		t.trabalho["jornada"].erase("ajuda")
 		t.trabalho.erase("manual") # sem as reduções de modo manual e ajuda do colega
 		t.estresse = 10
-		responder(t, i, "correta")
+		t.trabalho["sprint"]["tarefas"][0]["pontos"] = pontos
+		var chave := Balanceamento.chave_trabalho(pontos, false)
+		responder(t, 0, "correta")
 		var esperado := Balanceamento.desgaste(chave)
 		igual(100 - t.energia, int(esperado["energia"]), "energia de %s" % chave)
 		igual(t.estresse - 10, int(esperado["estresse"]), "estresse de %s, mesmo correta" % chave)
@@ -210,3 +216,131 @@ func test_desgaste_do_trabalho_pela_complexidade() -> void:
 		igual(t.energia, energia, "resposta repetida não desgasta de novo")
 		vistos[chave] = true
 	verdadeiro(vistos.size() >= 2, "pelo menos duas complexidades conferidas: %s" % str(vistos.keys()))
+
+# ---------- Deploy antecipado (2026-12-27) ----------
+
+func _concluir_tudo_menos(s: GameState, ultimo: int) -> void:
+	for c in s.trabalho["sprint"]["tarefas"]:
+		if int(c["id"]) != ultimo:
+			c["etapa"] = "concluida"
+
+func _deploy_id(s: GameState) -> int:
+	for c in s.trabalho["sprint"]["tarefas"]:
+		if QuadroSprint.eh_deploy(c):
+			return int(c["id"])
+	return -1
+
+func test_backlog_zerado_cria_card_de_deploy() -> void:
+	var s := partida()
+	iniciar(s)
+	var ultimo := int(s.trabalho["sprint"]["tarefas"].size()) - 1
+	_concluir_tudo_menos(s, ultimo)
+	igual(_deploy_id(s), -1, "sem deploy enquanto há atividade")
+	var antes: Dictionary = QuadroSprint.indicadores(s.trabalho["sprint"])
+	responder(s, ultimo, "correta")
+	var id := _deploy_id(s)
+	verdadeiro(id >= 0, "deploy criado ao zerar o backlog")
+	var card: Dictionary = s.trabalho["sprint"]["tarefas"][id]
+	igual(str(card["etapa"]), "a_fazer")
+	igual(int(card["pontos"]), 0)
+	igual(str(card["codigo"]), "D-1")
+	verdadeiro(str(s.trabalho["aviso"]).contains("deploy"), "aviso do deploy")
+	var depois: Dictionary = QuadroSprint.indicadores(s.trabalho["sprint"])
+	igual(int(depois["esforco"]), int(antes["esforco"]), "deploy não muda o esforço")
+	verdadeiro(QuadroSprint.meta_cumprida(s.trabalho["sprint"]), "meta cumprida sem o deploy")
+	verdadeiro(not QuadroSprint.garantir_deploy(s.trabalho["sprint"]), "um deploy só")
+
+func test_deploy_errado_faz_rollback_sem_bug() -> void:
+	var s := partida()
+	iniciar(s)
+	_concluir_tudo_menos(s, -1)
+	Trabalho.preparar(s)
+	var id := _deploy_id(s)
+	verdadeiro(id >= 0)
+	var cards := int(s.trabalho["sprint"]["tarefas"].size())
+	responder(s, id, "errada")
+	igual(str(s.trabalho["sprint"]["tarefas"][id]["etapa"]), "a_fazer", "rollback devolve o card")
+	igual(int(s.trabalho["sprint"]["tarefas"].size()), cards, "sem card de bug")
+	verdadeiro(str(s.trabalho["aviso"]).contains("rollback"))
+	responder(s, id, "parcial")
+	igual(str(s.trabalho["sprint"]["tarefas"][id]["etapa"]), "a_fazer", "parcial também faz rollback")
+
+func _como_sprint_anterior(s: GameState) -> void:
+	var sprint: Dictionary = s.trabalho["sprint"]
+	for chave in ["calendario", "fim_dia", "capacidade", "planejamento"]:
+		sprint.erase(chave)
+	sprint["dias"] = 10
+	sprint["decorridos"] = 0
+
+
+func test_deploy_correto_nao_fecha_sprint_nova_e_nao_da_xp() -> void:
+	var s := partida()
+	iniciar(s)
+	_concluir_tudo_menos(s, -1)
+	Trabalho.preparar(s)
+	var id := _deploy_id(s)
+	var xp := int(s.progressao["xp"])
+	responder(s, id, "correta")
+	igual(str(s.trabalho["sprint"]["tarefas"][id]["etapa"]), "concluida")
+	igual(int(s.progressao["xp"]), xp, "deploy não paga XP")
+	verdadeiro(QuadroSprint.deploy_concluido(s.trabalho["sprint"]))
+	for i in 4:
+		Simulation.dormir(s)
+		igual(int(s.trabalho["sprint_numero"]), 1, "deploy não encerra a sprint antes do prazo")
+	Simulation.dormir(s)
+	igual(int(s.trabalho["sprint_numero"]), 2, "próxima sprint depois do quinto dia")
+	igual(_deploy_id(s), -1, "sprint nova sem deploy")
+	igual(QuadroSprint.indicadores(s.trabalho["sprint"])["planejados"], int(s.trabalho["sprint"]["capacidade"]), "sem pendências")
+
+
+func test_deploy_correto_fecha_sprint_anterior_no_fim_do_dia_sem_xp() -> void:
+	var s := partida()
+	iniciar(s)
+	_como_sprint_anterior(s)
+	_concluir_tudo_menos(s, -1)
+	Trabalho.preparar(s)
+	var id := _deploy_id(s)
+	var xp := int(s.progressao["xp"])
+	var confianca := int(s.trabalho["confianca"])
+	responder(s, id, "correta")
+	igual(str(s.trabalho["sprint"]["tarefas"][id]["etapa"]), "concluida")
+	igual(int(s.progressao["xp"]), xp, "deploy não paga XP")
+	igual(int(s.trabalho["sprint_numero"]), 1, "review só no fim do expediente")
+	verdadeiro(QuadroSprint.deploy_concluido(s.trabalho["sprint"]))
+	var antes_review := int(s.trabalho["confianca"])
+	verdadeiro(antes_review >= confianca, "acerto do desafio não tira confiança")
+	Simulation.dormir(s)
+	igual(int(s.trabalho["sprint_numero"]), 2, "próxima sprint no dia seguinte")
+	verdadeiro(str(s.trabalho["resumo"]).contains("Deploy feito no dia"), str(s.trabalho["resumo"]))
+	igual(_deploy_id(s), -1, "sprint nova sem deploy")
+	igual(QuadroSprint.indicadores(s.trabalho["sprint"])["planejados"], int(s.trabalho["sprint"]["capacidade"]), "sem pendências")
+
+func test_deploy_nao_feito_nao_passa_para_a_proxima_sprint() -> void:
+	var s := partida()
+	_concluir_tudo_menos(s, -1)
+	Trabalho.preparar(s)
+	verdadeiro(_deploy_id(s) >= 0)
+	var pend: Dictionary = QuadroSprint.pendencias(s.trabalho["sprint"])
+	igual((pend["cards"] as Array).size(), 0, "deploy fora das pendências")
+	for i in 23:
+		if int(s.trabalho["sprint_numero"]) > 1:
+			break
+		Simulation.dormir(s)
+	igual(int(s.trabalho["sprint_numero"]), 2)
+	verdadeiro(str(s.trabalho["resumo"]).contains("As features planejadas foram entregues."))
+	igual(_deploy_id(s), -1)
+
+func test_save_com_backlog_vazio_ganha_deploy_e_preserva() -> void:
+	var s := partida()
+	_concluir_tudo_menos(s, -1)
+	var r := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	Trabalho.preparar(r)
+	var id := -1
+	for c in r.trabalho["sprint"]["tarefas"]:
+		if QuadroSprint.eh_deploy(c):
+			id = int(c["id"])
+	verdadeiro(id >= 0, "save antigo com quadro vazio recebe o deploy")
+	var ida := GameState.from_dict(JSON.parse_string(JSON.stringify(r.to_dict())))
+	verdadeiro(QuadroSprint.eh_deploy(ida.trabalho["sprint"]["tarefas"][id]), "deploy sobrevive ao save")
+	var d := QuadroSprint.criar_desafio(ida, id)
+	verdadeiro(bool(d.get("deploy", false)) and (d["opcoes"] as Array).size() == 4, "desafio de deploy")

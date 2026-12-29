@@ -114,3 +114,17 @@ Origem: pacote `vida-de-dev-devlab-v1.zip` (direção visual em cinco pranchas a
 ## Status
 
 DevLab V1 CONFIRMADO com parâmetros aprovados em 2026-12-24. Execução CANDIDATA. Aceite visual e funcional PENDENTE.
+
+## Revisão 2026-12-27 — Catálogo completo (candidato)
+
+Pedido do proprietário: 100 desafios por área, para o DevLab acompanhar a evolução do jogador. O catálogo passou de 25 para 500 desafios (`data/devlab/catalogo.json`): 20 por faixa em cada área, com os mesmos modos, formato e regras do V1. Nada mudou no motor, na tabela de custo e XP, na recompensa sem farm nem no save.
+
+- Os 25 ids do piloto continuam iguais, para o histórico salvo seguir válido. Os novos seguem a numeração da área (FE-06 a FE-100 e assim por diante), com `versao` 1.
+- Ordem: por área e faixa, com o piloto primeiro em cada faixa. Assim, "Próximo desafio" encontra o seguinte da mesma faixa. Antes, com um desafio por faixa, o botão ficava desabilitado logo após o primeiro acerto de quem tinha habilidade até 20.
+- Modos por área: Front-end tem 90 Code Debugger e 10 Layout Builder; Back-end tem 45 Code Debugger, 34 Query Master e 21 System Design; DevOps tem 100 Incident Room; IA tem 100 AI Lab; QA tem 100 Test Lab.
+- Conteúdo autoral e genérico, sem empresas reais nem pessoas. Cada desafio de múltipla escolha tem uma correta, uma parcial e duas erradas, com explicação. O tamanho das alternativas foi equilibrado para a correta não ser reconhecida pelo comprimento. A ordem dos casos do Test Lab é embaralhada de forma fixa por id.
+- Validação: limites de tamanho dos painéis, nós e arestas do System Design, layouts com solução e orçamento do Test Lab. Novo teste: `test_estudos.gd` confere 500 desafios, 20 por faixa, os ids do piloto e a classe reconhecida pelo motor para a correta, a parcial e a errada de cada desafio.
+- Efeito na economia: mais desafios disponíveis significam mais XP possível no total. O custo por tentativa (tempo, energia e estresse) e o pagamento único por desafio continuam os mesmos.
+- Fontes do gerador arquivadas fora do Git em `_arquivo_local/pacotes/devlab_catalogo_fontes/`.
+
+Aceite: PENDENTE.

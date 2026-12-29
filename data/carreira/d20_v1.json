@@ -1,0 +1,281 @@
+{
+  "versao": 1,
+  "nota": "Lote 2 (ADR 0029). Regras do D20 aprovadas em 2026-12-27. Valores do piloto propostos para aceite.",
+  "feature_flags": {
+    "piloto_d20": false,
+    "entregas_v1": true,
+    "eventos_v1": true,
+    "empresas_v1": false,
+    "rpg_social_v1": false,
+    "jornada_flexivel_v2": false,
+    "banco_horas_v1": false,
+    "negociacao_salarial_v1": false,
+    "desempenho_v1": false,
+    "promocoes_v1": false,
+    "continuidade_v1": false
+  },
+  "piloto": {
+    "acao": "prototipo_melhoria",
+    "habilidade_por_especialidade": {
+      "front": "front",
+      "back": "back",
+      "devops": "devops",
+      "ia": "ia",
+      "qa": "qa",
+      "full_stack": "back",
+      "mobile": "front",
+      "ciencia_dados": "ia",
+      "engenharia_dados": "back",
+      "dados": "ia"
+    }
+  },
+  "acoes": {
+    "prototipo_melhoria": {
+      "tipo": "operacional",
+      "flag": "piloto_d20",
+      "titulo": "Protótipo de melhoria",
+      "descricao": "Monte um protótipo para deixar o sistema mais rápido e apresente a ideia ao time. Uma tentativa por contrato, por dia. Os tickets e os bugs continuam como estão.",
+      "habilidade": "back",
+      "dificuldade": 11,
+      "tempo": 30,
+      "modificadores": [],
+      "estrategia_padrao": "direta",
+      "estrategias": {
+        "direta": {
+          "nome": "Direta",
+          "icone": "dado",
+          "modificador": 0,
+          "tempo": 30
+        },
+        "planejada": {
+          "nome": "Planejada",
+          "icone": "validar",
+          "modificador": 2,
+          "tempo": 45
+        },
+        "rapida": {
+          "nome": "Rápida",
+          "icone": "urgente",
+          "modificador": -2,
+          "tempo": 15
+        }
+      },
+      "condicoes": [
+        {
+          "id": "manual",
+          "nome": "Manual do time lido",
+          "valor": 1,
+          "ativa": false
+        },
+        {
+          "id": "interrupcao",
+          "nome": "Dia com interrupção",
+          "valor": -1,
+          "ativa": false
+        }
+      ],
+      "consequencias": {
+        "falha_critica": {
+          "xp": 0,
+          "energia": -3,
+          "estresse": 4,
+          "humor": -2,
+          "confianca": -2,
+          "descricao": "O protótipo não funcionou e a apresentação desanimou o time."
+        },
+        "falha": {
+          "xp": 5,
+          "energia": -3,
+          "estresse": 1,
+          "humor": 0,
+          "confianca": 0,
+          "descricao": "O protótipo não convenceu, mas você aprendeu com a tentativa.",
+          "por_margem": [
+            {
+              "ate": -6,
+              "xp": 5,
+              "estresse": 3,
+              "confianca": -1,
+              "descricao": "O protótipo ficou longe do esperado e o time pediu para rever a ideia."
+            }
+          ]
+        },
+        "sucesso": {
+          "xp": 20,
+          "energia": -3,
+          "estresse": 0,
+          "humor": 1,
+          "confianca": 1,
+          "descricao": "O time aprovou a ideia e registrou a sugestão.",
+          "por_margem": [
+            {
+              "de": 5,
+              "xp": 30,
+              "confianca": 2,
+              "humor": 2,
+              "descricao": "O time aprovou a ideia com folga e elogiou o protótipo."
+            }
+          ]
+        },
+        "sucesso_critico": {
+          "xp": 40,
+          "energia": -3,
+          "estresse": -2,
+          "humor": 3,
+          "confianca": 3,
+          "descricao": "O protótipo impressionou o time, que adotou a ideia como referência."
+        }
+      },
+      "mensagens": {
+        "falha_critica": [
+          {
+            "texto": "O protótipo travou na apresentação. O time chamou de teste de resiliência."
+          },
+          {
+            "texto": "Na sua máquina funcionava. Infelizmente, a apresentação usou a sua máquina."
+          }
+        ],
+        "falha": [
+          {
+            "texto": "A ideia foi para o backlog, onde as grandes ideias descansam em paz."
+          },
+          {
+            "texto": "O time pediu mais dados. Os dados pediram uma reunião."
+          }
+        ],
+        "sucesso": [
+          {
+            "texto": "Funcionou. Agora só falta marcar uma reunião para comemorar o tempo economizado."
+          },
+          {
+            "texto": "O time gostou. Alguém já perguntou se dá para fazer igual em todos os sistemas até sexta."
+          },
+          {
+            "texto": "A tela ficou rápida. Agora o usuário espera só a aprovação do gestor.",
+            "habilidades": ["front"]
+          },
+          {
+            "texto": "A API respondeu em milissegundos. A documentação responde em alguns meses.",
+            "habilidades": ["back"]
+          },
+          {
+            "texto": "O ambiente subiu de primeira. Ninguém sabe explicar e todos decidiram não mexer.",
+            "habilidades": ["devops"]
+          },
+          {
+            "texto": "O modelo acertou a previsão. A equipe já quer que ele preveja o prazo da sprint.",
+            "habilidades": ["ia"]
+          },
+          {
+            "texto": "O protótipo passou nos testes. QA pediu para repetir, por desconfiança profissional.",
+            "habilidades": ["qa"]
+          }
+        ],
+        "sucesso_critico": [
+          {
+            "texto": "O protótipo foi um sucesso. Como prêmio, você ganhou a manutenção dele para sempre."
+          },
+          {
+            "texto": "Aplausos na sala. O RH já está transformando isso em valor da empresa."
+          }
+        ]
+      }
+    }
+  },
+  "textos": {
+    "abrir": "Protótipo · D20",
+    "ver_resultado": "Ver resultado do D20",
+    "energia": "Energia baixa",
+    "estresse": "Estresse alto",
+    "estrategia": "Estratégia: %s",
+    "dificuldade": "Dificuldade: %d",
+    "chance": "Chance de sucesso: %d%%",
+    "tempo": "Tempo: %d min",
+    "modificadores": "Modificadores",
+    "tecnico": "%s %d",
+    "total": "Total dos modificadores: %s",
+    "previsao": "Previsão da rolagem",
+    "escolhas": "Escolha a estratégia",
+    "escolha": "%s (%s) · %d min",
+    "escolhida": "Estratégia: %s",
+    "rolar": "Rolar D20",
+    "fechar": "Continuar",
+    "pular": "Pular animação",
+    "rolando": "Rolando o D20…",
+    "antes": "O resultado fica salvo antes da animação.",
+    "criticos": "1 natural: falha crítica. 20 natural: sucesso crítico.",
+    "conta": "%d %s = %d  /  CD %d",
+    "margem": "Margem: %s",
+    "consequencias": "Consequências",
+    "falha_critica": "Falha crítica",
+    "falha": "Falha",
+    "sucesso": "Sucesso",
+    "sucesso_critico": "Sucesso crítico",
+    "xp": "XP",
+    "energia_efeito": "energia",
+    "estresse_efeito": "estresse",
+    "humor": "humor",
+    "confianca": "confiança",
+    "nenhuma": "Sem mudança nos indicadores.",
+    "desligado": "O piloto do D20 está desligado.",
+    "invalida": "Esta ação não pode usar o D20.",
+    "sem_expediente": "Inicie o expediente para montar o protótipo.",
+    "sem_progressao": "Conclua a distribuição inicial da Evolução.",
+    "sem_tempo": "Não há tempo para esta estratégia antes da daily ou do fim do expediente.",
+    "sem_energia": "Energia insuficiente. Faça uma pausa ou almoce.",
+    "contrato_mudou": "O contrato ou o dia mudou. Feche e abra esta tela novamente.",
+    "pausado": "O jogo está pausado.",
+    "falha_salvar": "Não foi possível gravar. Tente de novo.",
+    "contrato_ausente": "O contrato desta tentativa não está disponível.",
+    "voltar": "Voltar",
+    "escolha_detalhe": "%s · %d min · %d%% de sucesso",
+    "exposicao": "Exposição: %s",
+    "cd": "CD %d",
+    "dificuldade_titulo": "Dificuldade",
+    "chance_curta": "%d%%",
+    "chance_descricao": "sucesso operacional",
+    "total_curto": "Total",
+    "assentando": "O dado está parando…",
+    "face_revelada": "D20: %d",
+    "aguardando": "Aguardando o resultado…",
+    "conta_parcial": "%d  %s",
+    "motivo_natural_1": "1 natural: falha crítica, independente do total.",
+    "motivo_natural_20": "20 natural: sucesso crítico, independente do total.",
+    "motivo_sucesso": "O total alcançou a dificuldade.",
+    "motivo_falha": "O total ficou abaixo da dificuldade.",
+    "titulo_sucesso": "SUCESSO OPERACIONAL",
+    "titulo_sucesso_critico": "SUCESSO CRÍTICO",
+    "titulo_falha": "FALHA OPERACIONAL",
+    "titulo_falha_critica": "FALHA CRÍTICA",
+    "sprint": "Sprint %s",
+    "release": "Release %s",
+    "contrato": "Contrato %s",
+    "contexto": "Contexto",
+    "energia_atual": "Energia: %d",
+    "estresse_atual": "Estresse: %d",
+    "qualidade": "Qualidade",
+    "sem_publicacao": "Esta ação não publica uma release.",
+    "dado_nao_corrige": "O dado não corrige defeitos existentes.",
+    "bugs_sprint": "%d cards de bug abertos no sprint",
+    "bugs_sprint_um": "1 card de bug aberto no sprint",
+    "mensagem_bugs_sprint": "A operação deu certo. Os bugs do sprint continuam esperando na fila.",
+    "falha_publicacao": "Falha na publicação",
+    "mensagem_falha_publicacao": "A publicação falhou. A release continua fora do ar.",
+    "rollback": "Rollback",
+    "mensagem_rollback": "Rollback iniciado. A retrospectiva ganhou pauta.",
+    "bugs_producao": "%d bugs em produção",
+    "bugs_producao_um": "1 bug em produção",
+    "mensagem_producao_com_bugs": "Publicado. Os bugs conhecidos também ganharam acesso à produção.",
+    "mensagem_publicada_com_bugs": "Pipeline verde. Clientes... veremos.",
+    "publicada": "Release publicada",
+    "bugs_release": "%d bugs conhecidos na release",
+    "bugs_release_um": "1 bug conhecido na release",
+    "pipeline_concluido": "concluído",
+    "pipeline_pendente": "pendente",
+    "pipeline_falhou": "falhou",
+    "resultado_invalido": "Não foi possível exibir esta tentativa.",
+    "salvo": "Resultado salvo.",
+    "selecionada": "●",
+    "nao_selecionada": "○"
+  }
+}

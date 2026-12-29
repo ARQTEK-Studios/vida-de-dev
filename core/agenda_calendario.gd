@@ -46,6 +46,7 @@ static func intervalo(s: GameState, inicio: int, fim: int) -> Dictionary:
 		if not feriado.is_empty():
 			_add(ctx, "feriado:%d" % dia, int(dia), -1, feriado, "feriado", "feriado")
 	_trabalho(s, ctx)
+	_banco_horas(s, ctx)
 	_recrutamento(s, ctx)
 	_financas(s, ctx)
 	var encerrado := Consequencias.encerrado(s)
@@ -79,6 +80,8 @@ static func fim_sprint(s: GameState) -> int:
 	var sprint: Dictionary = s.trabalho.get("sprint", {})
 	if s.emprego.is_empty() or sprint.is_empty():
 		return 0
+	if QuadroSprint.corrida(sprint):
+		return int(sprint["fim_dia"])
 	var restantes := int(sprint.get("dias", 0)) - int(sprint.get("decorridos", 0))
 	if restantes <= 0:
 		return 0
@@ -119,6 +122,9 @@ static func _trabalho(s: GameState, ctx: Dictionary) -> void:
 		if dia < s.dia:
 			if historico.has(dia):
 				var texto := str(historico[dia])
+				if texto.begins_with("Dia de descanso.\nReview da sprint"):
+					_add(ctx, "sprint_encerrada:%d" % dia, dia, fim, "Fim da sprint", "sprint", "concluido", 0, "", "", texto)
+					continue
 				var faltou := texto.begins_with("Falta registrada")
 				_add(ctx, "expediente:%d" % dia, dia, inicio, "Expediente", "expediente",
 					"perdido" if faltou else "concluido", fim - inicio, "", "", texto)
@@ -169,6 +175,10 @@ static func _trabalho(s: GameState, ctx: Dictionary) -> void:
 				status_daily = "perdido"
 			if not gate and AgendaTrabalho.pode_entrar(s):
 				acao_daily = "daily"
+				var sem_energia := Trabalho.motivo_energia_daily(s)
+				if not sem_energia.is_empty():
+					acao_daily = "expediente"
+					detalhe = sem_energia
 			elif not gate and st == "em_andamento":
 				acao_daily = "expediente"
 			if st == "adiada":
@@ -185,6 +195,19 @@ static func _trabalho(s: GameState, ctx: Dictionary) -> void:
 				_add(ctx, "reuniao:justificativa:%d" % s.dia, s.dia, 1440, "Conversa com o gestor", "reuniao", "em_andamento", 5, acao_reuniao)
 			"interrupcao":
 				_add(ctx, "reuniao:interrupcao:%d" % s.dia, s.dia, 1440, "Call com colega", "reuniao", "disponivel", 0, acao_reuniao)
+
+	var continuidade: Dictionary = t.get("continuidade", {})
+	for ref: Dictionary in continuidade.get("refinamentos", []):
+		var detalhe_ref := ContinuidadeExpediente.texto("agenda_detalhe", {
+			"categoria": str(ContinuidadeExpediente.categoria(str(ref.get("categoria", ""))).get("nome", "")),
+			"nome": str(ref.get("nome", "")), "pontos": int(ref.get("pontos", 0))})
+		_add(ctx, str(ref["id"]), int(ref["dia"]), int(ref["minuto"]), ContinuidadeExpediente.texto("agenda"), "reuniao",
+			"concluido", int(ref.get("duracao", 0)), "", "", detalhe_ref)
+	if dias.has(s.dia) and not t.is_empty() and ContinuidadeExpediente.ciclo_ativo(s) and str(j.get("fase", "")) == "quadro":
+		var disponivel := ContinuidadeExpediente.refinamento_disponivel(s)
+		if not disponivel.is_empty() and str(disponivel["motivo"]).is_empty():
+			_add(ctx, ContinuidadeExpediente.id_refinamento(s), s.dia, s.minuto, ContinuidadeExpediente.texto("agenda"), "reuniao",
+				"disponivel", int(ContinuidadeExpediente.cfg()["minutos_refinamento"]), "" if gate else "expediente")
 
 	var sprint: Dictionary = t.get("sprint", {})
 	if sprint.is_empty():
@@ -366,3 +389,31 @@ static func _financas(s: GameState, ctx: Dictionary) -> void:
 		if ultimo < cursor:
 			break
 		cursor = ultimo + 1
+
+
+static func _banco_horas(s: GameState, ctx: Dictionary) -> void:
+	if s == null or not BancoHoras.ativa():
+		return
+	var d: Dictionary = s.trabalho.get("banco_horas", {})
+	if d.is_empty():
+		return
+	var sols: Dictionary = d.get("solicitacoes", {})
+	for id: Variant in sols:
+		var p: Dictionary = sols[id]
+		if not bool(p.get("aprovado", false)):
+			continue
+		var dia := int(p.get("dia", 0))
+		var nomes := {
+			"entrar_tarde": "Entrada mais tarde",
+			"sair_cedo": "Saída mais cedo",
+			"folga_parcial": "Folga parcial",
+			"folga_dia": "Folga do banco de horas",
+		}
+		_add(ctx, "banco:%s" % str(id), dia, int(Trabalho.horario(s)["inicio"]) if not s.emprego.is_empty() else 540,
+			str(nomes.get(str(p.get("tipo", "")), "Banco de horas")), "banco_horas", "aprovado",
+			int(p.get("minutos", 0)), "", "", "Compensação aprovada")
+	var c := BancoHoras.conjunto_aberto(s)
+	if not c.is_empty():
+		_add(ctx, "reuniao_horas:%s" % str(c.get("id", "")), int(c.get("reuniao_dia", s.dia)), 600,
+			"Reunião de horas extras", "reuniao", "disponivel", 15, "banco_horas", str(c.get("id", "")),
+			"%d min pendentes" % int(c.get("minutos", 0)))

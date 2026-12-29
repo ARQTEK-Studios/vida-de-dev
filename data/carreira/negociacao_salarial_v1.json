@@ -1,0 +1,297 @@
+{
+  "versao": 1,
+  "status": "Reajustes, cooldown e penalidade aprovados. Modificadores e pesos dos argumentos são candidatos ao aceite.",
+  "cooldown_dias": 90,
+  "reajuste_percentual": {
+    "sucesso_critico": 10,
+    "sucesso": 5,
+    "falha": 0,
+    "falha_critica": 0
+  },
+  "confianca_falha_critica": -3,
+  "historico_maximo": 12,
+  "modificadores": {
+    "desempenho": {
+      "fonte": "EventosDinamicos.reputacao_atual",
+      "faixas": [
+        {
+          "ate": 29,
+          "valor": -2
+        },
+        {
+          "ate": 44,
+          "valor": -1
+        },
+        {
+          "ate": 59,
+          "valor": 0
+        },
+        {
+          "ate": 74,
+          "valor": 1
+        },
+        {
+          "ate": 100,
+          "valor": 2
+        }
+      ]
+    },
+    "retrabalho": {
+      "fonte": "QuadroSprint.indicadores: retrabalho / esforco, em %",
+      "faixas": [
+        {
+          "ate": 19,
+          "valor": 0
+        },
+        {
+          "ate": 39,
+          "valor": -1
+        },
+        {
+          "ate": 100,
+          "valor": -2
+        }
+      ]
+    },
+    "confianca": {
+      "fonte": "trabalho.confianca",
+      "faixas": [
+        {
+          "ate": 34,
+          "valor": -2
+        },
+        {
+          "ate": 49,
+          "valor": -1
+        },
+        {
+          "ate": 69,
+          "valor": 0
+        },
+        {
+          "ate": 84,
+          "valor": 1
+        },
+        {
+          "ate": 100,
+          "valor": 2
+        }
+      ]
+    },
+    "financeiro": {
+      "fonte": "Empresas.derivados.orcamento (índice 0–100, só com empresas_v1)",
+      "faixas": [
+        {
+          "ate": 29,
+          "valor": -2
+        },
+        {
+          "ate": 44,
+          "valor": -1
+        },
+        {
+          "ate": 64,
+          "valor": 0
+        },
+        {
+          "ate": 79,
+          "valor": 1
+        },
+        {
+          "ate": 100,
+          "valor": 2
+        }
+      ]
+    }
+  },
+  "limite_orcamento": [],
+  "limite_orcamento_nota": "Vazio: não existe orçamento monetário aprovado. Formato reservado: {ate: índice, percentual_maximo: %}.",
+  "argumentos": [
+    {
+      "id": "entregas",
+      "indicador": "desempenho",
+      "bom_desde": 60,
+      "ruim_ate": 44,
+      "texto": "Queria revisar meu salário considerando as entregas que fiz neste período.",
+      "texto_pj": "Queria rever o valor do contrato considerando as entregas deste período."
+    },
+    {
+      "id": "confianca",
+      "indicador": "confianca",
+      "bom_desde": 70,
+      "ruim_ate": 49,
+      "texto": "Acho que já ganhei espaço no time e gostaria de ver isso refletido no salário.",
+      "texto_pj": "Acho que já ganhei espaço no time e gostaria de ver isso no valor da nota."
+    },
+    {
+      "id": "momento",
+      "indicador": "financeiro",
+      "bom_desde": 65,
+      "ruim_ate": 44,
+      "texto": "Pelo momento que a empresa vive, queria entender se cabe um reajuste agora.",
+      "texto_pj": "Pelo momento que a empresa vive, queria entender se cabe revisar o contrato agora."
+    }
+  ],
+  "peso_argumento": {
+    "bom": 1,
+    "ruim": -1
+  },
+  "abertura": {
+    "nara": "Você marcou quinze minutos com o assunto \"alinhamento rápido\". Pode falar, mas sem rodeio.",
+    "beto": "Fala, craque! Vi que você pediu uma conversa. É sobre o roadmap? Por favor, diga que é sobre o roadmap.",
+    "iris": "Tenho pouco tempo. Qual é a pauta e qual o impacto esperado?",
+    "tito": "Oi. Seu convite apareceu na minha agenda. Do que se trata mesmo?",
+    "padrao": "Vi seu convite. Sobre o que você quer conversar?"
+  },
+  "respostas": {
+    "sucesso_critico": {
+      "geral": [
+        "Estranhamente, o financeiro aprovou. Aproveite antes que percebam.",
+        "Aprovaram {percentual}. Não comente no grupo, ou vão achar que isso é política da empresa.",
+        "{percentual} de reajuste. Alguém clicou no botão errado e eu não vou corrigir."
+      ],
+      "nara": [
+        "{percentual}. Pela primeira vez o financeiro fez merge sem pedir revisão."
+      ],
+      "beto": [
+        "Consegui {percentual}! Vou colocar isso no meu relatório de liderança inspiradora."
+      ],
+      "iris": [
+        "{percentual}. Considere isso um investimento com retorno cobrado semanalmente."
+      ],
+      "tito": [
+        "Aprovaram {percentual}. Eu só encaminhei o e-mail, mas aceito os créditos."
+      ]
+    },
+    "sucesso": {
+      "geral": [
+        "Conseguimos {percentual}. Esperamos 200% de dedicação.",
+        "Saíram {percentual}. O RH chamou de reconhecimento extraordinário.",
+        "{percentual} aprovados. A comemoração oficial será um emoji no Zlack."
+      ],
+      "nara": [
+        "{percentual}. Não é refatoração completa, mas corrige parte do bug."
+      ],
+      "beto": [
+        "{percentual}! Agora quero ver esse gráfico de produtividade subindo junto."
+      ],
+      "iris": [
+        "{percentual}. A partir de agora sua régua de entrega também sobe."
+      ],
+      "tito": [
+        "Liberaram {percentual}. Foi o que coube entre duas reuniões de orçamento."
+      ]
+    },
+    "falha": {
+      "geral": [
+        "Você está no nosso radar. Vamos revisitar isso no próximo trimestre.",
+        "O momento pede cautela. Seu crescimento aqui é de aprendizado.",
+        "Vou levar para o comitê. O comitê está em reestruturação desde sempre."
+      ],
+      "nara": [
+        "Seu pedido entrou no backlog. A prioridade é média, como todo o resto."
+      ],
+      "beto": [
+        "Adorei a iniciativa! Vamos transformar esse pedido em uma meta para o próximo ciclo."
+      ],
+      "iris": [
+        "Ainda não vejo justificativa suficiente. Mostre mais impacto."
+      ],
+      "tito": [
+        "Anotei aqui. Em algum lugar. Voltamos a falar disso depois."
+      ]
+    },
+    "falha_critica": {
+      "geral": [
+        "Aqui não trabalhamos apenas por dinheiro. Somos uma família.",
+        "Me surpreende você trazer esse assunto agora. Esperava mais senso de dono.",
+        "Vou fingir que não ouvi. Mas vou lembrar na avaliação."
+      ],
+      "nara": [
+        "Esse pedido parece um deploy na sexta: mal calculado e difícil de esquecer."
+      ],
+      "beto": [
+        "Poxa, achei que estávamos alinhados no propósito. Vou registrar esse desalinhamento."
+      ],
+      "iris": [
+        "Esse tipo de conversa me faz questionar seu comprometimento."
+      ],
+      "tito": [
+        "Vou ter que comentar isso com meu chefe. Ele não gosta de surpresas."
+      ]
+    },
+    "limitado": {
+      "geral": [
+        "Aprovamos o reajuste, mas o limite do cargo só deixou passar {percentual}.",
+        "A intenção era maior. O teto da faixa parou em {percentual}."
+      ],
+      "nara": [
+        "O reajuste bateu no limite da faixa: {percentual}. Não dá para fazer override."
+      ],
+      "beto": [
+        "Conseguimos {percentual}, que é tudo o que a faixa permite. Celebre o possível!"
+      ],
+      "iris": [
+        "A faixa do cargo limita o reajuste a {percentual}. É o que há."
+      ],
+      "tito": [
+        "O sistema cortou em {percentual}. Dizem que é o teto do cargo."
+      ]
+    },
+    "no_teto": {
+      "geral": [
+        "Eu aprovaria, mas você já está no teto da faixa. Sobra o reconhecimento verbal.",
+        "A faixa do cargo não tem mais espaço. Fica o meu apoio moral."
+      ]
+    }
+  },
+  "contexto_empresa": {
+    "startup": {
+      "aprovado": "Numa startup, isso equivale a quase um mês de runway.",
+      "negado": "A startup está focada na próxima rodada de investimento."
+    },
+    "banco": {
+      "aprovado": "O compliance do banco vai pedir três assinaturas.",
+      "negado": "O banco segue a política corporativa de remuneração."
+    },
+    "consultoria": {
+      "aprovado": "Vamos repassar isso na proposta do próximo cliente.",
+      "negado": "A margem do projeto está apertada."
+    },
+    "bigtech": {
+      "aprovado": "Isso ainda cabe no orçamento do café da firma.",
+      "negado": "A diretoria congelou ajustes para proteger a eficiência."
+    },
+    "agencia": {
+      "aprovado": "Esse valor saiu da verba do brinde de fim de ano.",
+      "negado": "Ainda esperamos o cliente pagar a última campanha."
+    },
+    "agro": {
+      "aprovado": "A safra deste ano ajudou.",
+      "negado": "Preferimos esperar a próxima safra."
+    },
+    "padrao": {
+      "aprovado": "Vamos comunicar isso como valorização de talentos.",
+      "negado": "A empresa agradece sua transparência."
+    }
+  },
+  "contexto_financeiro": {
+    "baixo": "Com o caixa apertado, cada centavo vira pauta.",
+    "alto": "O caixa está confortável, mas não se acostume."
+  },
+  "textos": {
+    "titulo": "Negociação salarial",
+    "chamada": "Reajuste",
+    "botao": "Negociar salário",
+    "conversar": "Conversar com o gestor",
+    "encerrar": "Encerrar a conversa",
+    "sair_antes": "Sair agora não consome a solicitação.",
+    "sair_depois": "O resultado já foi registrado.",
+    "sucesso_critico": "Reajuste integral aprovado",
+    "sucesso": "Reajuste aprovado",
+    "falha": "Pedido recusado",
+    "falha_critica": "Pedido recusado com atrito",
+    "limitado": "Reajuste limitado pelo teto",
+    "no_teto": "Sem espaço na faixa do cargo"
+  }
+}

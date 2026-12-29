@@ -906,9 +906,30 @@ func _montar_corpo_vaga(o: Dictionary) -> void:
 	col.add_child(chips)
 	chips.add_child(_chip("Contrato: %s" % str(o["contratacao"]).to_upper(), TemaCelularV4.LILAS, "prancheta"))
 	chips.add_child(_chip("</> %s" % str(o["stack_nome"]), TemaCelularV4.LILAS, ""))
-	chips.add_child(_chip(str(o["nivel_nome"]), TemaCelularV4.LILAS, ""))
+	var carreira: Dictionary = o.get("carreira", {})
+	var nome_cargo := str(carreira.get("cargo_nome", ""))
+	chips.add_child(_chip(nome_cargo if not nome_cargo.is_empty() else str(o["nivel_nome"]), TemaCelularV4.LILAS, ""))
 	if str(o.get("escala", "")) != "":
 		chips.add_child(_chip(str(o["escala"]), TemaCelularV4.LILAS, ""))
+	# Só cargo ainda não liberado impede a candidatura; habilidades apenas informam (ADR 0028).
+	if bool(carreira.get("indisponivel", false)):
+		var bloqueio := _rotulo(str(carreira["motivo"]), 15, TemaCelularV4.CORAL, true)
+		bloqueio.name = "MotivoBloqueio"
+		_detalhe_corpo.add_child(bloqueio)
+	if bool(carreira.get("valida", false)):
+		var itens_cargo: Array = [str(carreira["responsabilidades"])]
+		var cargo_id := str(carreira.get("cargo_id", ""))
+		if CatalogoCargos.eh_novo(cargo_id):
+			var definicao := CatalogoCargos.cargo(cargo_id)
+			var etapas: Array = definicao.get("processo_seletivo", {}).get("etapas", [])
+			itens_cargo.append(CatalogoCargos.texto("processo") % " → ".join(etapas))
+			var proximos: Array[String] = []
+			for proximo in definicao.get("evolucao", []):
+				proximos.append(CatalogoCargos.nome_cargo(str(proximo)))
+			if not proximos.is_empty():
+				itens_cargo.append(CatalogoCargos.texto("evolucao") % ", ".join(proximos))
+		var responsabilidades := _bloco_lista(CatalogoCargos.texto("responsabilidades"), "prancheta", itens_cargo, TemaCelularV4.LILAS, "◆", "Responsabilidades")
+		_detalhe_corpo.add_child(responsabilidades)
 
 	# "Na prática: ..." é o alerta satírico da vaga (Linkadao.oportunidade junta tudo em
 	# desvantagens); aqui ele sai dos pontos negativos e vai para o bloco de alertas.
@@ -929,7 +950,10 @@ func _montar_corpo_vaga(o: Dictionary) -> void:
 	for d in o.get("descricao", []):
 		if str(d) != str(o.get("requisito", "")):
 			requisitos.append(str(d))
-	requisitos.append(CatalogoLinkadao.texto("detalhe.teste", "Teste técnico: %d perguntas, mínimo %d%%.") % [int(o["perguntas"]), int(o["nota_minima"])])
+	if int(o["nota_minima"]) != int(o.get("nota_minima_base", o["nota_minima"])):
+		requisitos.append(CatalogoCargos.texto("nota_teste_ajustada") % [int(o["perguntas"]), int(o["nota_minima"]), int(o["nota_minima_base"])])
+	else:
+		requisitos.append(CatalogoLinkadao.texto("detalhe.teste", "Teste técnico: %d perguntas, mínimo %d%%.") % [int(o["perguntas"]), int(o["nota_minima"])])
 	_detalhe_corpo.add_child(_bloco_lista("Requisitos", "prancheta", requisitos, TemaCelularV4.OURO, "◆", "Requisitos"))
 	if str(o.get("frase", "")) != "":
 		alertas.append("“%s”" % str(o["frase"]))
@@ -937,8 +961,13 @@ func _montar_corpo_vaga(o: Dictionary) -> void:
 	_detalhe_corpo.add_child(bloco_alertas)
 	if str(o.get("frase", "")) != "":
 		bloco_alertas.find_children("Item", "Label", true, false)[-1].name = "FraseSatirica"
+	if not carreira.is_empty():
+		var tecnicos := RequisitosCarreiraV4.new()
+		tecnicos.montar(carreira)
+		_detalhe_corpo.add_child(tecnicos)
 	var aviso := _rotulo(CatalogoLinkadao.texto("detalhe.aviso_ficcao", "Empresa fictícia."), 14, Color("#818595"), true)
 	aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	aviso.name = "AvisoFiccao"
 	_detalhe_corpo.add_child(aviso)
 
 
@@ -1140,6 +1169,11 @@ func confirmar_candidatura(vaga_id: String) -> Dictionary:
 	recarregar()
 	if celular:
 		celular.atualizar_cabecalho()
+	if str(r["popup"]) == "cargo_indisponivel":
+		var p := CatalogoLinkadao.popup("cargo_indisponivel")
+		if celular and celular.has_method("mostrar_popup"):
+			celular.mostrar_popup(str(p.get("tipo", "alerta")), str(p.get("titulo", "")), str(r.get("motivo", "")))
+		return r
 	_popup(str(r["popup"]), int(r["dias"]))
 	return r
 

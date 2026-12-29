@@ -48,5 +48,6 @@ Um pacote pode estar no passo 5 ou 6 sem estar no 8. Os pacotes de expressão, p
 - Mobília V1.2: `assets/art/moradias/v1/objetos_revisao_v12/`. Candidata. Validador: `python3 tools/validar_moradias_v12.py`. Prévia: `referencia/moradias/v12/`. Os PNG V1 em `objetos/` ficam para rollback.
 - Áudio: `assets/audio/`. Importação: `python3 tools/importar_audio_freesound.py`. Validadores: `python3 tools/validar_audio.py` e `python3 tools/validar_digitacao.py`. O clique Mellau não entra.
 - Celular V3: `assets/art/ui/celular_v3/manifesto.json`. Candidato visual. Validador: `python3 tools/validar_celular_v3.py`. Rollback: `assets/art/celular/`. Poses de contato em `assets/art/personagem/paper/celular_v2/` não estão aprovadas.
+- D20 V1: `assets/art/ui/d20_v1/manifest.json`. Candidato visual. Validador: `python3 tools/validar_d20_v1.py`. Referências: `referencia/d20_v1/`.
 
 `tools/template_paper.py`, `montar_camadas.py` e `acabar_cabecas.py` ajudam a produção. Não geram um substituto da coleção aprovada.

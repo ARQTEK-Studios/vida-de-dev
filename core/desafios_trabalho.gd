@@ -45,7 +45,7 @@ static func area_do_emprego(emprego: Dictionary, candidaturas: Array) -> String:
 	valor = str(c.get("stack", ""))
 	if CATALOGO.has(valor):
 		return valor
-	var cargo := str(emprego.get("cargo", "")).to_lower()
+	var cargo := Promocoes.titulo_origem(emprego).to_lower()
 	for chave in ["mobile", "devops", "front", "dados"]:
 		if cargo.contains(chave):
 			return chave

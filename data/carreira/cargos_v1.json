@@ -1,0 +1,1095 @@
+{
+  "versao": 1,
+  "nota": "Requisitos de Back-end da especificação Carreira e Produção V1. Demais especialidades, Principal Engineer e Engineering Manager são propostas de balanceamento. Empresas: {id: {cargo: {\"*\": {habilidade: mínimo}, especialidade: {habilidade: mínimo}}}}.",
+  "cargos": {
+    "estagiario": {
+      "nome": "Estagiário",
+      "responsabilidades": "Acompanhar o time, implementar funcionalidades simples, escrever testes e corrigir defeitos com supervisão.",
+      "no_feed": false,
+      "novo": true,
+      "feature_flag": "cargo_estagiario",
+      "salario": [
+        0.25,
+        0.38
+      ],
+      "peso_feed": 8,
+      "processo_seletivo": {
+        "perguntas": 4,
+        "nota_minima": 50,
+        "impressao_minima": 55,
+        "etapas": [
+          "Candidatura",
+          "Teste de fundamentos e aprendizado",
+          "Entrevista com supervisão",
+          "Proposta"
+        ],
+        "foco": "Aprendizado supervisionado"
+      },
+      "evolucao": [
+        "junior"
+      ],
+      "anuncio": "Estágio com supervisão para aprender o trabalho do time."
+    },
+    "junior": {
+      "nome": "Desenvolvedor Júnior",
+      "responsabilidades": "Implementar funcionalidades, depurar, escrever testes, integrar sistemas e corrigir defeitos.",
+      "no_feed": true,
+      "salario": [
+        0.4,
+        0.62
+      ],
+      "processo_seletivo": {
+        "perguntas": 5,
+        "nota_minima": 60,
+        "impressao_minima": 55,
+        "etapas": [
+          "Candidatura",
+          "Teste técnico",
+          "Entrevista",
+          "Proposta"
+        ],
+        "foco": "Desenvolvimento de software"
+      },
+      "evolucao": [
+        "pleno"
+      ]
+    },
+    "pleno": {
+      "nome": "Desenvolvedor Pleno",
+      "responsabilidades": "Implementar funcionalidades, depurar, escrever testes, integrar sistemas e corrigir defeitos.",
+      "no_feed": true,
+      "salario": [
+        0.85,
+        1.1
+      ],
+      "processo_seletivo": {
+        "perguntas": 8,
+        "nota_minima": 75,
+        "impressao_minima": 65,
+        "etapas": [
+          "Candidatura",
+          "Teste técnico",
+          "Entrevista",
+          "Proposta"
+        ],
+        "foco": "Desenvolvimento de software"
+      },
+      "evolucao": [
+        "senior"
+      ]
+    },
+    "senior": {
+      "nome": "Desenvolvedor Sênior",
+      "responsabilidades": "Implementar funcionalidades, depurar, escrever testes, integrar sistemas e corrigir defeitos.",
+      "no_feed": true,
+      "salario": [
+        1.4,
+        1.8
+      ],
+      "processo_seletivo": {
+        "perguntas": 10,
+        "nota_minima": 90,
+        "impressao_minima": 75,
+        "etapas": [
+          "Candidatura",
+          "Teste técnico",
+          "Entrevista",
+          "Proposta"
+        ],
+        "foco": "Desenvolvimento de software"
+      },
+      "evolucao": [
+        "especialista",
+        "tech_lead",
+        "arquiteto"
+      ]
+    },
+    "especialista": {
+      "nome": "Especialista",
+      "responsabilidades": "Resolver problemas de alta complexidade, melhorar desempenho e segurança e investigar falhas.",
+      "no_feed": false,
+      "novo": true,
+      "feature_flag": "cargo_especialista",
+      "salario": [
+        1.8,
+        2.3
+      ],
+      "peso_feed": 4,
+      "processo_seletivo": {
+        "perguntas": 5,
+        "nota_minima": 80,
+        "impressao_minima": 75,
+        "etapas": [
+          "Candidatura",
+          "Teste de diagnóstico e segurança",
+          "Entrevista técnica aprofundada",
+          "Proposta"
+        ],
+        "foco": "Diagnóstico avançado"
+      },
+      "evolucao": [
+        "arquiteto",
+        "principal_engineer",
+        "tech_lead"
+      ],
+      "anuncio": "Especialista para investigar problemas complexos de desempenho, segurança e confiabilidade."
+    },
+    "tech_lead": {
+      "nome": "Tech Lead",
+      "responsabilidades": "Distribuir atividades conforme a competência do time, revisar código, gerenciar riscos, aprovar deploys e negociar com o PO.",
+      "no_feed": false,
+      "novo": true,
+      "feature_flag": "cargo_tech_lead",
+      "salario": [
+        1.85,
+        2.35
+      ],
+      "peso_feed": 4,
+      "processo_seletivo": {
+        "perguntas": 5,
+        "nota_minima": 80,
+        "impressao_minima": 75,
+        "etapas": [
+          "Candidatura",
+          "Teste de decisões técnicas e revisão",
+          "Entrevista de liderança técnica",
+          "Proposta"
+        ],
+        "foco": "Coordenação técnica"
+      },
+      "evolucao": [
+        "arquiteto",
+        "principal_engineer",
+        "engineering_manager"
+      ],
+      "anuncio": "Tech Lead para coordenar decisões técnicas, revisões e entregas do time."
+    },
+    "arquiteto": {
+      "nome": "Arquiteto de Software",
+      "responsabilidades": "Desenhar sistemas, escolher tecnologias e integrações e cuidar de escalabilidade, resiliência, custos de infraestrutura e dívida técnica.",
+      "no_feed": false,
+      "novo": true,
+      "feature_flag": "cargo_arquiteto",
+      "salario": [
+        2.2,
+        2.7
+      ],
+      "peso_feed": 3,
+      "processo_seletivo": {
+        "perguntas": 5,
+        "nota_minima": 80,
+        "impressao_minima": 78,
+        "etapas": [
+          "Candidatura",
+          "Teste de arquitetura e integrações",
+          "Entrevista de desenho de sistemas",
+          "Proposta"
+        ],
+        "foco": "Desenho de sistemas"
+      },
+      "evolucao": [
+        "principal_engineer",
+        "cto"
+      ],
+      "anuncio": "Arquitetura de software para definir sistemas, integrações e requisitos de qualidade."
+    },
+    "principal_engineer": {
+      "nome": "Principal Engineer",
+      "responsabilidades": "Definir a direção técnica de sistemas, escolher tecnologias e integrações e cuidar de escalabilidade, resiliência, custos e dívida técnica.",
+      "no_feed": false,
+      "novo": true,
+      "feature_flag": "cargo_principal_engineer",
+      "salario": [
+        2.5,
+        3.0
+      ],
+      "peso_feed": 2,
+      "processo_seletivo": {
+        "perguntas": 5,
+        "nota_minima": 80,
+        "impressao_minima": 78,
+        "etapas": [
+          "Candidatura",
+          "Teste de estratégia técnica",
+          "Entrevista de influência entre times",
+          "Proposta"
+        ],
+        "foco": "Direção técnica"
+      },
+      "evolucao": [
+        "cto",
+        "arquiteto"
+      ],
+      "anuncio": "Principal Engineer para definir a direção técnica e orientar decisões entre vários times."
+    },
+    "engineering_manager": {
+      "nome": "Engineering Manager",
+      "responsabilidades": "Gerir e contratar pessoas, cuidar do orçamento e dos investimentos e priorizar o trabalho do time.",
+      "no_feed": false,
+      "novo": true,
+      "feature_flag": "cargo_engineering_manager",
+      "salario": [
+        2.1,
+        2.6
+      ],
+      "peso_feed": 3,
+      "processo_seletivo": {
+        "perguntas": 5,
+        "nota_minima": 80,
+        "impressao_minima": 78,
+        "etapas": [
+          "Candidatura",
+          "Teste de gestão e planejamento",
+          "Entrevista de gestão de pessoas",
+          "Proposta"
+        ],
+        "foco": "Gestão de pessoas"
+      },
+      "evolucao": [
+        "cto"
+      ],
+      "anuncio": "Engineering Manager para desenvolver pessoas, organizar equipes e acompanhar entregas."
+    },
+    "cto": {
+      "nome": "CTO",
+      "responsabilidades": "Gerir a área de tecnologia, definir contratações, orçamento, investimentos, prioridades e decisões estratégicas.",
+      "no_feed": false,
+      "novo": true,
+      "feature_flag": "cargo_cto",
+      "salario": [
+        3.0,
+        3.8
+      ],
+      "peso_feed": 2,
+      "processo_seletivo": {
+        "perguntas": 5,
+        "nota_minima": 80,
+        "impressao_minima": 80,
+        "etapas": [
+          "Candidatura",
+          "Teste de estratégia e governança",
+          "Entrevista executiva",
+          "Proposta"
+        ],
+        "foco": "Estratégia de tecnologia"
+      },
+      "evolucao": [
+        "arquiteto",
+        "principal_engineer",
+        "engineering_manager"
+      ],
+      "anuncio": "CTO para definir a estratégia de tecnologia, os investimentos e a organização da área."
+    }
+  },
+  "especialidades": {
+    "front": {
+      "nome": "Front-end",
+      "responsabilidade": "Construir e manter interfaces, componentes e a comunicação com os serviços.",
+      "requisitos": {
+        "estagiario": {
+          "front": 1,
+          "back": 1,
+          "devops": 1,
+          "ia": 1,
+          "qa": 1
+        },
+        "junior": {
+          "front": 5,
+          "back": 1,
+          "devops": 1,
+          "ia": 1,
+          "qa": 1
+        },
+        "pleno": {
+          "front": 15,
+          "back": 2,
+          "devops": 3,
+          "ia": 1,
+          "qa": 3
+        },
+        "senior": {
+          "front": 30,
+          "back": 3,
+          "devops": 8,
+          "ia": 1,
+          "qa": 5
+        },
+        "especialista": {
+          "front": 65,
+          "back": 3,
+          "devops": 10,
+          "ia": 1,
+          "qa": 5
+        },
+        "tech_lead": {
+          "front": 35,
+          "back": 8,
+          "devops": 12,
+          "ia": 2,
+          "qa": 10
+        },
+        "arquiteto": {
+          "front": 40,
+          "back": 12,
+          "devops": 25,
+          "ia": 3,
+          "qa": 12
+        },
+        "principal_engineer": {
+          "front": 50,
+          "back": 15,
+          "devops": 28,
+          "ia": 5,
+          "qa": 15
+        },
+        "engineering_manager": {
+          "front": 30,
+          "back": 10,
+          "devops": 15,
+          "ia": 5,
+          "qa": 12
+        },
+        "cto": {
+          "front": 25,
+          "back": 15,
+          "devops": 25,
+          "ia": 10,
+          "qa": 15
+        }
+      },
+      "principais": [
+        "front"
+      ],
+      "complementares": []
+    },
+    "back": {
+      "nome": "Back-end",
+      "responsabilidade": "Construir e manter APIs, regras de negócio e persistência de dados.",
+      "requisitos": {
+        "estagiario": {
+          "front": 1,
+          "back": 1,
+          "devops": 1,
+          "ia": 1,
+          "qa": 1
+        },
+        "junior": {
+          "front": 1,
+          "back": 5,
+          "devops": 1,
+          "ia": 1,
+          "qa": 1
+        },
+        "pleno": {
+          "front": 2,
+          "back": 15,
+          "devops": 3,
+          "ia": 1,
+          "qa": 3
+        },
+        "senior": {
+          "front": 3,
+          "back": 30,
+          "devops": 8,
+          "ia": 1,
+          "qa": 5
+        },
+        "especialista": {
+          "front": 3,
+          "back": 65,
+          "devops": 10,
+          "ia": 1,
+          "qa": 5
+        },
+        "tech_lead": {
+          "front": 8,
+          "back": 35,
+          "devops": 12,
+          "ia": 2,
+          "qa": 10
+        },
+        "arquiteto": {
+          "front": 12,
+          "back": 40,
+          "devops": 25,
+          "ia": 3,
+          "qa": 12
+        },
+        "principal_engineer": {
+          "front": 15,
+          "back": 50,
+          "devops": 28,
+          "ia": 5,
+          "qa": 15
+        },
+        "engineering_manager": {
+          "front": 10,
+          "back": 30,
+          "devops": 15,
+          "ia": 5,
+          "qa": 12
+        },
+        "cto": {
+          "front": 15,
+          "back": 25,
+          "devops": 25,
+          "ia": 10,
+          "qa": 15
+        }
+      },
+      "principais": [
+        "back"
+      ],
+      "complementares": []
+    },
+    "devops": {
+      "nome": "DevOps",
+      "responsabilidade": "Manter infraestrutura, pipelines de entrega e monitoramento.",
+      "requisitos": {
+        "estagiario": {
+          "front": 1,
+          "back": 1,
+          "devops": 1,
+          "ia": 1,
+          "qa": 1
+        },
+        "junior": {
+          "front": 1,
+          "back": 1,
+          "devops": 5,
+          "ia": 1,
+          "qa": 1
+        },
+        "pleno": {
+          "front": 2,
+          "back": 3,
+          "devops": 15,
+          "ia": 1,
+          "qa": 3
+        },
+        "senior": {
+          "front": 3,
+          "back": 8,
+          "devops": 30,
+          "ia": 1,
+          "qa": 5
+        },
+        "especialista": {
+          "front": 3,
+          "back": 10,
+          "devops": 65,
+          "ia": 1,
+          "qa": 5
+        },
+        "tech_lead": {
+          "front": 8,
+          "back": 12,
+          "devops": 35,
+          "ia": 2,
+          "qa": 10
+        },
+        "arquiteto": {
+          "front": 12,
+          "back": 25,
+          "devops": 40,
+          "ia": 3,
+          "qa": 12
+        },
+        "principal_engineer": {
+          "front": 15,
+          "back": 28,
+          "devops": 50,
+          "ia": 5,
+          "qa": 15
+        },
+        "engineering_manager": {
+          "front": 10,
+          "back": 15,
+          "devops": 30,
+          "ia": 5,
+          "qa": 12
+        },
+        "cto": {
+          "front": 15,
+          "back": 25,
+          "devops": 25,
+          "ia": 10,
+          "qa": 15
+        }
+      },
+      "principais": [
+        "devops"
+      ],
+      "complementares": []
+    },
+    "ia": {
+      "nome": "IA",
+      "responsabilidade": "Desenvolver e avaliar modelos e integrações de inteligência artificial.",
+      "requisitos": {
+        "estagiario": {
+          "front": 1,
+          "back": 1,
+          "devops": 1,
+          "ia": 1,
+          "qa": 1
+        },
+        "junior": {
+          "front": 1,
+          "back": 1,
+          "devops": 1,
+          "ia": 5,
+          "qa": 1
+        },
+        "pleno": {
+          "front": 2,
+          "back": 1,
+          "devops": 3,
+          "ia": 15,
+          "qa": 3
+        },
+        "senior": {
+          "front": 3,
+          "back": 1,
+          "devops": 8,
+          "ia": 30,
+          "qa": 5
+        },
+        "especialista": {
+          "front": 3,
+          "back": 1,
+          "devops": 10,
+          "ia": 65,
+          "qa": 5
+        },
+        "tech_lead": {
+          "front": 8,
+          "back": 2,
+          "devops": 12,
+          "ia": 35,
+          "qa": 10
+        },
+        "arquiteto": {
+          "front": 12,
+          "back": 3,
+          "devops": 25,
+          "ia": 40,
+          "qa": 12
+        },
+        "principal_engineer": {
+          "front": 15,
+          "back": 5,
+          "devops": 28,
+          "ia": 50,
+          "qa": 15
+        },
+        "engineering_manager": {
+          "front": 10,
+          "back": 5,
+          "devops": 15,
+          "ia": 30,
+          "qa": 12
+        },
+        "cto": {
+          "front": 15,
+          "back": 10,
+          "devops": 25,
+          "ia": 25,
+          "qa": 15
+        }
+      },
+      "principais": [
+        "ia"
+      ],
+      "complementares": []
+    },
+    "qa": {
+      "nome": "QA",
+      "responsabilidade": "Planejar e executar testes, automatizar verificações e investigar defeitos.",
+      "requisitos": {
+        "estagiario": {
+          "front": 1,
+          "back": 1,
+          "devops": 1,
+          "ia": 1,
+          "qa": 1
+        },
+        "junior": {
+          "front": 1,
+          "back": 1,
+          "devops": 1,
+          "ia": 1,
+          "qa": 5
+        },
+        "pleno": {
+          "front": 2,
+          "back": 3,
+          "devops": 3,
+          "ia": 1,
+          "qa": 15
+        },
+        "senior": {
+          "front": 3,
+          "back": 5,
+          "devops": 8,
+          "ia": 1,
+          "qa": 30
+        },
+        "especialista": {
+          "front": 3,
+          "back": 5,
+          "devops": 10,
+          "ia": 1,
+          "qa": 65
+        },
+        "tech_lead": {
+          "front": 8,
+          "back": 10,
+          "devops": 12,
+          "ia": 2,
+          "qa": 35
+        },
+        "arquiteto": {
+          "front": 12,
+          "back": 12,
+          "devops": 25,
+          "ia": 3,
+          "qa": 40
+        },
+        "principal_engineer": {
+          "front": 15,
+          "back": 15,
+          "devops": 28,
+          "ia": 5,
+          "qa": 50
+        },
+        "engineering_manager": {
+          "front": 10,
+          "back": 12,
+          "devops": 15,
+          "ia": 5,
+          "qa": 30
+        },
+        "cto": {
+          "front": 15,
+          "back": 15,
+          "devops": 25,
+          "ia": 10,
+          "qa": 25
+        }
+      },
+      "principais": [
+        "qa"
+      ],
+      "complementares": []
+    },
+    "full_stack": {
+      "nome": "Full Stack",
+      "responsabilidade": "Desenvolver interfaces e serviços, mantendo a integração entre as duas partes.",
+      "principais": [
+        "front",
+        "back"
+      ],
+      "complementares": [],
+      "requisitos": {
+        "estagiario": {
+          "front": 1,
+          "back": 1,
+          "devops": 1,
+          "ia": 1,
+          "qa": 1
+        },
+        "junior": {
+          "front": 3,
+          "back": 3,
+          "devops": 1,
+          "ia": 1,
+          "qa": 1
+        },
+        "pleno": {
+          "front": 9,
+          "back": 8,
+          "devops": 3,
+          "ia": 1,
+          "qa": 3
+        },
+        "senior": {
+          "front": 18,
+          "back": 18,
+          "devops": 5,
+          "ia": 1,
+          "qa": 5
+        },
+        "especialista": {
+          "front": 33,
+          "back": 32,
+          "devops": 9,
+          "ia": 1,
+          "qa": 9
+        },
+        "tech_lead": {
+          "front": 26,
+          "back": 26,
+          "devops": 7,
+          "ia": 1,
+          "qa": 7
+        },
+        "arquiteto": {
+          "front": 36,
+          "back": 36,
+          "devops": 10,
+          "ia": 1,
+          "qa": 9
+        },
+        "principal_engineer": {
+          "front": 44,
+          "back": 44,
+          "devops": 12,
+          "ia": 1,
+          "qa": 12
+        },
+        "engineering_manager": {
+          "front": 28,
+          "back": 28,
+          "devops": 8,
+          "ia": 1,
+          "qa": 7
+        },
+        "cto": {
+          "front": 35,
+          "back": 35,
+          "devops": 10,
+          "ia": 1,
+          "qa": 9
+        }
+      }
+    },
+    "mobile": {
+      "nome": "Mobile",
+      "responsabilidade": "Desenvolver interfaces de aplicativos móveis, integrar serviços e testar em diferentes dispositivos.",
+      "principais": [
+        "front"
+      ],
+      "complementares": [
+        "back",
+        "qa"
+      ],
+      "requisitos": {
+        "estagiario": {
+          "front": 1,
+          "back": 1,
+          "devops": 1,
+          "ia": 1,
+          "qa": 1
+        },
+        "junior": {
+          "front": 3,
+          "back": 2,
+          "devops": 1,
+          "ia": 1,
+          "qa": 2
+        },
+        "pleno": {
+          "front": 12,
+          "back": 5,
+          "devops": 1,
+          "ia": 1,
+          "qa": 5
+        },
+        "senior": {
+          "front": 26,
+          "back": 10,
+          "devops": 1,
+          "ia": 1,
+          "qa": 9
+        },
+        "especialista": {
+          "front": 48,
+          "back": 17,
+          "devops": 1,
+          "ia": 1,
+          "qa": 17
+        },
+        "tech_lead": {
+          "front": 38,
+          "back": 14,
+          "devops": 1,
+          "ia": 1,
+          "qa": 13
+        },
+        "arquiteto": {
+          "front": 53,
+          "back": 19,
+          "devops": 1,
+          "ia": 1,
+          "qa": 18
+        },
+        "principal_engineer": {
+          "front": 66,
+          "back": 23,
+          "devops": 1,
+          "ia": 1,
+          "qa": 22
+        },
+        "engineering_manager": {
+          "front": 41,
+          "back": 15,
+          "devops": 1,
+          "ia": 1,
+          "qa": 14
+        },
+        "cto": {
+          "front": 52,
+          "back": 18,
+          "devops": 1,
+          "ia": 1,
+          "qa": 18
+        }
+      }
+    },
+    "ciencia_dados": {
+      "nome": "Ciência de Dados",
+      "responsabilidade": "Preparar análises, desenvolver modelos e validar a qualidade dos resultados.",
+      "principais": [
+        "ia"
+      ],
+      "complementares": [
+        "back",
+        "qa"
+      ],
+      "requisitos": {
+        "estagiario": {
+          "front": 1,
+          "back": 1,
+          "devops": 1,
+          "ia": 1,
+          "qa": 1
+        },
+        "junior": {
+          "front": 1,
+          "back": 2,
+          "devops": 1,
+          "ia": 3,
+          "qa": 2
+        },
+        "pleno": {
+          "front": 1,
+          "back": 5,
+          "devops": 1,
+          "ia": 12,
+          "qa": 5
+        },
+        "senior": {
+          "front": 1,
+          "back": 10,
+          "devops": 1,
+          "ia": 26,
+          "qa": 9
+        },
+        "especialista": {
+          "front": 1,
+          "back": 17,
+          "devops": 1,
+          "ia": 48,
+          "qa": 17
+        },
+        "tech_lead": {
+          "front": 1,
+          "back": 14,
+          "devops": 1,
+          "ia": 38,
+          "qa": 13
+        },
+        "arquiteto": {
+          "front": 1,
+          "back": 19,
+          "devops": 1,
+          "ia": 53,
+          "qa": 18
+        },
+        "principal_engineer": {
+          "front": 1,
+          "back": 23,
+          "devops": 1,
+          "ia": 66,
+          "qa": 22
+        },
+        "engineering_manager": {
+          "front": 1,
+          "back": 15,
+          "devops": 1,
+          "ia": 41,
+          "qa": 14
+        },
+        "cto": {
+          "front": 1,
+          "back": 18,
+          "devops": 1,
+          "ia": 52,
+          "qa": 18
+        }
+      }
+    },
+    "engenharia_dados": {
+      "nome": "Engenharia de Dados",
+      "responsabilidade": "Construir e manter pipelines, integrações e infraestrutura de dados.",
+      "principais": [
+        "back"
+      ],
+      "complementares": [
+        "devops",
+        "ia"
+      ],
+      "requisitos": {
+        "estagiario": {
+          "front": 1,
+          "back": 1,
+          "devops": 1,
+          "ia": 1,
+          "qa": 1
+        },
+        "junior": {
+          "front": 1,
+          "back": 3,
+          "devops": 2,
+          "ia": 2,
+          "qa": 1
+        },
+        "pleno": {
+          "front": 1,
+          "back": 12,
+          "devops": 5,
+          "ia": 5,
+          "qa": 1
+        },
+        "senior": {
+          "front": 1,
+          "back": 26,
+          "devops": 10,
+          "ia": 9,
+          "qa": 1
+        },
+        "especialista": {
+          "front": 1,
+          "back": 48,
+          "devops": 17,
+          "ia": 17,
+          "qa": 1
+        },
+        "tech_lead": {
+          "front": 1,
+          "back": 38,
+          "devops": 14,
+          "ia": 13,
+          "qa": 1
+        },
+        "arquiteto": {
+          "front": 1,
+          "back": 53,
+          "devops": 19,
+          "ia": 18,
+          "qa": 1
+        },
+        "principal_engineer": {
+          "front": 1,
+          "back": 66,
+          "devops": 23,
+          "ia": 22,
+          "qa": 1
+        },
+        "engineering_manager": {
+          "front": 1,
+          "back": 41,
+          "devops": 15,
+          "ia": 14,
+          "qa": 1
+        },
+        "cto": {
+          "front": 1,
+          "back": 52,
+          "devops": 18,
+          "ia": 18,
+          "qa": 1
+        }
+      }
+    }
+  },
+  "empresas": {},
+  "textos": {
+    "habilidades_exigidas": "Habilidades técnicas exigidas",
+    "habilidade_exigida": "%s %d",
+    "atende": "Atende",
+    "falta": "Falta %d",
+    "faltam": "Faltam %d",
+    "compativel": "Você atende aos requisitos técnicos. A contratação ainda depende do teste e da entrevista.",
+    "motivo_item": "%s %d de %d",
+    "existente": "Esta candidatura já enviada segue a dificuldade registrada no envio.",
+    "indisponivel": "Não foi possível calcular as habilidades exigidas para esta vaga.",
+    "responsabilidades": "Responsabilidades",
+    "cargo_indisponivel": "Este cargo ainda não está disponível para novas candidaturas.",
+    "botao_indisponivel": "Cargo indisponível",
+    "evolucao": "Possibilidades de evolução: %s.",
+    "processo": "Processo seletivo: %s.",
+    "titulo_compatibilidade": "Compatibilidade técnica",
+    "compatibilidade": "Compatibilidade técnica: %d%%.",
+    "dificuldade": "Dificuldade estimada do processo: %s.",
+    "habilidade_comparada": "%s: %d de %d",
+    "nota_teste": "Teste técnico: %d perguntas, mínimo %d%%.",
+    "nota_teste_ajustada": "Teste técnico: %d perguntas, mínimo %d%% para o seu perfil (base %d%%).",
+    "candidatura_livre": "A candidatura é livre. A proposta só sai se você atender aos requisitos na avaliação final."
+  },
+  "balanceamento": "proposto",
+  "feature_flags": {
+    "cargo_estagiario": false,
+    "cargo_especialista": false,
+    "cargo_tech_lead": false,
+    "cargo_arquiteto": false,
+    "cargo_principal_engineer": false,
+    "cargo_engineering_manager": false,
+    "cargo_cto": false
+  },
+  "compatibilidade": {
+    "nota": "Revisão 2026-12-27 (ADR 0028): candidatura livre. A compatibilidade técnica só muda a dificuldade do processo; a avaliação final exige os requisitos. Valores propostos, ajustáveis aqui.",
+    "faixas": [
+      {
+        "id": "normal",
+        "minimo": 100,
+        "nome": "Normal",
+        "segundos": 0,
+        "ajudas": 1.0,
+        "nota_extra": 0,
+        "nervoso_extra": 0,
+        "comentario": "Seu currículo e a vaga finalmente concordam em alguma coisa."
+      },
+      {
+        "id": "moderada",
+        "minimo": 75,
+        "nome": "Moderada",
+        "segundos": -3,
+        "ajudas": 0.5,
+        "nota_extra": 5,
+        "nervoso_extra": 5,
+        "comentario": "A empresa busca um %s. Você está quase lá, segundo você mesmo."
+      },
+      {
+        "id": "alta",
+        "minimo": 50,
+        "nome": "Alta",
+        "segundos": -6,
+        "ajudas": 0.25,
+        "nota_extra": 10,
+        "nervoso_extra": 10,
+        "comentario": "A empresa busca um %s. Seu entusiasmo chegou antes das suas habilidades."
+      },
+      {
+        "id": "muito_alta",
+        "minimo": 0,
+        "nome": "Muito alta",
+        "segundos": -9,
+        "ajudas": 0.0,
+        "nota_extra": 15,
+        "nervoso_extra": 15,
+        "comentario": "A empresa busca um %s. Sua coragem já atingiu esse nível."
+      }
+    ]
+  }
+}

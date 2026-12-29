@@ -22,7 +22,7 @@ Microfone e câmera são só simulados na tela. Não pedem permissão, não tran
 Impressão inicial 50, mais 5 se a origem é faculdade, menos 10 se remarcou. Nervoso inicial 25, ou 50 se a energia está abaixo de 30, mais o efeito do entrevistador. Nervoso a partir de 80 tira 10 no fim. Mínimos: júnior 55, pleno 65, sênior 75.
 
 - Conversa: comportamental (2) + técnica da vaga (2) + segunda árvore (2) + fechamento (1).
-- Cada alternativa soma de −3 a +5 na impressão, 1:1.
+- Cada alternativa soma de −3 a +5 na impressão, 1:1. Com `rpg_social_v1` ligada, o modificador social (−2, −1, +1 ou +2) entra nessa soma e o resultado continua entre −3 e +5. O nervoso segue o delta técnico. Ver [RPG Social e jornada](rpg-social-jornada.md).
 - Nervoso derivado do delta: ≤ 0 soma 8; 1 a 3 soma 2; 4 ou 5 tira 4.
 - Alternativas embaralhadas por nó com semente fixa (id da candidatura + horário). Reabrir a mesma chamada repete a ordem; remarcar muda.
 - A escolha usa o id da alternativa, nunca a posição do botão. Toque duplo ou tecla repetida não pontuam duas vezes.

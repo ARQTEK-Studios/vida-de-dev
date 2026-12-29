@@ -1,0 +1,89 @@
+{
+  "versao": 1,
+  "status": "Pesos e parâmetros candidatos ao aceite (sublote 6A).",
+  "pesos": {
+    "qualidade": 25,
+    "habilidades": 20,
+    "confianca": 20,
+    "sprints": 15,
+    "equipe": 10,
+    "tempo": 10
+  },
+  "sem_dados": 50,
+  "janela_sprints": 6,
+  "janela_dias": 20,
+  "janela_eventos": 12,
+  "historico_maximo": 24,
+  "extra_maximo": 200,
+  "qualidade": {
+    "pesos": {"entregas": 40, "retrabalho": 25, "producao": 20, "decisoes": 15},
+    "nota_tentativa": {"correta": 100, "parcial": 50, "errada": 0},
+    "penalidade_por_bug_percentual": 2,
+    "nota_deploy": {"sucesso_critico": 100, "sucesso": 100, "falha": 40, "falha_critica": 0},
+    "penalidade_incidente": {"P0": 30, "P1": 20, "P2": 10, "P3": 5},
+    "recuperacao_incidente_resolvido": 50,
+    "decisao": {
+      "base": 70,
+      "por_ponto": 15,
+      "risco": 30,
+      "risco_opcoes": ["minimizar", "prometer", "forcar", "reiniciar", "ignorar", "adiar"]
+    }
+  },
+  "sprints": {
+    "pesos": {"meta": 60, "prazo": 40}
+  },
+  "equipe": {
+    "pesos": {"reunioes": 50, "colegas": 30, "eventos": 20},
+    "nota_daily": {"concluida": 100, "recusada": 30, "faltou": 0},
+    "nota_daily_conflito": 50,
+    "nota_colega": [100, 70, 0],
+    "nota_justificativa_culpa": 0,
+    "eventos_colaboracao": ["ajuda", "colega", "documentar", "manter", "revisar"],
+    "nota_evento": {"colaborou": 100, "outra": 60, "risco": 20}
+  },
+  "tempo": {
+    "dias_para_100": 180
+  },
+  "faixas": [
+    {"minimo": 80, "nome": "Excelente"},
+    {"minimo": 60, "nome": "Bom"},
+    {"minimo": 40, "nome": "Regular"},
+    {"minimo": 0, "nome": "Abaixo do esperado"}
+  ],
+  "textos": {
+    "aba": "Carreira",
+    "titulo": "Carreira",
+    "cargo": "Cargo atual",
+    "salario": "Salário atual",
+    "desempenho": "Desempenho",
+    "tempo_empresa": "Tempo de empresa",
+    "dias": "%d dias",
+    "dia": "1 dia",
+    "ver_avaliacao": "Ver avaliação",
+    "voltar": "Voltar à carreira",
+    "mensal": "%s/mês",
+    "componente": "%s · peso %d%%",
+    "resumo_avaliacao": "%s · %s · %s",
+    "avaliacao": "Avaliação de desempenho",
+    "composicao": "Composição do indicador",
+    "sem_dados": "Sem registros ainda: nota neutra.",
+    "observacao": "Só observa o trabalho. Hora extra não aumenta a nota.",
+    "historico": "Última sprint: %d · %s",
+    "cumprida": "cumprida",
+    "perdida": "não cumprida",
+    "sem_historico": "Nenhuma sprint encerrada registrada.",
+    "nota": "%d/100",
+    "qualidade": "Qualidade técnica",
+    "habilidades": "Habilidades técnicas",
+    "confianca": "Confiança do gestor",
+    "sprints": "Cumprimento das sprints",
+    "equipe": "Trabalho em equipe",
+    "tempo": "Tempo de empresa",
+    "detalhe_qualidade": "%d entregas · %d bugs · %d deploys · %d incidentes · %d decisões",
+    "detalhe_habilidades": "%d de %d habilidades exigidas por %s",
+    "detalhe_confianca": "Confiança do gestor neste contrato",
+    "detalhe_sprints": "%d de %d sprints cumpridas · %d de %d entregas no prazo",
+    "detalhe_equipe": "%d de %d dailies · %d de %d ajudas a colegas · %d colaborações",
+    "detalhe_tempo": "%d de %d dias para a nota máxima"
+  }
+}

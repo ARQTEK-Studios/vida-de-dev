@@ -1,6 +1,7 @@
 class_name QuadroSprint
 extends RefCounted
-## Expediente V2, lote 2 (ADR 0025): sprint de 10 dias úteis, features e atividades em pontos
+## Expediente V2, lote 2 (ADR 0025) e DEV Lab V2A (ADR 0033): novas sprints de 5 dias corridos,
+## features e atividades em pontos
 ## Fibonacci, bugs como retrabalho separado e desafios por stack e senioridade.
 ## Só domínio: Trabalho chama, a cena só lê. Os dados ficam em s.trabalho["sprint"] (versao 2),
 ## sem campo novo no GameState.
@@ -16,8 +17,13 @@ const FIBONACCI := [1, 2, 3, 5, 8, 13, 21]
 const ESTIMATIVA := {1: "4 h", 2: "1 dia", 3: "2 dias", 5: "3 dias", 8: "4 dias", 13: "5 dias", 21: "1 sprint"}
 ## Dias úteis de calendário que cada estimativa ocupa no planejamento (prazo da feature).
 const DIAS_ESTIMATIVA := {1: 1, 2: 1, 3: 2, 5: 3, 8: 4, 13: 5, 21: 10}
+## Referência das sprints anteriores, contadas em dias úteis, e da conversão de tempo em pontos.
 const DIAS_SPRINT := 10
 const CAPACIDADE := 21
+const DIAS_CORRIDOS := 5
+const MINUTOS_ALMOCO := 60
+const MINUTOS_BLOCO := 90
+const MINUTOS_ONBOARDING := 30
 const PONTOS_POR_BUG := 1
 const BUGS_PARCIAL := 2
 const BUGS_ERRADA := 10
@@ -28,6 +34,9 @@ const PLANOS := [[13, 8], [8, 8, 5], [13, 5, 3], [21]]
 const NIVEIS := ["junior", "pleno", "senior"]
 const ARQUIVO := "res://data/expediente_v2/desafios.json"
 const COLUNAS := ["A FAZER", "EM ANDAMENTO / REVISÃO", "CONCLUÍDO"]
+## Card que aparece quando o backlog da sprint zera antes do prazo. Concluído, a sprint faz o
+## review no fim do expediente e a próxima começa no dia seguinte. Não vale pontos nem XP.
+const TIPO_DEPLOY := "deploy"
 
 static var _dados: Dictionary = {}
 
@@ -46,13 +55,17 @@ static func eh_v2(sprint: Dictionary) -> bool:
 
 ## Senioridade do emprego atual: nível da candidatura, ou o cargo ("Júnior", "Pleno", "Sênior").
 static func nivel_do_emprego(s: GameState) -> String:
+	if s.emprego.has("promocoes"):
+		var fixo := Promocoes.nivel_expediente(s)
+		if not fixo.is_empty():
+			return fixo
 	var nivel := str(s.emprego.get("nivel", ""))
-	if not NIVEIS.has(nivel):
+	if not NIVEIS.has(nivel) and not CatalogoCargos.eh_novo(nivel):
 		for c in s.candidaturas:
 			if str(c.get("id", "")) == str(s.emprego.get("candidatura", "")):
 				nivel = str(c.get("nivel", ""))
 				break
-	if NIVEIS.has(nivel):
+	if NIVEIS.has(nivel) or CatalogoCargos.eh_novo(nivel):
 		return nivel
 	var cargo := str(s.emprego.get("cargo", "")).to_lower()
 	if cargo.contains("sênior") or cargo.contains("senior"):
@@ -77,55 +90,190 @@ static func _dias_uteis_a_partir(s: GameState, inicio: int, quantidade: int) -> 
 	return dia
 
 
-## Sprint nova: features que somam a capacidade, cada uma dividida em atividades cuja soma é a
-## pontuação da feature. `carregados` são cards pendentes da sprint anterior (com a feature).
-static func criar_sprint(s: GameState, numero: int, carregados: Array = [], features_carregadas: Array = []) -> Dictionary:
+static func corrida(sprint: Dictionary) -> bool:
+	return str(sprint.get("calendario", "")) == "corridos"
+
+
+static func inicio_contrato(s: GameState) -> int:
+	return maxi(int(s.emprego.get("inicio_dia", 1)), int(s.emprego.get("trabalho_inicio_dia", 1)))
+
+
+## Capacidade calculada uma vez, na criação da sprint. Pontos continuam sendo complexidade;
+## a conversão mantém a proporção anterior de 21 pontos para 10 jornadas padrão.
+static func calcular_capacidade(s: GameState, inicio: int) -> Dictionary:
+	var h := Trabalho.horario(s)
+	var jornada := maxi(0, int(h["fim"]) - int(h["inicio"]))
+	var dias_trabalho := 0
+	var contratados := 0
+	var reunioes := 0
+	var almoco := 0
+	var livres: Array[int] = []
+	var onboarding := not bool(s.trabalho.get("onboarding", false))
+	for dia in range(inicio, inicio + DIAS_CORRIDOS):
+		if not Trabalho.dia_util_em(s, dia):
+			continue
+		dias_trabalho += 1
+		contratados += jornada
+		var reuniao := 0
+		if dia >= int(s.emprego.get("daily_inicio_dia", 1)):
+			reuniao += Trabalho.DURACAO_DAILY
+		if onboarding:
+			reuniao += MINUTOS_ONBOARDING
+			onboarding = false
+		reuniao = mini(jornada, reuniao)
+		var pausa := mini(jornada - reuniao, MINUTOS_ALMOCO)
+		reunioes += reuniao
+		almoco += pausa
+		livres.append(jornada - reuniao - pausa)
+	var disponivel := contratados - reunioes - almoco
+	var reserva := 0
+	if dias_trabalho > 0 and Releases.habilitado():
+		var cfg := Releases.dados()
+		reserva = mini(disponivel, int(cfg["tempos"]["preparar"]) + int(cfg["estrategias"]["direto"]["tempo"]))
+	disponivel -= reserva
+	var restante_reserva := reserva
+	for i in range(livres.size() - 1, -1, -1):
+		var tirar := mini(livres[i], restante_reserva)
+		livres[i] -= tirar
+		restante_reserva -= tirar
+	var blocos := 0
+	for minutos in livres:
+		blocos += int(minutos / float(MINUTOS_BLOCO))
+	var referencia := DIAS_SPRINT * (540 - Trabalho.DURACAO_DAILY - MINUTOS_ALMOCO)
+	var capacidade := clampi(roundi(float(CAPACIDADE * disponivel) / float(referencia)), 0, CAPACIDADE)
+	if blocos == 0:
+		capacidade = 0
+	elif capacidade == 0:
+		capacidade = 1
+	return {"dias_trabalho": dias_trabalho, "dias_livres": DIAS_CORRIDOS - dias_trabalho,
+		"minutos_contratados": contratados, "minutos_reunioes": reunioes, "minutos_almoco": almoco,
+		"minutos_release": reserva, "minutos_disponiveis": disponivel, "blocos": blocos,
+		"capacidade": capacidade}
+
+
+static func _decompor(livre: int, primeiro: int = 0) -> Array:
+	var plano: Array = []
+	if primeiro > 0 and primeiro <= livre:
+		plano.append(primeiro)
+		livre -= primeiro
+	while livre > 0:
+		var maior := 1
+		for f in FIBONACCI:
+			if f <= livre:
+				maior = f
+		plano.append(maior)
+		livre -= maior
+	return plano
+
+
+static func _cards(plano: Array) -> int:
+	var total := 0
+	for p in plano:
+		total += (DIVISOES[int(p)] as Array).size()
+	return total
+
+
+static func _plano_variado(livre: int, semente: int, blocos: int) -> Array:
+	var opcoes: Array = []
+	var base := _decompor(livre)
+	if _cards(base) <= blocos:
+		opcoes.append(base)
+	for f in FIBONACCI:
+		if int(f) <= livre and int(f) >= 2:
+			var p := _decompor(livre, int(f))
+			# Evita fragmentar a sprint em muitas features pequenas.
+			if p.size() <= 3 and _cards(p) <= blocos and not opcoes.has(p):
+				opcoes.append(p)
+	if opcoes.is_empty():
+		return []
+	return (opcoes[posmod(semente, opcoes.size())] as Array).duplicate()
+
+
+## Sprint nova: cinco dias corridos, com início e fim inclusivos. Features somam a capacidade,
+## cada uma dividida em atividades cuja soma é a pontuação da feature.
+static func criar_sprint(s: GameState, numero: int, carregados: Array = [], features_carregadas: Array = [], inicio: int = -1) -> Dictionary:
 	var stack := DesafiosTrabalho.stack(s)
 	var catalogo: Dictionary = dados()
 	var nomes_features: Array = catalogo.get("features", {}).get(stack, ["Feature"])
 	var nomes_atividades: Array = catalogo.get("atividades", {}).get(stack, ["Atividade"])
+	var nivel := nivel_do_emprego(s)
+	if CatalogoCargos.eh_novo(nivel):
+		var proprio := CatalogoCargos.conteudo(nivel)
+		nomes_features = proprio.get("features", [])
+		nomes_atividades = proprio.get("atividades", [])
+	if inicio < 0:
+		inicio = maxi(s.dia, inicio_contrato(s))
+	var planejamento := calcular_capacidade(s, inicio)
+	var capacidade := int(planejamento["capacidade"])
 	var restante := 0
+	var cards_pendentes := 0
 	for c in carregados:
 		if str(c.get("etapa", "")) != "concluida":
 			restante += int(c.get("pontos", 1))
+			cards_pendentes += 1
+	var livre := maxi(0, capacidade - restante)
+	var blocos := maxi(0, int(planejamento["blocos"]) - cards_pendentes)
 	var plano: Array = []
-	if restante == 0:
-		plano = PLANOS[posmod(s.semente + numero, PLANOS.size())].duplicate()
-	else:
-		var livre := maxi(0, CAPACIDADE - restante)
-		while livre > 0:
-			var maior := 1
-			for f in FIBONACCI:
-				if f <= livre:
-					maior = f
-			plano.append(maior)
-			livre -= maior
-	var sprint := {"versao": 2, "dias": DIAS_SPRINT, "decorridos": 0, "inicio_dia": s.dia,
-		"features": [], "tarefas": [], "entregas": 0, "numero": numero}
+	while livre > 0:
+		plano = _plano_variado(livre, s.semente + numero, blocos)
+		if not plano.is_empty():
+			break
+		livre -= 1
+	var sprint := {"versao": 2, "calendario": "corridos", "dias": DIAS_CORRIDOS, "decorridos": 0,
+		"inicio_dia": inicio, "fim_dia": inicio + DIAS_CORRIDOS - 1, "capacidade": capacidade,
+		"planejamento": planejamento, "features": [], "tarefas": [], "entregas": 0, "numero": numero}
 	for f in features_carregadas:
 		sprint["features"].append((f as Dictionary).duplicate(true))
 	for c in carregados:
 		var copia: Dictionary = (c as Dictionary).duplicate(true)
 		copia["id"] = sprint["tarefas"].size()
 		sprint["tarefas"].append(copia)
-	var dia_inicio := s.dia
 	for i in plano.size():
 		var pontos := int(plano[i])
 		var fid := "F-%d.%d" % [numero, i + 1]
-		var prazo := _dias_uteis_a_partir(s, dia_inicio, int(DIAS_ESTIMATIVA[pontos]))
+		# O jogador escolhe qualquer card; as features começam juntas. A estimativa aprovada
+		# continua definindo o prazo de cada feature, contado em dias de trabalho.
+		var prazo := _dias_uteis_a_partir(s, inicio, int(DIAS_ESTIMATIVA[pontos]))
 		sprint["features"].append({"id": fid, "nome": str(nomes_features[posmod(s.semente + numero + i, nomes_features.size())]),
-			"pontos": pontos, "inicio_dia": dia_inicio, "prazo_dia": prazo})
-		dia_inicio = prazo + 1
+			"pontos": pontos, "inicio_dia": inicio, "prazo_dia": prazo})
 		var divisao: Array = DIVISOES[pontos]
 		for k in divisao.size():
 			var id: int = sprint["tarefas"].size()
+			var sufixo := id + 1
+			var codigo := "T-%d.%02d" % [numero, sufixo]
+			while _tem_codigo(sprint, codigo):
+				sufixo += 1
+				codigo = "T-%d.%02d" % [numero, sufixo]
 			sprint["tarefas"].append({
-				"id": id, "codigo": "T-%d.%02d" % [numero, id + 1], "feature": fid, "tipo": "atividade",
+				"id": id, "codigo": codigo, "feature": fid, "tipo": "atividade",
 				"titulo": str(nomes_atividades[posmod(k + i + numero, nomes_atividades.size())]),
 				"pontos": int(divisao[k]), "etapa": "a_fazer", "bugs": 0, "tentativas": 0,
 				"variante": posmod(s.semente + numero + id, 3), "bug": false,
 			})
 	return sprint
+
+
+static func _tem_codigo(sprint: Dictionary, codigo: String) -> bool:
+	for c: Dictionary in sprint["tarefas"]:
+		if str(c.get("codigo", "")) == codigo:
+			return true
+	return false
+
+
+## Dias concluídos da sprint em dias corridos, conforme a data atual.
+static func sincronizar_calendario(s: GameState) -> void:
+	var sprint: Dictionary = s.trabalho.get("sprint", {})
+	if not corrida(sprint):
+		return
+	var inicio := int(sprint["inicio_dia"])
+	if s.dia < inicio:
+		sprint["decorridos"] = 0
+		return
+	var decorridos := s.dia - inicio
+	var j: Dictionary = s.trabalho.get("jornada", {})
+	if int(j.get("dia", 0)) == s.dia and bool(j.get("fechada", false)) and Trabalho.dia_util(s):
+		decorridos += 1
+	sprint["decorridos"] = clampi(decorridos, 0, int(sprint["dias"]))
 
 
 ## Save anterior ao Expediente V2: a sprint em andamento termina como está (mesmos dias e
@@ -204,7 +352,43 @@ static func indicadores(sprint: Dictionary, feature_id: String = "") -> Dictiona
 
 # ---------- Desafio ----------
 
+## Cria o card de deploy quando todos os outros cards da sprint estão concluídos e o prazo
+## ainda não acabou. Devolve true se criou agora. Idempotente.
+static func garantir_deploy(sprint: Dictionary) -> bool:
+	if not eh_v2(sprint) or int(sprint.get("decorridos", 0)) >= int(sprint.get("dias", DIAS_SPRINT)):
+		return false
+	var tarefas: Array = sprint.get("tarefas", [])
+	if tarefas.is_empty():
+		return false
+	for c in tarefas:
+		if str(c.get("tipo", "")) == TIPO_DEPLOY:
+			return false
+		if str(c.get("etapa", "")) != "concluida":
+			return false
+	tarefas.append({
+		"id": tarefas.size(), "codigo": "D-%d" % int(sprint.get("numero", 1)), "feature": "", "tipo": TIPO_DEPLOY,
+		"titulo": "Deploy da sprint", "pontos": 0, "etapa": "a_fazer", "bugs": 0, "tentativas": 0,
+		"variante": 0, "bug": false,
+	})
+	return true
+
+
+static func eh_deploy(card: Dictionary) -> bool:
+	return str(card.get("tipo", "")) == TIPO_DEPLOY
+
+
+## Deploy concluído nesta sprint: o review acontece no fim do expediente.
+static func deploy_concluido(sprint: Dictionary) -> bool:
+	for c in sprint.get("tarefas", []):
+		if eh_deploy(c) and str(c.get("etapa", "")) == "concluida":
+			return true
+	return false
+
+
 static func _pool(s: GameState, card: Dictionary) -> Array:
+	var nivel := nivel_do_emprego(s)
+	if CatalogoCargos.eh_novo(nivel):
+		return CatalogoCargos.conteudo(nivel).get("trabalho", [])
 	var stack := DesafiosTrabalho.stack(s)
 	var por_stack: Dictionary = dados().get(stack, dados().get("back", {}))
 	return por_stack.get(nivel_do_emprego(s), por_stack.get("junior", []))
@@ -216,7 +400,10 @@ static func _pool(s: GameState, card: Dictionary) -> Array:
 ## de bug, o desafio de revisão. Cards ímpares usam o catálogo novo por stack e senioridade.
 static func criar_desafio(s: GameState, id: int) -> Dictionary:
 	var card: Dictionary = s.trabalho["sprint"]["tarefas"][id]
-	if id % 2 == 0:
+	if eh_deploy(card):
+		return _desafio_deploy(s, id, card)
+	var proprio := CatalogoCargos.eh_novo(nivel_do_emprego(s))
+	if id % 2 == 0 and not proprio:
 		var classico := DesafiosTrabalho.criar(s, id, str(card.get("tipo", "")) == "bug")
 		classico["nivel"] = nivel_do_emprego(s)
 		if str(card.get("tipo", "")) == "bug":
@@ -244,6 +431,29 @@ static func criar_desafio(s: GameState, id: int) -> Dictionary:
 		"eliminadas": [], "poderes": [], "selecao": -1}
 
 
+## Desafio rápido do deploy: catálogo próprio, igual para todas as stacks. Cada nova tentativa
+## (depois de um rollback) pega outro item.
+static func _desafio_deploy(s: GameState, id: int, card: Dictionary) -> Dictionary:
+	var pool: Array = dados().get("deploy", [])
+	var item: Dictionary = pool[posmod(s.semente + int(card.get("tentativas", 0)), pool.size())]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([s.semente, int(s.trabalho.get("sprint_numero", 1)), id, int(card.get("tentativas", 0)), "deploy"])
+	var ordem := [0, 1, 2, 3]
+	for i in range(3, 0, -1):
+		var k := rng.randi_range(0, i)
+		var tmp = ordem[i]
+		ordem[i] = ordem[k]
+		ordem[k] = tmp
+	var opcoes: Array[String] = []
+	for k in ordem:
+		opcoes.append(str(item["opcoes"][k]))
+	return {"tarefa": id, "stack": DesafiosTrabalho.stack(s), "nivel": nivel_do_emprego(s), "tipo": "codigo",
+		"pergunta": str(item["pergunta"]), "titulo": str(item["titulo"]), "item": str(item["id"]),
+		"opcoes": opcoes, "correta": ordem.find(0), "parcial": ordem.find(1),
+		"explicacao": str(item["explicacao"]), "inicio": s.minuto, "prazo": s.minuto + 60,
+		"eliminadas": [], "poderes": [], "selecao": -1, "deploy": true}
+
+
 # ---------- Resultado ----------
 
 ## Aplica a regra 0/2/10 no card. resposta: "correta", "parcial" ou "errada".
@@ -260,6 +470,15 @@ static func aplicar_resultado(s: GameState, id: int, resposta: String) -> Dictio
 	card["resultado_aplicado"] = true
 	card["tentativas"] = int(card.get("tentativas", 0)) + 1
 	var r := {"concluiu": false, "bugs": 0, "bug_card": -1}
+	# Deploy: só a resposta correta sobe. Parcial ou errada fazem rollback, sem bug; o card volta.
+	if eh_deploy(card):
+		r["deploy"] = true
+		if resposta == "correta":
+			card["etapa"] = "concluida"
+			r["concluiu"] = true
+		else:
+			card["etapa"] = "a_fazer"
+		return r
 	match resposta:
 		"correta":
 			card["etapa"] = "concluida"
@@ -288,8 +507,20 @@ static func _abrir_bug(sprint: Dictionary, origem: Dictionary, bugs: int) -> int
 				and int(existente.get("origem_tentativa", -1)) == tentativa:
 			return int(existente.get("id", -1))
 	var id: int = sprint["tarefas"].size()
+	var codigo_bug := "B-%d.%02d" % [int(sprint.get("numero", 1)), id + 1]
+	# Lote 4: a remoção de cards pode deixar índices livres; o código continua único.
+	var sufixo := id + 1
+	var repetido := true
+	while repetido:
+		repetido = false
+		for c: Dictionary in sprint["tarefas"]:
+			if str(c.get("codigo", "")) == codigo_bug:
+				repetido = true
+		if repetido:
+			sufixo += 1
+			codigo_bug = "B-%d.%02d" % [int(sprint.get("numero", 1)), sufixo]
 	sprint["tarefas"].append({
-		"id": id, "codigo": "B-%d.%02d" % [int(sprint.get("numero", 1)), id + 1], "feature": str(origem.get("feature", "")), "tipo": "bug",
+		"id": id, "codigo": codigo_bug, "feature": str(origem.get("feature", "")), "tipo": "bug",
 		"titulo": "Corrigir %d bug%s de %s" % [bugs, "" if bugs == 1 else "s", str(origem.get("codigo", ""))],
 		"origem": int(origem.get("id", -1)), "origem_codigo": str(origem.get("codigo", "")),
 		"origem_tentativa": int(origem.get("tentativas", 0)),
@@ -302,7 +533,7 @@ static func _abrir_bug(sprint: Dictionary, origem: Dictionary, bugs: int) -> int
 ## Fim da sprint: meta cumprida quando todas as atividades planejadas foram concluídas.
 static func meta_cumprida(sprint: Dictionary) -> bool:
 	for c in sprint.get("tarefas", []):
-		if str(c.get("tipo", "atividade")) != "bug" and str(c.get("etapa", "")) != "concluida":
+		if str(c.get("tipo", "atividade")) not in ["bug", TIPO_DEPLOY] and str(c.get("etapa", "")) != "concluida":
 			return false
 	return true
 
@@ -312,7 +543,7 @@ static func pendencias(sprint: Dictionary) -> Dictionary:
 	var cards: Array = []
 	var ids := {}
 	for c in sprint.get("tarefas", []):
-		if str(c.get("etapa", "")) != "concluida":
+		if str(c.get("etapa", "")) != "concluida" and not eh_deploy(c):
 			cards.append((c as Dictionary).duplicate(true))
 			ids[str(c.get("feature", ""))] = true
 	var features: Array = []

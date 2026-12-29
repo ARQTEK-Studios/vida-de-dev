@@ -54,9 +54,11 @@ func test_legado_30_mais_parcial_soma_32_nas_colunas() -> void:
 	igual(int(ind["esforco"]), 32)
 
 
-func test_sprint_nova_continua_com_21() -> void:
+func test_sprint_nova_planeja_conforme_capacidade() -> void:
 	var s := partida()
-	igual(QuadroSprint.indicadores(s.trabalho["sprint"])["planejados"], QuadroSprint.CAPACIDADE)
+	var sprint: Dictionary = s.trabalho["sprint"]
+	igual(QuadroSprint.indicadores(sprint)["planejados"], int(sprint["capacidade"]))
+	verdadeiro(int(sprint["capacidade"]) <= QuadroSprint.CAPACIDADE)
 	igual(QuadroSprint.CAPACIDADE, 21)
 
 

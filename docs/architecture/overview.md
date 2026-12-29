@@ -46,3 +46,13 @@ A regra devolve evento. A cena escolhe o rosto com `Expressoes` e desenha com `F
 ## O que não existe
 
 Não há servidor, banco externo, C# nem plugin de animação de esqueleto. Os barramentos `Musica` e `Efeitos` existem em `Settings`. `Som` toca a trilha do título, o ambiente do expediente e os efeitos autorizados.
+
+## Entregas V1
+
+`ui/painel_entregas.gd` chama `Game.executar_entrega`, que executa `Releases.executar` e grava o save. `Releases` usa `MotorD20` e `Trabalho.gastar_tempo_entrega`. Depois da gravação, `Game` emite `trabalho_atualizado`, os eventos do D20 e `tempo_mudou`. Ver [entregas V1](../gameplay/entregas-v1.md).
+
+## Eventos V1
+
+`ui/painel_eventos.gd` chama `Game.executar_evento_dinamico`, que executa `EventosDinamicos.executar` e grava o save. `EventosDinamicos` usa os cards de `QuadroSprint`, as releases de `Releases` e `MotorD20`. A daily contextual passa por `Trabalho`. Ver [eventos V1](../gameplay/eventos-v1.md).
+
+`QuadroSprint` cria as sprints de cinco dias corridos e calcula a capacidade; `Trabalho` encerra cada dia e faz a transição. Ver [sprint de cinco dias](../gameplay/sprint-cinco-dias.md).

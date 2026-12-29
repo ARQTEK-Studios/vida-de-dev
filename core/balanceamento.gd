@@ -8,7 +8,9 @@ const ENERGIA_MAXIMA := 100
 const INDICADOR_MAXIMO := 100
 
 ## Tabela aprovada (proposta inicial do proprietário). Energia é o quanto sai; estresse o quanto entra.
-## "hora_extra" fica registrada, mas o jogo ainda não tem hora extra: nenhuma ação a usa.
+## "hora_extra" fica na tabela. Com a jornada flexível desligada, nenhuma ação a usa.
+## Com a flag ligada, o desgaste do trabalho em hora extra usa os custos da atividade
+## e o multiplicador de JornadaFlexivel, sem somar esta linha de novo.
 const DESGASTE := {
 	"estudo_simples": {"estresse": 1, "energia": 3},
 	"estudo_intermediario": {"estresse": 2, "energia": 5},

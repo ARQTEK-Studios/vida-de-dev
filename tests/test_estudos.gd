@@ -201,7 +201,7 @@ func test_save_schema_16_e_migracao_sem_retroativo() -> void:
 	var copia := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
 	igual(copia.estudos["historico"], s.estudos["historico"])
 	igual(copia.estudos["aplicadas"].size(), 1)
-	igual(GameState.SCHEMA_VERSION, 16)
+	igual(GameState.SCHEMA_VERSION, 17)
 	var antigo := s.to_dict()
 	antigo["schema_version"] = 15
 	antigo.erase("estudos")
@@ -234,3 +234,26 @@ func test_desgaste_por_faixa_uma_vez_por_tentativa() -> void:
 		var estresse := s.estresse
 		Estudos.aplicar(s, str(r["tentativa_id"]), submission(Estudos.desafio(id), "correta"))
 		igual(s.estresse, estresse, "a mesma tentativa não desgasta duas vezes (%s)" % id)
+
+## Catálogo completo (2026-12-27): 100 desafios por área, 20 por faixa, e cada um
+## com solução correta que o motor reconhece. Os 25 ids do piloto continuam.
+func test_catalogo_100_por_area_e_20_por_faixa() -> void:
+	var lista := Estudos.catalogo()
+	igual(lista.size(), 500, "500 desafios")
+	for area in DevLabRegras.AREAS:
+		for faixa in range(1, 6):
+			var n := 0
+			for d in lista:
+				if str(d["area"]) == area and int(d["faixa"]) == faixa:
+					n += 1
+			igual(n, 20, "%s faixa %d" % [area, faixa])
+	for id in ["FE-01", "FE-05", "BE-01", "BE-05", "DO-01", "DO-05", "AI-01", "AI-05", "QA-01", "QA-05"]:
+		verdadeiro(not Estudos.desafio(id).is_empty(), "id do piloto mantido: " + id)
+
+func test_todo_desafio_tem_solucao_reconhecida() -> void:
+	for d in Estudos.catalogo():
+		var r := DevLabRegras.avaliar(d, submission(d, "correta"))
+		igual(str(r.get("classe", "")), "correta", "correta em " + str(d["id"]))
+		if str(d["modo"]) in ["debugger", "incident", "query", "ai"]:
+			igual(str(DevLabRegras.avaliar(d, submission(d, "parcial")).get("classe", "")), "parcial", "parcial em " + str(d["id"]))
+			igual(str(DevLabRegras.avaliar(d, submission(d, "errada")).get("classe", "")), "errada", "errada em " + str(d["id"]))

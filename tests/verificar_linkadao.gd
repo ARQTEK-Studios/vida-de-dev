@@ -205,6 +205,7 @@ func _rodar() -> void:
 
 	# ---------- Detalhe da vaga ----------
 	var vaga_br: Dictionary = _game.state.vagas[0]
+	load("res://tests/apoio_carreira.gd").qualificar(_game.state, vaga_br)
 	app.abrir_detalhe(vaga_br["id"])
 	await _assentar()
 	var det: ScrollContainer = app.detalhe_rolagem()
@@ -331,6 +332,7 @@ func _rodar() -> void:
 	for i in range(1, mini(7, s.vagas.size())):
 		var v: Dictionary = s.vagas[i]
 		if ProcessoSeletivo.pode_candidatar(s, v["id"]):
+			load("res://tests/apoio_carreira.gd").qualificar(s, v)
 			ProcessoSeletivo.candidatar(s, v, RandomNumberGenerator.new())
 			ids.append(s.candidaturas[-1]["id"])
 	var etapas := ["teste", "reprovada", "proposta", "contratada", "sem_resposta", "expirada"]

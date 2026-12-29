@@ -107,6 +107,9 @@ static func _garantir_folhas(s: GameState) -> void:
 	var primeiro := mes_de(inicio)
 	var ate := maxi(primeiro, mes_de(s.dia))
 	for mes in range(maxi(primeiro, int(e.get("folha_ate_mes", primeiro - 1)) + 1), ate + 1):
+		# Reajuste negociado (ADR 0035) entra só a partir do mês de vigência.
+		if e.has("negociacao_salarial"):
+			NegociacaoSalarial.aplicar_vigencia(s, mes)
 		var base := Calendario.inicio_mes(mes) - 1
 		var regra := str(e.get("pagamento", "dia_10"))
 		var f := {"candidatura": str(e.get("candidatura", "")), "empresa": str(e.get("empresa", "")),
@@ -157,7 +160,9 @@ static func _recalcular_folha(f: Dictionary) -> void:
 static func encerrar_emprego(s: GameState) -> void:
 	if s.emprego.is_empty():
 		return
+	Desempenho.arquivar(s)
 	_garantir_folhas(s)
+	Promocoes.arquivar(s)
 	for f in s.folhas:
 		if f.get("candidatura", "") == s.emprego.get("candidatura", "") and not f.get("encerrada", false):
 			f["fim"] = mini(int(f.get("fim", s.dia)), s.dia)

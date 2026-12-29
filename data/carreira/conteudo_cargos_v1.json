@@ -1,0 +1,3582 @@
+{
+  "versao": 1,
+  "cargos": {
+    "estagiario": {
+      "testes": [
+        {
+          "id": "carreira_estagiario_teste_1",
+          "stack": "geral",
+          "nivel": "estagiario",
+          "tipo": "conceito",
+          "enunciado": "Sua supervisão pediu uma tarefa e você não entendeu o resultado esperado. O que fazer primeiro?",
+          "opcoes": [
+            "Perguntar qual é o critério de conclusão e anotar a orientação.",
+            "Entregar qualquer coisa e esperar a avaliação.",
+            "Copiar a entrega de outra pessoa.",
+            "Esperar o fim da semana para mencionar a dúvida."
+          ],
+          "explicacao": "Alinhar o resultado esperado evita retrabalho."
+        },
+        {
+          "id": "carreira_estagiario_teste_2",
+          "stack": "geral",
+          "nivel": "estagiario",
+          "tipo": "conceito",
+          "enunciado": "Você ficou uma hora sem conseguir reproduzir um erro. Como pedir ajuda?",
+          "opcoes": [
+            "Mostrar os passos tentados, a mensagem de erro e o que esperava.",
+            "Dizer apenas que nada funciona.",
+            "Apagar o registro do erro.",
+            "Marcar a tarefa como concluída."
+          ],
+          "explicacao": "Um pedido de ajuda com contexto facilita a orientação."
+        },
+        {
+          "id": "carreira_estagiario_teste_3",
+          "stack": "geral",
+          "nivel": "estagiario",
+          "tipo": "conceito",
+          "enunciado": "Um teste que você escreveu falhou. Qual atitude é adequada?",
+          "opcoes": [
+            "Ler a falha e verificar se o erro está no teste ou no comportamento.",
+            "Desativar o teste para liberar a entrega.",
+            "Alterar o resultado esperado sem investigar.",
+            "Rodar novamente até passar."
+          ],
+          "explicacao": "A falha precisa ser entendida antes de mudar o teste."
+        },
+        {
+          "id": "carreira_estagiario_teste_4",
+          "stack": "geral",
+          "nivel": "estagiario",
+          "tipo": "conceito",
+          "enunciado": "Ao terminar uma atividade supervisionada, como apresentá-la?",
+          "opcoes": [
+            "Descrever a mudança, como foi verificada e as dúvidas restantes.",
+            "Publicar direto em produção sem avisar.",
+            "Enviar apenas uma mensagem dizendo que está pronto.",
+            "Deixar a mudança sem registro no computador."
+          ],
+          "explicacao": "A descrição permite que a supervisão revise a entrega."
+        }
+      ],
+      "trabalho": [
+        {
+          "id": "carreira_estagiario_trabalho_1",
+          "titulo": "Primeira tarefa supervisionada",
+          "pergunta": "A supervisão deixou um roteiro para sua primeira tarefa. Um passo não corresponde ao sistema atual. O que você faz?",
+          "opcoes": [
+            "Anotar a diferença e confirmar o passo com a supervisão.",
+            "Seguir os outros passos e deixar a diferença sem registro.",
+            "Alterar a configuração compartilhada por conta própria.",
+            "Abandonar a tarefa sem avisar."
+          ],
+          "explicacao": "Registrar a diferença ajuda a corrigir o roteiro e a continuar com segurança."
+        },
+        {
+          "id": "carreira_estagiario_trabalho_2",
+          "titulo": "Diário de aprendizado",
+          "pergunta": "Você aprendeu a preparar o ambiente do time e encontrou um passo que faltava no manual. Como registrar?",
+          "opcoes": [
+            "Propor uma atualização do manual e pedir revisão.",
+            "Guardar a anotação apenas no seu caderno.",
+            "Apagar o manual antigo sem substituir.",
+            "Publicar suas credenciais no manual."
+          ],
+          "explicacao": "Documentação revisada ajuda quem chegar depois."
+        },
+        {
+          "id": "carreira_estagiario_trabalho_3",
+          "titulo": "Retorno da supervisão",
+          "pergunta": "A supervisão devolveu sua entrega com três comentários. Como continuar?",
+          "opcoes": [
+            "Revisar cada comentário, corrigir e mostrar o que mudou.",
+            "Corrigir somente o comentário mais simples.",
+            "Ignorar os comentários e encerrar a atividade.",
+            "Discutir os comentários no canal de toda a empresa."
+          ],
+          "explicacao": "Responder a cada comentário mostra que a revisão foi concluída."
+        }
+      ],
+      "features": [
+        "Integração ao time",
+        "Primeiras entregas supervisionadas",
+        "Aprendizado no projeto"
+      ],
+      "atividades": [
+        "Reproduzir um defeito com orientação",
+        "Documentar o que aprendeu",
+        "Revisar entrega com a supervisão",
+        "Executar roteiro de testes"
+      ],
+      "entrevistas": [
+        {
+          "id": "carreira_estagiario_1",
+          "categoria": "comportamental",
+          "especializacao": "comportamental",
+          "senioridades": [
+            "estagiario"
+          ],
+          "perfil": "gestor",
+          "inicio": "inicio",
+          "nos": [
+            {
+              "id": "inicio",
+              "fala": "Conte como você aprende algo novo no início de um estágio.",
+              "opcoes": [
+                {
+                  "id": "inicio_1",
+                  "texto": "Faço um exercício pequeno e peço retorno sobre o resultado.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_2",
+                  "texto": "Leio a documentação e tento reproduzir um exemplo.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": "b"
+                },
+                {
+                  "id": "inicio_3",
+                  "texto": "Tentaria resolver sem contar a ninguém.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_4",
+                  "texto": "Deixaria a atividade para outra pessoa.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": "b"
+                }
+              ]
+            },
+            {
+              "id": "a",
+              "fala": "E se o retorno apontar vários problemas no seu exercício?",
+              "opcoes": [
+                {
+                  "id": "a_1",
+                  "texto": "Anoto os pontos, pergunto a prioridade e refaço a parte necessária.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_2",
+                  "texto": "Corrijo o que entendi e pergunto sobre o restante.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_3",
+                  "texto": "Tentaria resolver sem contar a ninguém.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_4",
+                  "texto": "Deixaria a atividade para outra pessoa.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            },
+            {
+              "id": "b",
+              "fala": "Como você organiza o que aprendeu para não repetir a mesma dúvida?",
+              "opcoes": [
+                {
+                  "id": "b_1",
+                  "texto": "Mantenho anotações e consulto antes de pedir ajuda novamente.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_2",
+                  "texto": "Guardo os links principais para consultar depois.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_3",
+                  "texto": "Tentaria resolver sem contar a ninguém.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_4",
+                  "texto": "Deixaria a atividade para outra pessoa.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "carreira_estagiario_2",
+          "categoria": "tecnica",
+          "especializacao": "cargo",
+          "senioridades": [
+            "estagiario"
+          ],
+          "perfil": "tech_lead",
+          "inicio": "inicio",
+          "nos": [
+            {
+              "id": "inicio",
+              "fala": "Você recebeu um relatório de defeito sem os passos para reproduzir. Como começa?",
+              "opcoes": [
+                {
+                  "id": "inicio_1",
+                  "texto": "Peço exemplos e tento reproduzir em ambiente de teste.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_2",
+                  "texto": "Consulto a documentação da funcionalidade.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": "b"
+                },
+                {
+                  "id": "inicio_3",
+                  "texto": "Tentaria resolver sem contar a ninguém.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_4",
+                  "texto": "Deixaria a atividade para outra pessoa.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": "b"
+                }
+              ]
+            },
+            {
+              "id": "a",
+              "fala": "Você conseguiu reproduzir o defeito. O que registra?",
+              "opcoes": [
+                {
+                  "id": "a_1",
+                  "texto": "Os passos, o resultado obtido e o resultado esperado.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_2",
+                  "texto": "Uma captura de tela com uma descrição curta.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_3",
+                  "texto": "Tentaria resolver sem contar a ninguém.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_4",
+                  "texto": "Deixaria a atividade para outra pessoa.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            },
+            {
+              "id": "b",
+              "fala": "O defeito não apareceu no seu ambiente. E agora?",
+              "opcoes": [
+                {
+                  "id": "b_1",
+                  "texto": "Peço mais detalhes sobre os dados e o ambiente usados.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_2",
+                  "texto": "Informo à supervisão que não consegui reproduzir.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_3",
+                  "texto": "Tentaria resolver sem contar a ninguém.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_4",
+                  "texto": "Deixaria a atividade para outra pessoa.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "carreira_estagiario_3",
+          "categoria": "tecnica",
+          "especializacao": "cargo",
+          "senioridades": [
+            "estagiario"
+          ],
+          "perfil": "tech_lead",
+          "inicio": "inicio",
+          "nos": [
+            {
+              "id": "inicio",
+              "fala": "Sua atividade de estágio está demorando mais do que o combinado. O que faz?",
+              "opcoes": [
+                {
+                  "id": "inicio_1",
+                  "texto": "Aviso a supervisão antes do prazo e explico onde parei.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_2",
+                  "texto": "Revejo o roteiro e marco um horário para pedir ajuda.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": "b"
+                },
+                {
+                  "id": "inicio_3",
+                  "texto": "Tentaria resolver sem contar a ninguém.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_4",
+                  "texto": "Deixaria a atividade para outra pessoa.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": "b"
+                }
+              ]
+            },
+            {
+              "id": "a",
+              "fala": "A supervisão oferece reduzir a atividade. Como escolhe o recorte?",
+              "opcoes": [
+                {
+                  "id": "a_1",
+                  "texto": "Pergunto qual parte é essencial para o aprendizado e para a entrega.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_2",
+                  "texto": "Aceito a divisão sugerida pela supervisão.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_3",
+                  "texto": "Tentaria resolver sem contar a ninguém.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_4",
+                  "texto": "Deixaria a atividade para outra pessoa.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            },
+            {
+              "id": "b",
+              "fala": "Outra pessoa do time oferece uma solução pronta. Como procede?",
+              "opcoes": [
+                {
+                  "id": "b_1",
+                  "texto": "Peço que explique a solução e aplico entendendo cada passo.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_2",
+                  "texto": "Uso a solução e peço revisão depois.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_3",
+                  "texto": "Tentaria resolver sem contar a ninguém.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_4",
+                  "texto": "Deixaria a atividade para outra pessoa.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "carreira_estagiario_fim",
+          "categoria": "fechamento",
+          "especializacao": "comportamental",
+          "senioridades": [
+            "estagiario"
+          ],
+          "perfil": "rh",
+          "inicio": "fechamento",
+          "nos": [
+            {
+              "id": "fechamento",
+              "fala": "Para fechar: você quer perguntar algo sobre esta posição?",
+              "opcoes": [
+                {
+                  "id": "fechamento_1",
+                  "texto": "Como a supervisão acompanha o aprendizado de quem está estagiando?",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "fechamento_2",
+                  "texto": "Quais atividades são comuns nas primeiras semanas?",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "fechamento_3",
+                  "texto": "Quantas reuniões posso evitar?",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "fechamento_4",
+                  "texto": "Não tenho perguntas sobre o trabalho.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "especialista": {
+      "testes": [
+        {
+          "id": "carreira_especialista_teste_1",
+          "stack": "geral",
+          "nivel": "especialista",
+          "tipo": "conceito",
+          "enunciado": "O consumo de memória cresce durante horas. Qual é o melhor início da investigação?",
+          "opcoes": [
+            "Comparar capturas de memória ao longo do tempo e analisar referências retidas.",
+            "Aumentar a memória e encerrar a investigação.",
+            "Reiniciar o serviço e apagar os registros.",
+            "Trocar a linguagem de todo o sistema."
+          ],
+          "explicacao": "Comparar capturas mostra quais objetos continuam retidos."
+        },
+        {
+          "id": "carreira_especialista_teste_2",
+          "stack": "geral",
+          "nivel": "especialista",
+          "tipo": "conceito",
+          "enunciado": "Dois processos leem o mesmo saldo e gravam atualizações diferentes. Como evitar perda de atualização?",
+          "opcoes": [
+            "Usar controle de concorrência, como versão otimista ou bloqueio transacional.",
+            "Aumentar o tempo limite das requisições.",
+            "Adicionar registros de log após a gravação.",
+            "Executar os processos em servidores diferentes."
+          ],
+          "explicacao": "O controle de concorrência detecta ou impede escritas conflitantes."
+        },
+        {
+          "id": "carreira_especialista_teste_3",
+          "stack": "geral",
+          "nivel": "especialista",
+          "tipo": "conceito",
+          "enunciado": "Uma otimização reduziu o tempo médio, mas piorou o percentil 99. Como avaliar?",
+          "opcoes": [
+            "Medir a distribuição sob carga representativa e comparar com as metas do serviço.",
+            "Aceitar porque a média melhorou.",
+            "Remover o monitoramento do percentil 99.",
+            "Repetir a medição com um único usuário."
+          ],
+          "explicacao": "A média pode esconder degradação das requisições mais lentas."
+        },
+        {
+          "id": "carreira_especialista_teste_4",
+          "stack": "geral",
+          "nivel": "especialista",
+          "tipo": "conceito",
+          "enunciado": "Uma dependência usada em produção tem uma vulnerabilidade conhecida. Qual ação é prioritária?",
+          "opcoes": [
+            "Avaliar a exposição, aplicar mitigação e atualizar a dependência com testes.",
+            "Esperar a próxima reescrita do sistema.",
+            "Desligar o verificador de dependências.",
+            "Renomear o pacote vulnerável."
+          ],
+          "explicacao": "A resposta combina avaliação de risco, mitigação e correção."
+        },
+        {
+          "id": "carreira_especialista_teste_5",
+          "stack": "geral",
+          "nivel": "especialista",
+          "tipo": "conceito",
+          "enunciado": "Uma falha ocorre somente com muitas requisições simultâneas. Como investigá-la?",
+          "opcoes": [
+            "Reproduzir com teste de concorrência e correlacionar rastros das requisições.",
+            "Alterar várias partes do código ao mesmo tempo.",
+            "Considerar a falha irrelevante por ser intermitente.",
+            "Desativar todos os limites de concorrência."
+          ],
+          "explicacao": "Reprodução controlada e rastreamento ajudam a isolar a causa."
+        }
+      ],
+      "trabalho": [
+        {
+          "id": "carreira_especialista_trabalho_1",
+          "titulo": "Gargalo intermitente",
+          "pergunta": "O serviço fica lento em horários de pico. A CPU está baixa e as requisições esperam conexão com o banco. Qual diagnóstico seguir?",
+          "opcoes": [
+            "Medir o uso do pool de conexões e o tempo de retenção de cada consulta.",
+            "Aumentar temporariamente o pool e acompanhar o banco.",
+            "Reduzir o número de logs sem coletar dados.",
+            "Trocar toda a interface do produto."
+          ],
+          "explicacao": "A espera por conexões indica investigar o pool e as consultas que o retêm."
+        },
+        {
+          "id": "carreira_especialista_trabalho_2",
+          "titulo": "Vazamento entre contas",
+          "pergunta": "Uma resposta em cache mostrou dados de uma conta para outra. Qual é a contenção adequada?",
+          "opcoes": [
+            "Desativar o cache afetado, conter a exposição e corrigir a chave por usuário.",
+            "Reduzir o tempo de expiração do cache enquanto investiga.",
+            "Apagar apenas o chamado de suporte.",
+            "Aumentar o tamanho do cache."
+          ],
+          "explicacao": "A exposição de dados exige contenção imediata e correção do isolamento."
+        },
+        {
+          "id": "carreira_especialista_trabalho_3",
+          "titulo": "Falha recorrente",
+          "pergunta": "A mesma falha voltou depois de três reinicializações. Como conduzir a análise?",
+          "opcoes": [
+            "Correlacionar métricas e registros, confirmar a causa e criar um teste de regressão.",
+            "Automatizar a reinicialização e registrar a falha para análise posterior.",
+            "Silenciar o alerta da falha.",
+            "Atribuir a falha ao último integrante do time."
+          ],
+          "explicacao": "A correção definitiva depende da causa e de uma verificação que impeça a repetição."
+        }
+      ],
+      "features": [
+        "Investigação de desempenho",
+        "Revisão de segurança",
+        "Confiabilidade do sistema"
+      ],
+      "atividades": [
+        "Analisar perfil de execução",
+        "Investigar causa de falha",
+        "Reproduzir condição de corrida",
+        "Validar correção sob carga"
+      ],
+      "entrevistas": [
+        {
+          "id": "carreira_especialista_1",
+          "categoria": "comportamental",
+          "especializacao": "comportamental",
+          "senioridades": [
+            "especialista"
+          ],
+          "perfil": "gestor",
+          "inicio": "inicio",
+          "nos": [
+            {
+              "id": "inicio",
+              "fala": "Como você compartilha o diagnóstico de um problema que só você conseguiu resolver?",
+              "opcoes": [
+                {
+                  "id": "inicio_1",
+                  "texto": "Registro a investigação e apresento o caso ao time.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_2",
+                  "texto": "Documento a solução final.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": "b"
+                },
+                {
+                  "id": "inicio_3",
+                  "texto": "Aplicaria a solução que usei no último sistema.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_4",
+                  "texto": "Encerraria a análise por falta de dados.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": "b"
+                }
+              ]
+            },
+            {
+              "id": "a",
+              "fala": "O time continua chamando você para o mesmo problema. E agora?",
+              "opcoes": [
+                {
+                  "id": "a_1",
+                  "texto": "Crio um guia de diagnóstico e acompanho alguém na próxima ocorrência.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_2",
+                  "texto": "Reenvio a documentação existente.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_3",
+                  "texto": "Aplicaria a solução que usei no último sistema.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_4",
+                  "texto": "Encerraria a análise por falta de dados.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            },
+            {
+              "id": "b",
+              "fala": "A documentação ficou desatualizada. Como mantém sua utilidade?",
+              "opcoes": [
+                {
+                  "id": "b_1",
+                  "texto": "Incluo a revisão dela nas mudanças do sistema.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_2",
+                  "texto": "Reviso quando encontro uma diferença.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_3",
+                  "texto": "Aplicaria a solução que usei no último sistema.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_4",
+                  "texto": "Encerraria a análise por falta de dados.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "carreira_especialista_2",
+          "categoria": "tecnica",
+          "especializacao": "cargo",
+          "senioridades": [
+            "especialista"
+          ],
+          "perfil": "tech_lead",
+          "inicio": "inicio",
+          "nos": [
+            {
+              "id": "inicio",
+              "fala": "Uma consulta rápida em homologação fica lenta em produção. Por onde começa?",
+              "opcoes": [
+                {
+                  "id": "inicio_1",
+                  "texto": "Comparo planos de execução, volume de dados e distribuição dos valores.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_2",
+                  "texto": "Comparo as configurações dos dois ambientes.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": "b"
+                },
+                {
+                  "id": "inicio_3",
+                  "texto": "Aplicaria a solução que usei no último sistema.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_4",
+                  "texto": "Encerraria a análise por falta de dados.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": "b"
+                }
+              ]
+            },
+            {
+              "id": "a",
+              "fala": "O plano mudou porque as estatísticas estavam antigas. O que faz?",
+              "opcoes": [
+                {
+                  "id": "a_1",
+                  "texto": "Atualizo as estatísticas de forma controlada e acompanho o plano.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_2",
+                  "texto": "Atualizo as estatísticas e verifico uma execução.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_3",
+                  "texto": "Aplicaria a solução que usei no último sistema.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_4",
+                  "texto": "Encerraria a análise por falta de dados.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            },
+            {
+              "id": "b",
+              "fala": "Os ambientes usam configurações iguais. Qual próximo passo?",
+              "opcoes": [
+                {
+                  "id": "b_1",
+                  "texto": "Analiso rastros e métricas da consulta em produção.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_2",
+                  "texto": "Reproduzo a carga com dados semelhantes.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_3",
+                  "texto": "Aplicaria a solução que usei no último sistema.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_4",
+                  "texto": "Encerraria a análise por falta de dados.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "carreira_especialista_3",
+          "categoria": "tecnica",
+          "especializacao": "cargo",
+          "senioridades": [
+            "especialista"
+          ],
+          "perfil": "tech_lead",
+          "inicio": "inicio",
+          "nos": [
+            {
+              "id": "inicio",
+              "fala": "Você precisa escolher entre uma correção rápida e uma mudança estrutural. Como decide?",
+              "opcoes": [
+                {
+                  "id": "inicio_1",
+                  "texto": "Comparo risco, impacto e custo de cada opção com dados do sistema.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_2",
+                  "texto": "Pergunto ao time qual prazo precisa ser cumprido.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": "b"
+                },
+                {
+                  "id": "inicio_3",
+                  "texto": "Aplicaria a solução que usei no último sistema.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_4",
+                  "texto": "Encerraria a análise por falta de dados.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": "b"
+                }
+              ]
+            },
+            {
+              "id": "a",
+              "fala": "A correção rápida foi escolhida. Como evita que ela vire permanente?",
+              "opcoes": [
+                {
+                  "id": "a_1",
+                  "texto": "Registro a dívida, o risco e um critério para fazer a mudança estrutural.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_2",
+                  "texto": "Abro uma tarefa para revisar depois.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_3",
+                  "texto": "Aplicaria a solução que usei no último sistema.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_4",
+                  "texto": "Encerraria a análise por falta de dados.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            },
+            {
+              "id": "b",
+              "fala": "O prazo permite a mudança estrutural, mas há risco na migração. E agora?",
+              "opcoes": [
+                {
+                  "id": "b_1",
+                  "texto": "Divido a migração em etapas reversíveis com monitoramento.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_2",
+                  "texto": "Faço a mudança em uma janela de menor uso.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_3",
+                  "texto": "Aplicaria a solução que usei no último sistema.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_4",
+                  "texto": "Encerraria a análise por falta de dados.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "carreira_especialista_fim",
+          "categoria": "fechamento",
+          "especializacao": "comportamental",
+          "senioridades": [
+            "especialista"
+          ],
+          "perfil": "rh",
+          "inicio": "fechamento",
+          "nos": [
+            {
+              "id": "fechamento",
+              "fala": "Para fechar: você quer perguntar algo sobre esta posição?",
+              "opcoes": [
+                {
+                  "id": "fechamento_1",
+                  "texto": "Quais são os problemas técnicos mais difíceis que esta área enfrenta hoje?",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "fechamento_2",
+                  "texto": "Como são compartilhadas as decisões técnicas entre especialistas?",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "fechamento_3",
+                  "texto": "Quantas reuniões posso evitar?",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "fechamento_4",
+                  "texto": "Não tenho perguntas sobre o trabalho.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "tech_lead": {
+      "testes": [
+        {
+          "id": "carreira_tech_lead_teste_1",
+          "stack": "geral",
+          "nivel": "tech_lead",
+          "tipo": "conceito",
+          "enunciado": "Duas pessoas do time discordam sobre a solução técnica. Como o Tech Lead deve conduzir?",
+          "opcoes": [
+            "Definir critérios comuns, comparar as opções e registrar a decisão.",
+            "Escolher sempre a opção da pessoa mais experiente.",
+            "Deixar as duas soluções serem implementadas por completo.",
+            "Adiar a decisão indefinidamente."
+          ],
+          "explicacao": "Critérios explícitos permitem decidir e explicar a escolha."
+        },
+        {
+          "id": "carreira_tech_lead_teste_2",
+          "stack": "geral",
+          "nivel": "tech_lead",
+          "tipo": "conceito",
+          "enunciado": "Uma entrega crítica depende de uma única pessoa, que está sobrecarregada. Qual ação ajuda?",
+          "opcoes": [
+            "Redistribuir o trabalho e promover compartilhamento de conhecimento.",
+            "Adicionar mais tarefas para essa pessoa.",
+            "Retirar todas as revisões de código.",
+            "Esconder o atraso do restante do time."
+          ],
+          "explicacao": "Distribuir conhecimento reduz a dependência de uma pessoa."
+        },
+        {
+          "id": "carreira_tech_lead_teste_3",
+          "stack": "geral",
+          "nivel": "tech_lead",
+          "tipo": "conceito",
+          "enunciado": "O PO pede uma funcionalidade urgente no meio da sprint. Qual resposta é adequada?",
+          "opcoes": [
+            "Avaliar o impacto e negociar o que sai da sprint para abrir espaço.",
+            "Aceitar tudo sem mudar o planejamento.",
+            "Cancelar a sprint sem conversar.",
+            "Exigir horas extras de todo o time."
+          ],
+          "explicacao": "A capacidade é limitada; novas prioridades exigem renegociação."
+        },
+        {
+          "id": "carreira_tech_lead_teste_4",
+          "stack": "geral",
+          "nivel": "tech_lead",
+          "tipo": "conceito",
+          "enunciado": "Uma revisão de código mostra uma falha de segurança em uma mudança pronta para publicar. O que fazer?",
+          "opcoes": [
+            "Suspender a publicação, explicar a falha e acompanhar a correção.",
+            "Aprovar porque o prazo está próximo.",
+            "Aprovar e remover a revisão do histórico.",
+            "Publicar e pedir que os usuários evitem a função."
+          ],
+          "explicacao": "Uma falha de segurança conhecida deve ser corrigida antes da publicação."
+        },
+        {
+          "id": "carreira_tech_lead_teste_5",
+          "stack": "geral",
+          "nivel": "tech_lead",
+          "tipo": "conceito",
+          "enunciado": "Qual indicador ajuda o Tech Lead a identificar bloqueios na sprint?",
+          "opcoes": [
+            "Atividades paradas e dependências pendentes entre pessoas e times.",
+            "Quantidade de mensagens enviadas por pessoa.",
+            "Número de horas com a câmera ligada.",
+            "Quantidade de linhas escritas por dia."
+          ],
+          "explicacao": "Bloqueios e dependências mostram onde a entrega precisa de ajuda."
+        }
+      ],
+      "trabalho": [
+        {
+          "id": "carreira_tech_lead_trabalho_1",
+          "titulo": "Distribuição da sprint",
+          "pergunta": "Três atividades urgentes chegaram. Uma pessoa conhece todo o módulo e as demais estão disponíveis. Como distribuir?",
+          "opcoes": [
+            "Dividir as atividades e parear quem conhece o módulo com outras pessoas.",
+            "Entregar as três à pessoa experiente e planejar documentação depois.",
+            "Atribuir todas as atividades a todas as pessoas.",
+            "Deixar as atividades sem responsáveis."
+          ],
+          "explicacao": "O pareamento distribui a entrega e reduz a concentração de conhecimento."
+        },
+        {
+          "id": "carreira_tech_lead_trabalho_2",
+          "titulo": "Liberação em risco",
+          "pergunta": "O deploy está marcado para hoje. Um teste de integração falhou uma vez e passou na repetição. Qual decisão tomar?",
+          "opcoes": [
+            "Investigar a falha antes de liberar ou aprovar com risco avaliado e plano de reversão.",
+            "Liberar para uma parcela pequena com monitoramento.",
+            "Apagar o teste instável e liberar.",
+            "Liberar sem informar ninguém sobre a falha."
+          ],
+          "explicacao": "A decisão de liberar precisa considerar a falha e a possibilidade de reversão."
+        },
+        {
+          "id": "carreira_tech_lead_trabalho_3",
+          "titulo": "Negociação de escopo",
+          "pergunta": "O PO quer manter o prazo, mas o time descobriu uma dependência externa atrasada. Como negociar?",
+          "opcoes": [
+            "Apresentar o impacto e propor uma entrega parcial ou um novo prazo.",
+            "Pedir mais prazo sem apresentar alternativas.",
+            "Prometer o prazo original e omitir a dependência.",
+            "Cancelar o projeto sem consultar o time."
+          ],
+          "explicacao": "Alternativas claras permitem que produto e engenharia decidam juntos."
+        }
+      ],
+      "features": [
+        "Coordenação da entrega",
+        "Revisão técnica do time",
+        "Gestão de riscos da sprint"
+      ],
+      "atividades": [
+        "Distribuir atividades do time",
+        "Revisar proposta técnica",
+        "Negociar escopo da sprint",
+        "Avaliar liberação de deploy"
+      ],
+      "entrevistas": [
+        {
+          "id": "carreira_tech_lead_1",
+          "categoria": "comportamental",
+          "especializacao": "comportamental",
+          "senioridades": [
+            "tech_lead"
+          ],
+          "perfil": "gestor",
+          "inicio": "inicio",
+          "nos": [
+            {
+              "id": "inicio",
+              "fala": "Como você distribui o trabalho em um time com experiências diferentes?",
+              "opcoes": [
+                {
+                  "id": "inicio_1",
+                  "texto": "Considero a capacidade de cada pessoa e as oportunidades de aprendizado.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_2",
+                  "texto": "Distribuo conforme a experiência de cada um.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": "b"
+                },
+                {
+                  "id": "inicio_3",
+                  "texto": "Tomaria a decisão sozinho e avisaria depois.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_4",
+                  "texto": "Esperaria o time resolver sem minha participação.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": "b"
+                }
+              ]
+            },
+            {
+              "id": "a",
+              "fala": "Uma pessoa quer assumir uma atividade que ainda não domina. Como responde?",
+              "opcoes": [
+                {
+                  "id": "a_1",
+                  "texto": "Ofereço a atividade com acompanhamento e critérios claros.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_2",
+                  "texto": "Deixo a pessoa tentar e reviso no final.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_3",
+                  "texto": "Tomaria a decisão sozinho e avisaria depois.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_4",
+                  "texto": "Esperaria o time resolver sem minha participação.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            },
+            {
+              "id": "b",
+              "fala": "A pessoa mais experiente recebe sempre as tarefas críticas. O que muda?",
+              "opcoes": [
+                {
+                  "id": "b_1",
+                  "texto": "Planejo compartilhamento para outras pessoas assumirem parte dessas tarefas.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_2",
+                  "texto": "Reduzo algumas tarefas dessa pessoa.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_3",
+                  "texto": "Tomaria a decisão sozinho e avisaria depois.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_4",
+                  "texto": "Esperaria o time resolver sem minha participação.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "carreira_tech_lead_2",
+          "categoria": "tecnica",
+          "especializacao": "cargo",
+          "senioridades": [
+            "tech_lead"
+          ],
+          "perfil": "tech_lead",
+          "inicio": "inicio",
+          "nos": [
+            {
+              "id": "inicio",
+              "fala": "As revisões de código estão levando três dias. Como você investiga?",
+              "opcoes": [
+                {
+                  "id": "inicio_1",
+                  "texto": "Analiso o tamanho das mudanças, a fila de revisão e os acordos do time.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_2",
+                  "texto": "Pergunto ao time onde as revisões param.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": "b"
+                },
+                {
+                  "id": "inicio_3",
+                  "texto": "Tomaria a decisão sozinho e avisaria depois.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_4",
+                  "texto": "Esperaria o time resolver sem minha participação.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": "b"
+                }
+              ]
+            },
+            {
+              "id": "a",
+              "fala": "As mudanças são grandes demais. Qual acordo propõe?",
+              "opcoes": [
+                {
+                  "id": "a_1",
+                  "texto": "Dividir em mudanças menores e definir horários para revisão.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_2",
+                  "texto": "Limitar o tamanho das próximas mudanças.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_3",
+                  "texto": "Tomaria a decisão sozinho e avisaria depois.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_4",
+                  "texto": "Esperaria o time resolver sem minha participação.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            },
+            {
+              "id": "b",
+              "fala": "Poucas pessoas fazem todas as revisões. E agora?",
+              "opcoes": [
+                {
+                  "id": "b_1",
+                  "texto": "Amplio o grupo de revisores com orientação e rodízio.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_2",
+                  "texto": "Peço ajuda às pessoas disponíveis.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_3",
+                  "texto": "Tomaria a decisão sozinho e avisaria depois.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_4",
+                  "texto": "Esperaria o time resolver sem minha participação.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "carreira_tech_lead_3",
+          "categoria": "tecnica",
+          "especializacao": "cargo",
+          "senioridades": [
+            "tech_lead"
+          ],
+          "perfil": "tech_lead",
+          "inicio": "inicio",
+          "nos": [
+            {
+              "id": "inicio",
+              "fala": "Um deploy aprovado por você causou erros. Qual é sua primeira ação?",
+              "opcoes": [
+                {
+                  "id": "inicio_1",
+                  "texto": "Coordeno a reversão ou mitigação e comunico o estado ao time.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_2",
+                  "texto": "Reúno o time para entender o erro.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": "b"
+                },
+                {
+                  "id": "inicio_3",
+                  "texto": "Tomaria a decisão sozinho e avisaria depois.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_4",
+                  "texto": "Esperaria o time resolver sem minha participação.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": "b"
+                }
+              ]
+            },
+            {
+              "id": "a",
+              "fala": "O serviço voltou ao normal. Como conduz a análise?",
+              "opcoes": [
+                {
+                  "id": "a_1",
+                  "texto": "Faço uma análise sem culpados e acompanho as ações preventivas.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_2",
+                  "texto": "Registro o ocorrido e reviso o processo.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_3",
+                  "texto": "Tomaria a decisão sozinho e avisaria depois.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_4",
+                  "texto": "Esperaria o time resolver sem minha participação.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            },
+            {
+              "id": "b",
+              "fala": "O time não encontra a causa imediatamente. E agora?",
+              "opcoes": [
+                {
+                  "id": "b_1",
+                  "texto": "Priorizo restaurar o serviço e designo quem comunica as atualizações.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_2",
+                  "texto": "Peço que mais pessoas entrem na investigação.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_3",
+                  "texto": "Tomaria a decisão sozinho e avisaria depois.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_4",
+                  "texto": "Esperaria o time resolver sem minha participação.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "carreira_tech_lead_fim",
+          "categoria": "fechamento",
+          "especializacao": "comportamental",
+          "senioridades": [
+            "tech_lead"
+          ],
+          "perfil": "rh",
+          "inicio": "fechamento",
+          "nos": [
+            {
+              "id": "fechamento",
+              "fala": "Para fechar: você quer perguntar algo sobre esta posição?",
+              "opcoes": [
+                {
+                  "id": "fechamento_1",
+                  "texto": "Como são divididas as decisões entre Tech Lead, produto e gestão?",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "fechamento_2",
+                  "texto": "Quais riscos técnicos o time acompanha nesta sprint?",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "fechamento_3",
+                  "texto": "Quantas reuniões posso evitar?",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "fechamento_4",
+                  "texto": "Não tenho perguntas sobre o trabalho.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "arquiteto": {
+      "testes": [
+        {
+          "id": "carreira_arquiteto_teste_1",
+          "stack": "geral",
+          "nivel": "arquiteto",
+          "tipo": "conceito",
+          "enunciado": "Um sistema precisa continuar aceitando pedidos quando o serviço de recomendações falha. Qual desenho ajuda?",
+          "opcoes": [
+            "Isolar a dependência com tempo limite e oferecer uma resposta alternativa.",
+            "Compartilhar o mesmo processo entre os dois serviços.",
+            "Repetir chamadas sem limite até obter resposta.",
+            "Bloquear todos os pedidos até a recomendação voltar."
+          ],
+          "explicacao": "O isolamento impede que uma dependência secundária derrube o fluxo principal."
+        },
+        {
+          "id": "carreira_arquiteto_teste_2",
+          "stack": "geral",
+          "nivel": "arquiteto",
+          "tipo": "conceito",
+          "enunciado": "Dois serviços precisam trocar eventos e podem receber a mesma mensagem mais de uma vez. O que definir?",
+          "opcoes": [
+            "Consumidores idempotentes e identificação única das mensagens.",
+            "Mensagens sem identificador.",
+            "Exclusão manual de duplicatas no fim do mês.",
+            "Uma única fila sem persistência."
+          ],
+          "explicacao": "A idempotência torna seguro processar a mesma mensagem novamente."
+        },
+        {
+          "id": "carreira_arquiteto_teste_3",
+          "stack": "geral",
+          "nivel": "arquiteto",
+          "tipo": "conceito",
+          "enunciado": "Quando separar um monólito em serviços?",
+          "opcoes": [
+            "Quando houver limites de domínio claros e benefícios que compensem o custo operacional.",
+            "Sempre que o projeto começar.",
+            "Para cada tabela do banco de dados.",
+            "Somente para usar mais servidores."
+          ],
+          "explicacao": "Serviços distribuídos trazem custos de operação e comunicação."
+        },
+        {
+          "id": "carreira_arquiteto_teste_4",
+          "stack": "geral",
+          "nivel": "arquiteto",
+          "tipo": "conceito",
+          "enunciado": "Como registrar uma decisão de arquitetura para consultas futuras?",
+          "opcoes": [
+            "Documentar contexto, opções consideradas, decisão e consequências.",
+            "Guardar apenas o nome da tecnologia.",
+            "Confiar na memória de quem participou.",
+            "Registrar somente se a decisão der errado."
+          ],
+          "explicacao": "O contexto permite revisar a decisão quando as condições mudarem."
+        },
+        {
+          "id": "carreira_arquiteto_teste_5",
+          "stack": "geral",
+          "nivel": "arquiteto",
+          "tipo": "conceito",
+          "enunciado": "Uma base de leitura está sobrecarregada e tolera dados alguns segundos atrasados. Qual opção avaliar?",
+          "opcoes": [
+            "Réplicas de leitura ou cache, considerando a consistência necessária.",
+            "Escrita síncrona em todos os clientes.",
+            "Remoção dos índices de leitura.",
+            "Consultas sem filtro em todas as telas."
+          ],
+          "explicacao": "Réplicas e cache aliviam leituras quando algum atraso é aceitável."
+        }
+      ],
+      "trabalho": [
+        {
+          "id": "carreira_arquiteto_trabalho_1",
+          "titulo": "Integração entre sistemas",
+          "pergunta": "O sistema de pedidos deve enviar dados ao faturamento, que fica indisponível algumas vezes. Qual desenho você propõe?",
+          "opcoes": [
+            "Publicar eventos persistentes e processar com repetição limitada e fila de falhas.",
+            "Chamar o faturamento diretamente com algumas tentativas.",
+            "Descartar os pedidos quando o faturamento falhar.",
+            "Compartilhar credenciais administrativas entre os sistemas."
+          ],
+          "explicacao": "Eventos persistentes preservam os pedidos durante indisponibilidades."
+        },
+        {
+          "id": "carreira_arquiteto_trabalho_2",
+          "titulo": "Custo de infraestrutura",
+          "pergunta": "O custo da infraestrutura dobrou, enquanto o uso cresceu pouco. Como iniciar a revisão arquitetural?",
+          "opcoes": [
+            "Relacionar custo por serviço ao uso e identificar recursos ociosos.",
+            "Reduzir igualmente a capacidade de todos os serviços.",
+            "Desligar o monitoramento para economizar.",
+            "Migrar todos os sistemas sem medir."
+          ],
+          "explicacao": "A relação entre custo e uso mostra onde agir sem comprometer o serviço."
+        },
+        {
+          "id": "carreira_arquiteto_trabalho_3",
+          "titulo": "Migração do legado",
+          "pergunta": "Um módulo legado precisa ser substituído sem interromper os usuários. Qual estratégia escolher?",
+          "opcoes": [
+            "Migrar por partes, roteando gradualmente e mantendo retorno.",
+            "Migrar tudo em uma janela de manutenção planejada.",
+            "Desligar o legado antes de validar o substituto.",
+            "Copiar o banco manualmente durante o uso sem controle."
+          ],
+          "explicacao": "A migração gradual permite validar cada parte e reverter se necessário."
+        }
+      ],
+      "features": [
+        "Desenho da plataforma",
+        "Resiliência das integrações",
+        "Plano de evolução arquitetural"
+      ],
+      "atividades": [
+        "Registrar decisão de arquitetura",
+        "Avaliar limites entre serviços",
+        "Dimensionar capacidade",
+        "Planejar redução de dívida técnica"
+      ],
+      "entrevistas": [
+        {
+          "id": "carreira_arquiteto_1",
+          "categoria": "comportamental",
+          "especializacao": "comportamental",
+          "senioridades": [
+            "arquiteto"
+          ],
+          "perfil": "gestor",
+          "inicio": "inicio",
+          "nos": [
+            {
+              "id": "inicio",
+              "fala": "Como você apresenta uma decisão de arquitetura para times diferentes?",
+              "opcoes": [
+                {
+                  "id": "inicio_1",
+                  "texto": "Explico o contexto, as alternativas e os compromissos de cada opção.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_2",
+                  "texto": "Apresento um diagrama e a decisão escolhida.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": "b"
+                },
+                {
+                  "id": "inicio_3",
+                  "texto": "Escolheria a tecnologia que conheço melhor.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_4",
+                  "texto": "Copiaria o desenho de outro sistema sem avaliar diferenças.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": "b"
+                }
+              ]
+            },
+            {
+              "id": "a",
+              "fala": "Um time discorda da decisão. O que faz?",
+              "opcoes": [
+                {
+                  "id": "a_1",
+                  "texto": "Reviso os argumentos e verifico se algum requisito não foi considerado.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_2",
+                  "texto": "Marco uma conversa para explicar novamente.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_3",
+                  "texto": "Escolheria a tecnologia que conheço melhor.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_4",
+                  "texto": "Copiaria o desenho de outro sistema sem avaliar diferenças.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            },
+            {
+              "id": "b",
+              "fala": "A decisão precisa ser revista meses depois. Como identifica isso?",
+              "opcoes": [
+                {
+                  "id": "b_1",
+                  "texto": "Defino indicadores e condições que motivam uma nova avaliação.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_2",
+                  "texto": "Aguardo relatos dos times.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_3",
+                  "texto": "Escolheria a tecnologia que conheço melhor.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_4",
+                  "texto": "Copiaria o desenho de outro sistema sem avaliar diferenças.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "carreira_arquiteto_2",
+          "categoria": "tecnica",
+          "especializacao": "cargo",
+          "senioridades": [
+            "arquiteto"
+          ],
+          "perfil": "tech_lead",
+          "inicio": "inicio",
+          "nos": [
+            {
+              "id": "inicio",
+              "fala": "Como você desenharia um sistema de vendas com picos de dez vezes o tráfego normal?",
+              "opcoes": [
+                {
+                  "id": "inicio_1",
+                  "texto": "Estimo carga, separo fluxos críticos e uso filas para absorver picos.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_2",
+                  "texto": "Planejo escalabilidade horizontal para os serviços principais.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": "b"
+                },
+                {
+                  "id": "inicio_3",
+                  "texto": "Escolheria a tecnologia que conheço melhor.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_4",
+                  "texto": "Copiaria o desenho de outro sistema sem avaliar diferenças.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": "b"
+                }
+              ]
+            },
+            {
+              "id": "a",
+              "fala": "O pagamento não pode duplicar cobranças. O que define?",
+              "opcoes": [
+                {
+                  "id": "a_1",
+                  "texto": "Chaves de idempotência e transações para registrar cada pagamento.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_2",
+                  "texto": "Controle de duplicidade no serviço de pagamento.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_3",
+                  "texto": "Escolheria a tecnologia que conheço melhor.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_4",
+                  "texto": "Copiaria o desenho de outro sistema sem avaliar diferenças.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            },
+            {
+              "id": "b",
+              "fala": "O orçamento limita a infraestrutura. O que prioriza?",
+              "opcoes": [
+                {
+                  "id": "b_1",
+                  "texto": "Mantenho capacidade para o fluxo de compra e reduzo recursos secundários.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_2",
+                  "texto": "Defino limites de escala e acompanho o custo.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_3",
+                  "texto": "Escolheria a tecnologia que conheço melhor.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_4",
+                  "texto": "Copiaria o desenho de outro sistema sem avaliar diferenças.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "carreira_arquiteto_3",
+          "categoria": "tecnica",
+          "especializacao": "cargo",
+          "senioridades": [
+            "arquiteto"
+          ],
+          "perfil": "tech_lead",
+          "inicio": "inicio",
+          "nos": [
+            {
+              "id": "inicio",
+              "fala": "Como você decide entre consistência forte e consistência eventual?",
+              "opcoes": [
+                {
+                  "id": "inicio_1",
+                  "texto": "Avalio o impacto de dados desatualizados em cada operação.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_2",
+                  "texto": "Uso consistência forte nas operações financeiras.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": "b"
+                },
+                {
+                  "id": "inicio_3",
+                  "texto": "Escolheria a tecnologia que conheço melhor.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_4",
+                  "texto": "Copiaria o desenho de outro sistema sem avaliar diferenças.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": "b"
+                }
+              ]
+            },
+            {
+              "id": "a",
+              "fala": "O catálogo pode ficar alguns segundos atrasado. E o estoque?",
+              "opcoes": [
+                {
+                  "id": "a_1",
+                  "texto": "Aceito atraso no catálogo e controlo a reserva de estoque com consistência.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_2",
+                  "texto": "Uso a mesma consistência para os dois após avaliar o custo.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_3",
+                  "texto": "Escolheria a tecnologia que conheço melhor.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_4",
+                  "texto": "Copiaria o desenho de outro sistema sem avaliar diferenças.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            },
+            {
+              "id": "b",
+              "fala": "Os times usam bancos diferentes. Como integra os dados?",
+              "opcoes": [
+                {
+                  "id": "b_1",
+                  "texto": "Defino contratos de eventos, propriedade dos dados e tratamento de falhas.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_2",
+                  "texto": "Crio integrações ponto a ponto para os fluxos principais.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_3",
+                  "texto": "Escolheria a tecnologia que conheço melhor.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_4",
+                  "texto": "Copiaria o desenho de outro sistema sem avaliar diferenças.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "carreira_arquiteto_fim",
+          "categoria": "fechamento",
+          "especializacao": "comportamental",
+          "senioridades": [
+            "arquiteto"
+          ],
+          "perfil": "rh",
+          "inicio": "fechamento",
+          "nos": [
+            {
+              "id": "fechamento",
+              "fala": "Para fechar: você quer perguntar algo sobre esta posição?",
+              "opcoes": [
+                {
+                  "id": "fechamento_1",
+                  "texto": "Quais decisões de arquitetura estão em revisão atualmente?",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "fechamento_2",
+                  "texto": "Quais restrições de escala e custo orientam os sistemas atuais?",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "fechamento_3",
+                  "texto": "Quantas reuniões posso evitar?",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "fechamento_4",
+                  "texto": "Não tenho perguntas sobre o trabalho.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "principal_engineer": {
+      "testes": [
+        {
+          "id": "carreira_principal_engineer_teste_1",
+          "stack": "geral",
+          "nivel": "principal_engineer",
+          "tipo": "conceito",
+          "enunciado": "Cinco times resolveram autenticação de formas diferentes. Como iniciar a convergência?",
+          "opcoes": [
+            "Levantar necessidades comuns, propor um padrão com os times e planejar adoção gradual.",
+            "Impor uma troca imediata sem consultar os times.",
+            "Criar uma sexta solução independente.",
+            "Ignorar as diferenças de segurança."
+          ],
+          "explicacao": "Um padrão construído com os times facilita a adoção."
+        },
+        {
+          "id": "carreira_principal_engineer_teste_2",
+          "stack": "geral",
+          "nivel": "principal_engineer",
+          "tipo": "conceito",
+          "enunciado": "Como avaliar uma tecnologia candidata a padrão da empresa?",
+          "opcoes": [
+            "Fazer um piloto com critérios de sucesso, custo, segurança e manutenção.",
+            "Adotar a tecnologia mais comentada.",
+            "Escolher pela preferência pessoal.",
+            "Substituir todos os sistemas antes de testar."
+          ],
+          "explicacao": "Um piloto fornece evidências antes de ampliar o uso."
+        },
+        {
+          "id": "carreira_principal_engineer_teste_3",
+          "stack": "geral",
+          "nivel": "principal_engineer",
+          "tipo": "conceito",
+          "enunciado": "Qual abordagem sustenta uma estratégia técnica de longo prazo?",
+          "opcoes": [
+            "Ligar objetivos técnicos às necessidades do negócio e revisar por marcos.",
+            "Definir uma lista imutável de ferramentas.",
+            "Trocar a estratégia a cada nova tendência.",
+            "Manter a estratégia restrita a uma pessoa."
+          ],
+          "explicacao": "Marcos permitem ajustar a estratégia conforme os resultados."
+        },
+        {
+          "id": "carreira_principal_engineer_teste_4",
+          "stack": "geral",
+          "nivel": "principal_engineer",
+          "tipo": "conceito",
+          "enunciado": "Um incidente afetou vários times por causa de uma biblioteca compartilhada. Como reduzir a repetição?",
+          "opcoes": [
+            "Definir responsáveis, política de versões e testes de compatibilidade.",
+            "Proibir qualquer código compartilhado.",
+            "Remover o versionamento da biblioteca.",
+            "Deixar cada time descobrir o problema sozinho."
+          ],
+          "explicacao": "Responsabilidade e compatibilidade reduzem riscos compartilhados."
+        },
+        {
+          "id": "carreira_principal_engineer_teste_5",
+          "stack": "geral",
+          "nivel": "principal_engineer",
+          "tipo": "conceito",
+          "enunciado": "Como um Principal Engineer amplia sua influência sem autoridade direta?",
+          "opcoes": [
+            "Compartilhar evidências, orientar pessoas e construir acordos entre times.",
+            "Centralizar todas as decisões técnicas.",
+            "Evitar documentar recomendações.",
+            "Comunicar decisões somente após a implementação."
+          ],
+          "explicacao": "Evidências e colaboração ajudam outros times a adotar decisões."
+        }
+      ],
+      "trabalho": [
+        {
+          "id": "carreira_principal_engineer_trabalho_1",
+          "titulo": "Padrão entre times",
+          "pergunta": "Três times usam padrões diferentes de observabilidade. Como conduzir uma padronização?",
+          "opcoes": [
+            "Acordar requisitos comuns, testar com um time e oferecer migração gradual.",
+            "Publicar uma recomendação e deixar a adoção sem acompanhamento.",
+            "Desligar os painéis existentes imediatamente.",
+            "Escolher um padrão sem consultar os times."
+          ],
+          "explicacao": "A adoção gradual reduz o impacto e permite ajustar o padrão."
+        },
+        {
+          "id": "carreira_principal_engineer_trabalho_2",
+          "titulo": "Risco sistêmico",
+          "pergunta": "Uma plataforma interna concentra o acesso de todos os produtos e não tem substituto. Qual ação priorizar?",
+          "opcoes": [
+            "Mapear os riscos, definir metas de disponibilidade e planejar redundância.",
+            "Documentar o risco e revisar no próximo trimestre.",
+            "Aumentar funcionalidades da plataforma sem avaliar o risco.",
+            "Transferir a responsabilidade sem registrar."
+          ],
+          "explicacao": "Mapear e tratar a concentração de risco protege todos os produtos."
+        },
+        {
+          "id": "carreira_principal_engineer_trabalho_3",
+          "titulo": "Investimento técnico",
+          "pergunta": "A diretoria pede para escolher entre modernizar a plataforma e manter novas entregas. Como responder?",
+          "opcoes": [
+            "Apresentar cenários com riscos, custos e uma divisão de capacidade entre os dois.",
+            "Recomendar modernização completa com base na experiência técnica.",
+            "Decidir sem apresentar os impactos.",
+            "Interromper todas as entregas indefinidamente."
+          ],
+          "explicacao": "Cenários comparáveis tornam explícitos os compromissos do investimento."
+        }
+      ],
+      "features": [
+        "Estratégia técnica entre times",
+        "Padronização da engenharia",
+        "Redução de riscos sistêmicos"
+      ],
+      "atividades": [
+        "Definir padrão técnico compartilhado",
+        "Alinhar direção entre times",
+        "Avaliar risco sistêmico",
+        "Orientar mentoria técnica"
+      ],
+      "entrevistas": [
+        {
+          "id": "carreira_principal_engineer_1",
+          "categoria": "comportamental",
+          "especializacao": "comportamental",
+          "senioridades": [
+            "principal_engineer"
+          ],
+          "perfil": "gestor",
+          "inicio": "inicio",
+          "nos": [
+            {
+              "id": "inicio",
+              "fala": "Como você leva uma mudança técnica a vários times que não respondem a você?",
+              "opcoes": [
+                {
+                  "id": "inicio_1",
+                  "texto": "Construo a proposta com representantes dos times e mostro resultados de um piloto.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_2",
+                  "texto": "Apresento a proposta e peço comentários.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": "b"
+                },
+                {
+                  "id": "inicio_3",
+                  "texto": "Definiria a solução e exigiria adoção imediata.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_4",
+                  "texto": "Deixaria cada time decidir sem qualquer alinhamento.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": "b"
+                }
+              ]
+            },
+            {
+              "id": "a",
+              "fala": "Um time se recusa a adotar a mudança. E agora?",
+              "opcoes": [
+                {
+                  "id": "a_1",
+                  "texto": "Entendo as restrições desse time e adapto o plano quando necessário.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_2",
+                  "texto": "Converso com a liderança do time para buscar um acordo.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_3",
+                  "texto": "Definiria a solução e exigiria adoção imediata.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_4",
+                  "texto": "Deixaria cada time decidir sem qualquer alinhamento.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            },
+            {
+              "id": "b",
+              "fala": "A mudança foi adotada só em parte. Como acompanha?",
+              "opcoes": [
+                {
+                  "id": "b_1",
+                  "texto": "Meço a adoção e os resultados, e removo obstáculos com os times.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_2",
+                  "texto": "Acompanho por reuniões periódicas.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_3",
+                  "texto": "Definiria a solução e exigiria adoção imediata.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_4",
+                  "texto": "Deixaria cada time decidir sem qualquer alinhamento.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "carreira_principal_engineer_2",
+          "categoria": "tecnica",
+          "especializacao": "cargo",
+          "senioridades": [
+            "principal_engineer"
+          ],
+          "perfil": "tech_lead",
+          "inicio": "inicio",
+          "nos": [
+            {
+              "id": "inicio",
+              "fala": "Como você definiria a direção técnica para os próximos dois anos?",
+              "opcoes": [
+                {
+                  "id": "inicio_1",
+                  "texto": "Parto dos objetivos da empresa, dos riscos atuais e das limitações dos sistemas.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_2",
+                  "texto": "Analiso as tendências técnicas relevantes para os produtos.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": "b"
+                },
+                {
+                  "id": "inicio_3",
+                  "texto": "Definiria a solução e exigiria adoção imediata.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_4",
+                  "texto": "Deixaria cada time decidir sem qualquer alinhamento.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": "b"
+                }
+              ]
+            },
+            {
+              "id": "a",
+              "fala": "Os objetivos da empresa mudaram no meio do período. O que faz?",
+              "opcoes": [
+                {
+                  "id": "a_1",
+                  "texto": "Reavalio as prioridades e comunico o que será interrompido ou adiado.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_2",
+                  "texto": "Ajusto as prioridades na próxima revisão.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_3",
+                  "texto": "Definiria a solução e exigiria adoção imediata.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_4",
+                  "texto": "Deixaria cada time decidir sem qualquer alinhamento.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            },
+            {
+              "id": "b",
+              "fala": "As equipes não têm capacidade para executar toda a direção. E agora?",
+              "opcoes": [
+                {
+                  "id": "b_1",
+                  "texto": "Escolho poucas iniciativas com maior impacto e defino etapas.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_2",
+                  "texto": "Distribuo as iniciativas por um prazo maior.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_3",
+                  "texto": "Definiria a solução e exigiria adoção imediata.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_4",
+                  "texto": "Deixaria cada time decidir sem qualquer alinhamento.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "carreira_principal_engineer_3",
+          "categoria": "tecnica",
+          "especializacao": "cargo",
+          "senioridades": [
+            "principal_engineer"
+          ],
+          "perfil": "tech_lead",
+          "inicio": "inicio",
+          "nos": [
+            {
+              "id": "inicio",
+              "fala": "Quando você criaria uma plataforma interna compartilhada?",
+              "opcoes": [
+                {
+                  "id": "inicio_1",
+                  "texto": "Quando vários times repetem o mesmo problema e há capacidade para manter o produto interno.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_2",
+                  "texto": "Quando muitos times pedem uma solução comum.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": "b"
+                },
+                {
+                  "id": "inicio_3",
+                  "texto": "Definiria a solução e exigiria adoção imediata.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_4",
+                  "texto": "Deixaria cada time decidir sem qualquer alinhamento.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": "b"
+                }
+              ]
+            },
+            {
+              "id": "a",
+              "fala": "Como evita que a plataforma atrapalhe os times?",
+              "opcoes": [
+                {
+                  "id": "a_1",
+                  "texto": "Trato a plataforma como produto, com usuários, suporte e métricas de adoção.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_2",
+                  "texto": "Coleto comentários dos times após o lançamento.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_3",
+                  "texto": "Definiria a solução e exigiria adoção imediata.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_4",
+                  "texto": "Deixaria cada time decidir sem qualquer alinhamento.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            },
+            {
+              "id": "b",
+              "fala": "Já existem soluções diferentes em uso. Como migrar?",
+              "opcoes": [
+                {
+                  "id": "b_1",
+                  "texto": "Ofereço ferramentas de migração e um período de transição acompanhado.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_2",
+                  "texto": "Defino um prazo e documento a nova solução.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_3",
+                  "texto": "Definiria a solução e exigiria adoção imediata.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_4",
+                  "texto": "Deixaria cada time decidir sem qualquer alinhamento.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "carreira_principal_engineer_fim",
+          "categoria": "fechamento",
+          "especializacao": "comportamental",
+          "senioridades": [
+            "principal_engineer"
+          ],
+          "perfil": "rh",
+          "inicio": "fechamento",
+          "nos": [
+            {
+              "id": "fechamento",
+              "fala": "Para fechar: você quer perguntar algo sobre esta posição?",
+              "opcoes": [
+                {
+                  "id": "fechamento_1",
+                  "texto": "Como as decisões técnicas são alinhadas entre os times desta empresa?",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "fechamento_2",
+                  "texto": "Quais desafios técnicos atravessam vários produtos hoje?",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "fechamento_3",
+                  "texto": "Quantas reuniões posso evitar?",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "fechamento_4",
+                  "texto": "Não tenho perguntas sobre o trabalho.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "engineering_manager": {
+      "testes": [
+        {
+          "id": "carreira_engineering_manager_teste_1",
+          "stack": "geral",
+          "nivel": "engineering_manager",
+          "tipo": "conceito",
+          "enunciado": "Uma pessoa do time apresenta queda de entrega nas últimas semanas. Qual é a primeira ação?",
+          "opcoes": [
+            "Conversar em particular para entender o contexto e oferecer apoio.",
+            "Expor o caso na reunião geral.",
+            "Iniciar uma demissão imediata.",
+            "Ignorar porque gestão não acompanha entregas."
+          ],
+          "explicacao": "A conversa individual permite entender causas antes de definir ações."
+        },
+        {
+          "id": "carreira_engineering_manager_teste_2",
+          "stack": "geral",
+          "nivel": "engineering_manager",
+          "tipo": "conceito",
+          "enunciado": "Como definir critérios justos para uma avaliação de desempenho?",
+          "opcoes": [
+            "Usar expectativas conhecidas, exemplos concretos e os mesmos critérios para o time.",
+            "Usar apenas a lembrança da última semana.",
+            "Comparar as pessoas pela quantidade de horas extras.",
+            "Avaliar conforme a afinidade pessoal."
+          ],
+          "explicacao": "Critérios claros e evidências tornam a avaliação mais justa."
+        },
+        {
+          "id": "carreira_engineering_manager_teste_3",
+          "stack": "geral",
+          "nivel": "engineering_manager",
+          "tipo": "conceito",
+          "enunciado": "O time recebeu mais trabalho do que consegue entregar. O que fazer?",
+          "opcoes": [
+            "Rever prioridades com as partes interessadas e ajustar compromissos.",
+            "Determinar horas extras permanentes.",
+            "Aceitar tudo e não comunicar riscos.",
+            "Distribuir o excesso somente a uma pessoa."
+          ],
+          "explicacao": "Ajustar prioridades preserva a sustentabilidade do time."
+        },
+        {
+          "id": "carreira_engineering_manager_teste_4",
+          "stack": "geral",
+          "nivel": "engineering_manager",
+          "tipo": "conceito",
+          "enunciado": "Como estruturar entrevistas para contratar uma pessoa desenvolvedora?",
+          "opcoes": [
+            "Definir competências da vaga e usar perguntas consistentes com avaliação registrada.",
+            "Improvisar perguntas diferentes para cada candidato.",
+            "Contratar apenas pessoas conhecidas.",
+            "Decidir somente pela instituição de ensino."
+          ],
+          "explicacao": "Um processo consistente reduz vieses e melhora a comparação."
+        },
+        {
+          "id": "carreira_engineering_manager_teste_5",
+          "stack": "geral",
+          "nivel": "engineering_manager",
+          "tipo": "conceito",
+          "enunciado": "Duas pessoas do time estão em conflito recorrente. Como agir?",
+          "opcoes": [
+            "Ouvir cada pessoa, mediar uma conversa e combinar comportamentos esperados.",
+            "Escolher um lado sem ouvir o outro.",
+            "Esperar que o conflito desapareça.",
+            "Comentar o conflito com outros times."
+          ],
+          "explicacao": "Mediação e acordos ajudam a restabelecer a colaboração."
+        }
+      ],
+      "trabalho": [
+        {
+          "id": "carreira_engineering_manager_trabalho_1",
+          "titulo": "Plano de desenvolvimento",
+          "pergunta": "Uma pessoa quer crescer para liderança técnica. Como preparar o plano com ela?",
+          "opcoes": [
+            "Combinar objetivos, oportunidades práticas e conversas periódicas de acompanhamento.",
+            "Indicar um curso e retomar o assunto no fim do ano.",
+            "Prometer uma promoção sem avaliar critérios.",
+            "Definir o plano sem conversar com a pessoa."
+          ],
+          "explicacao": "Objetivos e prática acompanhada tornam o desenvolvimento concreto."
+        },
+        {
+          "id": "carreira_engineering_manager_trabalho_2",
+          "titulo": "Capacidade da equipe",
+          "pergunta": "Duas pessoas sairão de férias e uma entrega importante está prevista. Como planejar?",
+          "opcoes": [
+            "Rever a capacidade, redistribuir atividades e renegociar o escopo se preciso.",
+            "Manter o escopo e contar com apoio de outro time ainda não confirmado.",
+            "Cancelar as férias sem conversar.",
+            "Ignorar as ausências no planejamento."
+          ],
+          "explicacao": "O planejamento precisa considerar a disponibilidade real da equipe."
+        },
+        {
+          "id": "carreira_engineering_manager_trabalho_3",
+          "titulo": "Conflito no time",
+          "pergunta": "Duas pessoas interrompem uma à outra e as decisões do time estão paradas. Como agir?",
+          "opcoes": [
+            "Ouvir ambas, mediar os pontos de divergência e combinar regras de decisão.",
+            "Pedir que resolvam sozinhas e acompanhar depois.",
+            "Repreender as duas em público.",
+            "Transferir uma delas sem investigar."
+          ],
+          "explicacao": "A mediação ajuda a entender o conflito e restabelecer decisões."
+        }
+      ],
+      "features": [
+        "Desenvolvimento do time",
+        "Planejamento de capacidade",
+        "Saúde e organização da equipe"
+      ],
+      "atividades": [
+        "Preparar conversa individual",
+        "Revisar plano de desenvolvimento",
+        "Planejar capacidade do time",
+        "Estruturar processo de contratação"
+      ],
+      "entrevistas": [
+        {
+          "id": "carreira_engineering_manager_1",
+          "categoria": "comportamental",
+          "especializacao": "comportamental",
+          "senioridades": [
+            "engineering_manager"
+          ],
+          "perfil": "gestor",
+          "inicio": "inicio",
+          "nos": [
+            {
+              "id": "inicio",
+              "fala": "Como você acompanha o desenvolvimento das pessoas do seu time?",
+              "opcoes": [
+                {
+                  "id": "inicio_1",
+                  "texto": "Faço conversas individuais e combino objetivos com cada pessoa.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_2",
+                  "texto": "Faço reuniões periódicas sobre as entregas.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": "b"
+                },
+                {
+                  "id": "inicio_3",
+                  "texto": "Aplicaria a mesma medida a todas as pessoas.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_4",
+                  "texto": "Adiaria a conversa até a avaliação anual.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": "b"
+                }
+              ]
+            },
+            {
+              "id": "a",
+              "fala": "Uma pessoa diz que não vê oportunidades de crescimento. O que faz?",
+              "opcoes": [
+                {
+                  "id": "a_1",
+                  "texto": "Investigo os interesses dela e procuro atividades que desenvolvam essas competências.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_2",
+                  "texto": "Apresento as possibilidades existentes na empresa.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_3",
+                  "texto": "Aplicaria a mesma medida a todas as pessoas.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_4",
+                  "texto": "Adiaria a conversa até a avaliação anual.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            },
+            {
+              "id": "b",
+              "fala": "Como você dá um retorno difícil?",
+              "opcoes": [
+                {
+                  "id": "b_1",
+                  "texto": "Converso em particular, com exemplos concretos e apoio para melhorar.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_2",
+                  "texto": "Escrevo os pontos e envio para a pessoa.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_3",
+                  "texto": "Aplicaria a mesma medida a todas as pessoas.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_4",
+                  "texto": "Adiaria a conversa até a avaliação anual.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "carreira_engineering_manager_2",
+          "categoria": "tecnica",
+          "especializacao": "cargo",
+          "senioridades": [
+            "engineering_manager"
+          ],
+          "perfil": "tech_lead",
+          "inicio": "inicio",
+          "nos": [
+            {
+              "id": "inicio",
+              "fala": "Como você planeja a contratação para um time que vai crescer?",
+              "opcoes": [
+                {
+                  "id": "inicio_1",
+                  "texto": "Identifico lacunas de competência e defino uma vaga com critérios claros.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_2",
+                  "texto": "Peço ao time uma lista de necessidades.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": "b"
+                },
+                {
+                  "id": "inicio_3",
+                  "texto": "Aplicaria a mesma medida a todas as pessoas.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_4",
+                  "texto": "Adiaria a conversa até a avaliação anual.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": "b"
+                }
+              ]
+            },
+            {
+              "id": "a",
+              "fala": "Os candidatos recebem avaliações muito diferentes dos entrevistadores. E agora?",
+              "opcoes": [
+                {
+                  "id": "a_1",
+                  "texto": "Reviso os critérios com os entrevistadores e calibro as avaliações.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_2",
+                  "texto": "Converso com os entrevistadores sobre as diferenças.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_3",
+                  "texto": "Aplicaria a mesma medida a todas as pessoas.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_4",
+                  "texto": "Adiaria a conversa até a avaliação anual.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            },
+            {
+              "id": "b",
+              "fala": "A pessoa contratada está com dificuldade na integração. Como ajuda?",
+              "opcoes": [
+                {
+                  "id": "b_1",
+                  "texto": "Organizo acompanhamento inicial, objetivos claros e conversas frequentes.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_2",
+                  "texto": "Pergunto se ela precisa de alguma coisa.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_3",
+                  "texto": "Aplicaria a mesma medida a todas as pessoas.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_4",
+                  "texto": "Adiaria a conversa até a avaliação anual.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "carreira_engineering_manager_3",
+          "categoria": "tecnica",
+          "especializacao": "cargo",
+          "senioridades": [
+            "engineering_manager"
+          ],
+          "perfil": "tech_lead",
+          "inicio": "inicio",
+          "nos": [
+            {
+              "id": "inicio",
+              "fala": "O time perdeu a confiança após várias mudanças de prioridade. Como age?",
+              "opcoes": [
+                {
+                  "id": "inicio_1",
+                  "texto": "Explico os motivos, limito mudanças e envolvo o time no planejamento.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_2",
+                  "texto": "Reúno o time para ouvir as preocupações.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": "b"
+                },
+                {
+                  "id": "inicio_3",
+                  "texto": "Aplicaria a mesma medida a todas as pessoas.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_4",
+                  "texto": "Adiaria a conversa até a avaliação anual.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": "b"
+                }
+              ]
+            },
+            {
+              "id": "a",
+              "fala": "A diretoria pede outra mudança urgente. Como responde?",
+              "opcoes": [
+                {
+                  "id": "a_1",
+                  "texto": "Apresento o impacto nas entregas atuais e peço uma escolha de prioridade.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_2",
+                  "texto": "Informo o time e reorganizo o trabalho.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_3",
+                  "texto": "Aplicaria a mesma medida a todas as pessoas.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_4",
+                  "texto": "Adiaria a conversa até a avaliação anual.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            },
+            {
+              "id": "b",
+              "fala": "Você percebe sinais de esgotamento no time. O que faz?",
+              "opcoes": [
+                {
+                  "id": "b_1",
+                  "texto": "Reduzo a sobrecarga, converso com as pessoas e acompanho a recuperação.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_2",
+                  "texto": "Sugiro pausas e observo as próximas semanas.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_3",
+                  "texto": "Aplicaria a mesma medida a todas as pessoas.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_4",
+                  "texto": "Adiaria a conversa até a avaliação anual.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "carreira_engineering_manager_fim",
+          "categoria": "fechamento",
+          "especializacao": "comportamental",
+          "senioridades": [
+            "engineering_manager"
+          ],
+          "perfil": "rh",
+          "inicio": "fechamento",
+          "nos": [
+            {
+              "id": "fechamento",
+              "fala": "Para fechar: você quer perguntar algo sobre esta posição?",
+              "opcoes": [
+                {
+                  "id": "fechamento_1",
+                  "texto": "Como a empresa acompanha o desenvolvimento e a avaliação das pessoas gestoras?",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "fechamento_2",
+                  "texto": "Quais são os principais desafios atuais deste time?",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "fechamento_3",
+                  "texto": "Quantas reuniões posso evitar?",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "fechamento_4",
+                  "texto": "Não tenho perguntas sobre o trabalho.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "cto": {
+      "testes": [
+        {
+          "id": "carreira_cto_teste_1",
+          "stack": "geral",
+          "nivel": "cto",
+          "tipo": "conceito",
+          "enunciado": "Como um CTO deve priorizar investimentos em tecnologia?",
+          "opcoes": [
+            "Comparar impacto no negócio, riscos, custos e capacidade de execução.",
+            "Escolher sempre a ferramenta mais recente.",
+            "Distribuir o mesmo valor para todos os pedidos.",
+            "Decidir sem consultar as áreas envolvidas."
+          ],
+          "explicacao": "Investimentos precisam considerar retorno, risco e capacidade."
+        },
+        {
+          "id": "carreira_cto_teste_2",
+          "stack": "geral",
+          "nivel": "cto",
+          "tipo": "conceito",
+          "enunciado": "Um incidente expôs dados de clientes. Qual responsabilidade é da direção de tecnologia?",
+          "opcoes": [
+            "Conter o incidente, acionar os responsáveis e garantir comunicação e correção.",
+            "Ocultar o incidente para proteger a imagem.",
+            "Esperar o próximo planejamento anual.",
+            "Apagar todas as evidências imediatamente."
+          ],
+          "explicacao": "A resposta exige contenção, comunicação adequada e prevenção."
+        },
+        {
+          "id": "carreira_cto_teste_3",
+          "stack": "geral",
+          "nivel": "cto",
+          "tipo": "conceito",
+          "enunciado": "Quando faz sentido comprar uma solução em vez de desenvolver internamente?",
+          "opcoes": [
+            "Quando a solução atende à necessidade com custo e risco menores e não é diferencial estratégico.",
+            "Sempre, independentemente da necessidade.",
+            "Nunca, em qualquer situação.",
+            "Somente quando a interface é mais bonita."
+          ],
+          "explicacao": "A decisão depende de estratégia, custo, risco e capacidade."
+        },
+        {
+          "id": "carreira_cto_teste_4",
+          "stack": "geral",
+          "nivel": "cto",
+          "tipo": "conceito",
+          "enunciado": "Como alinhar a estratégia de tecnologia com as outras diretorias?",
+          "opcoes": [
+            "Definir objetivos compartilhados e indicadores compreensíveis para o negócio.",
+            "Apresentar somente detalhes de implementação.",
+            "Evitar reuniões com outras áreas.",
+            "Mudar prioridades diariamente sem aviso."
+          ],
+          "explicacao": "Objetivos e indicadores compartilhados facilitam o alinhamento."
+        },
+        {
+          "id": "carreira_cto_teste_5",
+          "stack": "geral",
+          "nivel": "cto",
+          "tipo": "conceito",
+          "enunciado": "A empresa depende de um único fornecedor para uma operação crítica. O que avaliar?",
+          "opcoes": [
+            "O risco da dependência, alternativas e um plano de continuidade.",
+            "Apenas a cor do painel do fornecedor.",
+            "Aumentar a dependência sem avaliar contratos.",
+            "Cancelar o fornecedor imediatamente sem plano."
+          ],
+          "explicacao": "Dependências críticas exigem avaliação de risco e continuidade."
+        }
+      ],
+      "trabalho": [
+        {
+          "id": "carreira_cto_trabalho_1",
+          "titulo": "Orçamento anual",
+          "pergunta": "As áreas pedem o dobro do orçamento disponível para tecnologia. Como decidir?",
+          "opcoes": [
+            "Comparar propostas por impacto, risco e custo e apresentar cenários à diretoria.",
+            "Cortar o mesmo percentual de todas as propostas.",
+            "Aprovar todas as propostas sem fonte de recursos.",
+            "Escolher apenas as propostas apresentadas por último."
+          ],
+          "explicacao": "Cenários explícitos permitem decidir investimentos conforme a estratégia."
+        },
+        {
+          "id": "carreira_cto_trabalho_2",
+          "titulo": "Crise de segurança",
+          "pergunta": "Uma falha de segurança afetou clientes e a imprensa pediu posicionamento. Como conduzir?",
+          "opcoes": [
+            "Acionar resposta ao incidente, conter a falha e coordenar comunicação com as áreas responsáveis.",
+            "Conter a falha e aguardar mais informações antes de preparar a comunicação.",
+            "Negar o incidente antes de investigar.",
+            "Delegar toda a crise sem acompanhar."
+          ],
+          "explicacao": "A direção coordena contenção, responsabilidades e comunicação."
+        },
+        {
+          "id": "carreira_cto_trabalho_3",
+          "titulo": "Estrutura da organização",
+          "pergunta": "A empresa dobrou de tamanho e as decisões de tecnologia estão concentradas em você. O que fazer?",
+          "opcoes": [
+            "Definir responsabilidades por área e delegar decisões com objetivos e limites claros.",
+            "Criar reuniões adicionais para aprovar cada decisão.",
+            "Centralizar ainda mais as decisões.",
+            "Eliminar todas as lideranças intermediárias."
+          ],
+          "explicacao": "Delegar com clareza aumenta a capacidade de decisão da organização."
+        }
+      ],
+      "features": [
+        "Planejamento estratégico de tecnologia",
+        "Governança e segurança",
+        "Investimentos em tecnologia"
+      ],
+      "atividades": [
+        "Avaliar investimento tecnológico",
+        "Definir prioridade estratégica",
+        "Revisar risco institucional",
+        "Planejar estrutura da área"
+      ],
+      "entrevistas": [
+        {
+          "id": "carreira_cto_1",
+          "categoria": "comportamental",
+          "especializacao": "comportamental",
+          "senioridades": [
+            "cto"
+          ],
+          "perfil": "gestor",
+          "inicio": "inicio",
+          "nos": [
+            {
+              "id": "inicio",
+              "fala": "Como você comunica riscos técnicos ao conselho ou à diretoria?",
+              "opcoes": [
+                {
+                  "id": "inicio_1",
+                  "texto": "Relaciono os riscos a impactos no negócio, com opções e custos.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_2",
+                  "texto": "Apresento uma lista dos principais riscos.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": "b"
+                },
+                {
+                  "id": "inicio_3",
+                  "texto": "Decidiria com base na apresentação mais convincente.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_4",
+                  "texto": "Transferiria a decisão integralmente a um fornecedor.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": "b"
+                }
+              ]
+            },
+            {
+              "id": "a",
+              "fala": "A diretoria quer reduzir custos de tecnologia. Como responde?",
+              "opcoes": [
+                {
+                  "id": "a_1",
+                  "texto": "Apresento cenários e mostro quais riscos e entregas mudam em cada um.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_2",
+                  "texto": "Proponho cortes nas áreas com menor impacto.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_3",
+                  "texto": "Decidiria com base na apresentação mais convincente.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_4",
+                  "texto": "Transferiria a decisão integralmente a um fornecedor.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            },
+            {
+              "id": "b",
+              "fala": "Um risco que você apontou se concretizou. O que faz?",
+              "opcoes": [
+                {
+                  "id": "b_1",
+                  "texto": "Coordeno a resposta, reviso as decisões e comunico os aprendizados.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_2",
+                  "texto": "Aciono o plano de resposta e informo a diretoria.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_3",
+                  "texto": "Decidiria com base na apresentação mais convincente.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_4",
+                  "texto": "Transferiria a decisão integralmente a um fornecedor.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "carreira_cto_2",
+          "categoria": "tecnica",
+          "especializacao": "cargo",
+          "senioridades": [
+            "cto"
+          ],
+          "perfil": "tech_lead",
+          "inicio": "inicio",
+          "nos": [
+            {
+              "id": "inicio",
+              "fala": "Como você decide quais sistemas modernizar primeiro?",
+              "opcoes": [
+                {
+                  "id": "inicio_1",
+                  "texto": "Avalio criticidade, custo de manutenção, risco e impacto para os clientes.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_2",
+                  "texto": "Começo pelos sistemas mais antigos após avaliar sua condição.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": "b"
+                },
+                {
+                  "id": "inicio_3",
+                  "texto": "Decidiria com base na apresentação mais convincente.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_4",
+                  "texto": "Transferiria a decisão integralmente a um fornecedor.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": "b"
+                }
+              ]
+            },
+            {
+              "id": "a",
+              "fala": "A modernização compete com um novo produto. Como equilibra?",
+              "opcoes": [
+                {
+                  "id": "a_1",
+                  "texto": "Divido a capacidade conforme a estratégia e reviso com a diretoria.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_2",
+                  "texto": "Priorizo o produto e reservo uma parte para modernização.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_3",
+                  "texto": "Decidiria com base na apresentação mais convincente.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_4",
+                  "texto": "Transferiria a decisão integralmente a um fornecedor.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            },
+            {
+              "id": "b",
+              "fala": "Como saber se a modernização trouxe resultado?",
+              "opcoes": [
+                {
+                  "id": "b_1",
+                  "texto": "Comparo indicadores definidos antes do início, como disponibilidade e prazo de entrega.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_2",
+                  "texto": "Coleto a opinião dos times ao final.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_3",
+                  "texto": "Decidiria com base na apresentação mais convincente.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_4",
+                  "texto": "Transferiria a decisão integralmente a um fornecedor.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "carreira_cto_3",
+          "categoria": "tecnica",
+          "especializacao": "cargo",
+          "senioridades": [
+            "cto"
+          ],
+          "perfil": "tech_lead",
+          "inicio": "inicio",
+          "nos": [
+            {
+              "id": "inicio",
+              "fala": "Como você organiza a área de tecnologia durante uma expansão?",
+              "opcoes": [
+                {
+                  "id": "inicio_1",
+                  "texto": "Defino responsabilidades, desenvolvo lideranças e alinhamento entre áreas.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_2",
+                  "texto": "Contrato lideranças para as áreas que mais cresceram.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": "b"
+                },
+                {
+                  "id": "inicio_3",
+                  "texto": "Decidiria com base na apresentação mais convincente.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": "a"
+                },
+                {
+                  "id": "inicio_4",
+                  "texto": "Transferiria a decisão integralmente a um fornecedor.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": "b"
+                }
+              ]
+            },
+            {
+              "id": "a",
+              "fala": "Duas áreas disputam a mesma prioridade. Como resolve?",
+              "opcoes": [
+                {
+                  "id": "a_1",
+                  "texto": "Retomo os objetivos da empresa e decido com critérios transparentes.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_2",
+                  "texto": "Reúno as lideranças para buscar consenso.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_3",
+                  "texto": "Decidiria com base na apresentação mais convincente.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "a_4",
+                  "texto": "Transferiria a decisão integralmente a um fornecedor.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            },
+            {
+              "id": "b",
+              "fala": "Como mantém a segurança e a conformidade durante o crescimento?",
+              "opcoes": [
+                {
+                  "id": "b_1",
+                  "texto": "Defino governança proporcional ao risco, com responsáveis e auditorias.",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_2",
+                  "texto": "Amplio as ferramentas de segurança conforme surgem necessidades.",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_3",
+                  "texto": "Decidiria com base na apresentação mais convincente.",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "b_4",
+                  "texto": "Transferiria a decisão integralmente a um fornecedor.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "carreira_cto_fim",
+          "categoria": "fechamento",
+          "especializacao": "comportamental",
+          "senioridades": [
+            "cto"
+          ],
+          "perfil": "rh",
+          "inicio": "fechamento",
+          "nos": [
+            {
+              "id": "fechamento",
+              "fala": "Para fechar: você quer perguntar algo sobre esta posição?",
+              "opcoes": [
+                {
+                  "id": "fechamento_1",
+                  "texto": "Quais objetivos de negócio devem orientar a estratégia de tecnologia nos próximos anos?",
+                  "impressao": 5,
+                  "reacao": "Boa resposta. Esse raciocínio ajuda a entender sua decisão.",
+                  "proximo": null
+                },
+                {
+                  "id": "fechamento_2",
+                  "texto": "Como a diretoria avalia os resultados da área de tecnologia?",
+                  "impressao": 4,
+                  "reacao": "Faz sentido.",
+                  "proximo": null
+                },
+                {
+                  "id": "fechamento_3",
+                  "texto": "Quantas reuniões posso evitar?",
+                  "impressao": 1,
+                  "reacao": "Pode funcionar, mas ainda faltam alguns pontos.",
+                  "proximo": null
+                },
+                {
+                  "id": "fechamento_4",
+                  "texto": "Não tenho perguntas sobre o trabalho.",
+                  "impressao": -2,
+                  "reacao": "Essa escolha pode trazer problemas.",
+                  "proximo": null
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

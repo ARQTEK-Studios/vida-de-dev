@@ -1,0 +1,344 @@
+{
+  "versao": 1,
+  "status": "Balanceamento candidato ao aceite (sublotes 6B e 6C). A política do D20 de promoção é a definida no pedido.",
+  "cooldown_dias": 30,
+  "historico_maximo": 24,
+  "confianca_falha_critica": 0,
+  "confianca_falha_critica_proposta": -2,
+  "trilhas": {
+    "tecnica": [
+      "senior",
+      "especialista",
+      "arquiteto",
+      "principal_engineer"
+    ],
+    "lideranca": [
+      "senior",
+      "tech_lead",
+      "engineering_manager",
+      "cto"
+    ]
+  },
+  "transicoes": {
+    "estagiario": [
+      "junior"
+    ],
+    "junior": [
+      "pleno"
+    ],
+    "pleno": [
+      "senior"
+    ],
+    "senior": [
+      "especialista",
+      "tech_lead",
+      "arquiteto"
+    ],
+    "especialista": [
+      "arquiteto",
+      "principal_engineer",
+      "tech_lead"
+    ],
+    "tech_lead": [
+      "arquiteto",
+      "principal_engineer",
+      "engineering_manager"
+    ],
+    "arquiteto": [
+      "principal_engineer",
+      "cto"
+    ],
+    "principal_engineer": [
+      "cto",
+      "arquiteto"
+    ],
+    "engineering_manager": [
+      "cto"
+    ],
+    "cto": [
+      "arquiteto",
+      "principal_engineer",
+      "engineering_manager"
+    ]
+  },
+  "requisitos": {
+    "exigir_habilidades": true,
+    "tempo_minimo_dias": 0,
+    "exigir_aumento": true
+  },
+  "oportunidades": {
+    "ciclo_dias": 60,
+    "chance": {
+      "junior": 100,
+      "pleno": 90,
+      "senior": 75,
+      "especialista": 60,
+      "tech_lead": 60,
+      "arquiteto": 50,
+      "principal_engineer": 40,
+      "engineering_manager": 45,
+      "cto": 25
+    },
+    "por_tipo_empresa": {
+      "startup": 5,
+      "banco": 0,
+      "consultoria": 5,
+      "bigtech": 10,
+      "agencia": -5,
+      "agro": 0
+    },
+    "peso_abertura": 40,
+    "abertura_minima": 20,
+    "orcamento_minimo": 20
+  },
+  "salario": {
+    "posicao_minima": 0,
+    "posicao_maxima": 50,
+    "bonus_critico": 20,
+    "ajuste_orcamento": [
+      {
+        "ate": 29,
+        "valor": -15
+      },
+      {
+        "ate": 44,
+        "valor": -5
+      },
+      {
+        "ate": 64,
+        "valor": 0
+      },
+      {
+        "ate": 79,
+        "valor": 5
+      },
+      {
+        "ate": 100,
+        "valor": 10
+      }
+    ],
+    "aumento_minimo_percentual": 8,
+    "arredondar_centavos": 10000
+  },
+  "argumento": {
+    "bom_desde": 70,
+    "ruim_ate": 39,
+    "bom": 5,
+    "ruim": -5
+  },
+  "negociacao": {
+    "desempenho_minimo": 70,
+    "desempenho_minimo_critico": 55,
+    "ganho_posicao": 15,
+    "orcamento_minimo": 35
+  },
+  "proposta": {
+    "prazo_dias": 5,
+    "cargo_na_vigencia": false
+  },
+  "conflito_reajuste": "incorporar",
+  "espontanea": {
+    "ativa": true,
+    "intervalo_dias": 45,
+    "desempenho_minimo": 65,
+    "chance": 50,
+    "prazo_dias": 3
+  },
+  "expediente": {
+    "manter_nivel_anterior": true
+  },
+  "argumentos": [
+    {
+      "id": "qualidade",
+      "com": "Atividades entregues nas últimas sprints: {entregas}. Quero assumir o escopo de {cargo}.",
+      "sem": "Estou organizando minhas entregas para assumir o escopo de {cargo}."
+    },
+    {
+      "id": "habilidades",
+      "com": "Tenho evoluído em {habilidade} e quero aplicar isso como {cargo}.",
+      "sem": "Venho estudando o que o cargo de {cargo} pede."
+    },
+    {
+      "id": "sprints",
+      "com": "Sprints cumpridas: {sprints} de {total_sprints}. Acho que já posso responder por mais.",
+      "sem": "Quero mostrar nesta sprint que consigo responder por mais."
+    },
+    {
+      "id": "equipe",
+      "com": "Dailies de que participei: {dailies}. Ajudas a colegas: {ajudas}. Quero contribuir mais com o time.",
+      "sem": "Quero me aproximar mais do time e contribuir além das minhas tarefas."
+    },
+    {
+      "id": "tempo",
+      "com": "Já conheço o produto e a rotina da empresa. Gostaria de dar o próximo passo.",
+      "sem": "Gostaria de entender como dar o próximo passo aqui."
+    },
+    {
+      "id": "confianca",
+      "com": "Pelo espaço que ganhei no time, queria discutir minha passagem para {cargo}.",
+      "sem": "Queria discutir minha passagem para {cargo}."
+    }
+  ],
+  "abertura": {
+    "solicitada": "Você pediu para conversar sobre a vaga de {cargo}. Me conta por que agora.",
+    "espontanea": "Chamei você porque estamos avaliando sua passagem para {cargo}. Como você vê esse passo?"
+  },
+  "respostas": {
+    "sucesso_critico": [
+      "Seu trabalho apareceu até na apresentação da diretoria. Temos uma proposta de {cargo} para você.",
+      "Raramente eu abro a planilha de promoções sorrindo. Hoje abri: {cargo}."
+    ],
+    "sucesso": [
+      "A avaliação foi positiva. Preparei uma proposta para você assumir como {cargo}.",
+      "Faz sentido. O RH liberou uma proposta de {cargo}."
+    ],
+    "falha": [
+      "Vamos discutir sua promoção na próxima reunião sobre promoções.",
+      "Ainda não é o momento para {cargo}. Vamos acompanhar mais um ciclo."
+    ],
+    "falha_critica": [
+      "Você já exerce as responsabilidades de {cargo}. Isso não significa que precisamos pagar como {cargo}.",
+      "A diretoria reconhece sua evolução, mas o orçamento não reconhece a diretoria."
+    ],
+    "sem_habilidades": [
+      "Gostei da conversa, mas para {cargo} ainda falta base técnica: {faltas}."
+    ],
+    "sem_oportunidade": [
+      "Eu apoiaria, mas não há vaga de {cargo} aberta neste ciclo."
+    ],
+    "restricao_empresa": [
+      "A empresa congelou promoções neste momento. Não consigo abrir {cargo} agora."
+    ],
+    "sem_tempo": [
+      "Você chegou há pouco. Para {cargo} precisamos de mais tempo de casa."
+    ],
+    "sem_aumento": [
+      "Seu salário já passou da faixa de {cargo}. Essa mudança não cabe na tabela."
+    ],
+    "aceita": [
+      "Parabéns! Seu cargo mudou. O RH ainda está processando a notícia."
+    ],
+    "recusada": [
+      "Entendido. Vou registrar que você preferiu continuar como está."
+    ],
+    "negociada": [
+      "Consegui melhorar a proposta. Não conte para o financeiro que fui eu."
+    ],
+    "mantida": [
+      "Esse é o valor que consigo. A proposta continua de pé."
+    ]
+  },
+  "justificativas": {
+    "qualidade": "Quero ver mais consistência nas entregas.",
+    "habilidades": "Ainda falta domínio técnico para esse escopo.",
+    "confianca": "Preciso confiar mais no seu acompanhamento do dia a dia.",
+    "sprints": "Os prazos das últimas sprints pesaram.",
+    "equipe": "Espero mais participação com o time.",
+    "tempo": "Você ainda tem pouco tempo de casa."
+  },
+  "textos": {
+    "botao": "Promoção",
+    "selecao": "Promoção",
+    "proximos": "Próximos cargos",
+    "sem_transicao": "Não há próximos cargos configurados.",
+    "trilha_tecnica": "Técnica",
+    "trilha_lideranca": "Liderança",
+    "trilha_base": "Base",
+    "requisitos": "Requisitos técnicos",
+    "requisito": "{nome} {atual}/{exigido}",
+    "oportunidade_aberta": "Oportunidade aberta até {data}",
+    "oportunidade_fechada": "Sem oportunidade neste ciclo (até {data})",
+    "chance": "Chance estimada de aprovação · {chance}%",
+    "desempenho_alvo": "Desempenho para {cargo} · {valor}/100",
+    "disponivel": "Solicitação disponível",
+    "cooldown": "Nova solicitação em {data}.",
+    "desligada": "Promoções desligadas.",
+    "sem_contrato": "Sem contrato ativo.",
+    "encerrado": "A partida terminou.",
+    "nao_comecou": "O contrato ainda não começou.",
+    "sem_salario": "Contrato sem salário registrado.",
+    "proposta_aberta": "Há uma proposta de promoção aguardando resposta.",
+    "aguardando_vigencia": "Há uma alteração salarial aguardando vigência em {data}.",
+    "cargo_invalido": "Este cargo não é uma transição possível.",
+    "resposta_invalida": "Resposta inválida.",
+    "solicitar": "Solicitar avaliação",
+    "participar": "Participar",
+    "dispensar": "Dispensar",
+    "convite": "A empresa convidou você para uma avaliação até {data}.",
+    "ver_proposta": "Ver proposta",
+    "chamada": "Promoção",
+    "aparte": "{atual} → {cargo} · Desempenho {valor}/100",
+    "sair_antes": "Sair agora não consome a solicitação.",
+    "sair_depois": "O resultado já foi registrado.",
+    "sair": "Sair da chamada",
+    "ficar": "Continuar na chamada",
+    "encerrar": "Encerrar chamada",
+    "sucesso_critico": "Reconhecimento excepcional",
+    "sucesso": "Avaliação aprovada",
+    "falha": "Avaliação não aprovada",
+    "falha_critica": "Pedido recusado",
+    "inelegivel": "Avaliação positiva, sem proposta",
+    "mantido": "Cargo e salário mantidos",
+    "confianca": "Confiança do gestor: {valor}",
+    "proposta": "Proposta de promoção",
+    "novo_cargo": "Novo cargo · {cargo}",
+    "atual": "Remuneração atual · {valor}/mês",
+    "proposto": "Remuneração proposta · {valor}/mês (+{pct})",
+    "vigencia": "Vigência · {data} · 1º pagamento {pagamento}",
+    "responsabilidades": "Novas responsabilidades · {texto}",
+    "prazo": "Responda até {data}",
+    "conflito": "Inclui o reajuste pendente de {valor}/mês, que será substituído.",
+    "aceitar": "Aceitar",
+    "negociar": "Negociar",
+    "recusar": "Recusar",
+    "confirmar_aceite": "Aceitar promoção?",
+    "confirmar_aceite_texto": "Você passa a {cargo} com {valor}/mês a partir de {data}.",
+    "confirmar_recusa": "Recusar promoção?",
+    "confirmar_recusa_texto": "Você continua como {cargo}.",
+    "aceita": "Promoção aceita. Salário novo em {data}.",
+    "recusada": "Promoção recusada.",
+    "negociada": "Proposta melhorada para {valor}/mês.",
+    "mantida": "A empresa manteve a proposta.",
+    "ja_negociada": "Esta proposta já foi negociada.",
+    "sem_proposta": "Não há proposta de promoção aberta.",
+    "ultima": "Última avaliação · {data} · {resultado}",
+    "historico": "Histórico · {lista}",
+    "msg_convite_assunto": "Convite para avaliação de promoção",
+    "msg_convite": "A gestão quer conversar sobre sua passagem para {cargo}. Responda até {data} em Contratos › Carreira.",
+    "msg_proposta_assunto": "Proposta de promoção: {cargo}",
+    "msg_proposta": "Sua avaliação gerou uma proposta de {cargo}. Responda até {data} em Contratos › Carreira.",
+    "msg_aceita_assunto": "Promoção confirmada: {cargo}",
+    "msg_aceita": "Você agora é {cargo}. O novo salário vale a partir de {data}.",
+    "msg_recusada_assunto": "Promoção recusada",
+    "msg_recusada": "Registramos sua recusa da proposta de {cargo}.",
+    "msg_expirada_assunto": "Proposta de promoção expirada",
+    "msg_expirada": "O prazo da proposta de {cargo} terminou.",
+    "abrir_carreira": "Abrir Carreira",
+    "remetente": "RH · {empresa}",
+    "bloqueio_salario": "Responda antes a proposta de promoção.",
+    "cargo_titulo": "{cargo} · {especialidade}",
+    "voce": "Você",
+    "resposta_de": "{nome} • Resposta",
+    "contexto": "{cargo} · {salario}/mês · {dias}",
+    "desempenho_atual": "Desempenho {valor}/100",
+    "cargo_opcao": "{cargo}",
+    "trilha": "{trilha} · {chance}%",
+    "aberta_curta": "Aberta",
+    "fechada_curta": "Sem vaga",
+    "restricao": "A empresa restringiu promoções neste momento.",
+    "aviso_requisitos": "Você pode solicitar mesmo sem cumprir todos os requisitos.",
+    "aviso_inelegivel": "Sem os requisitos ou a oportunidade, a avaliação não gera proposta.",
+    "dispensado": "Convite dispensado.",
+    "convite_curto": "Convite da empresa",
+    "proposta_curta": "Proposta aguardando resposta",
+    "reajuste_substituido": "Este reajuste foi incorporado à proposta de promoção.",
+    "vigencia_pendente": "Novo salário de {valor}/mês a partir de {data}.",
+    "historico_item": "{de} → {para}",
+    "resposta_negociacao": "{fala}",
+    "critico": "Reconhecimento excepcional",
+    "sem_convite": "Não há convite aberto.",
+    "voltar_contrato": "Ver contrato",
+    "disp_curta": "Disponível em {data}",
+    "vigencia_curta": "Vigência em {data}"
+  }
+}

@@ -237,6 +237,9 @@ func conferir_quadro(s: GameState) -> void:
 
 func rodar() -> void:
 	create_timer(240 if _janela() else 180).timeout.connect(func(): printerr("tempo esgotado"); quit(1))
+	# Este verificador cobre o expediente anterior aos eventos dinâmicos (ADR 0031).
+	# Um evento aberto pausa o relógio e cobre o quadro; esse fluxo é coberto por verificar_eventos.gd.
+	MotorD20.dados()["feature_flags"]["eventos_v1"] = false
 	_capturas = OS.get_cmdline_user_args().has("--capturas")
 	_gif = OS.get_cmdline_user_args().has("--gif")
 	process_frame.connect(_ao_quadro)

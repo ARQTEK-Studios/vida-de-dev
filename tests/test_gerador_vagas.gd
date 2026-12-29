@@ -1,4 +1,5 @@
 extends "res://tests/caso_de_teste.gd"
+const ApoioCarreira = preload("res://tests/apoio_carreira.gd")
 
 
 func _partida(semente := 7) -> GameState:
@@ -49,6 +50,7 @@ func test_todo_dia_tem_vaga_nova_e_as_velhas_saem() -> void:
 func test_vaga_com_processo_em_andamento_nao_some() -> void:
 	var s := _partida()
 	var v: Dictionary = s.vagas[0]
+	ApoioCarreira.qualificar(s, v)
 	ProcessoSeletivo.candidatar(s, v)
 	ProcessoSeletivo.situacao(s, v["id"])["sem_resposta"] = false
 	ProcessoSeletivo.situacao(s, v["id"])["teste_em"] = 999999999   # RH muito lento

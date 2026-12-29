@@ -1,4 +1,5 @@
 extends "res://tests/caso_de_teste.gd"
+const ApoioCarreira = preload("res://tests/apoio_carreira.gd")
 ## Linkadão V1: catálogo, resolução de oportunidades, filtros e conversa com o recrutamento.
 
 
@@ -155,19 +156,23 @@ func test_candidatura_pelo_processo_existente() -> void:
 	var s := _partida()
 	s.vagas.assign([_vaga("v1")])
 	var antes := s.candidaturas.size()
+	ApoioCarreira.qualificar(s, Linkadao.vaga_aberta(s, "v1"))
 	var r := Linkadao.candidatar(s, "v1")
 	verdadeiro(r["ok"])
 	igual(r["popup"], "candidatura_enviada")
 	igual(s.candidaturas.size(), antes + 1, "uma candidatura no ProcessoSeletivo")
 	igual(ProcessoSeletivo.situacao(s, "v1")["etapa"], "enviada")
+	ApoioCarreira.qualificar(s, Linkadao.vaga_aberta(s, "v1"))
 	var de_novo := Linkadao.candidatar(s, "v1")
 	verdadeiro(not de_novo["ok"])
 	igual(de_novo["popup"], "candidatura_duplicada")
 	igual(s.candidaturas.size(), antes + 1, "não duplica")
+	ApoioCarreira.qualificar(s, Linkadao.vaga_aberta(s, "nao_existe"))
 	igual(Linkadao.candidatar(s, "nao_existe")["popup"], "vaga_encerrada")
 	var c := ProcessoSeletivo.situacao(s, "v1")
 	c["etapa"] = "reprovada"
 	c["dia_resultado"] = s.dia
+	ApoioCarreira.qualificar(s, Linkadao.vaga_aberta(s, "v1"))
 	var bloqueada := Linkadao.candidatar(s, "v1")
 	igual(bloqueada["popup"], "bloqueada")
 	igual(bloqueada["dias"], ProcessoSeletivo.DIAS_PARA_REFAZER)
@@ -176,7 +181,9 @@ func test_candidatura_pelo_processo_existente() -> void:
 func test_estado_do_botao() -> void:
 	var s := _partida()
 	s.vagas.assign([_vaga("v1")])
+	ApoioCarreira.qualificar(s, Linkadao.vaga_aberta(s, "v1"))
 	igual(Linkadao.estado(s, "v1")["acao"], "candidatar")
+	ApoioCarreira.qualificar(s, Linkadao.vaga_aberta(s, "v1"))
 	Linkadao.candidatar(s, "v1")
 	var e := Linkadao.estado(s, "v1")
 	igual(e["acao"], "")
@@ -190,7 +197,9 @@ func test_estado_do_botao() -> void:
 func test_historico_de_candidaturas() -> void:
 	var s := _partida()
 	s.vagas.assign([_vaga("v1"), _vaga("v2", {"empresa": "ItaUé", "empresa_id": "itaue"})])
+	ApoioCarreira.qualificar(s, Linkadao.vaga_aberta(s, "v1"))
 	Linkadao.candidatar(s, "v1")
+	ApoioCarreira.qualificar(s, Linkadao.vaga_aberta(s, "v2"))
 	Linkadao.candidatar(s, "v2")
 	var lista := Linkadao.candidaturas(s)
 	igual(lista.size(), 2)
@@ -203,7 +212,9 @@ func test_historico_de_candidaturas() -> void:
 func test_salario_a_combinar_so_aparece_na_proposta() -> void:
 	var s := _partida()
 	s.vagas.assign([_vaga("v1", {"salario_oculto": true}), _vaga("v2", {"empresa": "ItaUé", "empresa_id": "itaue"})])
+	ApoioCarreira.qualificar(s, Linkadao.vaga_aberta(s, "v1"))
 	Linkadao.candidatar(s, "v1")
+	ApoioCarreira.qualificar(s, Linkadao.vaga_aberta(s, "v2"))
 	Linkadao.candidatar(s, "v2")
 	var oculta := ProcessoSeletivo.situacao(s, "v1")
 	var visivel := ProcessoSeletivo.situacao(s, "v2")

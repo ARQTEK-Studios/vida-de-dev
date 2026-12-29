@@ -20,7 +20,7 @@ _arquivo_local/  ZIP, backup, relatório e temporário. Tem .gdignore
 
 | Arquivo | Responsabilidade |
 |---|---|
-| `game_state.gd` | Dados da partida, schema 16, `migrar` |
+| `game_state.gd` | Dados da partida, schema 17, `migrar` |
 | `estudos.gd` | DevLab: acesso, tentativa, aplicação e histórico (ADR 0019) |
 | `devlab_regras.gd`, `devlab_sessao.gd` | DevLab: avaliação pura dos sete modos e estado da tentativa na UI |
 | `game_clock.gd` | 07:00–23:00; no ritmo normal, 960 s reais por dia |
@@ -56,7 +56,20 @@ _arquivo_local/  ZIP, backup, relatório e temporário. Tem .gdignore
 | `gerador_vagas.gd` | Feed do Linkadão. Sorteia a empresa no catálogo do Linkadão |
 | `catalogo_linkadao.gd` | Lê `data/linkadao/`: empresas, integração, identidade e textos |
 | `linkadao.gd` | Oportunidade para a tela, filtros, busca, estado do botão e candidatura pelo `ProcessoSeletivo` |
+| `catalogo_cargos.gd` | Lê `data/carreira/`: cargos, especialidades, requisitos, conteúdo e feature flags |
+| `carreira.gd` | Compatibilidade técnica da vaga pela Evolução e senioridade por contrato (ADR 0028) |
+| `motor_d20.gd` | Motor central do D20 e tentativas persistentes (ADR 0029) |
+| `piloto_d20.gd` | Piloto do D20 no expediente, sob feature flag (ADR 0029) |
+| `releases.gd` | Releases, deploy, rollback e sustentação, sob a flag `entregas_v1` (ADR 0030) |
+| `eventos_dinamicos.gd` | Eventos dinâmicos, dailys contextuais e incidentes, sob a flag `eventos_v1` (ADR 0031) |
+| `rpg_social.gd` | Rolagem social invisível sobre o D20, sob `rpg_social_v1` (ADR 0034) |
+| `jornada_flexivel.gd` | Escolha no fim do expediente, hora extra e desgaste, sob `jornada_flexivel_v2` (ADR 0034) |
+| `banco_horas.gd` | Fechamento mensal, pagamento e banco de horas, sob `banco_horas_v1` (ADR 0034) |
+| `negociacao_salarial.gd` | Reajuste salarial, cooldown, teto e vigência, sob `negociacao_salarial_v1` (ADR 0035) |
+| `desempenho.gd` | Indicador de desempenho por contrato, sob `desempenho_v1` (ADR 0036) |
+| `promocoes.gd` | Transições, avaliação, proposta e aceite de promoção, sob `promocoes_v1` (ADR 0037 e 0038) |
 | `trabalho.gd` | Jornada, sprint, colegas |
+| `quadro_sprint.gd` | Quadro de sprint, calendário de cinco dias corridos e capacidade de planejamento (ADR 0025 e 0033) |
 | `entrada_trabalho.gd` | Consulta e entrada no expediente por id do contrato (ADR 0027) |
 | `agenda_trabalho.gd` | Daily |
 | `agenda_calendario.gd` | Consulta somente leitura dos compromissos da Agenda V2 |
@@ -73,6 +86,17 @@ _arquivo_local/  ZIP, backup, relatório e temporário. Tem .gdignore
 ## ui/
 
 `FiguraPersonagem`, `PaperDoll`, `PostoTrabalho` em `posto_trabalho.gd`, `MenuInicialArte` em `menu_inicial_arte.gd`, `ControladorExpressao`, `BonecoDev`, `RetratoDev`, `Vitrine`, `PopupNotificacao` em `popup_notificacao.gd`, `Moradores`, `CompositorPet` em `compositor_pet.gd`, `CompositorMoradia` em `compositor_moradia.gd`, `SombraMoradia` em `sombra_moradia.gd`, `AmbienteTrabalho` em `ambiente_trabalho.gd`, `ComputadorTrabalho`, `TemaExpedienteV4` em `expediente_v4/tema_expediente_v4.gd`, `ConviteDaily`, controlador de entrada no expediente em `entrada_trabalho.gd`, `ToastProgresso` em `toast_progresso.gd`, `VideochamadaTrabalho` em `videochamada_trabalho.gd` (adaptador das reuniões do expediente), `VideochamadaV3` em `videochamada_v3/videochamada_v3.gd` (apresentação reutilizável das reuniões; tema da Entrevista V2), `Paleta`, `EfeitoDesligar`, `SomDigitacao` em `som_digitacao.gd`, `CamadaRolante`, `TemaHudV1` em `hud_v1/tema_hud_v1.gd`. O tema vem do autoload `UiTheme`. O Novo Jogo usa o tema local `TemaNovoJogoV2`. A entrevista V2 usa `TemaEntrevistaV2` em `tema_entrevista_v2.gd`, que lê `assets/art/ui/entrevista_v2/`. O celular V3 desenha a home vertical e os apps em paisagem.
+
+
+`ui/painel_d20.gd`: painel reutilizável do D20 (ADR 0029). `ui/d20_apresentador.gd`: animação; `assets/art/ui/d20_v1/`: 52 PNG e manifesto.
+
+`ui/painel_entregas.gd`: telas de releases e sustentação (ADR 0030). `data/expediente_v2/entregas_v1.json`: cenários, estratégias, atividades e textos.
+
+`ui/painel_eventos.gd` e `ui/controlador_eventos.gd`: telas e abertura dos eventos dinâmicos (ADR 0031). `data/expediente_v2/eventos_v1.json`: catálogo, limites e proposta de balanceamento.
+
+`ui/controlador_jornada.gd`: escolha do fim do expediente, reunião de horas extras e pedido de banco (ADR 0034). Textos em `data/carreira/rpg_social_v1.json`. Também hospeda a chamada salarial de `ui/videochamada_trabalho.gd` (ADR 0035), com dados em `data/carreira/negociacao_salarial_v1.json`.
+
+A reunião de promoção usa os mesmos `ui/controlador_jornada.gd` e `ui/videochamada_trabalho.gd` (ADR 0038). Configuração e textos em `data/carreira/desempenho_v1.json` e `data/carreira/promocoes_v1.json`.
 
 ## scenes/
 

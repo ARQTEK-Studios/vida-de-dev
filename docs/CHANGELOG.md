@@ -1,5 +1,71 @@
 # Registro
 
+## 2026-12-29 — Promoções e carreira V1: 6A, 6B e 6C (candidato)
+
+[ADR 0036](decisions/v1/0036-desempenho-profissional.md), [ADR 0037](decisions/v1/0037-d20-promocao.md) e [ADR 0038](decisions/v1/0038-promocao-proposta-contrato.md). 6A: indicador de desempenho 0–100 por contrato e aba Carreira em Contratos. 6B: política própria do D20 de promoção, transições configuráveis, oportunidades e requisitos obrigatórios. 6C: solicitação e avaliação espontânea, reunião na Videochamada V3, proposta aceita, recusada ou negociada, notificação em Mensagens e salário pela vigência da Negociação Salarial V1. Flags `desempenho_v1` e `promocoes_v1` desligadas. Schema 17, dados opcionais. 6D a 6F não implementados. `verificar_expediente_v4.gd` e `verificar_expediente_lote3.gd` passaram a desligar `eventos_v1`, que interrompia o fluxo coberto por eles. 700 testes, 0 falhas. Status: **CANDIDATO A ACEITE VISUAL/FUNCIONAL**.
+
+## 2026-12-29 — Negociação Salarial V1 (candidato)
+
+[ADR 0035](decisions/v1/0035-negociacao-salarial.md). Reajuste de 10% no sucesso crítico e 5% no sucesso; falha crítica tira 3 de confiança. Intervalo de 90 dias. Novo salário no próximo ciclo mensal de folha, limitado pelo teto do cargo. Conversa na Videochamada V3 a partir do contrato ativo no app Contratos. Horas extras preservam o valor-hora de cada intervalo. Flag `negociacao_salarial_v1` desligada. Schema 17, dados opcionais em `emprego.negociacao_salarial`. 660 testes, 0 falhas. Status: **CANDIDATO A ACEITE VISUAL/FUNCIONAL**.
+
+## 2026-12-28 — RPG Social V1, jornada flexível e banco de horas (candidato)
+
+[ADR 0034](decisions/v1/0034-rpg-social-jornada-banco.md). Rolagem social invisível reutiliza o D20, com falha crítica nas faces 1 a 4. Entrevista soma o modificador social ao delta técnico. Com `jornada_flexivel_v2`, o expediente não fecha sozinho no horário. Hora extra, fechamento mensal e banco de horas ficam atrás de `banco_horas_v1`. Flags `rpg_social_v1`, `jornada_flexivel_v2` e `banco_horas_v1` desligadas. Schema 17, dados opcionais em `trabalho`. 650 testes, 0 falhas, com as flags desligadas. Status: **CANDIDATO A ACEITE VISUAL/FUNCIONAL**.
+
+## 2026-12-27 — DEV Lab V2A: sprint de cinco dias corridos (candidato)
+
+[ADR 0033](decisions/v1/0033-sprint-cinco-dias-corridos.md). Novas sprints duram cinco dias corridos e planejam pela capacidade disponível. Sprints existentes terminam no calendário original. Estimativas Fibonacci, bugs e XP preservados. Schema 17. 641 testes, 0 falhas.
+
+## 2026-12-28 — Carreira e Produção V1, lote 5: evolução corporativa (candidato)
+
+[ADR 0032](decisions/v1/0032-evolucao-corporativa.md). 5A: estado por empresa em `GameState.empresas` (campo opcional, schema 17) e catálogo `data/empresas/empresas_v1.json` com 9 perfis, os 45 setores do Linkadão e as 6 empresas antigas, sem cadastro novo. 5B: `core/empresas.gd` com ciclos diário, semanal, mensal e de sprint, chamado só ao dormir, determinístico pela semente. 5C: 12 eventos corporativos com condição, chance, intervalo, efeitos, frases satíricas e histórico sem duplicar; influência limitada do jogador por deploys, rollbacks, incidentes, sprints e refatorações, cada uma contada uma vez; pesos do PO e do ambiente no expediente. 5D: aba "Empresa" no app Contratos. Flag `empresas_v1` desligada. Regras finais do Lote 4: [ADR 0031](decisions/v1/0031-eventos-dinamicos-incidentes.md), revisão 2026-12-28 (tabela aplicada, reputação, limites 0–100, abertura de incidente sem saldo positivo, P0/P1 fora do limite diário). 641 testes, 0 falhas, com a flag desligada e ligada (inclui 14 testes de outra sessão em andamento). Status: **CANDIDATO A ACEITE VISUAL/FUNCIONAL**.
+
+## 2026-12-27 — Ativação das entregas e dos eventos
+
+A pedido do proprietário, `entregas_v1` e `eventos_v1` passaram a vir ligadas. O piloto D20 continua desligado. Testes do fluxo anterior passaram a desligar explicitamente as flags correspondentes.
+
+## 2026-12-27 — Carreira e Produção V1, lote 4: eventos dinâmicos e incidentes (candidato)
+
+[ADR 0031](decisions/v1/0031-eventos-dinamicos-incidentes.md). 4A: motor e catálogo de eventos. 4B: dailys contextuais, solicitações do PO, mudanças de escopo e reuniões com gestores. 4C: incidentes de P0 a P3, investigação, hotfix, mitigação, rollback e roll-forward. 4D: integração, interface, testes e proposta de balanceamento. Flag `eventos_v1` desligada por padrão, schema 17 e XP preservados. 601 testes, 0 falhas. Status: **CANDIDATO A ACEITE VISUAL/FUNCIONAL**.
+
+## 2026-12-27 — Carreira e Produção V1, lote 3: entregas (candidata)
+
+[ADR 0030](decisions/v1/0030-entregas-deploy-rollback.md). 3A: releases persistentes com estados explícitos, sem encerrar a sprint antecipadamente. 3B: estratégias de deploy, exposição, bugs em produção e rollback com o D20. 3C: oito atividades complementares, limitadas a quatro por sprint. Flag `entregas_v1` desligada por padrão, schema 17 e XP preservados. Corrigido o fechamento do painel D20 quando controles do quadro já tinham sido removidos. 580 testes, 0 falhas. Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**.
+
+## 2026-12-27 — Integração da apresentação D20 V1 (candidata)
+
+[ADR 0029](decisions/v1/0029-motor-d20.md). Nova preparação e animação do piloto D20 com 52 PNG do pacote D20 V1, quatro efeitos, opção de pular e redução de movimento. Regras, flag desligada por padrão e save schema 17 preservados. 562 testes, 0 falhas. Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**.
+
+## 2026-12-27 — Deploy da sprint quando o backlog zera (candidato)
+
+[ADR 0025](decisions/v1/0025-expediente-v2.md). Com todas as atividades e bugs concluídos antes do dia 10, aparece o card "Deploy da sprint", com um desafio rápido. Acertou: o review sai no fim do expediente e a próxima sprint começa no dia seguinte. Errou: rollback, sem bug, e o card volta. Recompensa só pela confiança do review. Sem pontos, XP ou mudança de save. Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**.
+
+## 2026-12-27 — Carreira e Produção V1, lote 2: motor D20 (candidato)
+
+[ADR 0029](decisions/v1/0029-motor-d20.md). Motor central, tentativas persistentes no save schema 17, painel reutilizável e um piloto desligado por feature flag. Finalização do lote 1: compatibilidade desconta o valor base 1 e limita a 99% quando falta requisito; corrigido o erro de parse de `verificar_introducao.gd`. 551 testes, 0 falhas. Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**.
+
+## 2026-12-27 — Carreira V1: candidatura livre e compatibilidade técnica (candidato)
+
+[ADR 0028](decisions/v1/0028-carreira-v1-cargos-e-elegibilidade.md), revisão 2. Revogado o bloqueio de candidaturas por habilidades: o CTA "Candidatar-se" fica disponível para qualquer vaga, respeitando duplicidade, 30 dias, vaga encerrada e cargo desligado. A compatibilidade técnica (percentual e faixa) é registrada no envio e endurece teste e entrevista. A avaliação final exige as habilidades para haver proposta. Reprovações com frases satíricas por motivo real em `data/carreira/reprovacoes_v1.json`. Novos: `core/catalogo_reprovacoes.gd`, `tests/test_compatibilidade_carreira.gd`. Testes de bloqueio substituídos em `test_carreira.gd` e `verificar_carreira.gd` (com `--resolucao-atual` para capturas reais). [ADR 0013](decisions/0013-linkadao-v1.md) volta à liberdade de candidatura. Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**.
+
+## 2026-12-27 — Carreira V1, lote 1: bloqueio ativo e novos cargos (candidato)
+
+[ADR 0028](decisions/v1/0028-carreira-v1-cargos-e-elegibilidade.md) e revisão do [ADR 0013](decisions/0013-linkadao-v1.md). Novas candidaturas exigem as habilidades técnicas da Evolução. Nove especialidades, com as equivalências aprovadas. Sete cargos novos com processo seletivo e trabalho próprios, desligados por feature flags. Propostas documentadas para múltiplos contratos, stacks antigas e D20. Save sem alteração, schema 16. Aceite visual pendente.
+
+## 2026-12-27 — DevLab com 100 desafios por área (candidato)
+
+[ADR 0019](decisions/v1/0019-estudo-e-banco-de-questoes.md). O catálogo do DevLab passou de 25 para 500 desafios: 100 por área, 20 por faixa, nos modos existentes. Ids do piloto preservados; motor, custos, XP e save sem mudança. "Próximo desafio" deixa de travar após o primeiro acerto da faixa. Ajustados pela mudança de conteúdo: `verificar_devlab_jogo.gd` (contagens da trilha agora vêm do catálogo) e `test_estudos.gd` (dois testes novos). Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**.
+
+## 2026-12-27 — Resumo das habilidades técnicas no Linkadão (candidato)
+
+O detalhe da vaga mostra, na última seção, um resumo somente com as habilidades técnicas exigidas. As responsabilidades ficam no início. Sem mudança nas regras ou no save. Aceite visual pendente.
+
+
+## 2026-12-27 — Carreira V1, lote 1: cargos e elegibilidade (parcial, candidato)
+
+[ADR 0028](decisions/v1/0028-carreira-v1-cargos-e-elegibilidade.md). Catálogo de dez cargos e oito especialidades, comparação das vagas com a Evolução no detalhe do Linkadão e leitura da senioridade por contrato. O bloqueio de candidaturas está implementado e desligado até aprovação. O feed continua gerando júnior, pleno e sênior. Save sem alteração, schema 16. 512 testes, 0 falharam. Aceite visual pendente.
+
+
 ## 2026-12-27 — Sono V1 com cutscene de dormir (candidata)
 
 [ADR 0026](decisions/v1/0026-saude-v2-autocuidado-e-pet.md). Todos os pontos de entrada de Dormir abrem uma cutscene em primeira pessoa com o imóvel, a localização e o período atuais. O sono existente é aplicado uma vez, no preto completo. Novos: `core/catalogo_sono.gd`, `ui/cutscene_sono.gd`, `ui/cutscene_sono.gdshader`, `ui/fluxo_sono.gd`, `assets/art/autocuidado/sono_v1/`, `tests/test_sono_v1.gd` e `tests/verificar_sono_v1.gd`. Regras de recuperação e save (schema 16) preservados. Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**.

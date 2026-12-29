@@ -166,6 +166,7 @@ func _dentro_de_rolagem(c: Control) -> bool:
 
 
 func proposta(vaga_id: String) -> Dictionary:
+	load("res://tests/apoio_carreira.gd").qualificar(game.state, Catalogo.vaga(vaga_id))
 	ProcessoSeletivo.candidatar(game.state, Catalogo.vaga(vaga_id))
 	var c := ProcessoSeletivo.situacao(game.state, vaga_id)
 	c["etapa"] = "entrevista"

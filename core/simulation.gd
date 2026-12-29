@@ -72,6 +72,11 @@ static func dormir(s: GameState) -> Array[String]:
 	var minutos_noite := NecessidadesPet.minutos_ate_acordar(s.minuto, Trabalho.hora_acordar(s))
 	s.dia += 1
 	s.minuto = Trabalho.hora_acordar(s)
+	if not s.emprego.is_empty() and str(s.trabalho.get("vinculo", "")) == str(s.emprego.get("candidatura", "emprego")):
+		QuadroSprint.sincronizar_calendario(s)
+	# Empresas evoluem toda noite, com ou sem emprego (ADR 0032). Só aqui: abrir telas não atualiza.
+	eventos.append_array(Empresas.novo_dia(s))
+	eventos.append_array(BancoHoras.ao_novo_dia(s))
 	NecessidadesPet.avancar(s, float(minutos_noite))
 	if not s.emprego.is_empty():
 		s.emprego["pagamentos"] = Contratacao.proximos_pagamentos(s.emprego, s.dia)
@@ -93,6 +98,8 @@ static func dormir(s: GameState) -> Array[String]:
 			break
 	eventos.append_array(ProcessoSeletivo.atualizar(s))
 	eventos.append_array(GeradorVagas.novo_dia(s))
+	if Promocoes.ativa():
+		eventos.append_array(Promocoes.ao_novo_dia(s))
 	if not ProcessoSeletivo.lembretes(s).is_empty():
 		eventos.append("lembrete")
 	eventos.append("dia_novo")

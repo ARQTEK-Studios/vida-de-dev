@@ -59,6 +59,11 @@ static func carregar(caminho: String) -> Array:
 ## Perguntas que servem para uma vaga: da stack dela ou gerais, até o nível da vaga.
 ## As do mesmo nível vêm primeiro (embaralhadas), depois as de níveis abaixo.
 static func sortear(banco: Array, stack: String, nivel: String, quantidade: int, rng: RandomNumberGenerator) -> Array:
+	if CatalogoCargos.eh_novo(nivel):
+		# Cargos novos usam somente perguntas próprias, sem recorrer às de outros cargos.
+		var proprias: Array = (CatalogoCargos.conteudo(nivel).get("testes", []) as Array).duplicate(true)
+		_embaralhar(proprias, rng)
+		return proprias.slice(0, quantidade)
 	var alvo := NIVEIS.find(nivel)
 	var mesmo_nivel: Array = []
 	var abaixo: Array = []

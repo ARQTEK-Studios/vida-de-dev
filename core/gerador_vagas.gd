@@ -156,8 +156,12 @@ static func rng_do_dia(s: GameState, extra := 0) -> RandomNumberGenerator:
 ## Primeiro dia da partida: o feed já começa com algumas vagas.
 static func preencher_inicio(s: GameState) -> void:
 	var rng := rng_do_dia(s)
+	var novos := CatalogoCargos.novos_disponiveis()
 	for i in VAGAS_NO_PRIMEIRO_DIA:
-		s.vagas.append(gerar(s, rng))
+		if not novos.is_empty() and i == VAGAS_NO_PRIMEIRO_DIA - 1:
+			s.vagas.append(gerar(s, rng, _sortear_peso(rng, novos)))
+		else:
+			s.vagas.append(gerar(s, rng))
 
 
 ## Virada do dia: vagas velhas saem, as que ficam ganham candidatos, nascem vagas novas.
@@ -173,8 +177,26 @@ static func novo_dia(s: GameState) -> Array[String]:
 	var lugar := Catalogo.lugar(s.regiao_grupo, s.regiao_lugar)
 	var novas := rng.randi_range(1, 3) + (1 if int(lugar["vagas"]) >= 70 else 0)
 	novas = mini(novas, MAXIMO_ABERTAS - s.vagas.size())
+	var novos := CatalogoCargos.novos_disponiveis()
 	for i in maxi(novas, 0):
-		s.vagas.append(gerar(s, rng))
+		if not novos.is_empty() and i == novas - 1:
+			s.vagas.append(gerar(s, rng, _sortear_peso(rng, novos)))
+		else:
+			s.vagas.append(gerar(s, rng))
+	# Feed cheio: abre espaço para um cargo liberado, preservando candidaturas e contratos.
+	if novas <= 0 and not novos.is_empty():
+		var tem_novo := false
+		for v in s.vagas:
+			if CatalogoCargos.eh_novo(str(v.get("nivel", ""))) and CatalogoCargos.disponivel(str(v.get("nivel", ""))):
+				tem_novo = true
+		if not tem_novo:
+			for i in s.vagas.size():
+				var v: Dictionary = s.vagas[i]
+				var id := str(v["id"])
+				if ProcessoSeletivo.situacao(s, id).is_empty() and str(s.emprego.get("vaga", "")) != id:
+					s.vagas[i] = gerar(s, rng, _sortear_peso(rng, novos))
+					novas = 1
+					break
 	if novas > 0:
 		eventos.append("vagas_novas")
 	return eventos
@@ -195,16 +217,22 @@ static func vaga(s: GameState, id: String) -> Dictionary:
 	return Catalogo.vaga(id)
 
 
-static func gerar(s: GameState, rng: RandomNumberGenerator) -> Dictionary:
+static func gerar(s: GameState, rng: RandomNumberGenerator, cargo_forcado := "") -> Dictionary:
 	var catalogo := CatalogoLinkadao.para_grupo(s.regiao_grupo)
 	var empresa: Dictionary = _um(rng, catalogo) if not catalogo.is_empty() else {}
 	var tipo_id := CatalogoLinkadao.tipo_da_empresa(empresa) if not empresa.is_empty() \
 		else _sortear_peso(rng, TIPOS.keys().map(func(k): return [k, TIPOS[k]["peso"]]))
 	var tipo: Dictionary = TIPOS[tipo_id]
 	var nivel := _sortear_peso(rng, NIVEIS)
+	if not cargo_forcado.is_empty() and CatalogoCargos.eh_novo(cargo_forcado) and CatalogoCargos.disponivel(cargo_forcado):
+		nivel = cargo_forcado
+	var novo := CatalogoCargos.eh_novo(nivel)
 	var stacks: Array = CatalogoLinkadao.stacks_da_empresa(empresa) if not empresa.is_empty() else TITULOS.keys()
 	var stack: String = _um(rng, stacks)
-	var cargo := "%s %s" % [_um(rng, TITULOS[stack]), NOME_NIVEL[nivel]]
+	var titulo_area := str(_um(rng, TITULOS[stack]))
+	var cargo := "%s %s" % [titulo_area, NOME_NIVEL.get(nivel, "")]
+	if novo:
+		cargo = "%s · %s" % [CatalogoCargos.nome_cargo(nivel), titulo_area]
 	if rng.randf() < CHANCE_TITULO_FAMOSO:
 		cargo = _um(rng, TITULOS_FAMOSOS) + " " + cargo
 
@@ -217,7 +245,7 @@ static func gerar(s: GameState, rng: RandomNumberGenerator) -> Dictionary:
 		local = "%s em %s" % ["Presencial" if presencial else "Híbrido", s.regiao_lugar]
 	var contrato := "%s %s" % [_um(rng, tipo["contratos"]), modalidade]
 
-	var faixa: Array = SALARIO_NIVEL[nivel]
+	var faixa: Array = CatalogoCargos.cargo(nivel)["salario"] if novo else SALARIO_NIVEL[nivel]
 	var salario := snappedf(rng.randf_range(faixa[0], faixa[1]) * float(tipo["salario"]), 0.01)
 
 	var frases: Array = [_um(rng, tipo["frases"]), _um(rng, FRASES_GERAIS)]
@@ -254,7 +282,7 @@ static func gerar(s: GameState, rng: RandomNumberGenerator) -> Dictionary:
 		"salario": salario,
 		"salario_oculto": rng.randf() < CHANCE_SALARIO_OCULTO,
 		"escala": _um(rng, tipo["escalas"]),
-		"requisito": _um(rng, REQUISITOS[nivel]),
+		"requisito": str(CatalogoCargos.cargo(nivel)["anuncio"]) if novo else _um(rng, REQUISITOS[nivel]),
 		"descricao": frases,
 		"beneficio": _um(rng, BENEFICIOS),
 		"selos": selos,

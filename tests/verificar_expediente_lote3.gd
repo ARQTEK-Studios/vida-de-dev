@@ -59,6 +59,9 @@ func conferir_videochamada(nome: String) -> void:
 
 func rodar() -> void:
 	create_timer(180).timeout.connect(func(): quit(1))
+	# Este verificador cobre o expediente anterior aos eventos dinâmicos (ADR 0031).
+	# Um evento aberto pausa o relógio e cobre o quadro; esse fluxo é coberto por verificar_eventos.gd.
+	MotorD20.dados()["feature_flags"]["eventos_v1"] = false
 	var memoria := GDScript.new()
 	memoria.source_code = "extends Node\nfunc escrever(_dados: Dictionary) -> Error:\n\treturn OK\n"
 	verificar(memoria.reload() == OK, "save isolado")

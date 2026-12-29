@@ -1,0 +1,56 @@
+{
+  "versao": 1,
+  "nota": "Carreira V1 (ADR 0028, revisão 2026-12-27). Frases de reprovação por motivo real. Só texto: a decisão vem de ProcessoSeletivo. Filtros opcionais: cargos e especialidades (ids de data/carreira/cargos_v1.json). {cargo} é trocado pelo nome do cargo da vaga.",
+  "motivos": {
+    "teste": "Reprovado no teste técnico.",
+    "entrevista": "Reprovado na entrevista.",
+    "habilidades": "Reprovado na avaliação final por habilidades técnicas abaixo do exigido.",
+    "entrevista_habilidades": "Reprovado na avaliação final pela entrevista e pelas habilidades técnicas."
+  },
+  "mensagens": [
+    {"id": "t01", "motivo": "teste", "texto": "Gostamos da sua confiança. O teste técnico, entretanto, não compartilhou da mesma opinião."},
+    {"id": "t02", "motivo": "teste", "texto": "Seu perfil foi analisado por nossa IA. Até ela pediu ajuda para interpretar algumas respostas."},
+    {"id": "t03", "motivo": "teste", "texto": "Suas respostas foram criativas. O gabarito, infelizmente, é bem conservador."},
+    {"id": "t04", "motivo": "teste", "texto": "O cronômetro terminou antes das suas certezas."},
+    {"id": "t05", "motivo": "teste", "texto": "Você marcou as alternativas com muita convicção. Quase todas as erradas, mas com muita convicção."},
+    {"id": "t06", "motivo": "teste", "especialidades": ["front", "mobile", "full_stack"], "texto": "Seu teste ficou bonito na tela. O problema é que a tela não corrige o código."},
+    {"id": "t07", "motivo": "teste", "especialidades": ["back", "full_stack"], "texto": "Sua lógica respondeu 200 OK. O avaliador recebeu um 500."},
+    {"id": "t08", "motivo": "teste", "especialidades": ["devops"], "texto": "O pipeline do seu teste quebrou na etapa de respostas corretas."},
+    {"id": "t09", "motivo": "teste", "especialidades": ["qa"], "texto": "Você encontrou vários bugs no teste. Quase todos eram seus."},
+    {"id": "t10", "motivo": "teste", "especialidades": ["ia", "ciencia_dados", "engenharia_dados"], "texto": "Rodamos suas respostas num modelo. A acurácia ficou abaixo do aleatório."},
+    {"id": "t11", "motivo": "teste", "cargos": ["estagiario", "junior"], "texto": "Todo mundo começa de algum lugar. Você começou um pouco antes do teste."},
+    {"id": "t12", "motivo": "teste", "cargos": ["senior", "especialista", "tech_lead", "arquiteto", "principal_engineer"], "texto": "Para {cargo}, esperávamos menos \"depende\" e mais respostas certas."},
+
+    {"id": "e01", "motivo": "entrevista", "texto": "Você não foi aprovado, mas manteremos seu currículo em nosso banco de talentos. Assim como os outros 47 mil."},
+    {"id": "e02", "motivo": "entrevista", "texto": "A conversa foi agradável. A parte de convencer, nem tanto."},
+    {"id": "e03", "motivo": "entrevista", "texto": "Sua resposta sobre maior defeito foi sincera demais para o nosso processo."},
+    {"id": "e04", "motivo": "entrevista", "texto": "O time adorou sua energia. Decidiu guardá-la para a próxima confraternização, sem você."},
+    {"id": "e05", "motivo": "entrevista", "texto": "Seu nervosismo participou da entrevista mais do que você."},
+    {"id": "e06", "motivo": "entrevista", "texto": "Buscamos alguém com fit cultural. Ninguém sabe o que é, mas não era isso."},
+    {"id": "e07", "motivo": "entrevista", "cargos": ["tech_lead", "engineering_manager", "cto"], "texto": "Para {cargo}, esperávamos alguém que acalmasse a sala, não alguém que precisasse de calma."},
+    {"id": "e08", "motivo": "entrevista", "cargos": ["estagiario", "junior"], "texto": "Você respondeu \"sou muito proativo\" quatro vezes. Contamos."},
+    {"id": "e09", "motivo": "entrevista", "especialidades": ["qa"], "texto": "Você questionou tudo na entrevista. Ótimo para QA, péssimo para quem estava entrevistando."},
+    {"id": "e10", "motivo": "entrevista", "especialidades": ["ia", "ciencia_dados"], "texto": "Pedimos um exemplo concreto. Você respondeu com uma distribuição de probabilidade."},
+
+    {"id": "h01", "motivo": "habilidades", "texto": "Seu entusiasmo é de sênior. Seu conhecimento técnico ainda está em onboarding."},
+    {"id": "h02", "motivo": "habilidades", "texto": "Identificamos potencial. Só não identificamos as habilidades necessárias."},
+    {"id": "h03", "motivo": "habilidades", "texto": "No momento, estamos buscando alguém com um pouco menos de dívida técnica no currículo."},
+    {"id": "h04", "motivo": "habilidades", "texto": "Você foi bem no teste e na conversa. A planilha de requisitos não se emocionou."},
+    {"id": "h05", "motivo": "habilidades", "texto": "Seu desempenho impressionou. Seu currículo técnico pediu mais tempo de compilação."},
+    {"id": "h06", "motivo": "habilidades", "texto": "Gostamos de você. Os requisitos da vaga, infelizmente, não fazem amizade."},
+    {"id": "h07", "motivo": "habilidades", "cargos": ["senior", "especialista"], "texto": "Você conversou como {cargo}. As habilidades ainda estão em pleno desenvolvimento."},
+    {"id": "h08", "motivo": "habilidades", "cargos": ["tech_lead", "arquiteto", "principal_engineer"], "texto": "Você desenhou a arquitetura com segurança. Faltou a parte em que ela funciona."},
+    {"id": "h09", "motivo": "habilidades", "cargos": ["engineering_manager", "cto"], "texto": "Você liderou a entrevista inteira. Faltou alguém para liderar as habilidades técnicas."},
+    {"id": "h10", "motivo": "habilidades", "especialidades": ["devops"], "texto": "Você subiu bem na entrevista. Suas habilidades de DevOps ainda estão em staging."},
+    {"id": "h11", "motivo": "habilidades", "especialidades": ["front", "mobile"], "texto": "A interface da sua candidatura ficou ótima. O back-end das habilidades, nem tanto."},
+    {"id": "h12", "motivo": "habilidades", "especialidades": ["back", "full_stack"], "texto": "Sua entrevista teve ótima latência. Suas habilidades ainda estão em fila de processamento."},
+    {"id": "h13", "motivo": "habilidades", "especialidades": ["qa"], "texto": "Seus casos de teste passaram. Os requisitos técnicos ficaram vermelhos."},
+    {"id": "h14", "motivo": "habilidades", "especialidades": ["ia", "ciencia_dados", "engenharia_dados"], "texto": "Seu discurso convenceu nosso modelo. Os dados de habilidades, não."},
+
+    {"id": "x01", "motivo": "entrevista_habilidades", "texto": "Faltou convencer na conversa e nos requisitos. Pelo menos você chegou na hora."},
+    {"id": "x02", "motivo": "entrevista_habilidades", "texto": "A entrevista não decolou e as habilidades ficaram no aeroporto."},
+    {"id": "x03", "motivo": "entrevista_habilidades", "texto": "Você foi corajoso. O processo seletivo, infelizmente, avalia outras coisas."},
+    {"id": "x04", "motivo": "entrevista_habilidades", "cargos": ["senior", "especialista", "tech_lead", "arquiteto", "principal_engineer", "engineering_manager", "cto"], "texto": "Para {cargo}, procuramos experiência. Você trouxe autoconfiança, que é parecido só no nome."},
+    {"id": "x05", "motivo": "entrevista_habilidades", "cargos": ["estagiario", "junior", "pleno"], "texto": "Ficou claro que você quer muito a vaga. Ficou claro também que a vaga ainda não quer você."}
+  ]
+}

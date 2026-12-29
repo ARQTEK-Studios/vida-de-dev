@@ -23,3 +23,15 @@ Eventos que as regras emitem hoje incluem, entre outros:
 A lista completa é o conjunto de strings devolvidas por `core/`. Não há enumeração central. Um nome novo precisa de quem escuta, ou o sinal passa sem efeito visual.
 
 `Expressoes.EVENTOS` traduz parte desses nomes em rosto temporário. Isso é apresentação, não uma segunda regra de jogo.
+
+As entregas V1 (ADR 0030) reutilizam `trabalho_atualizado`, os eventos do D20 e os eventos da daily. O painel de entregas fecha quando a daily é convocada ou o expediente termina.
+
+A sprint de cinco dias corridos (ADR 0033) termina no fim do expediente do quinto dia ou, se esse dia for de descanso, quando o jogador dorme. O review transfere pendências e arquiva a release antes de criar a sprint seguinte.
+
+Os eventos dinâmicos (ADR 0031) emitem `evento_dinamico` ao surgir e reutilizam `trabalho_atualizado` e os eventos do D20. `ui/controlador_eventos.gd` abre o painel nas cenas de trabalho, casa e celular. A daily tem prioridade e interrompe ações que cruzem seu horário.
+
+Com as flags do ADR 0034, o fim do horário emite `trabalho_atualizado` sem fechar o dia. `ui/controlador_jornada.gd` mostra a escolha e a reunião de horas. O fechamento mensal reutiliza `banco_atualizado` quando há pagamento.
+
+`Game.negociar_salario` emite `salario_negociado` depois de gravar (ADR 0035). A chamada salarial pausa o relógio com o motivo `negociacao_salarial`.
+
+`Game.promocao` emite `promocao_avaliada`, `promocao_negociada`, `promocao_aceita`, `promocao_recusada` ou `promocao_convite` depois de gravar (ADR 0038). `Simulation.dormir` pode emitir `promocao_convite`. A reunião de promoção pausa o relógio com o motivo `promocao`.

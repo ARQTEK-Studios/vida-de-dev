@@ -215,10 +215,10 @@ func test_save_reabre_desafio_e_preserva_inteiros() -> void:
 	Trabalho.agir(salvo, "responder", int(d["correta"]))
 	igual(salvo.trabalho["sprint"]["tarefas"][0]["etapa"], "concluida")
 
-func test_sprint_usa_dias_uteis_e_fecha_com_review() -> void:
+func test_sprint_usa_dias_corridos_e_fecha_com_review() -> void:
 	var s := partida()
 	var dias := int(s.trabalho["sprint"]["dias"])
-	igual(dias, 10, "Expediente V2: sprint de 10 dias úteis")
+	igual(dias, 5, "DEV Lab V2A: sprint de 5 dias corridos")
 	for i in 23:
 		if int(s.trabalho["sprint_numero"]) > 1:
 			break

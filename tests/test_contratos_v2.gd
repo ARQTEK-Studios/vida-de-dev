@@ -1,10 +1,12 @@
 extends "res://tests/caso_de_teste.gd"
+const ApoioCarreira = preload("res://tests/apoio_carreira.gd")
 ## Contratos V2: modelo de exibição. Só leitura; nada aqui muda save, saldo ou confiança.
 
 
 func _proposta(s: GameState, vaga_id := "technorte_jr", mudancas := {}) -> Dictionary:
 	var v := Catalogo.vaga(vaga_id).duplicate(true)
 	v.merge(mudancas, true)
+	ApoioCarreira.qualificar(s, v)
 	ProcessoSeletivo.candidatar(s, v)
 	var c := ProcessoSeletivo.situacao(s, str(v["id"]))
 	c["etapa"] = "entrevista"
