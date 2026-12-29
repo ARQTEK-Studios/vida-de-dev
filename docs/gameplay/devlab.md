@@ -42,3 +42,7 @@ Code Debugger, Layout Builder, System Design, Incident Room, Query Master, AI La
 ## Save
 
 `GameState.estudos` (schema 16): histórico por desafio (melhor XP, melhor e última classe, tentativas, versão), últimas 50 tentativas aplicadas (idempotência) e tentativa aberta. Save 15 entra vazio.
+
+## Continuidade e energia (ADR 0039, candidato)
+
+Com `continuidade_v1`, estudos custam 4 (faixas 1 e 2), 8 (faixa 3) ou 12 (faixas 4 e 5) de energia, o custo aparece nos botões e energia até 5% bloqueia o estudo. Ver [Continuidade do expediente](continuidade-expediente.md).

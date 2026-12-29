@@ -21,3 +21,7 @@ As ações de [entregas V1](entregas-v1.md) podem começar antes da daily se hou
 ## Eventos V1
 
 Com `eventos_v1` ligada, a daily escolhe um assunto conforme incidente, bugs, prazo, release publicada ou planejamento do dia. Cada resposta tem efeito no quadro, no apoio do time ou nos indicadores. A mesma Videochamada V3 mostra as reuniões com o PO e o gestor. Ver [eventos V1](eventos-v1.md).
+
+## Continuidade e energia (ADR 0039, candidato)
+
+Com `continuidade_v1`, a daily custa 2 de energia. Sem energia suficiente, o jogador pode avisar o time e sair da daily, do onboarding ou da call do colega sem penalidade e sem justificativa no dia seguinte. O refinamento usa a mesma Videochamada V3. Ver [Continuidade do expediente](continuidade-expediente.md).

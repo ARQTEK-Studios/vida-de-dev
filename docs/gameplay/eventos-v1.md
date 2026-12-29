@@ -138,3 +138,7 @@ godot -s tests/verificar_eventos.gd -- --capturas
 ```
 
 Testes em `tests/test_eventos_dinamicos.gd`, com cenários em `tests/apoio_eventos.gd`. Ver [testes](../technical/testing.md). Evidências em `_arquivo_local/relatorios_validacao/eventos_v1/`.
+
+## Continuidade e energia (ADR 0039, candidato)
+
+Com `continuidade_v1`, incidentes e eventos opcionais cobram energia. Decisões obrigatórias de PO e gestor continuam sem custo, e o rollback de incidente custa 8. Com `eventos_v1`, eventos esperam o resultado do ticket e as telas do controlador de jornada, e uma decisão obrigatória sem resposta possível até o fim do expediente expira. Ver [Continuidade do expediente](continuidade-expediente.md).

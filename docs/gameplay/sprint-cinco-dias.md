@@ -46,3 +46,7 @@ Sprints já existentes terminam com a duração e as regras com que foram criada
 ## Testes
 
 `tests/test_sprint_cinco_dias.gd`, `tests/test_sprint_v2.gd` e `tests/verificar_sprint_cinco_dias.gd`.
+
+## Continuidade e energia (ADR 0039, candidato)
+
+Com `continuidade_v1`, a sprint pode ter um refinamento por ciclo válido, sem limite fixo. O calendário de cinco dias corridos não muda, e o excedente vai para o backlog da sprint seguinte. Ver [Continuidade do expediente](continuidade-expediente.md).

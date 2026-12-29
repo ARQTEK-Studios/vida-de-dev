@@ -68,6 +68,8 @@ _arquivo_local/  ZIP, backup, relatório e temporário. Tem .gdignore
 | `negociacao_salarial.gd` | Reajuste salarial, cooldown, teto e vigência, sob `negociacao_salarial_v1` (ADR 0035) |
 | `desempenho.gd` | Indicador de desempenho por contrato, sob `desempenho_v1` (ADR 0036) |
 | `promocoes.gd` | Transições, avaliação, proposta e aceite de promoção, sob `promocoes_v1` (ADR 0037 e 0038) |
+| `continuidade_expediente.gd` | Ciclo contínuo, refinamento, backlog e histórico, sob `continuidade_v1` (ADR 0039) |
+| `energia_atividade.gd` | Custos e bloqueios de energia, sob `continuidade_v1` (ADR 0039) |
 | `trabalho.gd` | Jornada, sprint, colegas |
 | `quadro_sprint.gd` | Quadro de sprint, calendário de cinco dias corridos e capacidade de planejamento (ADR 0025 e 0033) |
 | `entrada_trabalho.gd` | Consulta e entrada no expediente por id do contrato (ADR 0027) |
@@ -97,6 +99,8 @@ _arquivo_local/  ZIP, backup, relatório e temporário. Tem .gdignore
 `ui/controlador_jornada.gd`: escolha do fim do expediente, reunião de horas extras e pedido de banco (ADR 0034). Textos em `data/carreira/rpg_social_v1.json`. Também hospeda a chamada salarial de `ui/videochamada_trabalho.gd` (ADR 0035), com dados em `data/carreira/negociacao_salarial_v1.json`.
 
 A reunião de promoção usa os mesmos `ui/controlador_jornada.gd` e `ui/videochamada_trabalho.gd` (ADR 0038). Configuração e textos em `data/carreira/desempenho_v1.json` e `data/carreira/promocoes_v1.json`.
+
+O refinamento usa os mesmos `ui/controlador_jornada.gd` e `ui/videochamada_trabalho.gd` (ADR 0039). Configuração e textos em `data/expediente_v2/continuidade_v1.json`.
 
 ## scenes/
 

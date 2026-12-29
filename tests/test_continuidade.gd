@@ -208,12 +208,12 @@ func test_dependencia_entre_tickets() -> void:
 	C.restaurar(antes)
 
 
-func test_segundo_e_terceiro_ciclos() -> void:
+func test_ciclos_sem_limite_fixo() -> void:
 	var antes := C.ligar()
 	var s := C.partida()
 	var numero := int(s.trabalho["sprint_numero"])
 	var versoes: Array = []
-	for n in 3:
+	for n in 5:
 		s.minuto = 660
 		verdadeiro(bool(C.publicar(s)["ok"]), "deploy %d" % n)
 		var v := str(Releases.atual(s)["versao"])
@@ -229,9 +229,9 @@ func test_segundo_e_terceiro_ciclos() -> void:
 		igual(C.tipo(s), "preparar_deploy")
 	s.minuto = 660
 	C.publicar(s)
-	igual(C.tipo(s), "aguardar", "limite de refinamentos")
+	igual(C.tipo(s), "iniciar_refinamento", "sem limite fixo de refinamentos")
 	igual(int(s.trabalho["sprint_numero"]), numero)
-	igual((Releases.estado_entrega(s)["ordem"] as Array).size(), 4)
+	igual((Releases.estado_entrega(s)["ordem"] as Array).size(), 6)
 	C.restaurar(antes)
 
 
@@ -261,10 +261,70 @@ func test_sem_capacidade_vai_para_o_backlog() -> void:
 	var reg: Dictionary = C.refinar(s)["resultado"]
 	verdadeiro((reg["quadro"] as Array).is_empty())
 	verdadeiro(not (reg["backlog"] as Array).is_empty())
-	verdadeiro(ContinuidadeExpediente.pontos_backlog(s) <= 13)
+	igual(ContinuidadeExpediente.backlog(s).size(), (reg["backlog"] as Array).size(), "nenhum ticket descartado")
 	var a := ContinuidadeExpediente.acao_contextual(s)
 	igual(str(a["tipo"]), "aguardar")
-	verdadeiro(str(a["descricao"]).contains("backlog"))
+	verdadeiro(str(a["descricao"]).contains("Próximo objetivo"))
+	verdadeiro(str(a["descricao"]).contains(str(reg["backlog"][0]["codigo"])))
+	C.restaurar(antes)
+
+
+func test_backlog_acima_de_13_pontos_e_preservado() -> void:
+	var antes := C.ligar()
+	var s := C.partida()
+	s.candidaturas[0]["nivel"] = "senior"
+	C.publicar(s)
+	A.posicionar_sprint(s, 4)
+	s.minuto = int(Trabalho.horario(s)["fim"]) - 40
+	var p := ContinuidadeExpediente.proposta(s)
+	var esperado := (QuadroSprint.DIVISOES[int(p["pontos"])] as Array).size() + (QuadroSprint.DIVISOES[int(p["pontos2"])] as Array).size()
+	var reg: Dictionary = C.refinar(s)["resultado"]
+	igual((reg["backlog"] as Array).size(), esperado)
+	verdadeiro(ContinuidadeExpediente.pontos_backlog(s) > 13, "backlog passa de 13 pontos")
+	var codigos: Array = []
+	for item: Dictionary in ContinuidadeExpediente.backlog(s):
+		codigos.append(str(item["card"]["codigo"]))
+	Trabalho._encerrar_sprint_v2(s, int(s.trabalho["sprint"]["fim_dia"]) + 1)
+	var guardados: Array = []
+	for item: Dictionary in ContinuidadeExpediente.backlog(s):
+		guardados.append(str(item["card"]["codigo"]))
+	for codigo in codigos:
+		verdadeiro(guardados.has(codigo) or not EventosDinamicos._card(s, codigo).is_empty(), "preservado " + str(codigo))
+	C.restaurar(antes)
+
+
+func test_ciclo_valido_exige_trabalho_concluido() -> void:
+	var antes := C.ligar()
+	var s := C.partida(false)
+	var tarefas: Array = s.trabalho["sprint"]["tarefas"]
+	tarefas.clear()
+	Releases.sincronizar(s)
+	verdadeiro(not ContinuidadeExpediente.ciclo_valido(s))
+	igual(C.tipo(s), "aguardar")
+	verdadeiro(not bool(C.refinar(s)["ok"]))
+	var t := C.partida()
+	C.publicar(t)
+	verdadeiro(bool(C.refinar(t)["ok"]))
+	verdadeiro(not ContinuidadeExpediente.ciclo_valido(t), "novo ciclo sem entrega")
+	var lista: Array = t.trabalho["sprint"]["tarefas"]
+	for i in range(lista.size() - 1, -1, -1):
+		if (lista[i] as Dictionary).has("ciclo"):
+			lista.remove_at(i)
+	igual(C.tipo(t), "aguardar", "sem entrega nova não há refinamento")
+	C.restaurar(antes)
+
+
+func test_backlog_existente_entra_antes_de_trabalho_novo() -> void:
+	var antes := C.ligar()
+	var s := C.partida()
+	C.publicar(s)
+	var d := ContinuidadeExpediente.garantir(s)
+	(d["backlog"] as Array).append_array(ContinuidadeExpediente._gerar(s, d, "testes", "a API", 1))
+	var codigo := str(d["backlog"][0]["card"]["codigo"])
+	var reg: Dictionary = C.refinar(s)["resultado"]
+	igual(int(reg["retomados"]), 1)
+	igual(str(reg["quadro"][0]["codigo"]), codigo)
+	verdadeiro(not EventosDinamicos._card(s, codigo).is_empty())
 	C.restaurar(antes)
 
 

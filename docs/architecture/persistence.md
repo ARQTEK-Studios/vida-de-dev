@@ -49,6 +49,8 @@ Com as flags do [ADR 0034](../decisions/v1/0034-rpg-social-jornada-banco.md), `t
 
 `emprego.desempenho` e `emprego.promocoes` são opcionais ([ADR 0036](../decisions/v1/0036-desempenho-profissional.md), [ADR 0038](../decisions/v1/0038-promocao-proposta-contrato.md)). Ao encerrar o contrato, a candidatura de origem recebe `desempenho_final` e `promocoes`. O D20 de promoção fica em `d20.tentativas`. `Game.promocao` grava antes de mostrar a reação e desfaz a mudança se a gravação falhar. Schema 17, sem migração.
 
+`trabalho.continuidade` é opcional ([ADR 0039](../decisions/v1/0039-continuidade-expediente-energia.md)) e guarda refinamentos, backlog, histórico de tickets e sequência. `Game.refinar` grava antes de mostrar a resposta e desfaz a mudança se a gravação falhar. O id do refinamento impede geração duplicada. Schema 17, sem migração.
+
 ## Negociação Salarial (2026-12-29)
 
 `emprego.negociacao_salarial` é opcional ([ADR 0035](../decisions/v1/0035-negociacao-salarial.md)). `GameState._normalizar_contrato` converte seus números em inteiros. `Game.negociar_salario` grava antes de mostrar a reação e desfaz a mudança se a gravação falhar. `faixas` em horas extras também é opcional. Schema 17, sem migração.

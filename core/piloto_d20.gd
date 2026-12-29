@@ -83,6 +83,10 @@ static func bloqueio(s: GameState, emprego: Dictionary, trabalho: Dictionary, a:
 	if int(j.get("dia", 0)) != s.dia or not bool(j.get("iniciou", false)) or bool(j.get("fechada", false)) \
 			or str(j.get("fase", "")) != "quadro" or not j.get("desafio", {}).is_empty():
 		return "sem_expediente"
+	if trabalho.has("eventos_dinamicos"):
+		if not EventosDinamicos.decisao_obrigatoria(s).is_empty() \
+				or not (EventosDinamicos.estado(s).get("pendente", {}) as Dictionary).is_empty():
+			return "evento_pendente"
 	if not (trabalho.get("entregas", {}).get("pendente", {}) as Dictionary).is_empty():
 		return "sem_tempo"
 	if EnergiaAtividade.ativa():

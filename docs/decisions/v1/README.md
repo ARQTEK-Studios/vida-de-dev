@@ -78,5 +78,6 @@ Rótulos de planejamento, não versões publicadas nem nomes de asset.
 - [0036 — Desempenho profissional (6A)](0036-desempenho-profissional.md)
 - [0037 — Avaliação e D20 de promoção (6B)](0037-d20-promocao.md)
 - [0038 — Reunião, proposta e contrato da promoção (6C)](0038-promocao-proposta-contrato.md)
+- [0039 — Continuidade do expediente, refinamento e energia](0039-continuidade-expediente-energia.md)
 
 ADRs anteriores que também servem à V1 e ficam na raiz: [0011 — Pets](../0011-cuidados-pets-v2.md), [0012 — Débito técnico](../0012-melhorias-e-debito-tecnico.md), [0013 — Linkadão V1](../0013-linkadao-v1.md).

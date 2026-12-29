@@ -18,6 +18,8 @@ var _aba_evidencia := "codigo"
 var _resultado_aberto := false
 var _resultado_aviso := ""
 var _confirmar_voltar := false
+var _aviso_energia: Label
+var _aviso_energia_base := ""
 const Tema := preload("res://ui/expediente_v4/tema_expediente_v4.gd")
 const Piloto := preload("res://core/piloto_d20.gd")
 const Motor := preload("res://core/motor_d20.gd")
@@ -181,6 +183,7 @@ func atualizar() -> void:
 	_tempo = null
 	_preview = null
 	_relogio = null
+	_aviso_energia = null
 	var s := Game.state
 	var j: Dictionary = s.trabalho.get("jornada", {})
 	_fase = str(j.get("fase", ""))
@@ -333,16 +336,16 @@ func _quadro() -> void:
 			var sair := _botao(_conteudo, EnergiaAtividade.texto("daily_sair"), rect_daily, func(): agir.emit("daily_sem_energia", 0))
 			sair.name = "DailySemEnergia"
 			sair.tooltip_text = sem_energia
-			daily.text = sem_energia
-			daily.tooltip_text = sem_energia
-			daily.mouse_filter = Control.MOUSE_FILTER_PASS
-			daily.add_theme_color_override("font_color", Paleta.ROSA)
+			_explicar_no_foco(sair, EnergiaAtividade.texto("entrar_daily"), sem_energia)
 	elif AgendaTrabalho.pode_entrar(s):
 		_botao(_conteudo, "Entrar na daily", rect_daily, func(): agir.emit("entrar_daily", 0))
 	elif j.get("agenda_daily", {}).get("status", "") in ["agendada", "adiada"]:
 		_botao(_conteudo, "Aguardar chamada", rect_daily, func(): agir.emit("esperar_daily", 0))
 	var y_col := 123.0 if com_d20 else 116.0
 	var aviso_visivel := not _aviso_zlack.is_empty() and Time.get_ticks_msec() < _aviso_ate_ms
+	var falta_energia := EnergiaAtividade.ativa() and _falta_energia_no_quadro(s)
+	if falta_energia and _eh_motivo_energia(_aviso_zlack):
+		aviso_visivel = false
 	if aviso_visivel:
 		var aviso_l := _label(_conteudo, "# Zlack · " + _aviso_zlack, Rect2(16, 120 if com_d20 else 112, 812, 16), 13, Paleta.VERDE)
 		aviso_l.name = "ZlackAviso"
@@ -364,6 +367,18 @@ func _quadro() -> void:
 			motivo = "Daily primeiro; tickets depois."
 		elif bloqueado:
 			motivo = "Sem tempo para outro bloco de 90 min."
+	if falta_energia:
+		var y_energia := y_col - 3.0
+		_caixa(_conteudo, Rect2(10, y_energia, 824, 18), Paleta.FUNDO_MENU)
+		var cadeado := _icone(_conteudo, "cadeado", Vector2(14, y_energia + 1), Paleta.ROSA)
+		cadeado.name = "CadeadoAviso"
+		_aviso_energia_base = EnergiaAtividade.texto("aviso_energia", {"energia": s.energia})
+		_aviso_energia = _label(_conteudo, _aviso_energia_base, Rect2(34, y_energia, 796, 18), 13, Paleta.ROSA)
+		_aviso_energia.name = "AvisoEnergia"
+		_aviso_energia.clip_text = true
+		_aviso_energia.autowrap_mode = TextServer.AUTOWRAP_OFF
+		_aviso_energia.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		y_col = y_energia + 21.0
 	var contextual := ContinuidadeExpediente.acao_contextual(s)
 	var h_rodape := 44.0
 	var y_acao := 338.0
@@ -385,6 +400,8 @@ func _quadro() -> void:
 		scroll.size = Vector2(w - 8, h_col - 28)
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		scroll.clip_contents = true
+		if EnergiaAtividade.ativa():
+			scroll.follow_focus = true
 		_conteudo.add_child(scroll)
 		var lista := VBoxContainer.new()
 		lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -484,9 +501,10 @@ func _card(t: Dictionary, col: int, bloqueado: bool, motivo: String, destaque: b
 		b.text = "%s\n%s · %d pts · %s · %s" % [titulo, codigo, int(t.get("pontos", 1)), tipo, estado]
 	if int(t.get("bugs", 0)) > 0 and not bug:
 		b.text += " · %d bug%s" % [int(t["bugs"]), "" if int(t["bugs"]) == 1 else "s"]
+	var sem_energia := not motivo_energia.is_empty() and ContinuidadeExpediente.dependencia_pendente(Game.state, t).is_empty()
 	if custo > 0:
 		b.text += "\n" + EnergiaAtividade.texto("custo", {"custo": custo})
-		if not motivo_energia.is_empty():
+		if not motivo_energia.is_empty() and not sem_energia:
 			b.text += " · " + motivo_energia
 	var faixa: Color = Paleta.VERMELHO if bug else (Paleta.AMARELO if (destaque or deploy) and col != 2 else Paleta.LILAS)
 	var texto: Color = Paleta.ROSA if bug else (Paleta.AMARELO if (destaque or deploy) and col != 2 else Paleta.PAPEL)
@@ -498,9 +516,67 @@ func _card(t: Dictionary, col: int, bloqueado: bool, motivo: String, destaque: b
 	b.disabled = col == 2 or bloqueado
 	var estimativa: String = str(QuadroSprint.ESTIMATIVA.get(int(t.get("pontos", 1)), "?"))
 	b.tooltip_text = motivo if b.disabled and col != 2 and not motivo.is_empty() else ("Complexidade: %d pts. Estimativa de planejamento: %s. Execução: um bloco de 90 min com um desafio." % [int(t.get("pontos", 1)), estimativa])
+	if sem_energia:
+		_bloquear_energia(b, codigo, motivo_energia)
 	if col != 2:
 		b.pressed.connect(func(): agir.emit("tarefa", int(t["id"])))
 	return b
+
+
+func _eh_motivo_energia(texto: String) -> bool:
+	if texto.is_empty():
+		return false
+	for chave in ["esgotado", "insuficiente"]:
+		var prefixo := str(EnergiaAtividade.dados()["textos"][chave]).get_slice("{", 0)
+		if texto.begins_with(prefixo):
+			return true
+	return false
+
+
+func _falta_energia_no_quadro(s: GameState) -> bool:
+	if AgendaTrabalho.pode_entrar(s) and not Trabalho.motivo_energia_daily(s).is_empty():
+		return true
+	for t: Dictionary in s.trabalho["sprint"]["tarefas"]:
+		if QuadroSprint.coluna(t) == 2 or (Releases.ativa(s) and QuadroSprint.eh_deploy(t)):
+			continue
+		if _eh_motivo_energia(ContinuidadeExpediente.motivo_card(s, t)):
+			return true
+	var a := ContinuidadeExpediente.refinamento_disponivel(s)
+	return not a.is_empty() and _eh_motivo_energia(str(a.get("motivo", "")))
+
+
+func _bloquear_energia(b: Button, atividade: String, motivo: String) -> void:
+	var cadeado := _icone(b, "cadeado", Vector2.ZERO, Paleta.ROSA)
+	cadeado.name = "Cadeado"
+	cadeado.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	cadeado.offset_left = -22
+	cadeado.offset_right = -6
+	cadeado.offset_top = 5
+	cadeado.offset_bottom = 21
+	var estilo := b.get_theme_stylebox("disabled").duplicate() as StyleBox
+	estilo.content_margin_right = 26
+	b.add_theme_stylebox_override("disabled", estilo)
+	b.tooltip_text = motivo
+	b.set_meta("sem_energia", true)
+	_explicar_no_foco(b, atividade, motivo)
+
+
+## Teclado e toque: o foco ou o toque explicam o bloqueio na mensagem única do quadro.
+func _explicar_no_foco(b: Button, atividade: String, motivo: String) -> void:
+	b.focus_mode = Control.FOCUS_ALL
+	var detalhe := EnergiaAtividade.texto("foco_energia", {"atividade": atividade, "motivo": motivo})
+	b.focus_entered.connect(func():
+		if is_instance_valid(_aviso_energia):
+			_aviso_energia.text = detalhe)
+	b.focus_exited.connect(func():
+		if is_instance_valid(_aviso_energia):
+			_aviso_energia.text = _aviso_energia_base)
+	b.gui_input.connect(func(evento: InputEvent):
+		var toque := evento is InputEventScreenTouch and (evento as InputEventScreenTouch).pressed
+		var clique := evento is InputEventMouseButton and (evento as InputEventMouseButton).pressed \
+			and (evento as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT
+		if (toque or clique) and b.disabled:
+			b.grab_focus())
 
 
 func _contextual(lista: VBoxContainer, a: Dictionary) -> void:
@@ -533,7 +609,9 @@ func _botao_contextual(lista: VBoxContainer, a: Dictionary, nome: String, primar
 	b.tooltip_text = motivo
 	b.pressed.connect(_executar_contextual.bind(a))
 	lista.add_child(b)
-	if not motivo.is_empty():
+	if EnergiaAtividade.ativa() and _eh_motivo_energia(motivo):
+		_bloquear_energia(b, str(a["rotulo"]), motivo)
+	elif not motivo.is_empty():
 		var l := Label.new()
 		l.name = "Motivo" + nome
 		l.text = motivo

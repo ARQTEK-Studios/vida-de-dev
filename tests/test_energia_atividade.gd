@@ -6,7 +6,7 @@ const A := preload("res://tests/apoio_entregas.gd")
 const E := preload("res://tests/apoio_eventos.gd")
 
 
-func _card(s: GameState, i := 1, pontos := 2) -> Dictionary:
+func _card(s: GameState, i := 1, pontos := 3) -> Dictionary:
 	var card := C.tarefa(s, i)
 	card["pontos"] = pontos
 	return card
@@ -30,12 +30,15 @@ func _resposta_estudo(d: Dictionary, classe: String) -> Dictionary:
 
 func test_tabela_candidata() -> void:
 	var esperado := {"daily": 2, "code_review": 4, "correcao_simples": 5, "refinamento": 6,
-		"desenvolvimento_intermediario": 8, "estudo_tecnico": 8, "desenvolvimento_complexo": 12,
+		"desenvolvimento_simples": 4, "desenvolvimento_intermediario": 8, "estudo_basico": 4,
+		"estudo_intermediario": 8, "estudo_avancado": 12, "rollback": 8, "desenvolvimento_complexo": 12,
 		"deploy": 10, "decisao_arquitetural": 12, "incidente_critico": 15}
 	for k in esperado:
 		igual(EnergiaAtividade.custo(k), int(esperado[k]), k)
 	igual(EnergiaAtividade.base_release("preparacao") + EnergiaAtividade.base_release("deploy"), 10)
 	igual(EnergiaAtividade.chave_card({"tipo": "bug", "pontos": 10}), "correcao_simples")
+	igual(EnergiaAtividade.chave_card({"pontos": 1}), "desenvolvimento_simples")
+	igual(EnergiaAtividade.chave_card({"pontos": 2}), "desenvolvimento_simples")
 	igual(EnergiaAtividade.chave_card({"pontos": 3}), "desenvolvimento_intermediario")
 	igual(EnergiaAtividade.chave_card({"pontos": 5}), "desenvolvimento_complexo")
 	igual(EnergiaAtividade.chave_card({"pontos": 1, "categoria": "arquitetura"}), "decisao_arquitetural")
@@ -225,13 +228,107 @@ func test_daily_em_andamento_sem_energia() -> void:
 
 func test_reunioes_tem_saida_sem_custo() -> void:
 	var antes := C.ligar()
+	C.flag("desempenho_v1", true)
+	for fase in ["onboarding", "interrupcao"]:
+		var s := C.partida(false)
+		s.trabalho["jornada"]["fase"] = fase
+		verdadeiro(Trabalho.agir(s, "reuniao_sem_energia").is_empty(), fase + ": só com energia baixa")
+		s.energia = 3
+		var confianca := int(s.trabalho["confianca"])
+		var minuto := s.minuto
+		var estresse := s.estresse
+		verdadeiro(Trabalho.agir(s, fase, 0).is_empty())
+		verdadeiro(not Trabalho.agir(s, "reuniao_sem_energia").is_empty(), fase)
+		igual(C.fase(s), "quadro")
+		igual(s.energia, 3)
+		igual(s.minuto, minuto)
+		igual(s.estresse, estresse)
+		igual(int(s.trabalho["confianca"]), confianca, fase + ": sem penalidade")
+		igual((Desempenho.estado(s).get("colegas", []) as Array).size(), 0)
+		verdadeiro(Trabalho.agir(s, "reuniao_sem_energia").is_empty(), "uma vez")
+	var t := C.partida(false)
+	t.trabalho["jornada"]["fase"] = "justificativa"
+	t.energia = 0
+	verdadeiro(Trabalho.agir(t, "reuniao_sem_energia").is_empty(), "justificativa de outra causa continua")
+	C.restaurar(antes)
+
+
+func test_daily_sem_energia_nao_gera_pendencia() -> void:
+	var antes := C.ligar()
+	C.flag("desempenho_v1", true)
 	var s := C.partida(false)
+	var a: Dictionary = s.trabalho["jornada"]["agenda_daily"]
+	a["status"] = "convocada"
+	a["hora"] = s.minuto
+	a["limite"] = s.minuto + 30
+	Desempenho.garantir(s)
+	Desempenho.estado(s)["dailies"] = {}
+	Desempenho.estado(s)["ordem_dailies"] = []
+	s.energia = 4
+	var confianca := int(s.trabalho["confianca"])
+	Trabalho.agir(s, "daily_sem_energia")
+	s.minuto = int(Trabalho.horario(s)["fim"])
+	Trabalho.atualizar(s)
+	verdadeiro(not bool(s.trabalho.get("daily_pendente", false)))
+	igual(int(s.trabalho["confianca"]), confianca)
+	igual((Desempenho.estado(s)["dailies"] as Dictionary).size(), 0, "desempenho não penaliza")
+	s.dia += 1
+	s.minuto = 540
+	s.energia = 100
+	Trabalho.preparar(s)
+	Trabalho.agir(s, "iniciar")
+	igual(C.fase(s), "quadro", "sem justificativa no dia seguinte")
+	C.restaurar(antes)
+
+
+func test_recusa_com_energia_continua_penalizada() -> void:
+	var antes := C.ligar()
+	var s := C.partida(false)
+	var a: Dictionary = s.trabalho["jornada"]["agenda_daily"]
+	a["status"] = "convocada"
+	a["hora"] = s.minuto
+	a["limite"] = s.minuto + 30
+	a["alerta"] = true
+	var confianca := int(s.trabalho["confianca"])
+	Trabalho.agir(s, "recusar_daily")
+	igual(int(s.trabalho["confianca"]), confianca - 3)
 	s.trabalho["jornada"]["fase"] = "interrupcao"
-	s.energia = 3
-	verdadeiro(Trabalho.agir(s, "interrupcao", 0).is_empty())
 	Trabalho.agir(s, "interrupcao", 2)
-	igual(C.fase(s), "quadro")
-	igual(s.energia, 3)
+	igual(int(s.trabalho["confianca"]), confianca - 6)
+	C.restaurar(antes)
+
+
+func test_desenvolvimento_simples() -> void:
+	var antes := C.ligar()
+	var s := C.partida(false)
+	var card := _card(s, 1, 2)
+	igual(EnergiaAtividade.custo_card(s, card), 4)
+	C.executar(s, 1)
+	igual(s.energia, 96)
+	C.restaurar(antes)
+
+
+func test_rollback_custa_8_em_qualquer_origem() -> void:
+	var antes := C.ligar()
+	var s := C.partida()
+	C.publicar(s)
+	s.energia = 100
+	igual(Releases._energia("rollback"), 8)
+	var r := A.fazer(s, "rollback", {}, 20)
+	verdadeiro(bool(r["ok"]), str(r))
+	igual(s.energia, 92, "rollback pelas entregas")
+	for sev in ["P0", "P3"]:
+		var t := E.incidente()
+		var inc := E.criar(t, "incidente")
+		inc["severidade"] = sev
+		t.energia = 100
+		E.investigar(t, inc)
+		igual(t.energia, 90, "investigação é etapa própria")
+		inc["severidade"] = sev
+		t.energia = 100
+		r = E.fazer(t, inc, "rollback", 20)
+		verdadeiro(bool(r["ok"]), str(r))
+		igual(t.energia, 92, "rollback pelo incidente " + sev)
 	C.restaurar(antes)
 
 
@@ -286,22 +383,25 @@ func test_recuperacao_nao_e_bloqueada() -> void:
 
 func test_estudo_tecnico() -> void:
 	var antes := C.ligar()
+	var esperado := [4, 4, 8, 12, 12]
+	for faixa in range(1, 6):
+		igual(int(DevLabRegras.custo(faixa)["energia"]), int(esperado[faixa - 1]), "faixa %d" % faixa)
 	var s := _estudo()
 	var d := Estudos.desafio("FE-01")
-	for energia in [0, 5, 6, 7]:
+	for energia in [0, 5]:
 		s.energia = energia
 		verdadeiro(not bool(Estudos.iniciar(s, "FE-01")["ok"]), "estudo com %d" % energia)
-	s.energia = 8
+	s.energia = 6
 	var r := Estudos.iniciar(s, "FE-01")
 	verdadeiro(bool(r["ok"]))
 	Estudos.cancelar(s, str(r["tentativa_id"]))
-	igual(s.energia, 8)
+	igual(s.energia, 6)
 	r = Estudos.iniciar(s, "FE-01")
 	var ap := Estudos.aplicar(s, str(r["tentativa_id"]), _resposta_estudo(d, "errada"))
 	verdadeiro(bool(ap["ok"]), str(ap))
-	igual(s.energia, 0)
+	igual(s.energia, 2)
 	Estudos.aplicar(s, str(r["tentativa_id"]), _resposta_estudo(d, "errada"))
-	igual(s.energia, 0)
+	igual(s.energia, 2)
 	C.restaurar(antes)
 
 
@@ -373,4 +473,21 @@ func test_regressao_com_todas_as_flags() -> void:
 	Trabalho.preparar(t)
 	verdadeiro(ContinuidadeExpediente.pendentes(t) > 0)
 	verdadeiro(t.energia >= 0 and t.energia <= 100)
+	C.restaurar(antes)
+
+
+func test_evento_obrigatorio_sem_tempo_expira() -> void:
+	var antes := C.ligar()
+	C.flag("jornada_flexivel_v2", true)
+	C.flag("piloto_d20", true)
+	var s := E.partida(false)
+	var ev := E.criar(s, "po_urgente")
+	EventosDinamicos.expirar_sem_saida(s)
+	igual(str(ev["estado"]), "aberto", "com tempo o evento continua")
+	var acao := PilotoD20.montar(s, s.emprego, s.trabalho)
+	igual(PilotoD20.bloqueio(s, s.emprego, s.trabalho, acao), "evento_pendente")
+	s.minuto = int(Trabalho.horario(s)["fim"])
+	EventosDinamicos.expirar_sem_saida(s)
+	igual(str(ev["estado"]), "expirado")
+	verdadeiro(not Trabalho.agir(s, "encerrar").is_empty())
 	C.restaurar(antes)

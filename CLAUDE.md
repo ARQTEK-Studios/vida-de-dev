@@ -54,6 +54,7 @@ Capturas com janela: `godot -s tests/verificar_<nome>.gd -- --capturas`. Saída 
 - RPG Social V1, jornada e banco de horas (ADR 0034, candidato): flags `rpg_social_v1`, `jornada_flexivel_v2` e `banco_horas_v1` desligadas. Ver `docs/gameplay/rpg-social-jornada.md`.
 - Negociação Salarial V1 (ADR 0035, candidato): flag `negociacao_salarial_v1` desligada. Ver `docs/gameplay/negociacao-salarial.md`.
 - Desempenho e promoções (ADR 0036–0038, candidatos): flags `desempenho_v1` e `promocoes_v1` desligadas. Ver `docs/gameplay/promocoes-carreira.md`.
+- Continuidade do expediente, refinamento e energia (ADR 0039, candidato): flag `continuidade_v1` desligada; revisão com `godot -- --continuidade-v1`. Integração com todas as flags em `tests/verificar_integracao_expediente.gd`. Ver `docs/gameplay/continuidade-expediente.md`.
 
 - `core/`: regras puras. Funções estáticas recebem `GameState` e devolvem `Array[String]`. Sem nós, cenas ou autoloads.
 - Autoloads: `Settings`, `SaveSystem`, `UiTheme`, `Transicao`, `Game`, `Som`.

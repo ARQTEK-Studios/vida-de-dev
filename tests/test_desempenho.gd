@@ -274,63 +274,73 @@ func test_indicador_so_observa() -> void:
 	_fim()
 
 
-func test_hora_extra_nao_aumenta_desempenho() -> void:
+func _comparar(a: GameState, b: GameState) -> void:
+	var x := Desempenho.avaliar(a)
+	var y := Desempenho.avaliar(b)
+	igual(int(x["valor"]), int(y["valor"]), "mesma nota")
+	for i in 6:
+		igual(int(x["componentes"][i]["valor"]), int(y["componentes"][i]["valor"]), str(x["componentes"][i]["id"]))
+
+
+func test_hora_extra_conta_como_trabalho_normal() -> void:
 	var s := _partida(true)
 	_tarefa(s, "parcial")
+	var normal := D20.carregar(s)
+	_tarefa(normal)
+	_tarefa(normal)
 	s.minuto = int(Trabalho.horario(s)["fim"])
 	Trabalho.atualizar(s)
-	var controle := D20.carregar(s)
-	var antes := Desempenho.avaliar(s)
 	Trabalho.agir(s, "continuar_hora_extra")
 	verdadeiro(JornadaFlexivel.em_hora_extra(s))
-	var confianca := int(s.trabalho["confianca"])
-	var xp := int(s.progressao["xp"])
 	_tarefa(s)
 	_tarefa(s)
-	verdadeiro(int(s.trabalho["confianca"]) > confianca, "o jogo continua premiando a hora extra")
-	verdadeiro(int(s.progressao["xp"]) > xp, "XP da hora extra continua")
-	var depois := Desempenho.avaliar(s)
-	igual(int(depois["valor"]), int(antes["valor"]), "hora extra não muda a nota")
-	for i in 6:
-		igual(int(depois["componentes"][i]["valor"]), int(antes["componentes"][i]["valor"]), str(antes["componentes"][i]["id"]))
-	# Pontos gastos com XP de hora extra também ficam fora.
-	var nivel := Progressao.level(s)
-	var ganho := Progressao.xp_limiar(nivel + 1) - int(s.progressao["xp"])
-	Progressao.conceder_xp(s, ganho, "teste:extra")
-	Desempenho.observar_xp(s, ganho)
-	s.progressao["atributos"]["back"] = int(s.progressao["atributos"]["back"]) + 2
-	s.progressao[Progressao.POOL_TECNICOS] = 0
-	s.progressao[Progressao.POOL_LIVRES] = 0
-	verdadeiro(_comp(s, "habilidades") <= int(antes["componentes"][1]["valor"]), "habilidade de hora extra não conta")
-	# Sprint fechada com entregas de hora extra não supera o controle.
+	_comparar(s, normal)
+	var sp: Dictionary = Desempenho.estado(s)["sprints"]["1"]
+	igual(int(sp["entregas"]), 3, "entregas em hora extra contam")
+	igual(int(sp["no_prazo"]), int(sp["com_prazo"]), "dentro do prazo")
+	igual(int(s.trabalho["confianca"]), int(normal.trabalho["confianca"]))
+	igual(int(s.progressao["xp"]), int(normal.progressao["xp"]))
+	# Registro antigo de hora extra é ignorado.
+	Desempenho.estado(s)["extra"] = {"confianca": 10, "xp": 500, "cards": {}}
+	_comparar(s, normal)
 	Trabalho.agir(s, "encerrar")
-	Trabalho.agir(controle, "encerrar")
 	_fechar_sprint(s)
-	_fechar_sprint(controle)
-	igual(_comp(s, "sprints"), _comp(controle, "sprints"))
-	igual(_comp(s, "confianca"), _comp(controle, "confianca"))
-	verdadeiro(int(Desempenho.avaliar(s)["valor"]) <= int(Desempenho.avaliar(controle)["valor"]))
+	_fechar_sprint(normal)
+	_comparar(s, normal)
 	_fim()
 
 
-func test_sprint_cumprida_so_com_hora_extra() -> void:
+func test_sprint_cumprida_em_hora_extra() -> void:
 	var s := _partida(true)
 	var tarefas: Array = s.trabalho["sprint"]["tarefas"]
 	for i in tarefas.size() - 1:
 		Desempenho.registrar_tentativa(s, tarefas[i], "correta", QuadroSprint.aplicar_resultado(s, i, "correta"))
+	var normal := D20.carregar(s)
+	_tarefa(normal)
 	s.minuto = int(Trabalho.horario(s)["fim"])
 	Trabalho.atualizar(s)
-	var controle := D20.carregar(s)
 	Trabalho.agir(s, "continuar_hora_extra")
 	_tarefa(s)
 	verdadeiro(QuadroSprint.meta_cumprida(s.trabalho["sprint"]))
 	Trabalho.agir(s, "encerrar")
-	Trabalho.agir(controle, "encerrar")
 	_fechar_sprint(s)
-	_fechar_sprint(controle)
-	verdadeiro(not bool(Desempenho.estado(s)["sprints"]["1"]["cumprida"]))
-	igual(_comp(s, "sprints"), _comp(controle, "sprints"))
-	igual(_comp(s, "confianca"), _comp(controle, "confianca"))
+	_fechar_sprint(normal)
+	verdadeiro(bool(Desempenho.estado(s)["sprints"]["1"]["cumprida"]), "sprint cumprida em hora extra")
+	_comparar(s, normal)
+	_fim()
+
+
+func test_entrega_atrasada_em_hora_extra_perde_o_prazo() -> void:
+	var s := _partida(true)
+	for f: Dictionary in s.trabalho["sprint"]["features"]:
+		f["prazo_dia"] = s.dia - 1
+	s.minuto = int(Trabalho.horario(s)["fim"])
+	Trabalho.atualizar(s)
+	Trabalho.agir(s, "continuar_hora_extra")
+	_tarefa(s)
+	var sp: Dictionary = Desempenho.estado(s)["sprints"]["1"]
+	igual(int(sp["com_prazo"]), 1)
+	igual(int(sp["no_prazo"]), 0)
 	_fim()
 
 

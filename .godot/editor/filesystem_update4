@@ -109,3 +109,10 @@ res://core/devlab_sessao.gd
 res://ui/controlador_eventos.gd
 res://ui/controlador_jornada.gd
 res://ui/painel_eventos.gd
+res://tests/verificar_continuidade.gd
+res://core/continuidade_expediente.gd
+res://core/desempenho.gd
+res://core/energia_atividade.gd
+res://tests/test_continuidade.gd
+res://tests/test_desempenho.gd
+res://tests/test_energia_atividade.gd

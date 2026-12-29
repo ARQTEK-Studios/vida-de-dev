@@ -49,7 +49,7 @@ static func _novo(s: GameState) -> Dictionary:
 	var d := {
 		"versao": 1, "contrato": contrato_id(s), "desde_dia": s.dia,
 		"sprints": {}, "ordem_sprints": [], "dailies": {}, "ordem_dailies": [],
-		"colegas": [], "extra": {"confianca": 0, "xp": 0, "cards": {}},
+		"colegas": [],
 	}
 	_recuperar(s, d)
 	return d
@@ -151,27 +151,6 @@ static func _recuperar(s: GameState, d: Dictionary) -> void:
 
 # ---------- Observação ----------
 
-static func em_extra(s: GameState) -> bool:
-	return JornadaFlexivel.em_hora_extra(s)
-
-
-## Chamado por Trabalho._confianca com a variação efetiva.
-static func observar_confianca(s: GameState, delta: int) -> void:
-	if delta == 0 or not ativo() or not em_extra(s):
-		return
-	var d := garantir(s)
-	if not d.is_empty():
-		d["extra"]["confianca"] = int(d["extra"]["confianca"]) + delta
-
-
-static func observar_xp(s: GameState, xp: int) -> void:
-	if xp <= 0 or not ativo() or not em_extra(s):
-		return
-	var d := garantir(s)
-	if not d.is_empty():
-		d["extra"]["xp"] = int(d["extra"]["xp"]) + xp
-
-
 static func registrar_tentativa(s: GameState, card: Dictionary, resposta: String, r: Dictionary) -> void:
 	var d := garantir(s)
 	if d.is_empty():
@@ -179,16 +158,6 @@ static func registrar_tentativa(s: GameState, card: Dictionary, resposta: String
 	var sprint: Dictionary = s.trabalho["sprint"]
 	var codigo := str(card.get("codigo", card.get("id", "")))
 	var concluiu := bool(r.get("concluiu", false))
-	if em_extra(s):
-		var cards: Dictionary = d["extra"]["cards"]
-		if concluiu:
-			cards[codigo] = int(s.trabalho.get("sprint_numero", 0))
-		var bug_id := int(r.get("bug_card", -1))
-		if bug_id >= 0 and bug_id < (sprint["tarefas"] as Array).size():
-			cards[str(sprint["tarefas"][bug_id].get("codigo", ""))] = int(s.trabalho.get("sprint_numero", 0))
-		while cards.size() > int(dados()["extra_maximo"]):
-			cards.erase(cards.keys()[0])
-		return
 	if QuadroSprint.eh_deploy(card):
 		return
 	var sp := _sprint(d, int(s.trabalho.get("sprint_numero", 0)))
@@ -211,7 +180,7 @@ static func registrar_tentativa(s: GameState, card: Dictionary, resposta: String
 
 
 static func registrar_daily(s: GameState, valor: int) -> void:
-	if not ativo() or em_extra(s):
+	if not ativo():
 		return
 	var d := garantir(s)
 	if not d.is_empty():
@@ -219,7 +188,7 @@ static func registrar_daily(s: GameState, valor: int) -> void:
 
 
 static func registrar_colega(s: GameState, valor: int) -> void:
-	if not ativo() or em_extra(s):
+	if not ativo():
 		return
 	var d := garantir(s)
 	if d.is_empty():
@@ -229,7 +198,7 @@ static func registrar_colega(s: GameState, valor: int) -> void:
 
 
 static func registrar_justificativa(s: GameState, valor: int) -> void:
-	if valor != 2 or not ativo() or em_extra(s):
+	if valor != 2 or not ativo():
 		return
 	var d := garantir(s)
 	if not d.is_empty():
@@ -264,40 +233,32 @@ static func _daily(d: Dictionary, dia: int, status: String, conflito := false) -
 static func registrar_dia(s: GameState, j: Dictionary) -> void:
 	if not ativo():
 		return
-	var status := str((j.get("agenda_daily", {}) as Dictionary).get("status", ""))
+	var agenda: Dictionary = j.get("agenda_daily", {})
+	if bool(agenda.get("sem_energia", false)):
+		return
+	var status := str(agenda.get("status", ""))
 	if status in ["concluida", "recusada", "faltou"]:
 		var d := garantir(s)
 		if not d.is_empty():
 			_daily(d, int(j.get("dia", s.dia)), status)
 
 
-## Fechamento da sprint. Atividades concluídas em hora extra ficam fora da nota.
-static func registrar_sprint(s: GameState, sprint: Dictionary, cumprida: bool, confianca_antes: int) -> void:
+## Fechamento da sprint. Entregas em hora extra contam como as demais.
+static func registrar_sprint(s: GameState, sprint: Dictionary, cumprida: bool) -> void:
 	var d := garantir(s)
 	if d.is_empty():
 		return
 	var sp := _sprint(d, int(s.trabalho.get("sprint_numero", sprint.get("numero", 0))))
 	if bool(sp["fechada"]):
 		return
-	var cards_extra: Dictionary = d["extra"]["cards"]
-	var fora := 0
 	for c: Dictionary in sprint.get("tarefas", []):
 		if not _atividade(c):
 			continue
-		var feita := str(c.get("etapa", "")) == "concluida"
-		var extra := feita and cards_extra.has(str(c.get("codigo", "")))
-		if extra:
-			fora += 1
-		# Pendências e entregas em hora extra contam como prazo perdido.
-		if (not feita or extra) and QuadroSprint.feature(sprint, str(c.get("feature", ""))).has("prazo_dia"):
+		# Pendências contam como prazo perdido.
+		if str(c.get("etapa", "")) != "concluida" and QuadroSprint.feature(sprint, str(c.get("feature", ""))).has("prazo_dia"):
 			sp["com_prazo"] = int(sp["com_prazo"]) + 1
-	var meta := cumprida and fora == 0
-	if cumprida and not meta:
-		var ganho := int(s.trabalho.get("confianca", 60)) - confianca_antes
-		var sem_extra := maxi(0, confianca_antes - 8) - confianca_antes
-		d["extra"]["confianca"] = int(d["extra"]["confianca"]) + ganho - sem_extra
 	sp["fechada"] = true
-	sp["cumprida"] = meta
+	sp["cumprida"] = cumprida
 	sp["dia"] = s.dia
 
 
@@ -348,18 +309,6 @@ static func _ultimos(lista: Array, n: int) -> Array:
 	return lista.slice(maxi(0, lista.size() - n))
 
 
-static func _release_extra(r: Dictionary, cards: Dictionary) -> bool:
-	if cards.is_empty():
-		return false
-	for t: Dictionary in r.get("tickets", []):
-		if cards.has(str(t.get("codigo", ""))):
-			return true
-	for c in r.get("correcoes", []):
-		if cards.has(str(c)):
-			return true
-	return false
-
-
 static func _decisoes(s: GameState) -> Array:
 	var lista: Array = []
 	var ev := EventosDinamicos.estado(s)
@@ -391,14 +340,11 @@ static func _qualidade(s: GameState, d: Dictionary) -> Dictionary:
 		var taxa := roundi(100.0 * bugs / maxi(1, pontos))
 		partes.append([maxi(0, 100 - taxa * int(cfg["penalidade_por_bug_percentual"])), int(pesos["retrabalho"])])
 
-	var cards: Dictionary = d["extra"]["cards"]
 	var deploys := 0
 	var nota_deploy := 0
 	var e := Releases.estado_entrega(s)
 	for rid in _ultimos(e.get("ordem", []), int(dados()["janela_sprints"])):
 		var r: Dictionary = e["releases"][rid]
-		if _release_extra(r, cards):
-			continue
 		for t: Dictionary in r.get("tentativas", []):
 			if str(t.get("tipo", "")) == "deploy" and bool(t.get("concluida", false)):
 				deploys += 1
@@ -417,7 +363,7 @@ static func _qualidade(s: GameState, d: Dictionary) -> Dictionary:
 		for p in x.get("picos", []):
 			sev = str(p) if str(p) < sev else sev
 		var valor := int(cfg["penalidade_incidente"].get(sev, 0))
-		if str(x.get("estado", "")) == "resolvido" and not cards.has(str(x.get("bug", ""))):
+		if str(x.get("estado", "")) == "resolvido":
 			valor = int(valor * (100 - int(cfg["recuperacao_incidente_resolvido"])) / 100.0)
 		penal += valor
 	if deploys > 0 or incidentes > 0:
@@ -453,33 +399,18 @@ static func _vaga(s: GameState, cargo: String) -> Dictionary:
 	return vaga
 
 
-static func _habilidades(s: GameState, d: Dictionary, cargo: String) -> Dictionary:
+static func _habilidades(s: GameState, cargo: String) -> Dictionary:
 	var av := Carreira.avaliar(s, _vaga(s, cargo))
 	if not bool(av["valida"]):
 		return {"valor": _neutro(), "sem_dados": true, "detalhe": texto("sem_dados"), "habilidades": []}
 	var valor := int(av["compatibilidade"])
-	var xp_extra := int(d["extra"].get("xp", 0))
-	if xp_extra > 0:
-		var xp := int(s.progressao.get("xp", 0))
-		var niveis := Progressao.nivel_por_xp(xp) - Progressao.nivel_por_xp(maxi(0, xp - xp_extra))
-		var pontos_extra := niveis * (Progressao.PONTOS_TECNICOS_POR_LEVEL + Progressao.PONTOS_LIVRES_POR_LEVEL)
-		var nao_usados := Progressao.saldo(s, Progressao.POOL_TECNICOS) + Progressao.saldo(s, Progressao.POOL_LIVRES)
-		var desconto := maxi(0, pontos_extra - nao_usados)
-		if desconto > 0:
-			var coberto := 0
-			var exigido := 0
-			for h: Dictionary in av["habilidades"]:
-				coberto += maxi(0, mini(int(h["atual"]), int(h["exigido"])) - Progressao.MIN_ATRIBUTO)
-				exigido += maxi(0, int(h["exigido"]) - Progressao.MIN_ATRIBUTO)
-			if exigido > 0:
-				valor = mini(valor, clampi(floori(100.0 * maxi(0, coberto - desconto) / exigido), 0, 100))
 	return {"valor": valor, "sem_dados": false, "habilidades": av["habilidades"],
 		"detalhe": texto("detalhe_habilidades") % [int(av["atendidas"]), (av["habilidades"] as Array).size(), str(av["cargo_nome"])]}
 
 
-static func _confianca(s: GameState, d: Dictionary) -> Dictionary:
+static func _confianca(s: GameState) -> Dictionary:
 	var base := int(s.trabalho.get("confianca", 60)) if _do_contrato(s) else 60
-	return {"valor": clampi(base - int(d["extra"].get("confianca", 0)), 0, 100), "sem_dados": false,
+	return {"valor": clampi(base, 0, 100), "sem_dados": false,
 		"detalhe": texto("detalhe_confianca")}
 
 
@@ -585,8 +516,8 @@ static func avaliar(s: GameState, cargo_pretendido := "") -> Dictionary:
 	var vazio := {"valor": _neutro(), "sem_dados": true, "detalhe": texto("sem_dados")}
 	var partes := {
 		"qualidade": _qualidade(s, d) if proprio else vazio.duplicate(),
-		"habilidades": _habilidades(s, d, alvo),
-		"confianca": _confianca(s, d),
+		"habilidades": _habilidades(s, alvo),
+		"confianca": _confianca(s),
 		"sprints": _sprints(d),
 		"equipe": _equipe(s, d) if proprio else vazio.duplicate(),
 		"tempo": _tempo(s),

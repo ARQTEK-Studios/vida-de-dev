@@ -8,15 +8,21 @@
       "code_review": 4,
       "correcao_simples": 5,
       "refinamento": 6,
+      "desenvolvimento_simples": 4,
       "desenvolvimento_intermediario": 8,
-      "estudo_tecnico": 8,
+      "estudo_basico": 4,
+      "estudo_intermediario": 8,
+      "estudo_avancado": 12,
+      "rollback": 8,
       "desenvolvimento_complexo": 12,
       "deploy": 10,
       "decisao_arquitetural": 12,
       "incidente_critico": 15
     },
     "etapas_deploy": {"preparacao": 2, "publicacao": 8},
+    "pontos_simples": 2,
     "pontos_complexo": 5,
+    "estudos": {"1": "estudo_basico", "2": "estudo_basico", "3": "estudo_intermediario", "4": "estudo_avancado", "5": "estudo_avancado"},
     "preservar_reducao": true,
     "sustentacao": {
       "code_review": "code_review",
@@ -29,7 +35,7 @@
       "refinamento_backlog": "refinamento"
     },
     "releases": {
-      "rollback": "desenvolvimento_intermediario",
+      "rollback": "rollback",
       "recuperacao": "correcao_simples",
       "sustentacao": "code_review"
     },
@@ -48,21 +54,19 @@
       "critico": "incidente_critico",
       "comum": "desenvolvimento_intermediario",
       "mitigacao": "correcao_simples",
-      "incorreta": "correcao_simples"
+      "incorreta": "correcao_simples",
+      "rollback": "rollback"
     },
     "categorias": {
       "code_review": "code_review",
       "correcao": "correcao_simples",
       "arquitetura": "decisao_arquitetural"
     },
-    "mantidos": {"onboarding": 3, "interrupcao": 2, "cumprir": 5},
-    "daily_sem_energia_confianca": 0
+    "mantidos": {"onboarding": 3, "interrupcao": 2, "cumprir": 5}
   },
   "ciclo": {
     "minutos_refinamento": 30,
     "estresse_refinamento": 1,
-    "refinamentos_por_sprint": 3,
-    "backlog_maximo": 13,
     "dificuldade_social": 14,
     "modificador_contexto": 2,
     "estimativas": {
@@ -85,6 +89,10 @@
     "correcao": {"nome": "Correção de bugs", "pedido": "acabar com as falhas recorrentes de {alvo}", "ticket": "Corrigir falhas de {alvo}", "etapas": ["Reproduzir falhas de {alvo}", "Corrigir a causa em {alvo}", "Criar regressão de {alvo}", "Revisar {alvo}", "Validar {alvo}", "Documentar {alvo}"]},
     "manutencao": {"nome": "Manutenção", "pedido": "uma manutenção de rotina em {alvo}", "ticket": "Manter {alvo}", "etapas": ["Inventariar dependências de {alvo}", "Atualizar {alvo}", "Limpar configurações de {alvo}", "Testar {alvo}", "Monitorar {alvo}", "Documentar {alvo}"]},
     "arquitetura": {"nome": "Decisão arquitetural", "pedido": "uma decisão de arquitetura para {alvo}", "ticket": "Definir arquitetura de {alvo}", "etapas": ["Comparar alternativas para {alvo}", "Registrar a decisão de {alvo}", "Prototipar {alvo}", "Revisar riscos de {alvo}", "Planejar a migração de {alvo}", "Documentar {alvo}"]}
+  },
+  "contracoes": {
+    "de": {"a": "da", "o": "do", "as": "das", "os": "dos"},
+    "em": {"a": "na", "o": "no", "as": "nas", "os": "nos"}
   },
   "alvos": {
     "front": ["a tela de cadastro", "o painel de pedidos", "o formulário de login", "a lista de produtos"],
@@ -134,13 +142,12 @@
       "texto": "Aceitar como está e começar logo",
       "favoravel": [],
       "sem_rolagem": true,
-      "sucesso": {"estimativa": 0, "secundaria": true, "fala": "Ótimo espírito de dono. {pontos} pontos e o pedido extra no quadro."},
-      "falha": {"estimativa": 0, "secundaria": true, "fala": "Ótimo espírito de dono. {pontos} pontos e o pedido extra no quadro."}
+      "sucesso": {"estimativa": 0, "secundaria": true, "fala": "Ótimo espírito de dono. {pontos} pontos e o pedido extra junto."},
+      "falha": {"estimativa": 0, "secundaria": true, "fala": "Ótimo espírito de dono. {pontos} pontos e o pedido extra junto."}
     }
   ],
   "textos": {
     "custo": "−{custo} energia",
-    "custo_curto": "−{custo} en.",
     "com_custo": "{rotulo} · −{custo} energia",
     "esgotado": "Energia em {energia}%. Até {limite}% não dá para trabalhar nem estudar. Descanse ou coma algo.",
     "insuficiente": "Precisa de {custo} de energia e você tem {energia}. Descanse ou coma algo.",
@@ -172,10 +179,21 @@
     "desc_sem_release": "Não há entrega para publicar. O refinamento traz o próximo trabalho.",
     "desc_incidente": "Incidente {severidade} aberto em produção. Resolva antes de seguir.",
     "desc_recuperacao": "A publicação precisa de recuperação antes de continuar.",
+    "impedimento_adiada": "Publicação adiada até o próximo dia.",
+    "impedimento_limite": "Limite de tentativas de deploy de hoje atingido.",
+    "impedimento_correcao": "Corrija a causa da reversão antes da próxima publicação.",
     "desc_impedido": "{motivo} Enquanto isso, dá para refinar o trabalho da próxima sprint.",
-    "desc_backlog": "Sem espaço nesta sprint. {n} ticket(s) aguardam no backlog da próxima.",
-    "desc_limite": "O time já refinou {n} vezes nesta sprint. O quadro fica assim até o fim do prazo.",
-    "desc_backlog_cheio": "O backlog da próxima sprint está cheio. Não há novo refinamento agora.",
+    "desc_backlog": "Capacidade desta sprint esgotada. Próximo objetivo: {codigo} · {titulo}, na sprint que começa em {data}.",
+    "desc_proxima": "Sem trabalho novo agora. Próximo objetivo: a sprint que começa em {data}.",
+    "desc_release": "Próximo objetivo: publicar a {versao}. O backlog já tem {codigo} · {titulo}.",
+    "desc_ciclo": "Conclua uma atividade para liberar o próximo refinamento.",
+    "resumo_retomado": "Retomados do backlog: {n} ticket(s).",
+    "aviso_energia": "Energia insuficiente ({energia}). Atividades com cadeado precisam de mais. Faça uma pausa ou almoce.",
+    "foco_energia": "{atividade}: {motivo}",
+    "reuniao_sair": "Avisar que estou sem energia",
+    "reuniao_aviso": "{motivo} Você pode avisar e sair desta conversa sem penalidade.",
+    "reuniao_rodape": "Energia insuficiente ({energia}). Avise e saia sem penalidade.",
+    "reuniao_saiu": "Você avisou que estava sem energia. A conversa foi encerrada sem penalidade.",
     "bug_orfao": "O bug {codigo} voltou ao quadro para correção.",
     "chamada": "Refinamento",
     "po": "Product Owner",
@@ -192,7 +210,6 @@
     "resposta_de": "{nome} • Resposta",
     "resumo_quadro": "No quadro: {n} ticket(s), {pontos} pts.",
     "resumo_backlog": "No backlog da próxima sprint: {n} ticket(s), {pontos} pts.",
-    "resumo_descartado": "Backlog cheio: {n} ticket(s) ficaram fora.",
     "resumo_release": "Nova release: {versao}.",
     "indisponivel": "O refinamento não está disponível agora.",
     "opcao_invalida": "Resposta inválida.",

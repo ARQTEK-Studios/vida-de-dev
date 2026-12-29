@@ -20,7 +20,8 @@ O jogo já registrava entregas, bugs, deploys, incidentes, dailies, confiança e
 - Pesos candidatos: qualidade técnica 25%, habilidades técnicas 20%, confiança do gestor 20%, cumprimento das sprints 15%, trabalho em equipe 10%, tempo de empresa 10%.
 - O indicador só observa. Não concede nem retira XP, confiança, dinheiro ou reputação.
 - `Desempenho.avaliar(s, cargo_pretendido)` aceita um cargo pretendido opcional e não grava nada.
-- Trabalho em hora extra não aumenta a nota.
+- Hora extra é neutra (revisão de 2026-12-29, junto com o [ADR 0039](0039-continuidade-expediente-energia.md)). Entregas feitas em hora extra contam como as demais, e o prazo depende só da data de entrega. Não há bônus nem penalidade direta, nem desconto de confiança ou XP. O campo antigo `extra` de saves anteriores é ignorado.
+- Daily dispensada por falta de energia (`sem_energia`) não entra na nota de equipe.
 - Histórico opcional em `emprego.desempenho`, com chaves idempotentes. Ao encerrar o contrato, `candidatura.desempenho_final` guarda a última nota. Schema 17, sem migração.
 - Interface: aba Carreira no app Contratos, com painel e detalhe da avaliação.
 - A Negociação Salarial V1 continua usando a reputação dos eventos dinâmicos. A integração futura fica em `NegociacaoSalarial.indicadores`.

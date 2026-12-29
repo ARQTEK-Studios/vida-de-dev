@@ -190,11 +190,11 @@ static func _acao(tipo: String, descricao: String, motivo := "", custo := 0) -> 
 static func _impedimento_release(s: GameState, r: Dictionary) -> String:
 	var e := Releases.estado_entrega(s)
 	if int(r.get("adiada_ate", 0)) > s.dia:
-		return "Publicação adiada até o próximo dia."
+		return texto("impedimento_adiada")
 	if Releases._tentativas_hoje(r, "deploy", s.dia) >= int(Releases.dados()["limites"]["tentativas_deploy_por_dia"]):
-		return "Limite de tentativas de deploy de hoje atingido."
+		return texto("impedimento_limite")
 	if not (e["correcao"] as Dictionary).is_empty():
-		return "Corrija a causa da reversão antes da próxima publicação."
+		return texto("impedimento_correcao")
 	return ""
 
 
@@ -225,6 +225,10 @@ static func acao_contextual(s: GameState) -> Dictionary:
 				var alt := _acao_refinamento(s, "")
 				alt["rotulo"] = texto("refinar_backlog")
 				a["alternativa"] = alt
+			elif not impedido.is_empty() and not backlog(s).is_empty():
+				var proximo: Dictionary = backlog(s)[0]["card"]
+				a["descricao"] = impedido + " " + texto("desc_release", {"versao": str(r["versao"]),
+					"codigo": str(proximo["codigo"]), "titulo": str(proximo["titulo"])})
 			return a
 		return _acao_refinamento(s, texto("desc_sem_release"))
 	if st in ["publicada", "em_sustentacao"]:
@@ -239,15 +243,44 @@ static func acao_contextual(s: GameState) -> Dictionary:
 	return {}
 
 
+static func backlog(s: GameState) -> Array:
+	return estado(s).get("backlog", [])
+
+
+static func concluidas(s: GameState) -> int:
+	var n := 0
+	for c: Dictionary in s.trabalho.get("sprint", {}).get("tarefas", []):
+		if str(c.get("tipo", "atividade")) == "atividade" and str(c.get("etapa", "")) == "concluida":
+			n += 1
+	return n
+
+
+## Um ciclo só vale se houve atividade concluída desde o refinamento anterior.
+static func ciclo_valido(s: GameState) -> bool:
+	var feitos := refinamentos_da_sprint(s)
+	var base := 0
+	if not feitos.is_empty():
+		var ultimo: Dictionary = feitos[-1]
+		base = int(ultimo.get("concluidas", 0))
+	return concluidas(s) > base
+
+
+static func proximo_objetivo(s: GameState) -> String:
+	var data := GameClock.formatar_data_compacta(int(s.trabalho["sprint"]["fim_dia"]) + 1)
+	if backlog(s).is_empty():
+		return texto("desc_proxima", {"data": data})
+	var c: Dictionary = backlog(s)[0]["card"]
+	return texto("desc_backlog", {"codigo": str(c["codigo"]), "titulo": str(c["titulo"]), "data": data})
+
+
 static func _limite_refinamento(s: GameState) -> String:
-	var feitos := refinamentos_da_sprint(s).size()
-	if feitos >= int(cfg()["refinamentos_por_sprint"]):
-		return texto("desc_limite", {"n": feitos})
 	if not registro(s, id_refinamento(s)).is_empty():
-		return texto("desc_backlog", {"n": (estado(s).get("backlog", []) as Array).size()})
+		return proximo_objetivo(s)
+	if not ciclo_valido(s):
+		return texto("desc_ciclo") + " " + proximo_objetivo(s)
 	var cap := capacidade_restante(s)
-	if (int(cap["pontos"]) == 0 or _so_backlog(s)) and pontos_backlog(s) >= int(cfg()["backlog_maximo"]):
-		return texto("desc_backlog_cheio")
+	if (int(cap["pontos"]) == 0 or _so_backlog(s)) and not backlog(s).is_empty():
+		return proximo_objetivo(s)
 	return ""
 
 
@@ -373,6 +406,14 @@ static func categoria(id: String) -> Dictionary:
 
 
 static func _f(modelo: String, valores: Dictionary) -> String:
+	if valores.has("alvo"):
+		var alvo := str(valores["alvo"])
+		var artigo := alvo.get_slice(" ", 0)
+		var contracoes: Dictionary = EnergiaAtividade.dados()["contracoes"]
+		for prep: String in contracoes:
+			var formas: Dictionary = contracoes[prep]
+			if formas.has(artigo):
+				modelo = modelo.replace("%s {alvo}" % prep, "%s %s" % [str(formas[artigo]), alvo.substr(artigo.length() + 1)])
 	for k in valores:
 		modelo = modelo.replace("{%s}" % str(k), str(valores[k]))
 	return modelo
@@ -472,17 +513,38 @@ static func refinar(s: GameState, id: String, opcao_id: String, dado_teste := 0)
 		"categoria": str(p["categoria"]), "nome": _f(str(categoria(str(p["categoria"]))["ticket"]), {"alvo": p["alvo"]}),
 		"pontos_propostos": int(p["pontos"]), "pontos": pontos, "secundaria": str(p["secundaria"]) if com_secundaria else "",
 		"pontos2": pontos2 if com_secundaria else 0, "capacidade": (p["capacidade"] as Dictionary).duplicate(),
-		"quadro": [], "backlog": [], "descartados": 0, "release": "",
+		"quadro": [], "backlog": [], "retomados": 0, "concluidas": concluidas(s), "release": "",
 		"fala": _f(str(efeito["fala"]), {"pontos": pontos})}
 	(d["refinamentos"] as Array).append(reg)
-
-	var itens := _gerar(s, d, str(p["categoria"]), str(p["alvo"]), pontos)
-	if com_secundaria:
-		itens.append_array(_gerar(s, d, str(p["secundaria"]), str(p["alvo2"]), pontos2))
 
 	var livre := int(p["capacidade"]["pontos"])
 	var blocos := int(p["capacidade"]["blocos"])
 	var fora: Dictionary = {}
+	# O backlog existente entra antes de trabalho novo.
+	var restante: Array = []
+	for item: Dictionary in d["backlog"]:
+		var c: Dictionary = item["card"]
+		var pts := int(c["pontos"])
+		if not so_backlog and pts <= livre and blocos > 0 and not fora.has(str(c.get("depende", ""))):
+			c["ciclo"] = ciclo(s) + 1
+			var f: Dictionary = item["feature"]
+			f["inicio_dia"] = s.dia
+			f["prazo_dia"] = QuadroSprint._dias_uteis_a_partir(s, s.dia, int(QuadroSprint.DIAS_ESTIMATIVA.get(int(f["pontos"]), 1)))
+			EventosDinamicos._inserir(s, item)
+			livre -= pts
+			blocos -= 1
+			reg["retomados"] = int(reg["retomados"]) + 1
+			(reg["quadro"] as Array).append({"codigo": str(c["codigo"]), "pontos": pts})
+		else:
+			fora[str(c["codigo"])] = true
+			restante.append(item)
+	d["backlog"] = restante
+
+	var itens: Array = []
+	if int(reg["retomados"]) == 0 or (livre > 0 and blocos > 0):
+		itens = _gerar(s, d, str(p["categoria"]), str(p["alvo"]), pontos)
+		if com_secundaria:
+			itens.append_array(_gerar(s, d, str(p["secundaria"]), str(p["alvo2"]), pontos2))
 	for item: Dictionary in itens:
 		var c: Dictionary = item["card"]
 		var pts := int(c["pontos"])
@@ -495,9 +557,6 @@ static func refinar(s: GameState, id: String, opcao_id: String, dado_teste := 0)
 			(reg["quadro"] as Array).append({"codigo": str(c["codigo"]), "pontos": pts})
 		else:
 			fora[str(c["codigo"])] = true
-			if pontos_backlog(s) + pts > int(cfg()["backlog_maximo"]):
-				reg["descartados"] = int(reg["descartados"]) + 1
-				continue
 			(d["backlog"] as Array).append(item)
 			(reg["backlog"] as Array).append({"codigo": str(c["codigo"]), "pontos": pts})
 
@@ -550,8 +609,8 @@ static func resumo(reg: Dictionary) -> Array[String]:
 		for x: Dictionary in lista:
 			pts += int(x["pontos"])
 		linhas.append(texto("resumo_" + chave, {"n": lista.size(), "pontos": pts}))
-	if int(reg.get("descartados", 0)) > 0:
-		linhas.append(texto("resumo_descartado", {"n": int(reg["descartados"])}))
+	if int(reg.get("retomados", 0)) > 0:
+		linhas.append(texto("resumo_retomado", {"n": int(reg["retomados"])}))
 	if not str(reg.get("release", "")).is_empty():
 		linhas.append(texto("resumo_release", {"versao": str(reg["release"])}))
 	return linhas

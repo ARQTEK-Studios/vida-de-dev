@@ -46,6 +46,7 @@ Antes de implementar, leia o [ADR 0014](0014-escopo-e-evolucao-do-jogo.md) e con
 | [0036](v1/0036-desempenho-profissional.md) | Desempenho profissional (6A) | V1 | Parâmetros candidatos; flag desligada; execução candidata |
 | [0037](v1/0037-d20-promocao.md) | Avaliação e D20 de promoção (6B) | V1 | Política do D20 CONFIRMADA; flag desligada; execução candidata |
 | [0038](v1/0038-promocao-proposta-contrato.md) | Reunião, proposta e contrato da promoção (6C) | V1 | Balanceamento candidato; flag desligada; execução candidata |
+| [0039](v1/0039-continuidade-expediente-energia.md) | Continuidade do expediente, refinamento e energia | V1 | Tabela de energia candidata; flag desligada; execução candidata |
 
 ## Governança
 

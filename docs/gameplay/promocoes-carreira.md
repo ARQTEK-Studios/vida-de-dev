@@ -28,7 +28,7 @@ Para revisar numa sessão: `godot -- --desempenho-v1` ou `godot -- --promocoes-v
 |---|---:|---|---|
 | Qualidade técnica | 25% | Média ponderada das partes disponíveis: nota das tentativas (40), retrabalho por bugs sobre pontos (25), deploys menos incidentes (20) e decisões técnicas (15) | `Trabalho` ao responder tarefa, `Releases`, `EventosDinamicos` |
 | Habilidades técnicas | 20% | Compatibilidade de `Carreira.avaliar` para o cargo atual ou pretendido | `Progressao` |
-| Confiança do gestor | 20% | `trabalho.confianca` sem o efeito da hora extra | `Trabalho._confianca` |
+| Confiança do gestor | 20% | `trabalho.confianca` | `Trabalho` |
 | Cumprimento das sprints | 15% | Sprints cumpridas (60) e entregas no prazo (40) nas últimas 6 sprints fechadas | Fechamento da sprint |
 | Trabalho em equipe | 10% | Dailies (50), ajuda a colegas (30) e colaboração em eventos (20) | Daily, interrupção, justificativa, `EventosDinamicos` |
 | Tempo de empresa | 10% | Dias de contrato sobre 180 | `emprego.inicio_dia` |
@@ -39,7 +39,7 @@ Partes sem dados ficam fora da média interna. Um componente sem nenhum dado val
 
 ### Hora extra
 
-Tentativas em hora extra não entram na qualidade. A variação de confiança e o XP ganhos nesse período são descontados. Uma sprint que só foi cumprida com entregas em hora extra conta como não cumprida, e essas entregas contam como prazo perdido. Releases com entregas de hora extra ficam fora da nota de deploy.
+Hora extra não dá bônus nem penalidade direta. Tentativas, entregas, releases, confiança e habilidades contam do mesmo jeito dentro ou fora do horário. Uma entrega em hora extra feita até o prazo da feature conta como no prazo, e uma sprint concluída em hora extra conta como cumprida. Entregas depois do prazo e pendências continuam como prazo perdido.
 
 ### Persistência
 
