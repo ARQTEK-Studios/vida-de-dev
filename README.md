@@ -32,7 +32,12 @@ O projeto usa dois submódulos Git: `assets/` (arte, fontes e áudio, no reposit
 
 ```bash
 git submodule update --init
+git config submodule.recurse true
 ```
+
+A segunda linha faz o `git pull` atualizar também os submódulos. Ela vale só para o clone local, então cada pessoa roda uma vez. Também passa a valer para `checkout`, `switch` e `reset`: um `git reset --hard` na raiz descarta mudanças não commitadas dentro dos submódulos. Se um submódulo novo entrar no projeto, rode `git submodule update --init` de novo.
+
+Depois de um pull que mude o ponteiro, o submódulo fica em HEAD destacado. Antes de commitar arte, rode `git -C assets switch main` e `git -C assets pull`.
 
 ```bash
 godot --path .
