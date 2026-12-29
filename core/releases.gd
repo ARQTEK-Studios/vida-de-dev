@@ -238,6 +238,8 @@ static func _criar(s: GameState, e: Dictionary, corretiva: bool, origem: Diction
 			if int(e["releases"][id]["sprint"]) == numero and bool(e["releases"][id].get("corretiva", false)):
 				patches += 1
 		versao = "v1.%d.%d" % [numero, patches]
+	if corretiva and ContinuidadeExpediente.ativa():
+		versao = _versao_livre(e, numero)
 	var id_release := "release:%s:%d" % [str(e["contrato_id"]), seq]
 	var prod: Dictionary = e["producao"]
 	var r := _com_vinculo(e, {
@@ -265,6 +267,50 @@ static func _criar(s: GameState, e: Dictionary, corretiva: bool, origem: Diction
 	if corretiva and _atividades_concluidas(s):
 		transicionar(s, r, "em_preparacao", "release corretiva")
 	return r
+
+
+static func _versao_livre(e: Dictionary, numero: int) -> String:
+	var usadas: Array = []
+	for id in e["ordem"]:
+		usadas.append(str(e["releases"][id]["versao"]))
+	var patch := 1
+	while usadas.has("v1.%d.%d" % [numero, patch]):
+		patch += 1
+	return "v1.%d.%d" % [numero, patch]
+
+
+static func tickets_sem_release(s: GameState) -> int:
+	var e := estado_entrega(s)
+	if e.is_empty():
+		return 0
+	var n := 0
+	for c: Dictionary in s.trabalho.get("sprint", {}).get("tarefas", []):
+		if str(c.get("tipo", "atividade")) in ["bug", QuadroSprint.TIPO_DEPLOY] or str(c.get("etapa", "")) != "concluida":
+			continue
+		if not _ticket_publicado(e, str(c.get("codigo", c.get("id", "")))):
+			n += 1
+	return n
+
+
+## Continuidade (ADR 0039): nova release na mesma sprint, preservando as anteriores.
+static func abrir_ciclo(s: GameState, ciclo: int) -> Dictionary:
+	var e := estado_entrega(s)
+	var r := atual(s)
+	if e.is_empty() or r.is_empty():
+		return {}
+	if str(r["estado"]) in ["em_desenvolvimento", "em_preparacao", "pronta_para_deploy"]:
+		r["ciclo"] = ciclo
+		_atualizar_escopo(s, e, r)
+		return r
+	if str(r["estado"]) == "publicada":
+		transicionar(s, r, "em_sustentacao", "novo ciclo de trabalho")
+	var versao := _versao_livre(e, int(s.trabalho.get("sprint_numero", 1)))
+	e["carregados"] = []
+	var nova := _criar(s, e, false)
+	nova["versao"] = versao
+	nova["ciclo"] = ciclo
+	e["revisao"] = int(e["revisao"]) + 1
+	return nova
 
 
 static func _atividades_concluidas(s: GameState) -> bool:
@@ -369,9 +415,10 @@ static func _arquivar(s: GameState, e: Dictionary) -> void:
 		r["arquivada"] = true
 	else:
 		e["carregados"] = []
-		if s.trabalho.has("eventos_dinamicos") and int(r["sprint"]) != int(s.trabalho.get("sprint_numero", 1)):
+		var carrega := s.trabalho.has("eventos_dinamicos") or s.trabalho.has("continuidade")
+		if carrega and int(r["sprint"]) != int(s.trabalho.get("sprint_numero", 1)):
 			e["carregados"] = (r.get("carregados_apos_publicacao", []) as Array).duplicate(true)
-		elif s.trabalho.has("eventos_dinamicos"):
+		elif carrega:
 			var sprint: Dictionary = s.trabalho.get("sprint", {})
 			for c: Dictionary in sprint.get("tarefas", []):
 				if str(c.get("tipo", "atividade")) in ["bug", QuadroSprint.TIPO_DEPLOY] or str(c.get("etapa", "")) != "concluida":
@@ -462,13 +509,21 @@ static func bloqueio(s: GameState, minutos: int = 0, energia: int = 0, do_evento
 		return "Há uma ação interrompida pela daily. Conclua a reunião."
 	if not (j.get("desafio", {}) as Dictionary).is_empty():
 		return "Conclua ou encerre o desafio aberto antes de continuar."
-	if energia > 0 and (s.energia < 10 or s.energia < energia):
+	if EnergiaAtividade.ativa():
+		if energia > 0:
+			var sem_energia := EnergiaAtividade.motivo(s, EnergiaAtividade.efetivo(s, energia, minutos))
+			if not sem_energia.is_empty():
+				return sem_energia
+	elif energia > 0 and (s.energia < 10 or s.energia < energia):
 		return "Energia insuficiente. Faça uma pausa ou almoce."
 	var necessario := minutos
 	var chamada := Trabalho.minuto_da_chamada(s)
 	if minutos > 0 and chamada >= 0 and s.minuto < chamada and s.minuto + minutos > chamada:
 		necessario += Trabalho.DURACAO_DAILY
-	if s.minuto >= int(Trabalho.horario(s)["fim"]) or s.minuto + necessario > mini(int(Trabalho.horario(s)["fim"]), GameClock.FIM_DIA):
+	var limite := int(Trabalho.horario(s)["fim"])
+	if EnergiaAtividade.ativa() and JornadaFlexivel.em_hora_extra(s):
+		limite = GameClock.FIM_DIA
+	if s.minuto >= limite or s.minuto + necessario > mini(limite, GameClock.FIM_DIA):
 		return "Não há tempo suficiente até o fim do expediente."
 	return ""
 
@@ -478,7 +533,27 @@ static func _tempo(chave: String) -> int:
 
 
 static func _energia(chave: String) -> int:
+	if EnergiaAtividade.ativa():
+		return EnergiaAtividade.base_release(chave)
 	return int(dados()["energia"][chave])
+
+
+static func energia_sustentacao(s: GameState, id: String) -> int:
+	if not EnergiaAtividade.ativa():
+		return _energia("sustentacao")
+	if id == "correcao_bugs":
+		var i := _primeiro_bug(s)
+		if i >= 0:
+			var card: Dictionary = s.trabalho["sprint"]["tarefas"][i]
+			return EnergiaAtividade.base_etapa(s, card, Trabalho.desafio(s, i))
+	return EnergiaAtividade.base_sustentacao(id)
+
+
+## O D20 desconta a energia direto; com a continuidade, o valor já leva a hora extra.
+static func _energia_d20(s: GameState, chave: String, minutos: int) -> int:
+	if EnergiaAtividade.ativa():
+		return EnergiaAtividade.efetivo(s, _energia(chave), minutos)
+	return _energia(chave)
 
 
 ## Ação sem D20. Se a daily interromper, o efeito espera o restante do tempo.
@@ -633,6 +708,14 @@ static func executar(s: GameState, operacao: String, parametros: Dictionary = {}
 			return _ok()
 		"nova_release":
 			return _nova_corretiva(s, e, r)
+		"ciclo":
+			if not ContinuidadeExpediente.ciclo_ativo(s) or str(r["estado"]) not in ["publicada", "em_sustentacao"] or tickets_sem_release(s) == 0:
+				return _erro("Nenhuma release disponível.")
+			var motivo_ciclo := bloqueio(s)
+			if not motivo_ciclo.is_empty():
+				return _erro(motivo_ciclo)
+			abrir_ciclo(s, ContinuidadeExpediente.ciclo(s))
+			return _ok()
 		"expandir":
 			if bool(r.get("autorizacao_excepcional", {}).get("limitada", false)) and not (e["producao"]["bugs"] as Array).is_empty():
 				return _erro("A exposição continua limitada enquanto os bugs autorizados estiverem em produção.")
@@ -849,7 +932,7 @@ static func montar_deploy(s: GameState, r: Dictionary = {}) -> Dictionary:
 	var dificuldade := int(cfg["dificuldade"]["deploy"])
 	if str(c["migracao"]) != "nenhuma":
 		dificuldade += int(cfg["dificuldade"]["migracao"])
-	var energia := _energia("deploy")
+	var energia := _energia_d20(s, "deploy", int(opcoes.get(padrao, {}).get("tempo", 15)))
 	return {
 		"id": "deploy_release", "tipo": "operacional", "flag": FLAG,
 		"titulo": "Deploy %s" % str(r["versao"]), "descricao": str(c["descricao"]),
@@ -1105,7 +1188,7 @@ static func montar_rollback(s: GameState) -> Dictionary:
 	if r.is_empty():
 		return {}
 	var c := contexto_rollback(s, r)
-	var energia := _energia("rollback")
+	var energia := _energia_d20(s, "rollback", int(c["tempo"]))
 	return {
 		"id": "rollback_release", "tipo": "operacional", "flag": FLAG,
 		"titulo": "Rollback %s" % str(r["versao"]),
@@ -1344,7 +1427,8 @@ static func _iniciar_sustentacao(s: GameState, e: Dictionary, _r: Dictionary, id
 			continue
 		if not bool(a["disponivel"]):
 			return _erro(str(a["motivo"]))
-		var motivo := bloqueio(s, int(a["tempo"]), _energia("sustentacao"))
+		var energia := energia_sustentacao(s, id)
+		var motivo := bloqueio(s, int(a["tempo"]), energia)
 		if not motivo.is_empty():
 			return _erro(motivo)
 		if id == "correcao_bugs":
@@ -1358,7 +1442,7 @@ static func _iniciar_sustentacao(s: GameState, e: Dictionary, _r: Dictionary, id
 			var resultado := _ok(eventos)
 			resultado["abrir_desafio"] = true
 			return resultado
-		return _acao_com_tempo(s, "sustentacao", int(a["tempo"]), _energia("sustentacao"), {"atividade": id})
+		return _acao_com_tempo(s, "sustentacao", int(a["tempo"]), energia, {"atividade": id})
 	return _erro("Atividade desconhecida.")
 
 

@@ -117,6 +117,8 @@ static func motivo_desafio(s: GameState, d: Dictionary) -> String:
 		return "Faixa inválida."
 	if not DevLabRegras.habilitado(d, atributo(s, str(d.get("area", "")))):
 		return "Requer %s %d+." % [Progressao.NOMES.get(str(d.get("area", "")), "habilidade"), (int(d["faixa"]) - 1) * 20 + 1]
+	if EnergiaAtividade.ativa():
+		return EnergiaAtividade.motivo(s, int(c["energia"]))
 	if s.energia < int(c["energia"]):
 		return "Energia insuficiente (precisa de %d)." % int(c["energia"])
 	return ""

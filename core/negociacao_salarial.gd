@@ -76,6 +76,8 @@ static func resumo(s: GameState) -> Dictionary:
 		motivo = "Nova solicitação em %s." % Calendario.formatar(proxima)
 	elif not pendente(s).is_empty():
 		motivo = "Já existe um reajuste aguardando vigência."
+	elif Promocoes.ativa() and not Promocoes.proposta(s).is_empty():
+		motivo = Promocoes.texto("bloqueio_salario")
 	return {
 		"disponivel": motivo.is_empty(),
 		"motivo": motivo,
@@ -118,6 +120,8 @@ static func aplicar_vigencia(s: GameState, mes: int) -> bool:
 	for item: Dictionary in historico(s):
 		if str(item.get("id", "")) == str(p["id"]):
 			item["aplicado"] = true
+	if p.has("promocao"):
+		Promocoes.aplicar_vigencia(s, p)
 	estado(s).erase("reajuste_pendente")
 	return true
 

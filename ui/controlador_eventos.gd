@@ -71,6 +71,8 @@ func _process(_delta: float) -> void:
 				break
 	if ev.is_empty():
 		return
+	if Game.tem_motivo("refinamento"):
+		return
 	var cena := get_tree().current_scene
 	for nome in ["PainelEntregas", "PainelD20"]:
 		if cena.find_child(nome, true, false) != null:

@@ -85,7 +85,13 @@ static func bloqueio(s: GameState, emprego: Dictionary, trabalho: Dictionary, a:
 		return "sem_expediente"
 	if not (trabalho.get("entregas", {}).get("pendente", {}) as Dictionary).is_empty():
 		return "sem_tempo"
-	if s.energia < 10:
+	if EnergiaAtividade.ativa():
+		var maior := 0
+		for c: Dictionary in (a.get("consequencias", {}) as Dictionary).values():
+			maior = maxi(maior, -int(c.get("energia", 0)))
+		if not EnergiaAtividade.motivo(s, maior).is_empty():
+			return "sem_energia"
+	elif s.energia < 10:
 		return "sem_energia"
 	var p := MotorD20.previa(s, a, estrategia)
 	if not p["ok"]:

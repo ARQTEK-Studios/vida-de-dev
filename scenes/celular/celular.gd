@@ -354,6 +354,17 @@ func abrir_proposta(id: String) -> void:
 	_app.call("abrir_proposta", id)
 
 
+## Atalho da notificação de promoção (ADR 0038).
+func abrir_carreira() -> void:
+	abrir_app("empregos")
+	if _app == null or not _app.has_method("abrir_promocao"):
+		return
+	if not Promocoes.proposta(Game.state).is_empty() or not Promocoes.convite(Game.state).is_empty():
+		_app.call("abrir_promocao", false)
+	else:
+		_app.call("trocar_aba", "carreira")
+
+
 func pedir_estudos() -> void:
 	if _guardando:
 		return

@@ -22,6 +22,8 @@ Com `banco_horas_v1` ligada, o pagamento de horas extras entra no extrato uma ve
 
 Com `negociacao_salarial_v1`, um reajuste aprovado entra na folha do mês seguinte e não altera folhas já criadas. Ver [Negociação Salarial](negociacao-salarial.md).
 
+Com `promocoes_v1`, o salário de uma promoção aceita usa a mesma vigência e folha. Ver [Promoções e carreira](promocoes-carreira.md).
+
 ## Planejado para a V1 (não implementado)
 
 Financiamento da Faculdade de R$ 1.000 × 60 (R$ 60.000), só para partidas novas. Hoje o código usa 30.000 centavos × 24, escalado por região. Ver [ADR 0016](../decisions/v1/0016-financiamento-e-economia.md).

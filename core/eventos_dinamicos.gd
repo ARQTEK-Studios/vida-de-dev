@@ -891,6 +891,23 @@ static func bloqueio(s: GameState, minutos: int = 0) -> String:
 	return Releases.bloqueio(s, minutos, 0, true)
 
 
+static func custo_energia(s: GameState, ev: Dictionary, tipo: String, escolha: String, minutos: int) -> int:
+	if not EnergiaAtividade.ativa():
+		return 0
+	return EnergiaAtividade.efetivo(s, EnergiaAtividade.base_evento(ev, tipo, escolha), minutos)
+
+
+static func motivo_energia(s: GameState, ev: Dictionary, tipo: String, escolha: String, minutos: int) -> String:
+	var custo := custo_energia(s, ev, tipo, escolha, minutos)
+	return EnergiaAtividade.motivo(s, custo) if custo > 0 else ""
+
+
+static func _cobrar_no_d20(s: GameState, a: Dictionary, base: int) -> void:
+	var custo := EnergiaAtividade.efetivo(s, base, int(a["tempo"]))
+	for resultado in a["consequencias"]:
+		a["consequencias"][resultado]["energia"] = -custo
+
+
 ## Ponto único de entrada da interface. A revisão impede ações repetidas.
 static func executar(s: GameState, operacao: String, parametros: Dictionary = {}, revisao: int = -1, dado_teste: int = 0) -> Dictionary:
 	if not ativa(s):
@@ -937,6 +954,10 @@ static func executar(s: GameState, operacao: String, parametros: Dictionary = {}
 
 static func _iniciar_acao(s: GameState, d: Dictionary, ev: Dictionary, p: Dictionary, tempo: int, dado_teste: int) -> Dictionary:
 	var motivo := bloqueio(s, tempo)
+	var energia := 0
+	if motivo.is_empty() and EnergiaAtividade.ativa():
+		energia = EnergiaAtividade.base_evento(ev, str(p["tipo"]), str(p.get("opcao", "")))
+		motivo = motivo_energia(s, ev, str(p["tipo"]), str(p.get("opcao", "")), tempo)
 	if not motivo.is_empty():
 		return _erro(motivo)
 	p["evento"] = str(ev["id"])
@@ -944,6 +965,8 @@ static func _iniciar_acao(s: GameState, d: Dictionary, ev: Dictionary, p: Dictio
 	if str(p["tipo"]) in ["decidir", "resolver"]:
 		a = montar_d20(s, ev, str(p.get("opcao", "")))
 	var id := ""
+	if energia > 0 and not a.is_empty():
+		_cobrar_no_d20(s, a, energia)
 	if not a.is_empty():
 		d["rolagens"] = int(d.get("rolagens", 0)) + 1
 		id = JSON.stringify(["evento", str(ev["id"]), int(d["rolagens"])])
@@ -960,7 +983,7 @@ static func _iniciar_acao(s: GameState, d: Dictionary, ev: Dictionary, p: Dictio
 		var ap := MotorD20.aplicar(s, id, s.trabalho)
 		eventos.assign(ap.get("eventos", []))
 	elif tempo > 0:
-		eventos.append_array(Trabalho.gastar_tempo_entrega(s, tempo))
+		eventos.append_array(Trabalho.gastar_tempo_entrega(s, tempo, energia))
 	d.erase("executando")
 	retomar(s)
 	var resultado := _ok(eventos)
@@ -1014,6 +1037,9 @@ static func _rollback(s: GameState, d: Dictionary, ev: Dictionary, dado_teste: i
 	var r := Releases.release(s, str(e["producao"]["release_id"]))
 	var a := montar_d20(s, ev, "rollback")
 	var motivo := bloqueio(s, int(a["tempo"]))
+	if motivo.is_empty() and EnergiaAtividade.ativa():
+		motivo = motivo_energia(s, ev, "resolver", "rollback", int(a["tempo"]))
+		_cobrar_no_d20(s, a, EnergiaAtividade.base_evento(ev, "resolver", "rollback"))
 	if not motivo.is_empty():
 		return _erro(motivo)
 	var id := Releases.id_tentativa(r, "rollback")

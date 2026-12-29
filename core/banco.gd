@@ -160,7 +160,9 @@ static func _recalcular_folha(f: Dictionary) -> void:
 static func encerrar_emprego(s: GameState) -> void:
 	if s.emprego.is_empty():
 		return
+	Desempenho.arquivar(s)
 	_garantir_folhas(s)
+	Promocoes.arquivar(s)
 	for f in s.folhas:
 		if f.get("candidatura", "") == s.emprego.get("candidatura", "") and not f.get("encerrada", false):
 			f["fim"] = mini(int(f.get("fim", s.dia)), s.dia)

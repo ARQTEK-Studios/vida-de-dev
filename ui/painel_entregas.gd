@@ -231,10 +231,18 @@ func _secao(lista: Control, texto_l: String) -> void:
 
 
 func _acao_rodape(nome: String, texto_b: String, callback: Callable, primario: bool = false, motivo: String = "") -> Button:
+	var tamanho := 19
+	if EnergiaAtividade.ativa() and texto_b.contains(" · −"):
+		texto_b = texto_b.replace(" · −", "\n−")
+		tamanho = 15
 	var b := _botao(texto_b, callback, primario, nome)
 	var largura := UiTheme.FONTE_TEXTO.get_string_size(texto_b, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x
+	if tamanho != 19:
+		largura = 0.0
+		for linha in texto_b.split("\n"):
+			largura = maxf(largura, UiTheme.FONTE_TEXTO.get_string_size(linha, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho).x)
 	b.custom_minimum_size = Vector2(maxf(100.0, ceilf(largura) + 28.0), 44)
-	b.add_theme_font_size_override("font_size", 19)
+	b.add_theme_font_size_override("font_size", tamanho)
 	b.disabled = not motivo.is_empty()
 	b.tooltip_text = motivo
 	_rodape.add_child(b)
@@ -298,10 +306,10 @@ func _tela_resumo(corpo: HBoxContainer, s: GameState, r: Dictionary) -> void:
 	var correcao: Dictionary = e.get("correcao", {})
 	if not correcao.is_empty():
 		_add(dir, _u("correcao_pendente") % str(correcao["versao"]), Paleta.ROSA)
-		_opcao(dir, "Corrigir", _u("corrigir") % int(R.dados()["tempos"]["corrigir"]), _executar.bind("corrigir", {}), false, R.bloqueio(s, int(R.dados()["tempos"]["corrigir"]), int(R.dados()["energia"]["recuperacao"])))
+		_opcao(dir, "Corrigir", _custo(_u("corrigir") % int(R.dados()["tempos"]["corrigir"]), R._energia("recuperacao"), int(R.dados()["tempos"]["corrigir"])), _executar.bind("corrigir", {}), false, R.bloqueio(s, int(R.dados()["tempos"]["corrigir"]), R._energia("recuperacao")))
 	if estado == "falha_publicacao" or (estado == "em_sustentacao" and not bool(r.get("rollback_liberado", true))):
 		var minutos := _minutos_investigacao(s, r)
-		_opcao(dir, "Investigar", _u("investigar") % minutos, _executar.bind("investigar", {}), true, R.bloqueio(s, minutos, int(R.dados()["energia"]["recuperacao"])))
+		_opcao(dir, "Investigar", _custo(_u("investigar") % minutos, R._energia("recuperacao"), minutos), _executar.bind("investigar", {}), true, R.bloqueio(s, minutos, R._energia("recuperacao")))
 	if estado in ["publicada", "em_sustentacao"]:
 		_opcao(dir, "AbrirRollback", _u("rollback"), _ir.bind("rollback"))
 		if int(e["producao"]["exposicao"]) < 100:
@@ -315,22 +323,40 @@ func _tela_resumo(corpo: HBoxContainer, s: GameState, r: Dictionary) -> void:
 		_opcao(dir, "VerResultado", _u("ver_resultado"), _ir.bind("resultado"))
 	_opcao(dir, "AbrirHistorico", _u("historico"), _ir.bind("historico"))
 
-	_rodape_base()
+	var aviso_energia := ""
+	if EnergiaAtividade.ativa():
+		if estado == "em_desenvolvimento":
+			aviso_energia = _motivo_energia(R._energia("preparacao"), int(R.dados()["tempos"]["preparar"]))
+		elif estado == "falha_publicacao":
+			aviso_energia = _motivo_energia(R._energia("recuperacao"), _minutos_investigacao(s, r))
+		elif not correcao.is_empty():
+			aviso_energia = _motivo_energia(R._energia("recuperacao"), int(R.dados()["tempos"]["corrigir"]))
+	_rodape_base(aviso_energia)
 	_acao_rodape("AbrirSustentacao", _u("sustentacao"), _abrir_sustentacao)
 	match estado:
 		"em_desenvolvimento":
 			var minutos := int(R.dados()["tempos"]["preparar"])
-			var motivo := R.bloqueio(s, minutos, int(R.dados()["energia"]["preparacao"]))
+			var motivo := R.bloqueio(s, minutos, R._energia("preparacao"))
 			if not QuadroSprint.meta_cumprida(s.trabalho["sprint"]):
 				motivo = _u("conclua")
-			_acao_rodape("Preparar", _u("preparar") % minutos, _executar.bind("preparar", {}), true, motivo)
+			_acao_rodape("Preparar", _custo(_u("preparar") % minutos, R._energia("preparacao"), minutos), _executar.bind("preparar", {}), true, motivo)
 		"falha_publicacao":
 			var minutos := _minutos_investigacao(s, r)
-			_acao_rodape("InvestigarRodape", _u("investigar") % minutos, _executar.bind("investigar", {}), true, R.bloqueio(s, minutos, int(R.dados()["energia"]["recuperacao"])))
+			_acao_rodape("InvestigarRodape", _custo(_u("investigar") % minutos, R._energia("recuperacao"), minutos), _executar.bind("investigar", {}), true, R.bloqueio(s, minutos, R._energia("recuperacao")))
 		"em_preparacao":
 			_acao_rodape("Escolher", _u("continuar_preparacao"), _ir.bind("preparacao"), true)
 		"pronta_para_deploy":
 			_acao_rodape("Escolher", _u("ver_preparacao"), _ir.bind("preparacao"), true)
+
+
+func _custo(rotulo: String, base: int, minutos: int) -> String:
+	if not EnergiaAtividade.ativa():
+		return rotulo
+	return EnergiaAtividade.rotulo(rotulo, EnergiaAtividade.efetivo(Game.state, base, minutos))
+
+
+func _motivo_energia(base: int, minutos: int) -> String:
+	return EnergiaAtividade.motivo(Game.state, EnergiaAtividade.efetivo(Game.state, base, minutos))
 
 
 func _minutos_investigacao(s: GameState, r: Dictionary) -> int:
@@ -423,6 +449,8 @@ func _tela_preparacao(corpo: HBoxContainer, s: GameState, r: Dictionary) -> void
 	_secao(dir, str(info["nome"]))
 	_add(dir, str(info["descricao"]), Paleta.PAPEL, 17)
 	_add(dir, _u("tempo") % int(info["tempo"]), Paleta.PAPEL, 18, "Tempo")
+	if EnergiaAtividade.ativa() and _escolha != "adiar":
+		_add(dir, EnergiaAtividade.texto("custo", {"custo": EnergiaAtividade.efetivo(s, R._energia("deploy"), int(info["tempo"]))}), Paleta.PAPEL, 18, "CustoEnergia")
 	if _escolha == "adiar":
 		_add(dir, _u("risco_adiar"), Paleta.VERDE, 18, "RiscoExposicao")
 	else:
@@ -448,7 +476,7 @@ func _tela_preparacao(corpo: HBoxContainer, s: GameState, r: Dictionary) -> void
 	_rodape_base(aviso)
 	if estado == "pronta_para_deploy":
 		_acao_rodape("Mudar", _u("mudar"), _executar.bind("voltar_preparacao", {}), false, R.bloqueio(s))
-		_acao_rodape("Publicar", _u("publicar"), _executar.bind("deploy", {}), true, R.motivo_deploy(s))
+		_acao_rodape("Publicar", _custo(_u("publicar"), R._energia("deploy"), int(info["tempo"])), _executar.bind("deploy", {}), true, R.motivo_deploy(s))
 	elif _escolha == "adiar":
 		var minutos := int(R.dados()["tempos"]["adiar"])
 		_acao_rodape("Adiar", _u("adiar") % minutos, _executar.bind("adiar", {}), true, R.bloqueio(s, minutos))
@@ -566,7 +594,7 @@ func _tela_rollback(corpo: HBoxContainer, s: GameState, r: Dictionary) -> void:
 	_add(esq, _u("alternativa"), Paleta.PAPEL, 17)
 	if str(r["estado"]) == "em_sustentacao" and not bool(r.get("rollback_liberado", true)):
 		var minutos := _minutos_investigacao(s, r)
-		_opcao(esq, "Investigar", _u("investigar") % minutos, _executar.bind("investigar", {}), true, R.bloqueio(s, minutos, int(R.dados()["energia"]["recuperacao"])))
+		_opcao(esq, "Investigar", _custo(_u("investigar") % minutos, R._energia("recuperacao"), minutos), _executar.bind("investigar", {}), true, R.bloqueio(s, minutos, R._energia("recuperacao")))
 	var motivo_nova := R.motivo_nova_release(s)
 	if motivo_nova.is_empty():
 		_opcao(esq, "NovaRelease", _u("nova_release"), _executar.bind("nova_release", {}), false, R.bloqueio(s))
@@ -575,7 +603,7 @@ func _tela_rollback(corpo: HBoxContainer, s: GameState, r: Dictionary) -> void:
 	_previsao(dir, Motor.previa(s, R.montar_rollback(s)))
 	var motivo := R.motivo_rollback(s)
 	_rodape_base(motivo)
-	_acao_rodape("FazerRollback", _u("fazer_rollback"), _executar.bind("rollback", {}), true, motivo)
+	_acao_rodape("FazerRollback", _custo(_u("fazer_rollback"), R._energia("rollback"), int(c["tempo"])), _executar.bind("rollback", {}), true, motivo)
 
 
 func _abrir_sustentacao() -> void:
@@ -595,8 +623,8 @@ func _tela_sustentacao(corpo: HBoxContainer, s: GameState, r: Dictionary) -> voi
 	for a: Dictionary in R.atividades(s):
 		var motivo := str(a["motivo"])
 		if motivo.is_empty():
-			motivo = R.bloqueio(s, int(a["tempo"]), int(R.dados()["energia"]["sustentacao"]))
-		var texto_b := _u("atividade") % [str(a["nome"]), int(a["tempo"])] + "\n" + (str(a["descricao"]) if motivo.is_empty() else motivo)
+			motivo = R.bloqueio(s, int(a["tempo"]), R.energia_sustentacao(s, str(a["id"])))
+		var texto_b := _custo(_u("atividade") % [str(a["nome"]), int(a["tempo"])], R.energia_sustentacao(s, str(a["id"])), int(a["tempo"])) + "\n" + (str(a["descricao"]) if motivo.is_empty() else motivo)
 		_opcao(esq, "Atividade_" + str(a["id"]), texto_b, _executar.bind("atividade", {"atividade": str(a["id"])}), false, motivo)
 	_producao(dir, s)
 	_add(dir, _u("sem_xp"), Paleta.CINZA_CLARO, 17)
@@ -613,6 +641,20 @@ func _tela_historico(corpo: HBoxContainer, s: GameState) -> void:
 	for i in range((e["ordem"] as Array).size() - 1, -1, -1):
 		var r: Dictionary = e["releases"][e["ordem"][i]]
 		_add(esq, _u("historico_item") % [str(r["versao"]), R.nome_estado(str(r["estado"])), _u("arquivada") if bool(r.get("arquivada", false)) else ""])
+	var cont := ContinuidadeExpediente.estado(s)
+	if not cont.is_empty():
+		var backlog: Array = cont.get("backlog", [])
+		if not backlog.is_empty():
+			_secao(esq, ContinuidadeExpediente.texto("backlog"))
+			for item: Dictionary in backlog:
+				var c: Dictionary = item["card"]
+				_add(esq, ContinuidadeExpediente.texto("backlog_item", {"codigo": c["codigo"], "titulo": c["titulo"], "pontos": int(c["pontos"])}), Paleta.PAPEL, 16)
+		var hist: Array = cont.get("historico", [])
+		if not hist.is_empty():
+			_secao(esq, ContinuidadeExpediente.texto("historico"))
+			for i in range(hist.size() - 1, maxi(-1, hist.size() - 31), -1):
+				var h: Dictionary = hist[i]
+				_add(esq, ContinuidadeExpediente.texto("historico_item", {"sprint": int(h["sprint"]), "codigo": h["codigo"], "titulo": h["titulo"], "pontos": int(h["pontos"])}), Paleta.CINZA_CLARO, 16)
 	_secao(dir, _u("tentativas") % _total_tentativas(e))
 	for i in range((e["ordem"] as Array).size() - 1, -1, -1):
 		var r: Dictionary = e["releases"][e["ordem"][i]]

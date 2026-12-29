@@ -18,6 +18,7 @@ const DETALHE := Rect2(246, 82, 314, 192)
 const ABA_CONTRATOS := "contratos"
 const ABA_PROPOSTAS := "propostas"
 const ABA_EMPRESA := "empresa"
+const ABA_CARREIRA := "carreira"
 ## Aba Empresa (Lote 5, ADR 0032): só leitura de Empresas.visao, sem atualizar nada.
 const EMPRESA_TOPO := Rect2(24, 82, 264, 70)
 const EMPRESA_MURAL := Rect2(24, 156, 264, 118)
@@ -48,6 +49,13 @@ var _respondendo := false
 var _aviso_disponibilidade := false
 var _vendo_salario := false
 var _conversar: Button
+var _aba_carreira: Button
+var _vendo_avaliacao := false
+var _foco_carreira: Control
+var _vendo_promocao := false
+var _cargo_promocao := ""
+var _fala_promocao := ""
+var _promocao_do_contrato := false
 
 
 func painel_cheio() -> bool:
@@ -151,6 +159,11 @@ func _montar_abas() -> void:
 	_aba_empresa.name = "AbaEmpresa"
 	_aba_empresa.pressed.connect(trocar_aba.bind(ABA_EMPRESA))
 	linha.add_child(_aba_empresa)
+	if Desempenho.ativo():
+		_aba_carreira = _botao(Desempenho.texto("aba"), 160, ABAS.size.y)
+		_aba_carreira.name = "AbaCarreira"
+		_aba_carreira.pressed.connect(trocar_aba.bind(ABA_CARREIRA))
+		linha.add_child(_aba_carreira)
 
 
 func _montar_rodape() -> void:
@@ -185,6 +198,9 @@ func trocar_aba(aba: String) -> void:
 		return
 	_aba = aba
 	_vendo_salario = false
+	_vendo_avaliacao = false
+	_vendo_promocao = false
+	_promocao_do_contrato = false
 	_redesenhar()
 	var foco := primeiro_foco()
 	if foco:
@@ -241,6 +257,7 @@ func _redesenhar() -> void:
 	_aceitar = null
 	_recusar = null
 	_conversar = null
+	_foco_carreira = null
 	_aviso.text = ""
 	_aviso.tooltip_text = ""
 	_aviso_disponibilidade = false
@@ -250,6 +267,18 @@ func _redesenhar() -> void:
 		_aba = ABA_CONTRATOS
 	_aba_empresa.visible = mostra_empresa()
 	TemaCelularV4.aplicar(_aba_empresa, _aba == ABA_EMPRESA)
+	if _aba_carreira != null:
+		if _aba == ABA_CARREIRA and not mostra_carreira():
+			_aba = ABA_CONTRATOS
+			_vendo_avaliacao = false
+			_vendo_promocao = false
+			TemaCelularV4.aplicar(_aba_contratos, true)
+		_aba_carreira.visible = mostra_carreira()
+		TemaCelularV4.aplicar(_aba_carreira, _aba == ABA_CARREIRA)
+		var quatro := _aba_carreira.visible and _aba_empresa.visible
+		for b: Button in [_aba_contratos, _aba_propostas, _aba_empresa, _aba_carreira]:
+			b.custom_minimum_size.x = 128 if quatro else 160
+			b.add_theme_font_size_override("font_size", 15 if quatro else 17)
 	_aba_contratos.text = "Meus contratos" if _contratos.size() <= 1 else "Meus contratos (%d)" % _contratos.size()
 	_aba_propostas.text = "Propostas" if _propostas.is_empty() else "Propostas (%d)" % _propostas.size()
 	_atualizar_resumo()
@@ -257,6 +286,8 @@ func _redesenhar() -> void:
 		_montar_contratos()
 	elif _aba == ABA_EMPRESA:
 		_montar_empresa()
+	elif _aba == ABA_CARREIRA:
+		_montar_carreira()
 	else:
 		_montar_propostas()
 	_atualizar_expediente()
@@ -401,7 +432,7 @@ func _tem_acoes_rpg(c: Dictionary) -> bool:
 		return false
 	if str(c.get("id", "")) != NegociacaoSalarial.contrato_id(Game.state):
 		return false
-	return BancoHoras.ativa() or NegociacaoSalarial.ativa()
+	return BancoHoras.ativa() or NegociacaoSalarial.ativa() or Promocoes.ativa()
 
 
 func _montar_acoes_rpg(pai: Control, r: Rect2) -> void:
@@ -426,6 +457,20 @@ func _montar_acoes_rpg(pai: Control, r: Rect2) -> void:
 		salario.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		salario.pressed.connect(abrir_salario)
 		acoes.add_child(salario)
+	if Promocoes.ativa():
+		var promo := _botao(Promocoes.texto("botao"), 0, r.size.y)
+		promo.name = "Promocao"
+		promo.add_theme_font_size_override("font_size", 15)
+		promo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		promo.pressed.connect(abrir_promocao.bind(true))
+		acoes.add_child(promo)
+		if acoes.get_child_count() == 3:
+			acoes.add_theme_constant_override("separation", 4)
+			for b in acoes.get_children():
+				var bt := b as Button
+				bt.add_theme_font_size_override("font_size", 14)
+				var fonte := bt.get_theme_font("font")
+				bt.size_flags_stretch_ratio = fonte.get_string_size(bt.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 16
 
 
 func abrir_salario() -> void:
@@ -454,7 +499,9 @@ func _montar_salario() -> void:
 		var antes := int(u["salario_antes"])
 		var depois := int(u["salario_depois"])
 		detalhe = "Resultado · %s" % NegociacaoSalarial.texto(str(u["categoria"]))
-		if depois > antes:
+		if depois > antes and u.has("substituido_por"):
+			detalhe += "\n" + Promocoes.texto("reajuste_substituido")
+		elif depois > antes:
 			var quando := "em vigor desde" if bool(u.get("aplicado", false)) else "vigência em"
 			detalhe += "\nNovo salário · %s/mês (+%s) · %s %s" % [_moeda(depois), NegociacaoSalarial.percentual_texto(antes, depois), quando,
 				GameClock.formatar_data(int(u["vigencia_dia"]))]
@@ -621,6 +668,9 @@ func _cartao_gestor(pai: Control, r: Rect2, c: Dictionary) -> void:
 	var texto_w := r.size.x - x - 8
 	if pai == _corpo and _tem_acoes_rpg(c):
 		var acoes_w := 264.0 if BancoHoras.ativa() and NegociacaoSalarial.ativa() else 140.0
+		if Promocoes.ativa():
+			var n := 1 + int(BancoHoras.ativa()) + int(NegociacaoSalarial.ativa())
+			acoes_w = [0.0, 140.0, 240.0, 300.0][n]
 		_montar_acoes_rpg(p, Rect2(r.size.x - acoes_w - 8, (r.size.y - 30) / 2.0, acoes_w, 30))
 		texto_w -= acoes_w + 8
 	var nome := _linha(p, "%s · %s" % [pessoa["nome"], pessoa["cargo"]], Rect2(x, 4, texto_w, 20), 18, TemaCelularV4.CREME)
@@ -750,6 +800,487 @@ func _montar_indicadores(v: Dictionary) -> void:
 		barra.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_por_em(p, barra, Rect2(10, y + 17, roundf(244.0 * valor / 100.0), 6))
 
+
+# ---------- Carreira e desempenho (sublote 6A, ADR 0036) ----------
+
+## Só o vínculo real tem painel de carreira. A leitura não grava nada.
+func mostra_carreira() -> bool:
+	if not Desempenho.ativo() or Game.state.emprego.is_empty():
+		return false
+	var c := ContratosV2.contrato(_contratos, _selecionado)
+	return not c.is_empty() and str(c.get("id", "")) == Desempenho.contrato_id(Game.state)
+
+
+func _cor_desempenho(valor: int) -> Color:
+	return TemaCelularV4.VERDE if valor >= 60 else (TemaCelularV4.OURO if valor >= 40 else TemaCelularV4.CORAL)
+
+
+func _dias_texto(dias: int) -> String:
+	return Desempenho.texto("dia") if dias == 1 else Desempenho.texto("dias") % dias
+
+
+func _barra_desempenho(pai: Control, r: Rect2, valor: int, nome: String) -> void:
+	var trilho := ColorRect.new()
+	trilho.name = "Trilho_" + nome
+	trilho.color = TemaCelularV4.CARD
+	trilho.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_por_em(pai, trilho, r)
+	var barra := ColorRect.new()
+	barra.name = "Barra_" + nome
+	barra.color = _cor_desempenho(valor)
+	barra.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_por_em(pai, barra, Rect2(r.position, Vector2(roundf(r.size.x * valor / 100.0), r.size.y)))
+
+
+func _montar_carreira() -> void:
+	var a := Desempenho.avaliar(Game.state)
+	if _vendo_avaliacao:
+		_montar_avaliacao(a)
+		return
+	if _vendo_promocao and Promocoes.ativa():
+		_montar_promocao(a)
+		return
+	_vendo_promocao = false
+	var altura := CORPO.size.y - 34
+	var dados := _painel(_corpo, Rect2(CORPO.position, Vector2(300, altura)), "PainelCarreira")
+	_linha(dados, Desempenho.texto("titulo"), Rect2(12, 4, 276, 22), 19, TemaCelularV4.OURO).name = "TituloCarreira"
+	var campos := [
+		["CargoAtual", "cargo", str(a["cargo"])],
+		["SalarioCarreira", "salario", Desempenho.texto("mensal") % _moeda(int(a["salario"]))],
+		["TempoEmpresa", "tempo_empresa", _dias_texto(int(a["dias"]))],
+	]
+	for i in campos.size():
+		var campo: Array = campos[i]
+		var y := 28.0 + i * 36.0
+		_linha(dados, Desempenho.texto(str(campo[1])), Rect2(12, y, 276, 16), 14, TemaCelularV4.LILAS)
+		_linha(dados, str(campo[2]), Rect2(12, y + 15, 276, 20), 18, TemaCelularV4.CREME).name = str(campo[0])
+	var ultima: Dictionary = a["ultima_sprint"]
+	var hist := Desempenho.texto("sem_historico")
+	if not ultima.is_empty():
+		hist = Desempenho.texto("historico") % [int(ultima["numero"]), Desempenho.texto("cumprida" if bool(ultima["cumprida"]) else "perdida")]
+	_linha(dados, hist, Rect2(12, altura - 20, 276, 16), 14, TemaCelularV4.AZUL).name = "UltimaSprint"
+
+	var nota := _painel(_corpo, Rect2(CORPO.position.x + 308, CORPO.position.y, CORPO.size.x - 308, altura), "PainelDesempenho")
+	var valor := int(a["valor"])
+	var w := nota.size.x - 24
+	_linha(nota, Desempenho.texto("desempenho"), Rect2(12, 4, w, 22), 19, TemaCelularV4.OURO)
+	var num := _linha(nota, Desempenho.texto("nota") % valor, Rect2(12, 36, w, 44), 40, _cor_desempenho(valor))
+	num.name = "ValorDesempenho"
+	num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var faixa := _linha(nota, str(a["faixa"]), Rect2(12, 84, w, 20), 18, TemaCelularV4.CREME)
+	faixa.name = "FaixaDesempenho"
+	faixa.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_barra_desempenho(nota, Rect2(12, 116, w, 10), valor, "total")
+
+	var ver := _botao(Desempenho.texto("ver_avaliacao"), 0, 28, true)
+	ver.name = "VerAvaliacao"
+	ver.pressed.connect(abrir_avaliacao)
+	_por_em(_corpo, ver, Rect2(CORPO.position.x, CORPO.end.y - 28, CORPO.size.x, 28))
+	_foco_carreira = ver
+	_mostrar_aviso(Desempenho.texto("observacao"), TemaCelularV4.LILAS)
+	if Promocoes.ativa():
+		_complementar_carreira(ver, nota)
+
+
+func abrir_avaliacao() -> void:
+	_vendo_avaliacao = true
+	_redesenhar()
+	if _foco_carreira:
+		_foco_carreira.grab_focus()
+
+
+func _fechar_avaliacao() -> void:
+	_vendo_avaliacao = false
+	_redesenhar()
+	if _foco_carreira:
+		_foco_carreira.grab_focus()
+
+
+func _montar_avaliacao(a: Dictionary) -> void:
+	var valor := int(a["valor"])
+	var topo := _painel(_corpo, Rect2(CORPO.position, Vector2(CORPO.size.x, 42)), "TopoAvaliacao")
+	_linha(topo, Desempenho.texto("avaliacao"), Rect2(10, 2, 360, 20), 18, TemaCelularV4.OURO).name = "TituloAvaliacao"
+	var num := _linha(topo, Desempenho.texto("nota") % valor, Rect2(380, 2, 146, 20), 18, _cor_desempenho(valor))
+	num.name = "ValorAvaliacao"
+	num.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var resumo := Desempenho.texto("resumo_avaliacao") % [str(a["cargo"]),
+		Desempenho.texto("mensal") % _moeda(int(a["salario"])), _dias_texto(int(a["dias"]))]
+	_linha(topo, resumo, Rect2(10, 21, CORPO.size.x - 20, 18), 15, TemaCelularV4.CREME).name = "ResumoAvaliacao"
+
+	var area := Rect2(CORPO.position.x, CORPO.position.y + 46, CORPO.size.x, CORPO.size.y - 46 - 34)
+	var col := _rolagem("ComposicaoDesempenho", area)
+	col.add_theme_constant_override("separation", 3)
+	var rol := col.get_parent() as ScrollContainer
+	rol.follow_focus = true
+	var w := area.size.x - 12
+	for c: Dictionary in a["componentes"]:
+		var id := str(c["id"])
+		var linha := Button.new()
+		linha.name = "Componente_" + id
+		linha.custom_minimum_size = Vector2(w, 40)
+		linha.focus_mode = Control.FOCUS_ALL
+		linha.clip_contents = true
+		linha.tooltip_text = str(c["detalhe"])
+		TemaCelularV4.aplicar(linha)
+		linha.add_theme_stylebox_override("normal", TemaCelularV4.caixa(TemaCelularV4.FUNDO, TemaCelularV4.LILAS, 1))
+		var detalhe := str(c["detalhe"])
+		linha.focus_entered.connect(func(): _mostrar_aviso(detalhe, TemaCelularV4.CREME))
+		linha.pressed.connect(func(): _mostrar_aviso(detalhe, TemaCelularV4.CREME))
+		col.add_child(linha)
+		var v := int(c["valor"])
+		_linha(linha, Desempenho.texto("componente") % [str(c["nome"]), int(c["peso"])], Rect2(8, 2, 250, 18), 16, TemaCelularV4.CREME).name = "Nome"
+		_barra_desempenho(linha, Rect2(264, 8, 140, 7), v, id)
+		var n := _linha(linha, Desempenho.texto("nota") % v, Rect2(410, 2, w - 418, 18), 16, _cor_desempenho(v))
+		n.name = "Valor"
+		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_linha(linha, str(c["detalhe"]), Rect2(8, 20, w - 16, 17), 14, TemaCelularV4.LILAS).name = "Detalhe"
+		if _foco_carreira == null:
+			_foco_carreira = linha
+	var voltar_carreira := _botao(Desempenho.texto("voltar"), 0, 28)
+	voltar_carreira.name = "VoltarCarreira"
+	voltar_carreira.pressed.connect(_fechar_avaliacao)
+	_por_em(_corpo, voltar_carreira, Rect2(CORPO.position.x, CORPO.end.y - 28, CORPO.size.x, 28))
+	_mostrar_aviso(Desempenho.texto("composicao"), TemaCelularV4.LILAS)
+
+
+# ---------- Promoção (ADR 0037 e 0038) ----------
+
+func _complementar_carreira(ver: Button, nota: Panel) -> void:
+	var s: GameState = Game.state
+	ver.size.x = (CORPO.size.x - 8) / 2.0
+	var r := Promocoes.resumo(s)
+	var rotulo := Promocoes.texto("botao")
+	if not Promocoes.proposta(s).is_empty():
+		rotulo = Promocoes.texto("ver_proposta")
+	elif not Promocoes.convite(s).is_empty():
+		rotulo = Promocoes.texto("convite_curto")
+	var promo := _botao(rotulo, 0, 28, true)
+	promo.name = "PromocaoCarreira"
+	promo.pressed.connect(abrir_promocao.bind(false))
+	_por_em(_corpo, promo, Rect2(CORPO.position.x + ver.size.x + 8, CORPO.end.y - 28, ver.size.x, 28))
+	var disp := Promocoes.texto("disponivel") if bool(r["disponivel"]) else str(r["motivo"])
+	var pend_curto := NegociacaoSalarial.pendente(s)
+	if not Promocoes.proposta(s).is_empty():
+		disp = Promocoes.texto("proposta_curta")
+	elif pend_curto.has("promocao"):
+		disp = Promocoes.texto("vigencia_curta", {"data": GameClock.formatar_data_curta(int(pend_curto["vigencia_dia"]))})
+	elif s.dia < int(r["proxima"]):
+		disp = Promocoes.texto("disp_curta", {"data": GameClock.formatar_data_curta(int(r["proxima"]))})
+	var l := _linha(nota, disp, Rect2(12, 132, nota.size.x - 24, 18), 14, TemaCelularV4.VERDE if bool(r["disponivel"]) else TemaCelularV4.OURO)
+	l.name = "DisponibilidadePromocao"
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var pend := NegociacaoSalarial.pendente(s)
+	if pend.has("promocao"):
+		_mostrar_aviso(Promocoes.texto("vigencia_pendente", {"valor": _moeda(int(pend["salario"])),
+			"data": GameClock.formatar_data(int(pend["vigencia_dia"]))}), TemaCelularV4.VERDE)
+	else:
+		var hist := _historico_promocoes()
+		if not hist.is_empty():
+			_mostrar_aviso(hist, TemaCelularV4.AZUL)
+
+
+func _historico_promocoes() -> String:
+	var partes: Array[String] = []
+	for c: Dictionary in Promocoes.estado(Game.state).get("carreira", []):
+		partes.append(Promocoes.texto("historico_item", {"de": CatalogoCargos.nome_cargo(str(c["de"])), "para": CatalogoCargos.nome_cargo(str(c["para"]))}))
+	return "" if partes.is_empty() else Promocoes.texto("historico", {"lista": " · ".join(partes)})
+
+
+func abrir_promocao(do_contrato := false) -> void:
+	if not Promocoes.ativa() or not mostra_carreira():
+		return
+	_aba = ABA_CARREIRA
+	_vendo_salario = false
+	_vendo_avaliacao = false
+	_vendo_promocao = true
+	_promocao_do_contrato = do_contrato
+	_fala_promocao = ""
+	var conv := Promocoes.convite(Game.state)
+	if not conv.is_empty():
+		_cargo_promocao = str(conv["cargo"])
+	_redesenhar()
+	if _foco_carreira:
+		_foco_carreira.grab_focus()
+
+
+func _fechar_promocao() -> void:
+	_vendo_promocao = false
+	_fala_promocao = ""
+	if _promocao_do_contrato:
+		_promocao_do_contrato = false
+		_aba = ABA_CONTRATOS
+		_redesenhar()
+		var b := _corpo.find_child("Promocao", true, false) as Control
+		if b:
+			b.grab_focus()
+		return
+	_redesenhar()
+	var c := _corpo.find_child("PromocaoCarreira", true, false) as Control
+	if c:
+		c.grab_focus()
+
+
+func selecionar_cargo(cargo: String) -> void:
+	_cargo_promocao = cargo
+	_redesenhar()
+	var b := _corpo.find_child("Cargo_" + cargo, true, false) as Control
+	if b:
+		b.grab_focus()
+
+
+func _texto_fluxo(pai: Control, nome: String, texto: String, largura: float, cor: Color, tamanho := 15) -> Label:
+	var l := _rotulo(texto, tamanho, cor)
+	l.name = nome
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	l.custom_minimum_size = Vector2(largura, 0)
+	pai.add_child(l)
+	return l
+
+
+## Texto longo também rola pelo teclado.
+func _rolagem_teclado(rol: ScrollContainer) -> void:
+	rol.focus_mode = Control.FOCUS_ALL
+	rol.gui_input.connect(func(e: InputEvent):
+		if e.is_action_pressed("ui_down", true) and rol.scroll_vertical < int(rol.get_v_scroll_bar().max_value - rol.size.y):
+			rol.scroll_vertical += 16
+			rol.accept_event()
+		elif e.is_action_pressed("ui_up", true) and rol.scroll_vertical > 0:
+			rol.scroll_vertical -= 16
+			rol.accept_event())
+
+
+func _acoes_promocao(nome: String) -> HBoxContainer:
+	var acoes := HBoxContainer.new()
+	acoes.name = nome
+	acoes.add_theme_constant_override("separation", 8)
+	_por_em(_corpo, acoes, Rect2(CORPO.position.x, CORPO.end.y - 28, CORPO.size.x, 28))
+	return acoes
+
+
+func _acao_promocao(acoes: HBoxContainer, nome: String, texto: String, ao_tocar: Callable, primario := false) -> Button:
+	var b := _botao(texto, 0, 28, primario)
+	b.name = nome
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.pressed.connect(ao_tocar)
+	acoes.add_child(b)
+	return b
+
+
+func _montar_promocao(a: Dictionary) -> void:
+	var s: GameState = Game.state
+	if not Promocoes.proposta(s).is_empty():
+		_montar_proposta_promocao()
+		return
+	var r := Promocoes.resumo(s)
+	var cargos: Array = r["cargos"]
+	var conv: Dictionary = r["convite"]
+	var alvo := {}
+	for c: Dictionary in cargos:
+		if str(c["cargo"]) == _cargo_promocao:
+			alvo = c
+	if alvo.is_empty() and not cargos.is_empty():
+		alvo = cargos[0]
+		_cargo_promocao = str(alvo["cargo"])
+	var topo := _painel(_corpo, Rect2(CORPO.position, Vector2(CORPO.size.x, 40)), "TopoPromocao")
+	_linha(topo, Promocoes.texto("selecao"), Rect2(10, 1, 200, 20), 18, TemaCelularV4.OURO).name = "TituloPromocao"
+	var valor := int(a["valor"])
+	var num := _linha(topo, Promocoes.texto("desempenho_atual", {"valor": valor}), Rect2(300, 1, CORPO.size.x - 310, 20), 17, _cor_desempenho(valor))
+	num.name = "DesempenhoPromocao"
+	num.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_linha(topo, Promocoes.texto("contexto", {"cargo": str(a["cargo"]), "salario": _moeda(int(a["salario"])),
+		"dias": _dias_texto(int(a["dias"]))}), Rect2(10, 20, CORPO.size.x - 20, 18), 15, TemaCelularV4.CREME).name = "ContextoPromocao"
+	var y := CORPO.position.y + 44
+	var h := CORPO.size.y - 44 - 34
+	_linha(_corpo, Promocoes.texto("proximos"), Rect2(CORPO.position.x + 2, y - 1, 170, 15), 14, TemaCelularV4.LILAS).name = "TituloCargos"
+	var lista := _rolagem("ListaCargos", Rect2(CORPO.position.x, y + 15, 176, h - 15))
+	lista.add_theme_constant_override("separation", 2)
+	(lista.get_parent() as ScrollContainer).follow_focus = true
+	for c: Dictionary in cargos:
+		var id := str(c["cargo"])
+		var b := Button.new()
+		b.name = "Cargo_" + id
+		b.custom_minimum_size = Vector2(166, 31)
+		b.focus_mode = Control.FOCUS_ALL
+		b.clip_contents = true
+		TemaCelularV4.aplicar(b)
+		var sel := id == _cargo_promocao
+		b.add_theme_stylebox_override("normal", TemaCelularV4.caixa(TemaCelularV4.CARD, TemaCelularV4.OURO if sel else TemaCelularV4.LILAS, 2 if sel else 1))
+		b.pressed.connect(selecionar_cargo.bind(id))
+		lista.add_child(b)
+		_linha(b, str(c["nome"]), Rect2(6, 0, 154, 16), 15, TemaCelularV4.CREME).name = "Nome"
+		_linha(b, Promocoes.texto("trilha", {"trilha": Promocoes.texto("trilha_" + str(c["trilha"])), "chance": int(c["chance"])}),
+			Rect2(6, 15, 100, 14), 13, TemaCelularV4.AZUL).name = "Trilha"
+		var op: Dictionary = c["oportunidade"]
+		var aberta := bool(op["aberta"]) and not bool(op["restricao"])
+		var lo := _linha(b, Promocoes.texto("aberta_curta" if aberta else "fechada_curta"), Rect2(108, 15, 52, 14), 13,
+			TemaCelularV4.VERDE if aberta else TemaCelularV4.CORAL)
+		lo.name = "Oportunidade"
+		lo.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		if sel:
+			_foco_carreira = b
+	var det := _painel(_corpo, Rect2(CORPO.position.x + 184, y, CORPO.size.x - 184, h), "DetalhePromocao")
+	var col := _rolagem("RequisitosPromocao", Rect2(det.position.x + 8, y + 3, det.size.x - 12, h - 6))
+	col.add_theme_constant_override("separation", 0)
+	_rolagem_teclado(col.get_parent() as ScrollContainer)
+	var w := det.size.x - 24
+	var disponivel := bool(r["disponivel"])
+	if not conv.is_empty():
+		_texto_fluxo(col, "ConvitePromocao", Promocoes.texto("convite", {"data": GameClock.formatar_data(int(conv["prazo_dia"]))}), w, TemaCelularV4.OURO)
+	_texto_fluxo(col, "DisponibilidadeSolicitacao", Promocoes.texto("disponivel") if disponivel else str(r["motivo"]), w,
+		TemaCelularV4.VERDE if disponivel else TemaCelularV4.OURO)
+	if not alvo.is_empty():
+		_texto_fluxo(col, "ChancePromocao", Promocoes.texto("chance", {"chance": int(alvo["chance"])}), w, TemaCelularV4.CREME)
+		_texto_fluxo(col, "DesempenhoAlvo", Promocoes.texto("desempenho_alvo", {"cargo": str(alvo["nome"]), "valor": int(alvo["desempenho"])}), w, TemaCelularV4.AZUL)
+		var op: Dictionary = alvo["oportunidade"]
+		var data := GameClock.formatar_data(int(op["ate"]))
+		var texto_op := Promocoes.texto("oportunidade_aberta" if bool(op["aberta"]) else "oportunidade_fechada", {"data": data})
+		if bool(op["restricao"]):
+			texto_op = Promocoes.texto("restricao")
+		_texto_fluxo(col, "OportunidadePromocao", texto_op, w, TemaCelularV4.VERDE if bool(op["aberta"]) and not bool(op["restricao"]) else TemaCelularV4.CORAL)
+		_texto_fluxo(col, "TituloRequisitos", Promocoes.texto("requisitos"), w, TemaCelularV4.LILAS, 14)
+		var grade := GridContainer.new()
+		grade.name = "Requisitos"
+		grade.columns = 2
+		grade.add_theme_constant_override("h_separation", 8)
+		grade.add_theme_constant_override("v_separation", 0)
+		col.add_child(grade)
+		for hab: Dictionary in alvo["habilidades"]:
+			var req := _rotulo(Promocoes.texto("requisito", {"nome": str(hab["nome"]), "atual": int(hab["atual"]), "exigido": int(hab["exigido"])}), 14,
+				TemaCelularV4.VERDE if bool(hab["atende"]) else TemaCelularV4.CORAL)
+			req.name = "Requisito_" + str(hab["id"])
+			req.custom_minimum_size = Vector2((w - 8) / 2.0, 16)
+			req.clip_text = true
+			req.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			req.tooltip_text = req.text
+			grade.add_child(req)
+	var u: Dictionary = r["ultima"]
+	if not u.is_empty():
+		var res := str(u["resultado"]) if str(u["categoria"]) == str(u["resultado"]) else "inelegivel"
+		_texto_fluxo(col, "UltimaAvaliacao", Promocoes.texto("ultima", {"data": GameClock.formatar_data(int(u["dia"])), "resultado": Promocoes.texto(res)}), w, TemaCelularV4.LILAS, 14)
+	var hist := _historico_promocoes()
+	if not hist.is_empty():
+		_texto_fluxo(col, "HistoricoCarreira", hist, w, TemaCelularV4.LILAS, 14)
+	var acoes := _acoes_promocao("AcoesPromocao")
+	var voltar_b := _acao_promocao(acoes, "VoltarPromocao", Promocoes.texto("voltar_contrato") if _promocao_do_contrato else Desempenho.texto("voltar"), _fechar_promocao)
+	if not conv.is_empty():
+		_acao_promocao(acoes, "DispensarConvite", Promocoes.texto("dispensar"), _responder_promocao.bind("dispensar", ""))
+	var convidado := not conv.is_empty() and str(conv["cargo"]) == _cargo_promocao
+	var pedir := _acao_promocao(acoes, "SolicitarPromocao", Promocoes.texto("participar" if convidado else "solicitar"), _conversar_promocao, true)
+	pedir.disabled = not disponivel or alvo.is_empty()
+	pedir.tooltip_text = "" if disponivel else str(r["motivo"])
+	if _foco_carreira == null:
+		_foco_carreira = voltar_b
+	if not alvo.is_empty() and not bool(alvo["elegivel"]):
+		_mostrar_aviso(Promocoes.texto("aviso_requisitos" if str(alvo["bloqueio"]) == "sem_habilidades" else "aviso_inelegivel"), TemaCelularV4.OURO)
+	else:
+		_mostrar_aviso(Desempenho.texto("observacao"), TemaCelularV4.LILAS)
+
+
+func _conversar_promocao() -> void:
+	var ui := Game.get_node_or_null("ControladorJornada")
+	if ui == null:
+		return
+	if ui.abrir_promocao(_cargo_promocao, _depois_da_promocao) == null:
+		_redesenhar()
+
+
+func _depois_da_promocao() -> void:
+	if not is_inside_tree() or is_queued_for_deletion():
+		return
+	_aba = ABA_CARREIRA
+	_vendo_promocao = true
+	if not _forcar_lista:
+		_carregar()
+	_redesenhar()
+	if _foco_carreira:
+		_foco_carreira.grab_focus()
+
+
+func _montar_proposta_promocao() -> void:
+	var s: GameState = Game.state
+	var p := Promocoes.proposta(s)
+	var id := str(p["id"])
+	var vig := Promocoes.vigencia(s)
+	var painel := _painel(_corpo, Rect2(CORPO.position, Vector2(CORPO.size.x, CORPO.size.y - 34)), "PropostaPromocao")
+	var cabecalho := Promocoes.texto("proposta")
+	if bool(p.get("critico", false)):
+		cabecalho += " · " + Promocoes.texto("critico")
+	_linha(painel, cabecalho, Rect2(12, 3, painel.size.x - 24, 22), 19, TemaCelularV4.OURO).name = "TituloPropostaPromocao"
+	var col := _rolagem("DetalhesPropostaPromocao", Rect2(painel.position.x + 12, painel.position.y + 26, painel.size.x - 18, painel.size.y - 30))
+	col.add_theme_constant_override("separation", 0)
+	_rolagem_teclado(col.get_parent() as ScrollContainer)
+	var w := painel.size.x - 30
+	var antes := int(s.emprego.get("salario", 0))
+	var depois := int(p["salario"])
+	_texto_fluxo(col, "NovoCargo", Promocoes.texto("novo_cargo", {"cargo": str(p["titulo"])}), w, TemaCelularV4.AZUL, 17)
+	_texto_fluxo(col, "RemuneracaoAtual", Promocoes.texto("atual", {"valor": _moeda(antes)}), w, TemaCelularV4.CREME)
+	_texto_fluxo(col, "RemuneracaoProposta", Promocoes.texto("proposto", {"valor": _moeda(depois), "pct": NegociacaoSalarial.percentual_texto(antes, depois)}), w, TemaCelularV4.VERDE, 16)
+	_texto_fluxo(col, "VigenciaPromocao", Promocoes.texto("vigencia", {"data": GameClock.formatar_data(int(vig["vigencia_dia"])),
+		"pagamento": GameClock.formatar_data(int(vig["pagamento_dia"]))}), w, TemaCelularV4.CREME)
+	if int(p.get("reajuste_incorporado", 0)) > 0:
+		_texto_fluxo(col, "ConflitoReajuste", Promocoes.texto("conflito", {"valor": _moeda(int(p["reajuste_incorporado"]))}), w, TemaCelularV4.OURO, 14)
+	_texto_fluxo(col, "PrazoPromocao", Promocoes.texto("prazo", {"data": GameClock.formatar_data(int(p["prazo_dia"]))}), w, TemaCelularV4.OURO, 14)
+	_texto_fluxo(col, "ResponsabilidadesPromocao", Promocoes.texto("responsabilidades", {"texto": str(p["responsabilidades"])}), w, TemaCelularV4.LILAS)
+	if not _fala_promocao.is_empty():
+		var fala := _texto_fluxo(col, "FalaNegociacao", _fala_promocao, w, TemaCelularV4.CREME, 14)
+		col.move_child(fala, 0)
+	var acoes := _acoes_promocao("AcoesPropostaPromocao")
+	_acao_promocao(acoes, "RecusarPromocao", Promocoes.texto("recusar"), _confirmar_promocao.bind("recusar", id))
+	var neg := _acao_promocao(acoes, "NegociarPromocao", Promocoes.texto("negociar"), _responder_promocao.bind("negociar", id))
+	neg.disabled = bool(p.get("negociada", false))
+	neg.tooltip_text = Promocoes.texto("ja_negociada") if neg.disabled else ""
+	var aceitar := _acao_promocao(acoes, "AceitarPromocao", Promocoes.texto("aceitar"), _confirmar_promocao.bind("aceitar", id), true)
+	_foco_carreira = aceitar if neg.disabled else neg
+	_mostrar_aviso(Promocoes.texto("proposta_curta"), TemaCelularV4.OURO)
+
+
+func _confirmar_promocao(operacao: String, id: String) -> void:
+	var s: GameState = Game.state
+	var p := Promocoes.proposta(s)
+	if _respondendo or p.is_empty() or celular == null:
+		return
+	if operacao == "aceitar":
+		celular.confirmar(Promocoes.texto("confirmar_aceite"), Promocoes.texto("confirmar_aceite_texto", {"cargo": str(p["titulo"]),
+			"valor": _moeda(int(p["salario"])), "data": GameClock.formatar_data(int(Promocoes.vigencia(s)["vigencia_dia"]))}),
+			_responder_promocao.bind(operacao, id), Promocoes.texto("aceitar"))
+	else:
+		celular.confirmar(Promocoes.texto("confirmar_recusa"), Promocoes.texto("confirmar_recusa_texto", {"cargo": str(Desempenho.avaliar(s)["cargo"])}),
+			_responder_promocao.bind(operacao, id), Promocoes.texto("recusar"))
+
+
+func _responder_promocao(operacao: String, id: String) -> void:
+	if _respondendo:
+		return
+	_respondendo = true
+	var r: Dictionary = Game.promocao(operacao, id)
+	_respondendo = false
+	if not _forcar_lista:
+		_carregar()
+	if not bool(r.get("ok", false)):
+		_redesenhar()
+		_mostrar_aviso(str(r.get("motivo", "")), TemaCelularV4.CORAL)
+		return
+	var cat := str(r["categoria"])
+	var aviso := Promocoes.texto(cat)
+	var cor := TemaCelularV4.VERDE
+	match cat:
+		"aceita":
+			_vendo_promocao = false
+			_promocao_do_contrato = false
+			aviso = Promocoes.texto("aceita", {"data": GameClock.formatar_data(int(r["promocao"]["vigencia_dia"]))})
+		"recusada":
+			cor = TemaCelularV4.OURO
+		"negociada":
+			_fala_promocao = str(r["mensagem"])
+			aviso = Promocoes.texto("negociada", {"valor": _moeda(int(r["proposta"]["salario"]))})
+		"mantida":
+			_fala_promocao = str(r["mensagem"])
+			cor = TemaCelularV4.OURO
+	_redesenhar()
+	if _foco_carreira:
+		_foco_carreira.grab_focus()
+	_mostrar_aviso(aviso, cor)
 
 # ---------- Propostas ----------
 
@@ -902,7 +1433,13 @@ func voltar() -> bool:
 	if _vendo_salario:
 		_fechar_salario()
 		return true
-	if _aba == ABA_PROPOSTAS or _aba == ABA_EMPRESA:
+	if _vendo_avaliacao:
+		_fechar_avaliacao()
+		return true
+	if _vendo_promocao:
+		_fechar_promocao()
+		return true
+	if _aba == ABA_PROPOSTAS or _aba == ABA_EMPRESA or _aba == ABA_CARREIRA:
 		trocar_aba(ABA_CONTRATOS)
 		return true
 	return false
@@ -929,6 +1466,8 @@ func _ao_evento(nome: String) -> void:
 	if is_queued_for_deletion() or not is_inside_tree():
 		return
 	if nome in ["dia_novo", "proposta_expirada", "contratado", "proposta_recusada", "demitido", "mensagem_nova"]:
+		if _respondendo and _vendo_promocao:
+			return
 		_recarregar()
 	elif nome in ["trabalho_atualizado", "hora_trabalho"]:
 		_atualizar_disponibilidade_tempo()
@@ -937,6 +1476,8 @@ func _ao_evento(nome: String) -> void:
 func primeiro_foco() -> Control:
 	if _aba == ABA_EMPRESA:
 		return _aba_empresa
+	if _aba == ABA_CARREIRA and _foco_carreira != null:
+		return _foco_carreira
 	if _vendo_salario and _conversar != null:
 		return _conversar if not _conversar.disabled else _corpo.find_child("VerContrato", true, false) as Control
 	if _aba == ABA_PROPOSTAS and _aceitar != null:

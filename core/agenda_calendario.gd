@@ -175,6 +175,10 @@ static func _trabalho(s: GameState, ctx: Dictionary) -> void:
 				status_daily = "perdido"
 			if not gate and AgendaTrabalho.pode_entrar(s):
 				acao_daily = "daily"
+				var sem_energia := Trabalho.motivo_energia_daily(s)
+				if not sem_energia.is_empty():
+					acao_daily = "expediente"
+					detalhe = sem_energia
 			elif not gate and st == "em_andamento":
 				acao_daily = "expediente"
 			if st == "adiada":
@@ -191,6 +195,19 @@ static func _trabalho(s: GameState, ctx: Dictionary) -> void:
 				_add(ctx, "reuniao:justificativa:%d" % s.dia, s.dia, 1440, "Conversa com o gestor", "reuniao", "em_andamento", 5, acao_reuniao)
 			"interrupcao":
 				_add(ctx, "reuniao:interrupcao:%d" % s.dia, s.dia, 1440, "Call com colega", "reuniao", "disponivel", 0, acao_reuniao)
+
+	var continuidade: Dictionary = t.get("continuidade", {})
+	for ref: Dictionary in continuidade.get("refinamentos", []):
+		var detalhe_ref := ContinuidadeExpediente.texto("agenda_detalhe", {
+			"categoria": str(ContinuidadeExpediente.categoria(str(ref.get("categoria", ""))).get("nome", "")),
+			"nome": str(ref.get("nome", "")), "pontos": int(ref.get("pontos", 0))})
+		_add(ctx, str(ref["id"]), int(ref["dia"]), int(ref["minuto"]), ContinuidadeExpediente.texto("agenda"), "reuniao",
+			"concluido", int(ref.get("duracao", 0)), "", "", detalhe_ref)
+	if dias.has(s.dia) and not t.is_empty() and ContinuidadeExpediente.ciclo_ativo(s) and str(j.get("fase", "")) == "quadro":
+		var disponivel := ContinuidadeExpediente.refinamento_disponivel(s)
+		if not disponivel.is_empty() and str(disponivel["motivo"]).is_empty():
+			_add(ctx, ContinuidadeExpediente.id_refinamento(s), s.dia, s.minuto, ContinuidadeExpediente.texto("agenda"), "reuniao",
+				"disponivel", int(ContinuidadeExpediente.cfg()["minutos_refinamento"]), "" if gate else "expediente")
 
 	var sprint: Dictionary = t.get("sprint", {})
 	if sprint.is_empty():

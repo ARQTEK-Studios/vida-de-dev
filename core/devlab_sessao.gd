@@ -13,6 +13,8 @@ func iniciar(d: Dictionary, atributo: int, energia: int, id_tentativa: String, m
 	if estado in ["ativa","pendente"] or id_tentativa.is_empty():
 		return false
 	var c := DevLabRegras.custo(int(d.get("faixa",0)))
+	if not c.is_empty() and EnergiaAtividade.ativa() and not EnergiaAtividade.motivo_valor(energia, int(c.energia)).is_empty():
+		return false
 	if c.is_empty() or energia < int(c.energia) or (not permitir_todas and not DevLabRegras.habilitado(d,atributo)):
 		return false
 	desafio = d.duplicate(true)

@@ -247,6 +247,18 @@ func _find(id: String) -> Dictionary:
 func _allowed(d: Dictionary) -> bool:
 	return DevLabRegras.habilitado(d,_skill(d.area)) # produção: sempre pelo atributo real
 
+func _motivo_energia(d: Dictionary) -> String:
+	if not EnergiaAtividade.ativa():
+		return ""
+	return EnergiaAtividade.motivo_valor(int(perfil.get("energia",0)), int(DevLabRegras.custo(int(d.faixa)).energia))
+
+func _com_custo(b: Button, d: Dictionary) -> void:
+	if not EnergiaAtividade.ativa() or d.is_empty():
+		return
+	b.text = EnergiaAtividade.rotulo(b.text, int(DevLabRegras.custo(int(d.faixa)).energia))
+	b.add_theme_font_size_override("font_size", 13)
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
 func mostrar_inicio() -> void:
 	_screen("inicio","Estudos")
 	for i in range(DevLabRegras.AREAS.size()):
@@ -267,7 +279,7 @@ func mostrar_inicio() -> void:
 	_label(_base,"Não em produção.",571,194,240,28,15,TEXT)
 	var first := ""
 	for d in catalogo:
-		if _allowed(d) and _history(d.id).is_empty() and int(perfil.get("energia",0))>=int(DevLabRegras.custo(int(d.faixa)).energia):
+		if _allowed(d) and _history(d.id).is_empty() and int(perfil.get("energia",0))>=int(DevLabRegras.custo(int(d.faixa)).energia) and _motivo_energia(d).is_empty():
 			first = d.id
 			break
 	_panel(12,248,810,78)
@@ -277,6 +289,12 @@ func mostrar_inicio() -> void:
 	next_btn.disabled = first.is_empty()
 	if first.is_empty():
 		next_btn.tooltip_text = "Sem desafio recomendado disponível; confira trilhas e energia."
+	if EnergiaAtividade.ativa():
+		_com_custo(next_btn, recommendation)
+		var sem_energia := EnergiaAtividade.motivo_valor(int(perfil.get("energia",0)), EnergiaAtividade.custo("estudo_tecnico"))
+		if first.is_empty() and not sem_energia.is_empty():
+			next_btn.tooltip_text = sem_energia
+			_label(_base,sem_energia,24,296,560,26,12,RED,true)
 	_button(_base,"Voltar à quitinete",12,344,190,42,sair_pedido.emit)
 	_button(_base,"Histórico",672,344,160,42,mostrar_historico)
 
@@ -298,6 +316,10 @@ func mostrar_trilhas(a: String) -> void:
 		b.disabled = locked or int(perfil.get("energia",0))<int(c.energia)
 		if locked:
 			b.text += "\nRequer habilidade %d+"%((int(d.faixa)-1)*20+1)
+		elif not _motivo_energia(d).is_empty():
+			b.disabled = true
+			b.text += "\n" + _motivo_energia(d)
+			b.tooltip_text = _motivo_energia(d)
 		elif int(perfil.get("energia",0)) < int(c.energia):
 			b.text += "\nEnergia insuficiente"
 	_button(_base,"Voltar",12,344,130,42,mostrar_inicio)
@@ -354,6 +376,7 @@ func _render_desafio() -> void:
 		_: _render_quiz()
 	_button(_base,"Voltar",12,344,130,42,_pedir_cancelar)
 	_confirm = _button(_base,"Confirmar" if _d.modo in ["debugger","incident","query","ai"] else "Validar",635,344,197,42,_submit,true)
+	_com_custo(_confirm, _d)
 	_confirm.disabled = _pending or (_d.modo in ["debugger","incident","query","ai"] and _escolha.is_empty()) or (_d.modo=="qa" and _cases.is_empty())
 
 func _render_quiz() -> void:
@@ -702,11 +725,13 @@ func _render_result() -> void:
 	_button(_base,"Revisar",212,344,140,42,_review)
 	var btn := _button(_base,"Próximo desafio",624,344,208,42,_next,true)
 	btn.disabled = _next_id().is_empty()
+	if not btn.disabled:
+		_com_custo(btn, _find(_next_id()))
 
 func _next_id() -> String:
 	var found := false
 	for d in catalogo:
-		if found and d.area==area and _allowed(d) and int(perfil.get("energia",0))>=int(DevLabRegras.custo(int(d.faixa)).energia):
+		if found and d.area==area and _allowed(d) and int(perfil.get("energia",0))>=int(DevLabRegras.custo(int(d.faixa)).energia) and _motivo_energia(d).is_empty():
 			return d.id
 		if d.id==_d.id:
 			found = true

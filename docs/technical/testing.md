@@ -1,5 +1,21 @@
 # Testes
 
+## Validação de promoções e carreira 6A–6C (2026-12-29)
+
+Linha de base registrada antes das alterações: 660 testes, 0 falhas. Depois: 700 testes, 0 falhas, com 13 testes em `tests/test_desempenho.gd`, 12 em `tests/test_promocoes_6b.gd` e 15 em `tests/test_promocoes_6c.gd`. Execuções com `HOME` isolado em `/tmp/promocoes-v1`.
+
+| Comando | Resultado |
+|---|---|
+| `godot --headless -s tests/rodar_testes.gd` | 700 testes, 0 falhas |
+| `verificar_desempenho.gd` sem janela, 844×390 e 1688×780, com cópia de save | 770 verificações, 0 falhas em cada |
+| `verificar_promocoes.gd` sem janela, 844×390 e 1688×780, com cópia de save | 1203 verificações, 0 falhas em cada |
+| Beckett MCP | 6A 20, 6B 18 e 6C 51 verificações, 0 falhas |
+| `verificar_regressoes`, `verificar_contratos_v2`, `verificar_negociacao_salarial`, `verificar_celular`, `verificar_daily`, `verificar_eventos`, `verificar_empresas`, `verificar_videochamada_v3`, `verificar_carreira`, `verificar_banco_v2`, `verificar_quadro_sprint` | 0 falhas |
+| `verificar_expediente_v4` e `verificar_expediente_lote3` | 0 falhas |
+| `verificar_d20` | 187 verificações, 32 falhas, iguais no código anterior |
+
+`verificar_expediente_v4.gd` e `verificar_expediente_lote3.gd` falhavam porque `eventos_v1` vem ligada: um evento dinâmico pausava o relógio e cobria o quadro. Os dois passaram a desligar só essa flag, como `verificar_quadro_sprint.gd`, sem mudar expectativas. O fluxo de eventos continua coberto por `verificar_eventos.gd`.
+
 ## Validação da Negociação Salarial V1 (2026-12-29)
 
 Linha de base: 650 testes, 0 falhas. Depois da mudança: 660 testes, 0 falhas, com 10 testes novos em `tests/test_negociacao_salarial.gd`. Execuções com `HOME=/tmp/negociacao-salarial/home`.

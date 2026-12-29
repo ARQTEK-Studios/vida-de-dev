@@ -190,6 +190,10 @@ static func _contrato(emprego: Dictionary, candidatura: Dictionary, id: String, 
 	if CatalogoCargos.cargo(nivel).is_empty():
 		nivel = str(candidatura.get("nivel", ""))
 	var titulo := str(emprego.get("cargo", candidatura.get("cargo", "")))
+	var promovido: Variant = candidatura.get("promocoes", {})
+	if not ativo and promovido is Dictionary and not (promovido.get("carreira", []) as Array).is_empty():
+		nivel = str(promovido.get("nivel_final", nivel))
+		titulo = str(promovido.get("titulo_final", titulo))
 	if CatalogoCargos.cargo(nivel).is_empty():
 		nivel = _pelo_titulo(titulo)
 	var cargo := CatalogoCargos.cargo(nivel)

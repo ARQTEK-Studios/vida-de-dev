@@ -55,6 +55,10 @@ static func eh_v2(sprint: Dictionary) -> bool:
 
 ## Senioridade do emprego atual: nível da candidatura, ou o cargo ("Júnior", "Pleno", "Sênior").
 static func nivel_do_emprego(s: GameState) -> String:
+	if s.emprego.has("promocoes"):
+		var fixo := Promocoes.nivel_expediente(s)
+		if not fixo.is_empty():
+			return fixo
 	var nivel := str(s.emprego.get("nivel", ""))
 	if not NIVEIS.has(nivel) and not CatalogoCargos.eh_novo(nivel):
 		for c in s.candidaturas:

@@ -127,6 +127,10 @@ static func from_dict(dados: Dictionary) -> GameState:
 	for c in s.candidaturas:
 		_normalizar_contrato(c.get("condicoes", {}))
 		_normalizar_contrato(c.get("proposta", {}))
+		if c.get("promocoes") is Dictionary:
+			c["promocoes"] = _inteiros(c["promocoes"])
+		if c.get("desempenho_final") is Dictionary:
+			c["desempenho_final"] = _inteiros(c["desempenho_final"])
 	s.mensagens.assign(d.get("mensagens", []))
 	s.contador_ids = int(d.get("contador_ids", 0))
 	s.vagas.assign(d.get("vagas", []))
@@ -168,6 +172,10 @@ static func _normalizar_contrato(contrato: Dictionary) -> void:
 		pagamento["dia"] = int(pagamento.get("dia", 1))
 	if contrato.get("negociacao_salarial") is Dictionary:
 		contrato["negociacao_salarial"] = _inteiros(contrato["negociacao_salarial"])
+	if contrato.get("promocoes") is Dictionary:
+		contrato["promocoes"] = _inteiros(contrato["promocoes"])
+	if contrato.get("desempenho") is Dictionary:
+		contrato["desempenho"] = _inteiros(contrato["desempenho"])
 
 
 ## Atualiza saves antigos para o formato atual. Cada versão nova ganha um passo aqui.

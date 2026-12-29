@@ -43,6 +43,9 @@ Antes de implementar, leia o [ADR 0014](0014-escopo-e-evolucao-do-jogo.md) e con
 | [0033](v1/0033-sprint-cinco-dias-corridos.md) | Sprint de cinco dias corridos | V1 | Duração CONFIRMADA; capacidade candidata; execução implementada |
 | [0034](v1/0034-rpg-social-jornada-banco.md) | RPG Social V1, jornada flexível e banco de horas | V1 | Regras CONFIRMADAS; flags desligadas; execução candidata |
 | [0035](v1/0035-negociacao-salarial.md) | Negociação Salarial V1 | V1 | Regras CONFIRMADAS; flag desligada; execução candidata |
+| [0036](v1/0036-desempenho-profissional.md) | Desempenho profissional (6A) | V1 | Parâmetros candidatos; flag desligada; execução candidata |
+| [0037](v1/0037-d20-promocao.md) | Avaliação e D20 de promoção (6B) | V1 | Política do D20 CONFIRMADA; flag desligada; execução candidata |
+| [0038](v1/0038-promocao-proposta-contrato.md) | Reunião, proposta e contrato da promoção (6C) | V1 | Balanceamento candidato; flag desligada; execução candidata |
 
 ## Governança
 

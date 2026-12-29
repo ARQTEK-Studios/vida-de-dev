@@ -200,6 +200,49 @@ func abrir_salario(ao_fechar := Callable()) -> Control:
 	return _chamada
 
 
+## Abre a Videochamada V3 da avaliação de promoção (ADR 0038).
+func abrir_promocao(cargo: String, ao_fechar := Callable()) -> Control:
+	if Game.state == null or _chamada != null or not bool(Promocoes.resumo(Game.state)["disponivel"]):
+		return null
+	if not Promocoes.transicoes(Promocoes.cargo_atual(Game.state)).has(cargo):
+		return null
+	_modo = "salario"
+	_ao_fechar_salario = ao_fechar
+	_painel.visible = false
+	_mostrar_camada(true)
+	Game.pausar("promocao", Game.TIPO_AUTOMATICA)
+	_chamada = load("res://ui/videochamada_trabalho.gd").new()
+	_chamada.name = "ChamadaPromocao"
+	_chamada.set("dado_teste", dado_teste)
+	_palco.add_child(_chamada)
+	_chamada.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_chamada.connect("salario_encerrado", _fechar_salario)
+	_chamada.call("abrir_promocao", cargo)
+	return _chamada
+
+
+## Abre a Videochamada V3 do refinamento (ADR 0039).
+func abrir_refinamento(ao_fechar := Callable()) -> Control:
+	if Game.state == null or _chamada != null:
+		return null
+	var a := ContinuidadeExpediente.refinamento_disponivel(Game.state)
+	if a.is_empty() or not str(a["motivo"]).is_empty():
+		return null
+	_modo = "salario"
+	_ao_fechar_salario = ao_fechar
+	_painel.visible = false
+	_mostrar_camada(true)
+	Game.pausar("refinamento", Game.TIPO_AUTOMATICA)
+	_chamada = load("res://ui/videochamada_trabalho.gd").new()
+	_chamada.name = "ChamadaRefinamento"
+	_chamada.set("dado_teste", dado_teste)
+	_palco.add_child(_chamada)
+	_chamada.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_chamada.connect("salario_encerrado", _fechar_salario)
+	_chamada.call("abrir_refinamento")
+	return _chamada
+
+
 func chamada_salario() -> Control:
 	return _chamada
 
@@ -207,12 +250,15 @@ func chamada_salario() -> Control:
 func _fechar_salario() -> void:
 	if _chamada == null:
 		return
+	var pausa := "promocao" if _chamada.name == "ChamadaPromocao" else "negociacao_salarial"
+	if _chamada.name == "ChamadaRefinamento":
+		pausa = "refinamento"
 	_palco.remove_child(_chamada)
 	_chamada.queue_free()
 	_chamada = null
 	_painel.visible = true
 	_modo = ""
-	Game.retomar("negociacao_salarial")
+	Game.retomar(pausa)
 	_atualizar(Game.state)
 	if _ao_fechar_salario.is_valid():
 		_ao_fechar_salario.call()

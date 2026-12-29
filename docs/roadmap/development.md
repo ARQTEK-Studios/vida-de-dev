@@ -19,6 +19,8 @@ RPG Social V1, jornada flexível e banco de horas (2026-12-28, ADR 0034): implem
 
 Negociação Salarial V1 (2026-12-29, ADR 0035): implementada com flag desligada, candidata a aceite. Ver [Negociação Salarial](../gameplay/negociacao-salarial.md).
 
+Promoções e carreira V1 (2026-12-29, ADR 0036–0038): 6A desempenho, 6B D20 de promoção e 6C reunião e proposta implementados com flags desligadas, candidatos a aceite. Próximos sublotes, ainda não iniciados: 6D responsabilidades por cargo, 6E gestão de equipe e 6F minigames de liderança. Ver [Promoções e carreira](../gameplay/promocoes-carreira.md).
+
 DEV Lab V2A (2026-12-27): sprint de cinco dias corridos implementada e ativa, candidata a aceite. Ver [sprint de cinco dias](../gameplay/sprint-cinco-dias.md). V2B (motor de desafios), V2C (Layout Builder, Code Builder, Debug Lab e SQL Lab), V2D (Pipeline Builder, Architecture Lab, AI Lab e Test Lab) e V2E (expansão do catálogo, meta de 720 cenários) estão PLANEJADOS e aguardam a apresentação do V2A.
 
 Carreira e Produção V1, lote 1 (2026-12-27): regras funcionais aprovadas pelo proprietário. Candidatura livre com compatibilidade técnica (bloqueio por habilidades revogado em 2026-12-27); sete cargos novos implementados com flags desligadas; balanceamento proposto. Ver [Carreira V1](../gameplay/career-v1.md).

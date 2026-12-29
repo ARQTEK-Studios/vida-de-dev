@@ -172,6 +172,9 @@ func rodar() -> void:
 	var settings := root.get_node("Settings")
 	settings.reduzir_movimento = false
 
+	# Os eventos dinâmicos abrem sozinhos depois da rolagem e cobrem o quadro.
+	# O piloto é verificado isolado, como nos outros verificadores do expediente.
+	MotorD20.dados()["feature_flags"]["eventos_v1"] = false
 	Apoio.flag(false)
 	var s := await preparar()
 	verificar(cena.find_child("AbrirD20", true, false) == null, "flag desligada esconde o piloto")

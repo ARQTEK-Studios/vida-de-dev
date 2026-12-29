@@ -283,6 +283,10 @@ func _mostrar_acao(m: Dictionary) -> void:
 			_mostrar_entrevista(ProcessoSeletivo.candidatura(Game.state, acao["candidatura"]))
 		"proposta":
 			_mostrar_proposta(ProcessoSeletivo.candidatura(Game.state, acao["candidatura"]))
+		"promocao":
+			if Promocoes.ativa() and not Game.state.emprego.is_empty() and str(acao.get("contrato", "")) == Promocoes.contrato_id(Game.state):
+				_acao.text = Promocoes.texto("abrir_carreira")
+				_acao.visible = true
 	_rodape.visible = _acao.visible or _remarcar.visible or _recusar.visible
 	_area_link.visible = _link.visible
 	_situacao.visible = _situacao.text != ""
@@ -390,7 +394,7 @@ func _slug(c: Dictionary) -> String:
 func _marca_da_lista(m: Dictionary) -> String:
 	var acao: Dictionary = m.get("acao", {})
 	var tipo: String = acao.get("tipo", "")
-	if tipo == "":
+	if tipo == "" or tipo == "promocao":
 		return ""
 	var c := ProcessoSeletivo.candidatura(Game.state, acao["candidatura"])
 	match [tipo, c.get("etapa", "")]:
@@ -416,6 +420,8 @@ func _executar_acao() -> void:
 	if not _acao.visible:
 		return
 	match acao.get("tipo", ""):
+		"promocao":
+			celular.abrir_carreira()
 		"proposta":
 			_responder_proposta(true)
 		"teste":

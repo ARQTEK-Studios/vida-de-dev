@@ -60,3 +60,7 @@ As falas variam por resultado, gestor (Nara, Beto, Íris, Tito), tipo de empresa
 ## Save
 
 `emprego.negociacao_salarial` guarda `total`, `historico` (até 12) e `reajuste_pendente`. A tentativa também fica em `s.d20` e `trabalho.rpg_social`. Schema 17, sem migração.
+
+## Relação com promoções
+
+Com `promocoes_v1`, uma promoção aceita usa o mesmo `reajuste_pendente`, com os campos `promocao`, `titulo` e `aplicar_cargo`. Um reajuste pendente pode ser incorporado à proposta de promoção e fica marcado com `substituido_por`. O indicador de desempenho desta negociação continua sendo a reputação dos eventos dinâmicos; a troca por `Desempenho.avaliar` em `NegociacaoSalarial.indicadores` é uma integração futura. Ver [Promoções e carreira](promocoes-carreira.md).

@@ -98,6 +98,8 @@ static func dormir(s: GameState) -> Array[String]:
 			break
 	eventos.append_array(ProcessoSeletivo.atualizar(s))
 	eventos.append_array(GeradorVagas.novo_dia(s))
+	if Promocoes.ativa():
+		eventos.append_array(Promocoes.ao_novo_dia(s))
 	if not ProcessoSeletivo.lembretes(s).is_empty():
 		eventos.append("lembrete")
 	eventos.append("dia_novo")

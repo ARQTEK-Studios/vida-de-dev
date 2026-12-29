@@ -33,3 +33,5 @@ Os eventos dinâmicos (ADR 0031) emitem `evento_dinamico` ao surgir e reutilizam
 Com as flags do ADR 0034, o fim do horário emite `trabalho_atualizado` sem fechar o dia. `ui/controlador_jornada.gd` mostra a escolha e a reunião de horas. O fechamento mensal reutiliza `banco_atualizado` quando há pagamento.
 
 `Game.negociar_salario` emite `salario_negociado` depois de gravar (ADR 0035). A chamada salarial pausa o relógio com o motivo `negociacao_salarial`.
+
+`Game.promocao` emite `promocao_avaliada`, `promocao_negociada`, `promocao_aceita`, `promocao_recusada` ou `promocao_convite` depois de gravar (ADR 0038). `Simulation.dormir` pode emitir `promocao_convite`. A reunião de promoção pausa o relógio com o motivo `promocao`.

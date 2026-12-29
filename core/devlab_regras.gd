@@ -38,6 +38,8 @@ static func custo(band: int) -> Dictionary:
 		return {}
 	# Energia e estresse vêm da tabela central (Balanceamento), não de ENERGIA (tabela anterior).
 	var d := Balanceamento.desgaste(Balanceamento.chave_estudo(band))
+	if EnergiaAtividade.ativa():
+		d["energia"] = EnergiaAtividade.custo("estudo_tecnico")
 	return {"minutos": TEMPO[band-1], "energia": int(d["energia"]), "estresse": int(d["estresse"]), "xp_max": XP[band-1]}
 
 static func habilitado(d: Dictionary, atributo: int) -> bool:

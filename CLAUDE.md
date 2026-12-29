@@ -53,6 +53,7 @@ Capturas com janela: `godot -s tests/verificar_<nome>.gd -- --capturas`. Saída 
 - Eventos V1, lote 4 (ADR 0031, candidato): `EventosDinamicos` controla eventos, dailys contextuais e incidentes; flag `eventos_v1` ligada por padrão desde 2026-12-27 e dependente de `entregas_v1`. Ver `docs/gameplay/eventos-v1.md`.
 - RPG Social V1, jornada e banco de horas (ADR 0034, candidato): flags `rpg_social_v1`, `jornada_flexivel_v2` e `banco_horas_v1` desligadas. Ver `docs/gameplay/rpg-social-jornada.md`.
 - Negociação Salarial V1 (ADR 0035, candidato): flag `negociacao_salarial_v1` desligada. Ver `docs/gameplay/negociacao-salarial.md`.
+- Desempenho e promoções (ADR 0036–0038, candidatos): flags `desempenho_v1` e `promocoes_v1` desligadas. Ver `docs/gameplay/promocoes-carreira.md`.
 
 - `core/`: regras puras. Funções estáticas recebem `GameState` e devolvem `Array[String]`. Sem nós, cenas ou autoloads.
 - Autoloads: `Settings`, `SaveSystem`, `UiTheme`, `Transicao`, `Game`, `Som`.

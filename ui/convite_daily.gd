@@ -47,7 +47,11 @@ func _ready() -> void:
 	_recusar = Button.new()
 	_recusar.name = "NaoParticipar"
 	_recusar.text = "Não participar (avisar o time)"
-	_recusar.pressed.connect(func(): Game.acao_trabalho("recusar_daily"))
+	_recusar.pressed.connect(func():
+		if Game.state != null and not Trabalho.motivo_energia_daily(Game.state).is_empty():
+			Game.acao_trabalho("daily_sem_energia")
+		else:
+			Game.acao_trabalho("recusar_daily"))
 	lista.add_child(_recusar)
 	_fundo.hide()
 	Game.tempo_mudou.connect(_atualizar)
@@ -80,10 +84,22 @@ func _atualizar(s: GameState) -> void:
 	_entrar.disabled = not AgendaTrabalho.pode_entrar(s)
 	if _entrar.disabled:
 		_texto.text += "\nChegue ao escritório para participar."
+	var sem_energia := ""
+	if EnergiaAtividade.ativa():
+		sem_energia = Trabalho.motivo_energia_daily(s)
+		_entrar.text = EnergiaAtividade.rotulo(_entrar.text, Trabalho.custo_daily(s))
+		_recusar.text = EnergiaAtividade.texto("nao_participar")
+		if not sem_energia.is_empty():
+			_entrar.disabled = true
+			_recusar.text = EnergiaAtividade.texto("daily_sair")
+			_texto.text += "\n" + EnergiaAtividade.texto("daily_aviso", {"motivo": sem_energia})
 	var chave := str([s.dia, a.get("chamadas", 0)])
 	if chave != _chave:
 		_chave = chave
-		(_adiar if _entrar.disabled and _adiar.visible else _entrar).grab_focus()
+		if not sem_energia.is_empty():
+			_recusar.grab_focus()
+		else:
+			(_adiar if _entrar.disabled and _adiar.visible else _entrar).grab_focus()
 		if not Settings.reduzir_movimento:
 			_fundo.modulate.a = 0
 			create_tween().tween_property(_fundo, "modulate:a", 1.0, 0.15)

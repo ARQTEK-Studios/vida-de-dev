@@ -375,7 +375,16 @@ func _tela_evento(corpo: HBoxContainer, s: GameState, ev: Dictionary) -> void:
 					continue
 				var minutos := int(EV.dados()["investigacao"][fonte])
 				var rotulo := ("Consultar logs" if fonte == "logs" else "Consultar métricas") + " · %d min" % minutos
-				_opcao(esq, "Investigar_" + fonte, rotulo, _agir_evento.bind("investigar", {"fonte": fonte}), false, EV.bloqueio(s, minutos))
+				var motivo_inv := EV.bloqueio(s, minutos)
+				if EnergiaAtividade.ativa():
+					rotulo = EnergiaAtividade.rotulo(rotulo, EV.custo_energia(s, ev, "investigar", "", minutos))
+					if motivo_inv.is_empty():
+						motivo_inv = EV.motivo_energia(s, ev, "investigar", "", minutos)
+						if not motivo_inv.is_empty():
+							rotulo += "\n" + motivo_inv
+				var bi := _opcao(esq, "Investigar_" + fonte, rotulo, _agir_evento.bind("investigar", {"fonte": fonte}), false, motivo_inv)
+				if EnergiaAtividade.ativa():
+					bi.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	else:
 		_add(esq, "%s · %s\nSprint %d · release %s\nInfraestrutura: %s" % [str(c["empresa"]), str(c["cargo"]), int(c["sprint"]), str(c["release"]), str(c["infra"])], Paleta.CINZA_CLARO, 17)
 
@@ -390,6 +399,11 @@ func _tela_evento(corpo: HBoxContainer, s: GameState, ev: Dictionary) -> void:
 			var motivo := str(op["motivo"])
 			if motivo.is_empty():
 				motivo = EV.bloqueio(s, int(op["tempo"]))
+			if EnergiaAtividade.ativa():
+				var tipo_acao := "resolver" if incidente else "decidir"
+				rotulo = EnergiaAtividade.rotulo(rotulo, EV.custo_energia(s, ev, tipo_acao, str(op["id"]), int(op["tempo"])))
+				if motivo.is_empty():
+					motivo = EV.motivo_energia(s, ev, tipo_acao, str(op["id"]), int(op["tempo"]))
 			if not motivo.is_empty() and not motivos.has(motivo):
 				motivos.append(motivo)
 			var b := _opcao(dir, "Opcao_" + str(op["id"]), rotulo, _selecionar.bind(str(op["id"])), _escolha == str(op["id"]), motivo)
@@ -418,6 +432,12 @@ func _tela_evento(corpo: HBoxContainer, s: GameState, ev: Dictionary) -> void:
 			var a: Dictionary = EV.montar_d20(s, ev, _escolha)
 			if not a.is_empty():
 				rotulo = "Rolar D20"
+			if EnergiaAtividade.ativa():
+				for op: Dictionary in EV.opcoes(s, ev):
+					if str(op["id"]) == _escolha:
+						var tipo_acao := "resolver" if incidente else "decidir"
+						rotulo = EnergiaAtividade.rotulo(rotulo, EV.custo_energia(s, ev, tipo_acao, _escolha, int(op["tempo"])))
+						motivo = EV.motivo_energia(s, ev, tipo_acao, _escolha, int(op["tempo"]))
 		var b := _acao_rodape("Confirmar", rotulo, _agir_evento.bind("decidir", {"opcao": _escolha}), true, motivo)
 		b.disabled = not motivo.is_empty()
 

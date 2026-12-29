@@ -647,6 +647,72 @@ func negociar_salario(dado_teste := 0, argumento := "") -> Dictionary:
 	return r
 
 
+## Promoções V1 (ADR 0037 e 0038). Grava antes de devolver; falha de gravação desfaz tudo.
+func promocao(operacao: String, alvo := "", argumento := "", dado_teste := 0) -> Dictionary:
+	if state == null:
+		return {"ok": false, "motivo": "Nenhuma partida aberta."}
+	if acao_bloqueada_pela_pausa():
+		return {"ok": false, "motivo": "O jogo está pausado."}
+	var antes: Dictionary = {}
+	for p in state.get_property_list():
+		if int(p["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			var valor: Variant = state.get(p["name"])
+			if valor is Dictionary or valor is Array:
+				valor = valor.duplicate(true)
+			antes[p["name"]] = valor
+	var r: Dictionary = {"ok": false, "motivo": Promocoes.texto("resposta_invalida")}
+	match operacao:
+		"avaliar":
+			r = Promocoes.avaliar(state, alvo, argumento, dado_teste)
+		"aceitar":
+			r = Promocoes.aceitar(state, alvo)
+		"recusar":
+			r = Promocoes.recusar(state, alvo)
+		"negociar":
+			r = Promocoes.negociar(state, alvo)
+		"dispensar":
+			r = Promocoes.dispensar_convite(state)
+	if not bool(r.get("ok", false)) or bool(r.get("repetida", false)):
+		return r
+	if not salvar_ok():
+		for nome in antes:
+			state.set(nome, antes[nome])
+		return {"ok": false, "motivo": "Não foi possível gravar. Tente de novo."}
+	var eventos: Array[String] = []
+	eventos.assign(r.get("eventos", []))
+	_emitir(eventos)
+	return r
+
+
+## Refinamento (ADR 0039). Grava tickets, energia e release juntos antes de mostrar.
+func refinar(id: String, opcao: String, dado_teste := 0) -> Dictionary:
+	if state == null:
+		return {"ok": false, "motivo": "Nenhuma partida aberta."}
+	if acao_bloqueada_pela_pausa():
+		return {"ok": false, "motivo": "O jogo está pausado."}
+	var antes: Dictionary = {}
+	for p in state.get_property_list():
+		if int(p["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			var valor: Variant = state.get(p["name"])
+			if valor is Dictionary or valor is Array:
+				valor = valor.duplicate(true)
+			antes[p["name"]] = valor
+	var regras: GDScript = load("res://core/continuidade_expediente.gd")
+	var r: Dictionary = regras.refinar(state, id, opcao, dado_teste)
+	if not bool(r.get("ok", false)) or bool(r.get("repetida", false)):
+		return r
+	if not salvar_ok():
+		for nome in antes:
+			state.set(nome, antes[nome])
+		return {"ok": false, "motivo": "Não foi possível gravar. Tente de novo."}
+	var eventos: Array[String] = []
+	eventos.assign(r.get("eventos", []))
+	_sincronizar_pausas_automaticas()
+	_emitir(eventos)
+	tempo_mudou.emit(state)
+	return r
+
+
 func acao_trabalho(acao: String, valor: int = 0) -> bool:
 	if acao_bloqueada_pela_pausa() or (state != null and Progressao.gate_pendente(state)):
 		return false

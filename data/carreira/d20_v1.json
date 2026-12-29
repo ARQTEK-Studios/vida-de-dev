@@ -9,7 +9,10 @@
     "rpg_social_v1": false,
     "jornada_flexivel_v2": false,
     "banco_horas_v1": false,
-    "negociacao_salarial_v1": false
+    "negociacao_salarial_v1": false,
+    "desempenho_v1": false,
+    "promocoes_v1": false,
+    "continuidade_v1": false
   },
   "piloto": {
     "acao": "prototipo_melhoria",

@@ -1,0 +1,206 @@
+{
+  "versao": 1,
+  "nota": "ADR 0039. Candidato a aceite. Flag continuidade_v1 desligada por padrão. Tabela de energia candidata.",
+  "energia": {
+    "bloqueio_ate": 5,
+    "custos": {
+      "daily": 2,
+      "code_review": 4,
+      "correcao_simples": 5,
+      "refinamento": 6,
+      "desenvolvimento_intermediario": 8,
+      "estudo_tecnico": 8,
+      "desenvolvimento_complexo": 12,
+      "deploy": 10,
+      "decisao_arquitetural": 12,
+      "incidente_critico": 15
+    },
+    "etapas_deploy": {"preparacao": 2, "publicacao": 8},
+    "pontos_complexo": 5,
+    "preservar_reducao": true,
+    "sustentacao": {
+      "code_review": "code_review",
+      "refatoracao": "desenvolvimento_intermediario",
+      "documentacao": "code_review",
+      "correcao_bugs": "correcao_simples",
+      "monitoramento": "code_review",
+      "revisao_testes": "correcao_simples",
+      "ajuda_colegas": "code_review",
+      "refinamento_backlog": "refinamento"
+    },
+    "releases": {
+      "rollback": "desenvolvimento_intermediario",
+      "recuperacao": "correcao_simples",
+      "sustentacao": "code_review"
+    },
+    "eventos": {
+      "diagnosticar": "desenvolvimento_intermediario",
+      "colega": "code_review",
+      "reiniciar": "correcao_simples",
+      "atualizar": "desenvolvimento_intermediario",
+      "testes": "correcao_simples",
+      "integrar": "desenvolvimento_intermediario",
+      "documentar": "code_review",
+      "forcar": "correcao_simples"
+    },
+    "incidente": {
+      "investigar": "correcao_simples",
+      "critico": "incidente_critico",
+      "comum": "desenvolvimento_intermediario",
+      "mitigacao": "correcao_simples",
+      "incorreta": "correcao_simples"
+    },
+    "categorias": {
+      "code_review": "code_review",
+      "correcao": "correcao_simples",
+      "arquitetura": "decisao_arquitetural"
+    },
+    "mantidos": {"onboarding": 3, "interrupcao": 2, "cumprir": 5},
+    "daily_sem_energia_confianca": 0
+  },
+  "ciclo": {
+    "minutos_refinamento": 30,
+    "estresse_refinamento": 1,
+    "refinamentos_por_sprint": 3,
+    "backlog_maximo": 13,
+    "dificuldade_social": 14,
+    "modificador_contexto": 2,
+    "estimativas": {
+      "estagiario": [2, 3],
+      "junior": [3, 5],
+      "pleno": [5, 8, 13],
+      "senior": [8, 13],
+      "acima": [8, 13]
+    },
+    "secundaria": {"estagiario": 1, "junior": 2, "pleno": 3, "senior": 3, "acima": 5}
+  },
+  "categorias": {
+    "funcionalidade": {"nome": "Nova funcionalidade", "pedido": "um recurso novo em {alvo}", "ticket": "Criar {alvo}", "etapas": ["Desenhar {alvo}", "Implementar {alvo}", "Integrar {alvo}", "Validar {alvo}", "Publicar {alvo}", "Documentar {alvo}"]},
+    "melhoria": {"nome": "Melhoria", "pedido": "uma pequena melhoria em {alvo}", "ticket": "Melhorar {alvo}", "etapas": ["Mapear {alvo}", "Ajustar {alvo}", "Revisar {alvo}", "Testar {alvo}", "Liberar {alvo}", "Documentar {alvo}"]},
+    "divida": {"nome": "Dívida técnica", "pedido": "pagar um pouco da dívida de {alvo}", "ticket": "Reduzir dívida em {alvo}", "etapas": ["Levantar a dívida de {alvo}", "Isolar o legado de {alvo}", "Trocar o trecho frágil de {alvo}", "Testar {alvo}", "Limpar {alvo}", "Registrar {alvo}"]},
+    "refatoracao": {"nome": "Refatoração", "pedido": "reorganizar {alvo}", "ticket": "Refatorar {alvo}", "etapas": ["Cobrir {alvo} com testes", "Separar responsabilidades de {alvo}", "Simplificar {alvo}", "Revisar {alvo}", "Migrar {alvo}", "Documentar {alvo}"]},
+    "seguranca": {"nome": "Segurança", "pedido": "reforçar a segurança de {alvo}", "ticket": "Proteger {alvo}", "etapas": ["Auditar acessos de {alvo}", "Corrigir permissões de {alvo}", "Validar entradas de {alvo}", "Testar abusos em {alvo}", "Monitorar {alvo}", "Documentar {alvo}"]},
+    "performance": {"nome": "Performance", "pedido": "melhorar o desempenho de {alvo}", "ticket": "Acelerar {alvo}", "etapas": ["Medir gargalos de {alvo}", "Otimizar {alvo}", "Rever cache de {alvo}", "Comparar carga de {alvo}", "Monitorar {alvo}", "Documentar {alvo}"]},
+    "testes": {"nome": "Testes", "pedido": "ampliar os testes de {alvo}", "ticket": "Testar {alvo}", "etapas": ["Listar cenários de {alvo}", "Automatizar testes de {alvo}", "Cobrir bordas de {alvo}", "Rodar regressão de {alvo}", "Estabilizar testes de {alvo}", "Documentar {alvo}"]},
+    "correcao": {"nome": "Correção de bugs", "pedido": "acabar com as falhas recorrentes de {alvo}", "ticket": "Corrigir falhas de {alvo}", "etapas": ["Reproduzir falhas de {alvo}", "Corrigir a causa em {alvo}", "Criar regressão de {alvo}", "Revisar {alvo}", "Validar {alvo}", "Documentar {alvo}"]},
+    "manutencao": {"nome": "Manutenção", "pedido": "uma manutenção de rotina em {alvo}", "ticket": "Manter {alvo}", "etapas": ["Inventariar dependências de {alvo}", "Atualizar {alvo}", "Limpar configurações de {alvo}", "Testar {alvo}", "Monitorar {alvo}", "Documentar {alvo}"]},
+    "arquitetura": {"nome": "Decisão arquitetural", "pedido": "uma decisão de arquitetura para {alvo}", "ticket": "Definir arquitetura de {alvo}", "etapas": ["Comparar alternativas para {alvo}", "Registrar a decisão de {alvo}", "Prototipar {alvo}", "Revisar riscos de {alvo}", "Planejar a migração de {alvo}", "Documentar {alvo}"]}
+  },
+  "alvos": {
+    "front": ["a tela de cadastro", "o painel de pedidos", "o formulário de login", "a lista de produtos"],
+    "back": ["a API de pagamentos", "o cadastro de parceiros", "a fila de pedidos", "o relatório financeiro"],
+    "mobile": ["a tela inicial do app", "as notificações", "o modo offline", "o login no celular"],
+    "devops": ["o pipeline de entrega", "o cluster de produção", "os alertas", "a infraestrutura como código"],
+    "dados": ["o pipeline de dados", "o painel de indicadores", "o modelo de previsão", "a base de clientes"]
+  },
+  "alvos_cargo": {
+    "estagiario": ["o guia do time", "o ambiente de desenvolvimento", "a lista de tarefas supervisionadas"],
+    "especialista": ["o módulo de desempenho", "a camada de segurança", "a confiabilidade do sistema"],
+    "tech_lead": ["o fluxo de revisão do time", "o plano de entrega", "o mapa de riscos da sprint"],
+    "arquiteto": ["a plataforma", "as integrações", "o plano de evolução arquitetural"],
+    "principal_engineer": ["a estratégia técnica entre times", "os padrões de engenharia", "o mapa de riscos sistêmicos"],
+    "engineering_manager": ["o planejamento de capacidade", "o plano de desenvolvimento do time", "a organização da equipe"],
+    "cto": ["o planejamento de tecnologia", "a governança técnica", "o plano de investimentos"]
+  },
+  "perfis": {
+    "padrao": ["melhoria", "manutencao", "funcionalidade", "performance"],
+    "critica": ["seguranca", "testes", "performance", "manutencao"],
+    "comercial": ["funcionalidade", "melhoria", "performance", "correcao"]
+  },
+  "opcoes": [
+    {
+      "id": "questionar",
+      "texto": "Questionar o requisito: qual problema isso resolve?",
+      "favoravel": ["funcionalidade", "melhoria", "performance"],
+      "sucesso": {"estimativa": -1, "secundaria": true, "fala": "Boa pergunta. Dá para resolver com menos: {pontos} pontos."},
+      "falha": {"estimativa": 1, "secundaria": true, "fala": "Agora que você perguntou, lembrei de mais detalhes. São {pontos} pontos."}
+    },
+    {
+      "id": "negociar",
+      "texto": "Negociar o escopo: entregar só o essencial agora",
+      "favoravel": ["divida", "refatoracao", "arquitetura", "manutencao"],
+      "sucesso": {"estimativa": -1, "secundaria": false, "fala": "Fechado. Fica o essencial em {pontos} pontos, e o resto espera."},
+      "falha": {"estimativa": 0, "secundaria": true, "fala": "O escopo é o que o comercial já prometeu. Seguimos com {pontos} pontos."}
+    },
+    {
+      "id": "estimativa",
+      "texto": "Discutir a estimativa com o histórico do time",
+      "favoravel": ["seguranca", "testes", "correcao"],
+      "sucesso": {"estimativa": 0, "secundaria": false, "fala": "Os números convencem. Mantemos {pontos} pontos e tiramos o pedido extra."},
+      "falha": {"estimativa": 0, "secundaria": true, "extra": 1, "fala": "Se a estimativa está folgada, cabe mais um pouco no pedido extra."}
+    },
+    {
+      "id": "aceitar",
+      "texto": "Aceitar como está e começar logo",
+      "favoravel": [],
+      "sem_rolagem": true,
+      "sucesso": {"estimativa": 0, "secundaria": true, "fala": "Ótimo espírito de dono. {pontos} pontos e o pedido extra no quadro."},
+      "falha": {"estimativa": 0, "secundaria": true, "fala": "Ótimo espírito de dono. {pontos} pontos e o pedido extra no quadro."}
+    }
+  ],
+  "textos": {
+    "custo": "−{custo} energia",
+    "custo_curto": "−{custo} en.",
+    "com_custo": "{rotulo} · −{custo} energia",
+    "esgotado": "Energia em {energia}%. Até {limite}% não dá para trabalhar nem estudar. Descanse ou coma algo.",
+    "insuficiente": "Precisa de {custo} de energia e você tem {energia}. Descanse ou coma algo.",
+    "editor_bloqueado": "Sem energia: precisa de {custo} e tem {energia}. Volte ao quadro e descanse.",
+    "etapa": "Etapa {etapa}/{total} · −{custo} energia",
+    "ficar_editor": "Ficar no editor",
+    "voltar_quadro": "Voltar ao quadro",
+    "nao_participar": "Não participar (avisar o time)",
+    "voce": "Você",
+    "cargo_colega": "Dev",
+    "cancelar": "Cancelar sem custo",
+    "cancelar_aviso": "Cancelar fecha o ticket sem gastar energia. Voltar ao quadro deixa o desafio aberto para continuar depois.",
+    "cancelado": "Execução cancelada. Nenhuma energia foi gasta.",
+    "expirado": "O prazo do desafio acabou antes da execução. O ticket continua pendente, sem custo de energia.",
+    "retomada_bloqueada": "O ticket ficou aberto. {motivo}",
+    "daily_sair": "Avisar que estou sem energia",
+    "daily_aviso": "{motivo} Você pode avisar o time e sair desta daily.",
+    "daily_saiu": "Você avisou que estava sem energia. O time seguiu a daily sem você.",
+    "entrar_daily": "Entrar na daily",
+    "cumprir": "Cumprir restante",
+    "dependencia": "Depende de {codigo}.",
+    "preparar_deploy": "Preparar deploy",
+    "iniciar_refinamento": "Iniciar refinamento",
+    "investigar_incidente": "Investigar incidente",
+    "continuar_recuperacao": "Continuar recuperação",
+    "refinar_backlog": "Refinar para o backlog",
+    "desc_deploy": "Há {n} entrega(s) aguardando publicação na {versao}.",
+    "desc_refinamento": "Deploy concluído. O PO quer refinar o próximo conjunto de atividades.",
+    "desc_sem_release": "Não há entrega para publicar. O refinamento traz o próximo trabalho.",
+    "desc_incidente": "Incidente {severidade} aberto em produção. Resolva antes de seguir.",
+    "desc_recuperacao": "A publicação precisa de recuperação antes de continuar.",
+    "desc_impedido": "{motivo} Enquanto isso, dá para refinar o trabalho da próxima sprint.",
+    "desc_backlog": "Sem espaço nesta sprint. {n} ticket(s) aguardam no backlog da próxima.",
+    "desc_limite": "O time já refinou {n} vezes nesta sprint. O quadro fica assim até o fim do prazo.",
+    "desc_backlog_cheio": "O backlog da próxima sprint está cheio. Não há novo refinamento agora.",
+    "bug_orfao": "O bug {codigo} voltou ao quadro para correção.",
+    "chamada": "Refinamento",
+    "po": "Product Owner",
+    "abertura": "Parabéns pelo deploy! Aproveitando que vocês terminaram cedo, temos {pedido}. São só {pontos} pontos.",
+    "abertura_sem_deploy": "O quadro está livre. Temos {pedido}. São só {pontos} pontos.",
+    "aparte": "{categoria} · extra: {extra} ({pontos_extra} pts) · cabem {capacidade} pts",
+    "aparte_zero": "{categoria} · sem capacidade: tudo vai para o backlog",
+    "instrucao": "{contexto} · −{custo} energia",
+    "sair_antes": "Sair agora não gasta energia nem cria tickets.",
+    "sair_depois": "O refinamento já foi registrado.",
+    "sair": "Sair da chamada",
+    "ficar": "Continuar na chamada",
+    "encerrar": "Voltar ao quadro",
+    "resposta_de": "{nome} • Resposta",
+    "resumo_quadro": "No quadro: {n} ticket(s), {pontos} pts.",
+    "resumo_backlog": "No backlog da próxima sprint: {n} ticket(s), {pontos} pts.",
+    "resumo_descartado": "Backlog cheio: {n} ticket(s) ficaram fora.",
+    "resumo_release": "Nova release: {versao}.",
+    "indisponivel": "O refinamento não está disponível agora.",
+    "opcao_invalida": "Resposta inválida.",
+    "agenda": "Refinamento",
+    "agenda_detalhe": "{categoria}: {nome} · {pontos} pts",
+    "historico": "Tickets concluídos",
+    "historico_item": "S{sprint} · {codigo} · {titulo} · {pontos} pts",
+    "backlog": "Backlog da próxima sprint",
+    "backlog_item": "{codigo} · {titulo} · {pontos} pts"
+  }
+}

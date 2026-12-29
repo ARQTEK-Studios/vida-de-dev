@@ -25,3 +25,5 @@ Com `empresas_v1` ligada, `empresas` guarda o estado de cada empresa (indicadore
 Com as flags do ADR 0034, `trabalho.rpg_social`, `trabalho.jornada_flexivel` e `trabalho.banco_horas` são opcionais. Schema 17. Ver [RPG Social e jornada](../gameplay/rpg-social-jornada.md).
 
 `emprego.negociacao_salarial` é opcional (ADR 0035) e guarda histórico e reajuste pendente. Registros de hora extra podem ter `faixas`.
+
+`emprego.desempenho` (ADR 0036) e `emprego.promocoes` (ADR 0038) são opcionais. Candidaturas encerradas podem ter `desempenho_final` e `promocoes`.

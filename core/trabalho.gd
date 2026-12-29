@@ -85,6 +85,10 @@ static func preparar(s: GameState) -> void:
 	AgendaTrabalho.preparar(s)
 	if Releases.ativa(s):
 		Releases.sincronizar(s)
+	if ContinuidadeExpediente.ativa():
+		ContinuidadeExpediente.sincronizar(s)
+	if Desempenho.ativo():
+		Desempenho.garantir(s)
 
 ## Sprint de cinco dias corridos com features e atividades em pontos Fibonacci (QuadroSprint).
 ## Pendências da sprint anterior entram primeiro, com a feature de origem.
@@ -100,7 +104,9 @@ static func _nota(s: GameState, texto: String) -> void:
 	s.trabalho["aviso"] = texto
 
 static func _confianca(s: GameState, delta: int) -> void:
-	s.trabalho["confianca"] = clampi(int(s.trabalho.get("confianca", 60)) + delta, 0, 100)
+	var antes := int(s.trabalho.get("confianca", 60))
+	s.trabalho["confianca"] = clampi(antes + delta, 0, 100)
+	Desempenho.observar_confianca(s, int(s.trabalho["confianca"]) - antes)
 
 static func _gastar(s: GameState, minutos: int, energia: int = 0, estresse: int = 0, trabalho_efetivo := false) -> Array[String]:
 	var custo := {"energia": energia, "estresse": estresse}
@@ -162,6 +168,7 @@ static func _pagar_xp(s: GameState, card: Dictionary) -> Array[String]:
 		return []
 	var evento := "trabalho:%s:%s" % [str(s.emprego.get("candidatura", "emprego")), str(card.get("codigo", card.get("id", "")))]
 	var quantidade := XP_POR_PONTO * maxi(1, int(card.get("pontos", 1)))
+	var xp_antes := int(s.progressao.get("xp", 0))
 	var r := Progressao.conceder_xp(s, quantidade, evento)
 	if not r["ok"]:
 		# Evento já creditado (save/load ou replay): marca o card e não paga de novo.
@@ -169,6 +176,7 @@ static func _pagar_xp(s: GameState, card: Dictionary) -> Array[String]:
 			card["xp_pago"] = true
 		return []
 	card["xp_pago"] = true
+	Desempenho.observar_xp(s, int(s.progressao.get("xp", 0)) - xp_antes)
 	s.trabalho["ultimo_xp"] = {"xp": quantidade, "card": str(card.get("codigo", "")), "de": int(r["de"]), "para": int(r["para"]), "minuto": s.minuto, "dia": s.dia}
 	var ev: Array[String] = ["progressao", "xp_ganho"]
 	if int(r["niveis"]) > 0:
@@ -293,6 +301,7 @@ static func _fechar_dia(s: GameState) -> void:
 			agenda["alerta"] = false
 			agenda["status"] = "faltou"
 	j["fechada"] = true
+	Desempenho.registrar_dia(s, j)
 	if not j.get("iniciou", false):
 		if BancoHoras.cobre(s, s.dia):
 			j["iniciou"] = false
@@ -357,12 +366,16 @@ static func _encerrar_sprint_v2(s: GameState, proximo_inicio: int, deploy: bool 
 		Releases.encerrar_sprint(s)
 	var ind := QuadroSprint.indicadores(sprint)
 	var cumprida := QuadroSprint.meta_cumprida(sprint)
+	if t.has("continuidade"):
+		cumprida = ContinuidadeExpediente.meta_original(sprint)
 	var sem_trabalho := QuadroSprint.corrida(sprint) and int(sprint.get("planejamento", {}).get("dias_trabalho", 1)) == 0
 	var mensagem := ""
 	if sem_trabalho:
 		mensagem = "Sprint sem dias de trabalho no contrato. As pendências continuam no backlog."
 	else:
+		var confianca_antes := int(t.get("confianca", 60))
 		_confianca(s, 8 if cumprida else -8)
+		Desempenho.registrar_sprint(s, sprint, cumprida, confianca_antes)
 		Empresas.registrar(s, "meta_cumprida" if cumprida else "meta_perdida", "%s:%d" % [str(t.get("vinculo", "")), int(t["sprint_numero"])])
 		Consequencias.avaliar_sprint(s, cumprida)
 		if deploy:
@@ -376,6 +389,8 @@ static func _encerrar_sprint_v2(s: GameState, proximo_inicio: int, deploy: bool 
 	var proximas := QuadroSprint.pendencias(sprint)
 	if t.has("eventos_dinamicos"):
 		proximas = EventosDinamicos.carregar_backlog(s, proximas)
+	if t.has("continuidade") or ContinuidadeExpediente.ativa():
+		proximas = ContinuidadeExpediente.encerrar_sprint(s, sprint, proximas, proximo_inicio)
 	_nova_sprint(s, proximas, proximo_inicio)
 
 
@@ -473,6 +488,8 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 		return AgendaTrabalho.adiar(s)
 	if acao == "recusar_daily":
 		return AgendaTrabalho.recusar(s)
+	if acao == "daily_sem_energia":
+		return _daily_sem_energia(s)
 	if acao == "adiar_entrada":
 		# "Agora não": o relógio volta a andar; entrar depois do início conta atraso real.
 		if not decisao_entrada_pendente(s):
@@ -495,6 +512,10 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 		_nota(s, "Há uma ação interrompida pela daily. Conclua a reunião para continuar.")
 		return []
 	if acao == "entrar_daily" and AgendaTrabalho.pode_entrar(s):
+		var sem_energia := motivo_energia_daily(s)
+		if not sem_energia.is_empty():
+			_nota(s, sem_energia)
+			return []
 		if not j.get("iniciou", false):
 			_entrar(s)
 		var retorno := str(j.get("retorno_justificativa", "quadro")) if j["fase"] == "justificativa" else str(j["fase"])
@@ -511,6 +532,7 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 		var comprovado: bool = j.get("cancelamento_comprovado", false)
 		var bonus: int = 2 if valor == 0 else ((4 if comprovado else -3) if valor == 1 else -4)
 		_confianca(s, bonus)
+		Desempenho.registrar_justificativa(s, valor)
 		s.estresse = clampi(s.estresse + (-3 if bonus > 0 else 4), 0, 100)
 		t["daily_pendente"] = false
 		j["justificou"] = true
@@ -545,13 +567,22 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 		_nota(s, "Há uma entrega interrompida pela daily. Conclua a reunião para continuar.")
 		return []
 	if acao == "onboarding" and fase == "onboarding" and valor in [0, 1, 2]:
+		var custo_onboarding := 3
+		if EnergiaAtividade.ativa():
+			custo_onboarding = custo_reuniao(s, "onboarding", valor)
+			if custo_onboarding > 0 and not EnergiaAtividade.motivo(s, custo_onboarding).is_empty():
+				_nota(s, EnergiaAtividade.motivo(s, custo_onboarding))
+				return []
 		t["onboarding"] = true
 		t["manual"] = valor == 0
 		j["fase"] = "quadro"
 		_confianca(s, 3 if valor == 0 else -3)
 		_nota(s, "Acesso liberado. O manual ajuda a revisar: teste antes do deploy." if valor == 0 else "Pulou o manual. Agora todo erro é uma descoberta.")
-		eventos.append_array(_gastar(s, 30 if valor != 2 else 5, 3))
+		eventos.append_array(_gastar(s, 30 if valor != 2 else 5, custo_onboarding))
 	elif acao == "daily" and fase == "daily" and valor in [0, 1, 2]:
+		if not motivo_energia_daily(s).is_empty():
+			_nota(s, motivo_energia_daily(s))
+			return []
 		if not EventosDinamicos.daily_permitida(s, valor):
 			_nota(s, "Esta opção não está mais disponível. Escolha outra.")
 			return []
@@ -570,21 +601,37 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 			if aberto.has("inicio"):
 				aberto["inicio"] = int(aberto["inicio"]) + DURACAO_DAILY
 		_confianca(s, -3 if valor == 2 else 2)
+		Desempenho.registrar_daily(s, valor)
 		j["ajuda"] = valor == 1
 		_nota(s, str(colega(s)["fala"]) if valor == 1 else "Daily concluída. Os cinco minutinhos custaram quinze.")
 		if not resultado_daily.is_empty():
 			_nota(s, resultado_daily)
 		var daily := Balanceamento.desgaste("daily")
+		if EnergiaAtividade.ativa():
+			daily["energia"] = EnergiaAtividade.custo("daily")
 		var reacao_daily := RpgSocial.reagir(s, "daily:%s:%d" % [str(s.trabalho.get("vinculo", "")), s.dia], "daily")
 		if not reacao_daily.is_empty():
 			_nota(s, reacao_daily)
 		eventos.append_array(_gastar(s, DURACAO_DAILY, int(daily["energia"]), int(daily["estresse"]) + (Balanceamento.DAILY_CONFLITO_ESTRESSE if valor == 2 else 0), true))
 		eventos.append_array(_retomar_saldo(s))
+		if EnergiaAtividade.ativa() and str(j["fase"]) == "desafio" and j.has("desafio"):
+			var retomado: Dictionary = j["desafio"]
+			var card_retomado: Dictionary = t["sprint"]["tarefas"][int(retomado["tarefa"])]
+			var motivo_retomada := EnergiaAtividade.motivo(s, EnergiaAtividade.custo_etapa(s, card_retomado, retomado))
+			if not motivo_retomada.is_empty():
+				j["fase"] = "quadro"
+				_nota(s, EnergiaAtividade.texto("retomada_bloqueada", {"motivo": motivo_retomada}))
 	elif acao == "tarefa" and fase == "quadro":
 		var tarefas: Array = t["sprint"]["tarefas"]
-		if valor < 0 or valor >= tarefas.size() or tarefas[valor]["etapa"] == "concluida" or s.energia < 10 or AgendaTrabalho.bloqueia_bloco(s) or s.minuto > JornadaFlexivel.limite_acoes(s) - 90:
+		var sem_energia_bloco := s.energia < 10 and not EnergiaAtividade.ativa()
+		if valor < 0 or valor >= tarefas.size() or tarefas[valor]["etapa"] == "concluida" or sem_energia_bloco or AgendaTrabalho.bloqueia_bloco(s) or s.minuto > JornadaFlexivel.limite_acoes(s) - 90:
 			return []
 		var tarefa: Dictionary = tarefas[valor]
+		if EnergiaAtividade.ativa():
+			var motivo_card := ContinuidadeExpediente.motivo_card(s, tarefa)
+			if not motivo_card.is_empty():
+				_nota(s, motivo_card)
+				return []
 		if Releases.ativa(s) and QuadroSprint.eh_deploy(tarefa):
 			return []
 		if Releases.ativa(s) and (j.has("saldo_acao") or not (Releases.estado_entrega(s).get("pendente", {}) as Dictionary).is_empty()):
@@ -594,6 +641,10 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 			j["fase"] = "desafio"
 			return ["trabalho_atualizado"]
 		j["desafio"] = desafio(s, valor)
+		if EnergiaAtividade.ativa():
+			j["desafio"]["energia_total"] = EnergiaAtividade.base_card(s, tarefa)
+			j["desafio"]["etapa_anterior"] = str(tarefa["etapa"])
+			j["desafio"]["etapas_pagas"] = 0
 		tarefa.erase("resultado_aplicado")
 		if tarefa["etapa"] != "revisao":
 			tarefa["etapa"] = "andamento"
@@ -602,12 +653,27 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 		# Não avalia, não gera bug e não concede XP. O desafio permanece para retomar.
 		j["fase"] = "quadro"
 		return ["trabalho_atualizado"]
+	elif acao == "cancelar_desafio" and fase == "desafio" and EnergiaAtividade.ativa():
+		var aberto_c: Dictionary = j.get("desafio", {})
+		if aberto_c.is_empty() or EnergiaAtividade.executou(aberto_c) or int(aberto_c.get("passo", 0)) > 0:
+			return []
+		var card_c: Dictionary = t["sprint"]["tarefas"][int(aberto_c["tarefa"])]
+		card_c["etapa"] = str(aberto_c.get("etapa_anterior", "andamento"))
+		j.erase("desafio")
+		j["fase"] = "quadro"
+		_nota(s, EnergiaAtividade.texto("cancelado"))
+		return ["trabalho_atualizado"]
 	elif acao == "selecionar" and fase == "desafio":
 		var d: Dictionary = j["desafio"]
 		if valor < 0 or valor >= d["opcoes"].size() or d.get("eliminadas", []).has(valor):
 			return []
 		d["selecao"] = valor
 	elif acao == "poder" and fase == "desafio":
+		if valor == 3 and EnergiaAtividade.ativa() and j.has("desafio"):
+			var dp: Dictionary = j["desafio"]
+			var cp: Dictionary = t["sprint"]["tarefas"][int(dp["tarefa"])]
+			if not EnergiaAtividade.motivo(s, EnergiaAtividade.custo_etapa(s, cp, dp)).is_empty():
+				return []
 		if not DesafiosTrabalho.poder(s, valor):
 			return []
 		if valor == 3:
@@ -631,10 +697,23 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 		if d.get("aplicado", false):
 			return []
 		var tarefa: Dictionary = t["sprint"]["tarefas"][int(d["tarefa"])]
+		if EnergiaAtividade.ativa():
+			var motivo_exec := EnergiaAtividade.motivo(s, EnergiaAtividade.custo_etapa(s, tarefa, d))
+			if valor == -1 and (not EnergiaAtividade.executou(d) or not motivo_exec.is_empty()):
+				tarefa["etapa"] = str(d.get("etapa_anterior", tarefa["etapa"])) if not EnergiaAtividade.executou(d) else "andamento"
+				j.erase("desafio")
+				j["fase"] = "quadro"
+				_nota(s, EnergiaAtividade.texto("expirado"))
+				return ["trabalho_atualizado"]
+			if not motivo_exec.is_empty():
+				_nota(s, motivo_exec)
+				return []
 		if d.get("tipo", "") == "pipeline" and valor >= 0:
 			d["fluxo"].append(str(d["opcoes"][valor]))
 			d["qualidade"] = maxi(int(d["qualidade"]), 0 if valor == int(d["correta"]) else (1 if valor == int(d["parcial"]) else 2))
 			if int(d["passo"]) < 2:
+				if EnergiaAtividade.ativa():
+					EnergiaAtividade.cobrar_etapa(s, tarefa, d)
 				d["passo"] = int(d["passo"]) + 1
 				DesafiosTrabalho.preparar_pipeline(d)
 				return ["trabalho_atualizado"]
@@ -645,9 +724,12 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 		if QuadroSprint.eh_v2(t["sprint"]):
 			# Expediente V2: um desafio decide o card. Correta conclui; parcial conclui com 2 bugs;
 			# errada (ou tempo esgotado) não conclui e abre 10 bugs. Bugs viram card de retrabalho.
-			var r := QuadroSprint.aplicar_resultado(s, int(d["tarefa"]), "correta" if acertou else ("parcial" if parcial else "errada"))
+			var resposta := "correta" if acertou else ("parcial" if parcial else "errada")
+			var r := QuadroSprint.aplicar_resultado(s, int(d["tarefa"]), resposta)
+			Desempenho.registrar_tentativa(s, tarefa, resposta, r)
 			if r["concluiu"]:
 				EventosDinamicos.concluir_card(s, tarefa)
+				ContinuidadeExpediente.concluir_card(s, tarefa)
 			if r["concluiu"] and str(tarefa.get("tipo", "atividade")) not in ["bug", QuadroSprint.TIPO_DEPLOY]:
 				Consequencias.registrar_entrega(s)
 				j["entregas"] = int(j["entregas"]) + 1
@@ -696,17 +778,26 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 		var reducao := (4 if t.get("manual", false) else 0) + (int(colega(s)["ajuda"]) if j.get("ajuda", false) else 0)
 		var chave := Balanceamento.chave_trabalho(int(tarefa.get("pontos", 1)), str(tarefa.get("tipo", "atividade")) == "bug")
 		var custo := Balanceamento.energia_trabalho(chave, reducao)
+		if EnergiaAtividade.ativa():
+			custo = EnergiaAtividade.base_etapa(s, tarefa, d)
 		var estresse_bloco := int(Balanceamento.desgaste(chave)["estresse"])
 		eventos.append_array(_gastar(s, mini(maxi(0, 90 - (s.minuto - int(d.get("inicio", s.minuto)))), JornadaFlexivel.limite_acoes(s) - s.minuto), custo, estresse_bloco, true))
 	elif acao == "interrupcao" and fase == "interrupcao" and valor in [0, 1, 2]:
+		var custo_interrupcao := 2
+		if EnergiaAtividade.ativa():
+			custo_interrupcao = custo_reuniao(s, "interrupcao", valor)
+			if custo_interrupcao > 0 and not EnergiaAtividade.motivo(s, custo_interrupcao).is_empty():
+				_nota(s, EnergiaAtividade.motivo(s, custo_interrupcao))
+				return []
 		j["interrupcao"] = true
 		j["fase"] = "quadro"
 		_nota(s, ["Você ajudou o colega. A reunião ganhou ata e perdeu o mistério.", "Alinhou para depois. O foco sobreviveu.", "Ignorou o chamado. O colega mandou um 'oi sumido'."][valor])
 		_confianca(s, [2, 1, -3][valor])
+		Desempenho.registrar_colega(s, valor)
 		var reacao_colega := RpgSocial.reagir(s, "interrupcao:%s:%d" % [str(s.trabalho.get("vinculo", "")), s.dia], "conversa")
 		if not reacao_colega.is_empty():
 			_nota(s, reacao_colega)
-		eventos.append_array(_gastar(s, [30, 5, 0][valor], 2, [0, 1, 4][valor]))
+		eventos.append_array(_gastar(s, [30, 5, 0][valor], custo_interrupcao, [0, 1, 4][valor]))
 	elif acao == "pausa" and fase == "quadro" and int(j["pausas"]) < 2:
 		j["pausas"] = int(j["pausas"]) + 1
 		s.humor = clampi(s.humor + 3, 0, 100)
@@ -725,8 +816,66 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 			eventos.append_array(_gastar(s, proximo - s.minuto))
 		else:
 			var alvo := JornadaFlexivel.limite_acoes(s) if JornadaFlexivel.em_hora_extra(s) else int(horario(s)["fim"])
-			eventos.append_array(_gastar(s, maxi(0, alvo - s.minuto), 5, 2, true))
+			var custo_cumprir := 5
+			if EnergiaAtividade.ativa() and custo_cumprir_restante(s) == 0:
+				custo_cumprir = 0
+			eventos.append_array(_gastar(s, maxi(0, alvo - s.minuto), custo_cumprir, 2, true))
 	else:
 		return []
+	eventos.append("trabalho_atualizado")
+	return eventos
+
+
+# ---------- Energia (ADR 0039) ----------
+
+static func custo_daily(s: GameState) -> int:
+	return EnergiaAtividade.efetivo(s, EnergiaAtividade.custo("daily"), DURACAO_DAILY)
+
+
+static func motivo_energia_daily(s: GameState) -> String:
+	if not EnergiaAtividade.ativa():
+		return ""
+	return EnergiaAtividade.motivo(s, custo_daily(s))
+
+
+## Onboarding e call do colega mantêm o custo anterior; a saída da chamada não cobra.
+static func custo_reuniao(_s: GameState, tipo: String, valor: int) -> int:
+	return 0 if valor == 2 else EnergiaAtividade.mantido(tipo)
+
+
+## Encerrar o expediente nunca fica bloqueado. Sem energia suficiente, não há cobrança.
+static func custo_cumprir_restante(s: GameState) -> int:
+	var alvo := JornadaFlexivel.limite_acoes(s) if JornadaFlexivel.em_hora_extra(s) else int(horario(s)["fim"])
+	var custo := EnergiaAtividade.efetivo(s, EnergiaAtividade.mantido("cumprir"), maxi(0, alvo - s.minuto))
+	return custo if EnergiaAtividade.motivo(s, custo).is_empty() else 0
+
+
+## Saída explícita da daily quando falta energia.
+static func _daily_sem_energia(s: GameState) -> Array[String]:
+	if motivo_energia_daily(s).is_empty():
+		return []
+	var j: Dictionary = s.trabalho["jornada"]
+	var a: Dictionary = j.get("agenda_daily", {})
+	var status := str(a.get("status", ""))
+	if j.get("fechada", false) or status not in ["convocada", "adiada", "em_andamento"]:
+		return []
+	if status == "em_andamento":
+		if str(j.get("fase", "")) != "daily":
+			return []
+		var ev := EventosDinamicos.daily(s)
+		if not ev.is_empty():
+			EventosDinamicos._encerrar(s, ev, "dispensado", EnergiaAtividade.texto("daily_saiu"))
+		j["fase"] = str(j.get("retorno_daily", "quadro"))
+		j.erase("retorno_daily")
+		if str(j["fase"]) == "desafio":
+			j["fase"] = "quadro"
+	a["status"] = "recusada"
+	a["alerta"] = false
+	a["sem_energia"] = true
+	var delta := int(EnergiaAtividade.cfg().get("daily_sem_energia_confianca", 0))
+	if delta != 0:
+		_confianca(s, delta)
+	_nota(s, EnergiaAtividade.texto("daily_saiu"))
+	var eventos := _retomar_saldo(s)
 	eventos.append("trabalho_atualizado")
 	return eventos

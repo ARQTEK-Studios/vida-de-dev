@@ -47,6 +47,14 @@ static func habilitado(flag: String) -> bool:
 		return OS.get_cmdline_user_args().has("--jornada-flexivel-v2")
 	if flag == "negociacao_salarial_v1":
 		return OS.get_cmdline_user_args().has("--negociacao-salarial-v1")
+	if flag == "continuidade_v1":
+		return OS.get_cmdline_user_args().has("--continuidade-v1")
+	if flag == "promocoes_v1":
+		return OS.get_cmdline_user_args().has("--promocoes-v1")
+	if flag == "desempenho_v1":
+		if OS.get_cmdline_user_args().has("--promocoes-v1"):
+			return true
+		return OS.get_cmdline_user_args().has("--desempenho-v1")
 	if flag == "banco_horas_v1":
 		return OS.get_cmdline_user_args().has("--banco-horas-v1")
 	return flag == "piloto_d20" and OS.get_cmdline_user_args().has("--piloto-d20")
@@ -222,6 +230,48 @@ static func calcular(p: Dictionary, dado: int) -> Dictionary:
 ## Não altera calcular(), usado por deploy, incidentes e pelo piloto.
 static func calcular_social(p: Dictionary, dado: int) -> Dictionary:
 	return _calcular_com_politica(p, dado, 4)
+
+
+## Política de promoção (ADR 0037): faces 1 a 8 são falha crítica; 20 natural é sucesso crítico.
+## Não altera calcular() nem calcular_social().
+static func bonus_promocao(desempenho: int) -> int:
+	return floori(clampi(desempenho, 0, 100) * 11 / 100.0)
+
+
+static func previa_promocao(desempenho: int) -> Dictionary:
+	var p := {"politica": "promocao", "desempenho": clampi(desempenho, 0, 100), "dificuldade": 20,
+		"bonus_tecnico": bonus_promocao(desempenho), "bonus_contexto": 0}
+	var faces := {"falha_critica": 0, "falha": 0, "sucesso": 0, "sucesso_critico": 0}
+	for face in range(1, 21):
+		var r := str(calcular_promocao(p, face)["resultado"])
+		faces[r] = int(faces[r]) + 1
+	p["faces"] = faces
+	p["faces_sucesso"] = int(faces["sucesso"]) + int(faces["sucesso_critico"])
+	p["probabilidade"] = int(p["faces_sucesso"]) * 5
+	return p
+
+
+static func calcular_promocao(p: Dictionary, dado: int) -> Dictionary:
+	return _calcular_com_politica(p, dado, 8)
+
+
+## Registra a rolagem de promoção. Repetir o id devolve o registro original.
+static func registrar_promocao(s: GameState, id: String, desempenho: int, contrato: String, dado_teste := 0) -> Dictionary:
+	if s == null or id.strip_edges().is_empty() or dado_teste < 0 or dado_teste > 20:
+		return {"ok": false, "motivo": "invalida"}
+	var existente := tentativa(s, id)
+	if not existente.is_empty():
+		return {"ok": true, "repetida": true, "tentativa": existente}
+	var p := previa_promocao(desempenho)
+	var dado := dado_teste if dado_teste > 0 else sortear(s.semente, id)
+	var registro := p.duplicate(true)
+	registro.merge(calcular_promocao(p, dado), true)
+	registro.merge({"id": id, "dia": s.dia, "minuto": s.minuto, "vinculos": {"contrato_id": contrato},
+		"consequencia": {}, "aplicada": true, "efeitos": {}, "mensagem": ""}, true)
+	if s.d20.is_empty():
+		s.d20 = inicial()
+	(s.d20["tentativas"] as Dictionary)[id] = registro
+	return {"ok": true, "repetida": false, "tentativa": registro.duplicate(true)}
 
 
 static func _calcular_com_politica(p: Dictionary, dado: int, falha_critica_ate: int) -> Dictionary:

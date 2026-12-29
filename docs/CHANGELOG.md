@@ -1,5 +1,9 @@
 # Registro
 
+## 2026-12-29 — Promoções e carreira V1: 6A, 6B e 6C (candidato)
+
+[ADR 0036](decisions/v1/0036-desempenho-profissional.md), [ADR 0037](decisions/v1/0037-d20-promocao.md) e [ADR 0038](decisions/v1/0038-promocao-proposta-contrato.md). 6A: indicador de desempenho 0–100 por contrato e aba Carreira em Contratos. 6B: política própria do D20 de promoção, transições configuráveis, oportunidades e requisitos obrigatórios. 6C: solicitação e avaliação espontânea, reunião na Videochamada V3, proposta aceita, recusada ou negociada, notificação em Mensagens e salário pela vigência da Negociação Salarial V1. Flags `desempenho_v1` e `promocoes_v1` desligadas. Schema 17, dados opcionais. 6D a 6F não implementados. `verificar_expediente_v4.gd` e `verificar_expediente_lote3.gd` passaram a desligar `eventos_v1`, que interrompia o fluxo coberto por eles. 700 testes, 0 falhas. Status: **CANDIDATO A ACEITE VISUAL/FUNCIONAL**.
+
 ## 2026-12-29 — Negociação Salarial V1 (candidato)
 
 [ADR 0035](decisions/v1/0035-negociacao-salarial.md). Reajuste de 10% no sucesso crítico e 5% no sucesso; falha crítica tira 3 de confiança. Intervalo de 90 dias. Novo salário no próximo ciclo mensal de folha, limitado pelo teto do cargo. Conversa na Videochamada V3 a partir do contrato ativo no app Contratos. Horas extras preservam o valor-hora de cada intervalo. Flag `negociacao_salarial_v1` desligada. Schema 17, dados opcionais em `emprego.negociacao_salarial`. 660 testes, 0 falhas. Status: **CANDIDATO A ACEITE VISUAL/FUNCIONAL**.

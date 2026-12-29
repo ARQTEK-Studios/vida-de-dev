@@ -322,3 +322,7 @@ O [ciclo de releases, deploy, rollback e sustentação](entregas-v1.md) está im
 ## Carreira e Produção V1, lote 4 (2026-12-27)
 
 Os [eventos dinâmicos e incidentes](eventos-v1.md) estão implementados e são candidatos a aceite. A flag `eventos_v1` vem ligada. Os indicadores ficam registrados para os lotes seguintes, que não foram iniciados.
+
+## Promoções (ADR 0036–0038)
+
+Com `promocoes_v1`, o cargo do contrato ativo pode mudar por promoção aceita. Cargos avançados continuam fora do feed. Ver [Promoções e carreira](promocoes-carreira.md).
