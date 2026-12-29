@@ -191,6 +191,7 @@ Entrega nova:
 - ZIP entra em `_arquivo_local/pacotes/recebidos/`. Depois de integrado, vai para `_arquivo_local/pacotes/importados/`. Nenhum ZIP fica solto na raiz.
 - O texto de integração fica em `docs/art/production/`. Não duplique o que `docs/art/` já descreve como comportamento atual.
 - Prévia, prancha, GIF e comparação ficam em `referencia/`. Sprite renderizado fica em `assets/`.
+- `assets/` é um submódulo Git (`vida-de-dev-assets`). Para mudar arte, faça commit e push dentro de `assets/` primeiro e depois faça commit do novo ponteiro neste repositório.
 - Relatório de validação e captura temporária ficam em `_arquivo_local/`, não na raiz.
 - A mesma tarefa atualiza a documentação do que passou a valer no jogo.
 

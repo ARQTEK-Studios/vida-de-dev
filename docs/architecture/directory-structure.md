@@ -5,7 +5,7 @@ core/            Regras puras e dados de partida
 autoload/        Settings, SaveSystem, UiTheme, Transicao, Game, Som
 ui/              Peças de interface e o paper doll
 scenes/          Telas jogáveis e o Character Lab
-assets/          PNG renderizados, fontes OFL, WAV de áudio, manifests de personagem
+assets/          Submódulo `vida-de-dev-assets`: PNG renderizados, fontes OFL, WAV de áudio, manifests de personagem
 data/            perguntas.json, entrevista.json (rollback) e entrevista_v2/dialogos.json
 tools/           Geradores Python e validadores
 tests/           test_*.gd e verificar_*.gd

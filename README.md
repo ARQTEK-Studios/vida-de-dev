@@ -28,7 +28,7 @@ No ritmo normal, 1 hora de jogo dura 60 segundos reais. A HUD da casa controla p
 
 ## Abrir o jogo
 
-O plugin de desenvolvimento Beckett é um submódulo Git em `addons/beckett`. Depois de clonar o projeto ou trazer essa mudança, baixe-o antes de abrir o Godot:
+O projeto usa dois submódulos Git: `assets/` (arte, fontes e áudio, no repositório privado `vida-de-dev-assets`) e `addons/beckett` (plugin de desenvolvimento). Os dois usam SSH, e sem `assets/` o jogo não funciona. Depois de clonar o projeto ou trazer essa mudança, baixe-os antes de abrir o Godot:
 
 ```bash
 git submodule update --init
@@ -71,7 +71,7 @@ core/       Regras puras. Sem nó e sem autoload
 autoload/   Settings, SaveSystem, UiTheme, Transicao, Game, Som
 scenes/     Telas
 ui/         Paper doll, figura, tema, expediente
-assets/     PNG, fontes, WAV de áudio e a coleção de personagem
+assets/     Submódulo. PNG, fontes, WAV de áudio e a coleção de personagem
 data/       Perguntas geradas
 tools/      Python. Ignorado pelo Godot
 tests/      test_*.gd e verificar_*.gd
