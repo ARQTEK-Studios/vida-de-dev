@@ -21,7 +21,7 @@ Com o backlog concluído antes do prazo, o quadro criava o card **Deploy da spri
 - Usar o catálogo `data/expediente_v2/entregas_v1.json`, com estratégias por cenário.
 - Usar exclusivamente `MotorD20` para deploy e rollback, com DevOps da Evolução.
 - Separar o resultado operacional da qualidade: publicar não corrige bugs, e uma falha anterior à produção preserva a versão ativa.
-- Controlar o ciclo pela flag independente `entregas_v1`, desligada por padrão.
+- Controlar o ciclo pela flag independente `entregas_v1`. Começou desligada para validação e foi ligada por padrão em 2026-12-27, a pedido do proprietário.
 - Guardar dados opcionais em `trabalho.entregas`, mantendo o schema 17.
 - Não conceder XP novo. Qualquer recompensa adicional depende de aprovação.
 
@@ -49,4 +49,4 @@ Saves existentes continuam válidos e só recebem os dados novos quando a flag �
 
 ## Pendências
 
-Aceite visual e funcional, aprovação do balanceamento, decisão sobre ativar a flag e testes em Android e iOS. A publicação excepcional tem estrutura pronta para os eventos do PO do lote 4. Múltiplos contratos, evolução das empresas e promoções não fazem parte deste lote.
+Aceite visual e funcional, aprovação do balanceamento, decisão sobre ativar a flag e testes em Android e iOS. A publicação excepcional é usada pelos eventos do PO do [ADR 0031](0031-eventos-dinamicos-incidentes.md). Múltiplos contratos, evolução das empresas e promoções não fazem parte deste lote.

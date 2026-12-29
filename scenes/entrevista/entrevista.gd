@@ -915,7 +915,7 @@ func _responder(opcao: String) -> void:
 		return
 	if is_inside_tree() and get_tree().paused:
 		return
-	var r := DialogoEntrevista.escolher(_sessao, opcao)
+	var r := DialogoEntrevista.escolher(_sessao, opcao, Game.state)
 	if r.is_empty():
 		return
 	_aguardando = "reacao"

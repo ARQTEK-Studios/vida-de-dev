@@ -1,0 +1,783 @@
+{
+  "versao": 1,
+  "nota": "Carreira e Produção V1, lote 4. Valores de confiança, reputação e estresse são propostas e não são aplicados.",
+  "aplicar_balanceamento": true,
+  "abertura_incidente": {
+    "nota": "Lote 4 final: abrir incidente custa o que resolvê-lo rende, então criar bug de propósito nunca compensa. Piorar para P0/P1 cobra a diferença.",
+    "grave": {"confianca": -2, "estresse": 1, "reputacao": -1},
+    "leve": {"confianca": -1, "estresse": 1, "reputacao": 0}
+  },
+  "limites": {
+    "por_dia": 2,
+    "intervalo": 120,
+    "inicio_apos": 90,
+    "fim_antes": 90,
+    "incidentes_abertos": 2,
+    "tentativas_por_dia": 3
+  },
+  "investigacao": {
+    "logs": 10,
+    "metricas": 10
+  },
+  "incidente": {
+    "hotfix": {
+      "nome": "Hotfix",
+      "tempo": 40,
+      "dificuldade": 12,
+      "habilidade": "stack"
+    },
+    "mitigacao": {
+      "nome": "Mitigação",
+      "tempo": 15,
+      "dificuldade": 10,
+      "habilidade": "devops"
+    },
+    "roll_forward": {
+      "nome": "Roll-forward",
+      "tempo": 60,
+      "tempo_corrigido": 30,
+      "dificuldade": 11,
+      "habilidade": "devops"
+    },
+    "incorreta": {
+      "nome": "Reiniciar e encerrar o chamado",
+      "tempo": 10
+    }
+  },
+  "severidades": {
+    "P0": "Indisponibilidade crítica",
+    "P1": "Impacto relevante",
+    "P2": "Funcionalidade degradada",
+    "P3": "Problema localizado"
+  },
+  "perfis_empresa": [
+    {
+      "id": "padrao",
+      "nome": "Operação padrão",
+      "usuarios": 2000,
+      "peso_po": 0
+    },
+    {
+      "id": "critica",
+      "nome": "Operação de alta disponibilidade",
+      "usuarios": 5000,
+      "peso_po": 0
+    },
+    {
+      "id": "comercial",
+      "nome": "Operação com muitas demandas comerciais",
+      "usuarios": 3000,
+      "peso_po": 3
+    }
+  ],
+  "canais": {
+    "expediente": "Expediente",
+    "daily": "Daily",
+    "gestor": "Reunião com o gestor",
+    "po": "Reunião com o PO"
+  },
+  "eventos": {
+    "po_urgente": {
+      "canal": "po",
+      "titulo": "Solicitação emergencial do PO",
+      "condicao": "sempre",
+      "obrigatorio": true,
+      "peso": 5,
+      "texto": "O PO ({empresa}) precisa de uma funcionalidade nova nesta sprint. Restam {dias} dia(s). Ele garante que é só um botão.",
+      "opcoes": [
+        {
+          "id": "aceitar",
+          "nome": "Aceitar e incluir na sprint",
+          "efeito": "po_aceitar",
+          "tempo": 5,
+          "resultado": "A funcionalidade entrou no quadro desta sprint.",
+          "proposta": {
+            "confianca": 2,
+            "estresse": 3,
+            "reputacao": 0
+          }
+        },
+        {
+          "id": "negociar",
+          "nome": "Negociar troca com atividade não iniciada",
+          "efeito": "po_negociar",
+          "tempo": 10,
+          "resultado": "A atividade não iniciada foi para a próxima sprint, e a solicitação entrou no lugar dela.",
+          "proposta": {
+            "confianca": 1,
+            "estresse": 0,
+            "reputacao": 1
+          }
+        },
+        {
+          "id": "recusar",
+          "nome": "Recusar e manter o planejamento",
+          "efeito": "po_recusar",
+          "tempo": 5,
+          "resultado": "O planejamento foi mantido. A solicitação ficou registrada para a próxima sprint.",
+          "proposta": {
+            "confianca": -2,
+            "estresse": 0,
+            "reputacao": 0
+          }
+        },
+        {
+          "id": "alternativa",
+          "nome": "Propor uma versão reduzida",
+          "efeito": "po_alternativa",
+          "tempo": 10,
+          "resultado": "O PO aceitou uma versão reduzida de 1 ponto nesta sprint.",
+          "proposta": {
+            "confianca": 1,
+            "estresse": 1,
+            "reputacao": 1
+          }
+        }
+      ]
+    },
+    "po_escopo": {
+      "canal": "po",
+      "titulo": "Mudança de escopo",
+      "condicao": "nao_iniciada",
+      "obrigatorio": true,
+      "peso": 3,
+      "texto": "O PO quer mudar os requisitos de {alvo}. Para ele, a mudança é pequena: cabe num áudio de quatro minutos.",
+      "opcoes": [
+        {
+          "id": "aceitar",
+          "nome": "Aceitar os novos requisitos",
+          "efeito": "escopo_aceitar",
+          "tempo": 5,
+          "resultado": "Os requisitos do card foram atualizados, e a estimativa aumentou.",
+          "proposta": {
+            "confianca": 2,
+            "estresse": 2,
+            "reputacao": 0
+          }
+        },
+        {
+          "id": "negociar",
+          "nome": "Negociar: aplicar a mudança na próxima sprint",
+          "efeito": "escopo_negociar",
+          "tempo": 10,
+          "resultado": "O card atual foi mantido. A mudança foi registrada para a próxima sprint.",
+          "proposta": {
+            "confianca": 0,
+            "estresse": 0,
+            "reputacao": 1
+          }
+        },
+        {
+          "id": "recusar",
+          "nome": "Recusar a mudança nesta sprint",
+          "efeito": "escopo_recusar",
+          "tempo": 5,
+          "resultado": "Os requisitos atuais foram mantidos.",
+          "proposta": {
+            "confianca": -2,
+            "estresse": 0,
+            "reputacao": 0
+          }
+        },
+        {
+          "id": "alternativa",
+          "nome": "Propor um ajuste separado de 1 ponto",
+          "efeito": "escopo_alternativa",
+          "tempo": 10,
+          "resultado": "O card atual foi mantido, e um ajuste separado de 1 ponto entrou no quadro.",
+          "proposta": {
+            "confianca": 1,
+            "estresse": 1,
+            "reputacao": 1
+          }
+        }
+      ]
+    },
+    "po_bugs": {
+      "canal": "po",
+      "titulo": "PO pede publicação com bugs conhecidos",
+      "condicao": "bugs_nao_publicados",
+      "obrigatorio": true,
+      "peso": 8,
+      "texto": "O PO quer publicar {release} com {bugs_conhecidos} bug(s) conhecido(s). Ele chamou isso de teste com usuários, sem avisar os usuários.",
+      "opcoes": [
+        {
+          "id": "aceitar",
+          "nome": "Aceitar a publicação excepcional",
+          "efeito": "bugs_aceitar",
+          "tempo": 5,
+          "resultado": "Publicação excepcional autorizada. Os bugs conhecidos irão para produção quando você publicar.",
+          "proposta": {
+            "confianca": 2,
+            "estresse": 2,
+            "reputacao": -1
+          }
+        },
+        {
+          "id": "negociar",
+          "nome": "Negociar publicação com exposição limitada",
+          "efeito": "bugs_negociar",
+          "tempo": 10,
+          "resultado": "Publicação excepcional autorizada somente com canary ou feature flags.",
+          "proposta": {
+            "confianca": 1,
+            "estresse": 1,
+            "reputacao": 1
+          }
+        },
+        {
+          "id": "recusar",
+          "nome": "Recusar até corrigir os bugs",
+          "efeito": "bugs_recusar",
+          "tempo": 5,
+          "resultado": "A publicação continua bloqueada até a correção dos bugs.",
+          "proposta": {
+            "confianca": -1,
+            "estresse": 0,
+            "reputacao": 1
+          }
+        },
+        {
+          "id": "alternativa",
+          "nome": "Propor revisar os testes antes de decidir",
+          "efeito": "bugs_alternativa",
+          "tempo": 30,
+          "resultado": "Os testes foram revisados. A cobertura aumentou, e os bugs ainda precisam ser corrigidos.",
+          "proposta": {
+            "confianca": 0,
+            "estresse": 0,
+            "reputacao": 1
+          }
+        }
+      ]
+    },
+    "gestor_prazo": {
+      "canal": "gestor",
+      "titulo": "Reunião com o gestor sobre o prazo",
+      "condicao": "prazo",
+      "obrigatorio": true,
+      "peso": 5,
+      "texto": "O gestor pergunta a você ({cargo}) como entregar os {restantes} pontos restantes em {dias} dia(s). Ele abriu a reunião dizendo que não quer criar pressão.",
+      "opcoes": [
+        {
+          "id": "replanejar",
+          "nome": "Mover uma atividade não iniciada para a próxima sprint",
+          "efeito": "gestor_replanejar",
+          "tempo": 10,
+          "resultado": "A atividade não iniciada foi movida para a próxima sprint.",
+          "proposta": {
+            "confianca": 0,
+            "estresse": 0,
+            "reputacao": 1
+          }
+        },
+        {
+          "id": "manter",
+          "nome": "Manter o escopo e pedir apoio do time",
+          "efeito": "ajuda",
+          "tempo": 10,
+          "resultado": "O time vai ajudar no próximo bloco de trabalho de hoje.",
+          "proposta": {
+            "confianca": 1,
+            "estresse": 0,
+            "reputacao": 0
+          }
+        },
+        {
+          "id": "prometer",
+          "nome": "Prometer que tudo será entregue",
+          "efeito": "nenhum",
+          "tempo": 5,
+          "resultado": "A promessa foi registrada. O quadro continua com o mesmo trabalho.",
+          "proposta": {
+            "confianca": 0,
+            "estresse": 3,
+            "reputacao": -1
+          }
+        }
+      ]
+    },
+    "gestor_qualidade": {
+      "canal": "gestor",
+      "titulo": "Reunião com o gestor sobre qualidade",
+      "condicao": "qualidade",
+      "obrigatorio": true,
+      "peso": 3,
+      "texto": "O gestor viu {divida} ponto(s) de dívida técnica e {bugs_abertos} bug(s) aberto(s) em {empresa}. Ele pergunta se dá para resolver a dívida técnica com um parcelamento.",
+      "opcoes": [
+        {
+          "id": "refatoracao",
+          "nome": "Planejar refatoração com desafio técnico",
+          "efeito": "card_refatoracao",
+          "tempo": 5,
+          "resultado": "Um card de refatoração de 2 pontos entrou no quadro.",
+          "proposta": {
+            "confianca": 1,
+            "estresse": 0,
+            "reputacao": 1
+          }
+        },
+        {
+          "id": "revisao",
+          "nome": "Planejar code review com desafio técnico",
+          "efeito": "card_code_review",
+          "tempo": 5,
+          "resultado": "Um card de code review de 1 ponto entrou no quadro.",
+          "proposta": {
+            "confianca": 1,
+            "estresse": 0,
+            "reputacao": 1
+          }
+        },
+        {
+          "id": "adiar",
+          "nome": "Manter o foco nas funcionalidades",
+          "efeito": "nenhum",
+          "tempo": 5,
+          "resultado": "O quadro foi mantido. A dívida técnica continua registrada.",
+          "proposta": {
+            "confianca": 0,
+            "estresse": 1,
+            "reputacao": 0
+          }
+        }
+      ]
+    },
+    "ambiente": {
+      "canal": "expediente",
+      "titulo": "Ambiente de homologação instável",
+      "condicao": "sempre",
+      "obrigatorio": false,
+      "peso": 3,
+      "texto": "A homologação de {empresa} parou de responder. Infraestrutura: {infra}. Alguém sugeriu que o servidor só precisa de um pouco de atenção.",
+      "opcoes": [
+        {
+          "id": "diagnosticar",
+          "nome": "Diagnosticar e corrigir a configuração",
+          "efeito": "ambiente_corrigir",
+          "tempo": 30,
+          "resultado": "A configuração foi corrigida. Você ganha +1 no próximo deploy.",
+          "proposta": {
+            "confianca": 1,
+            "estresse": 0,
+            "reputacao": 1
+          },
+          "d20": {
+            "habilidade": "devops",
+            "dificuldade": 11
+          },
+          "falha": "A configuração ainda apresenta falhas. A homologação continua instável."
+        },
+        {
+          "id": "colega",
+          "nome": "Pedir ajuda ao colega",
+          "efeito": "ajuda",
+          "tempo": 15,
+          "resultado": "O colega ajudou a contornar o problema e deixou apoio para o próximo bloco de trabalho.",
+          "proposta": {
+            "confianca": 0,
+            "estresse": 0,
+            "reputacao": 0
+          }
+        },
+        {
+          "id": "reiniciar",
+          "nome": "Reiniciar sem verificar a causa",
+          "efeito": "ambiente_reiniciar",
+          "tempo": 10,
+          "resultado": "O ambiente voltou por alguns minutos. A causa continua lá, e a dívida técnica aumentou.",
+          "proposta": {
+            "confianca": 0,
+            "estresse": 1,
+            "reputacao": 0
+          }
+        }
+      ]
+    },
+    "dependencia": {
+      "canal": "expediente",
+      "titulo": "Atualização de dependência",
+      "condicao": "sempre",
+      "obrigatorio": false,
+      "peso": 3,
+      "texto": "Uma dependência usada por {empresa} recebeu uma atualização de segurança. A versão atual funciona, desde que ninguém olhe para ela.",
+      "opcoes": [
+        {
+          "id": "atualizar",
+          "nome": "Atualizar e executar os testes",
+          "efeito": "dependencia_atualizar",
+          "tempo": 40,
+          "resultado": "Dependência atualizada. A dívida técnica diminuiu.",
+          "proposta": {
+            "confianca": 1,
+            "estresse": 0,
+            "reputacao": 1
+          },
+          "d20": {
+            "habilidade": "stack",
+            "dificuldade": 12
+          },
+          "falha": "A atualização quebrou os testes e foi descartada antes de chegar à produção."
+        },
+        {
+          "id": "testes",
+          "nome": "Ampliar os testes antes de atualizar",
+          "efeito": "dependencia_testes",
+          "tempo": 30,
+          "resultado": "A cobertura de testes aumentou em 10 pontos.",
+          "proposta": {
+            "confianca": 0,
+            "estresse": 0,
+            "reputacao": 1
+          }
+        },
+        {
+          "id": "ignorar",
+          "nome": "Ignorar a atualização",
+          "efeito": "dependencia_ignorar",
+          "tempo": 5,
+          "resultado": "A dependência antiga continua em uso. A dívida técnica aumentou.",
+          "proposta": {
+            "confianca": 0,
+            "estresse": 0,
+            "reputacao": 0
+          }
+        }
+      ]
+    },
+    "integracao": {
+      "canal": "expediente",
+      "titulo": "Conflito de integração",
+      "condicao": "distribuido",
+      "obrigatorio": false,
+      "peso": 3,
+      "texto": "Duas mudanças de {empresa} alteraram o mesmo contrato de API. Cada branch funciona sozinha, como colegas que só conversam por mensagem.",
+      "opcoes": [
+        {
+          "id": "integrar",
+          "nome": "Integrar as mudanças e testar o contrato",
+          "efeito": "integracao_corrigir",
+          "tempo": 30,
+          "resultado": "O contrato de API foi alinhado. Você ganha +1 no próximo deploy.",
+          "proposta": {
+            "confianca": 1,
+            "estresse": 0,
+            "reputacao": 1
+          },
+          "d20": {
+            "habilidade": "stack",
+            "dificuldade": 11
+          },
+          "falha": "A integração ainda falha nos testes. Nada foi publicado."
+        },
+        {
+          "id": "documentar",
+          "nome": "Documentar o conflito e alinhar o time",
+          "efeito": "documentar",
+          "tempo": 20,
+          "resultado": "O conflito foi documentado. O próximo rollback desta sprint ganha +1.",
+          "proposta": {
+            "confianca": 0,
+            "estresse": 0,
+            "reputacao": 0
+          }
+        },
+        {
+          "id": "forcar",
+          "nome": "Juntar as mudanças sem testar",
+          "efeito": "divida",
+          "tempo": 10,
+          "resultado": "As mudanças foram juntadas sem teste. A dívida técnica aumentou.",
+          "proposta": {
+            "confianca": 0,
+            "estresse": 1,
+            "reputacao": -1
+          }
+        }
+      ]
+    },
+    "daily_incidente": {
+      "canal": "daily",
+      "titulo": "Daily: incidente em produção",
+      "condicao": "incidente",
+      "obrigatorio": true,
+      "peso": 10,
+      "texto": "{empresa}: há um incidente aberto em produção. {concluidos} pontos concluídos e {restantes} restantes na sprint {sprint}. Como o time vai organizar o dia?",
+      "opcoes": [
+        {
+          "id": "priorizar",
+          "nome": "Priorizar o incidente e informar o time",
+          "efeito": "daily_priorizar",
+          "tempo": 0,
+          "resultado": "O time foi informado. O incidente continua aberto até ser resolvido.",
+          "proposta": {
+            "confianca": 0,
+            "estresse": 0,
+            "reputacao": 0
+          },
+          "daily": 0
+        },
+        {
+          "id": "ajuda",
+          "nome": "Pedir ajuda para investigar o incidente",
+          "efeito": "ajuda",
+          "tempo": 0,
+          "resultado": "O time vai ajudar no próximo bloco de trabalho e na investigação.",
+          "proposta": {
+            "confianca": 0,
+            "estresse": 0,
+            "reputacao": 0
+          },
+          "daily": 1
+        },
+        {
+          "id": "minimizar",
+          "nome": "Dizer que é só uma oscilação passageira",
+          "efeito": "nenhum",
+          "tempo": 0,
+          "resultado": "O incidente continua aberto. A oscilação não concordou em ser passageira.",
+          "proposta": {
+            "confianca": 0,
+            "estresse": 0,
+            "reputacao": 0
+          },
+          "daily": 2
+        }
+      ]
+    },
+    "daily_bugs": {
+      "canal": "daily",
+      "titulo": "Daily: bugs conhecidos",
+      "condicao": "bugs_abertos",
+      "obrigatorio": true,
+      "peso": 6,
+      "texto": "O quadro de {empresa} tem {bugs_abertos} bug(s) aberto(s). Restam {dias} dia(s) na sprint {sprint}. O que você propõe?",
+      "opcoes": [
+        {
+          "id": "informar",
+          "nome": "Informar os bugs e o plano de correção",
+          "efeito": "daily_priorizar",
+          "tempo": 0,
+          "resultado": "Os bugs e o plano de correção foram registrados com o time.",
+          "proposta": {
+            "confianca": 0,
+            "estresse": 0,
+            "reputacao": 0
+          },
+          "daily": 0
+        },
+        {
+          "id": "ajuda",
+          "nome": "Pedir ajuda para corrigir os bugs",
+          "efeito": "ajuda",
+          "tempo": 0,
+          "resultado": "Você recebeu ajuda para o próximo bloco de trabalho de hoje.",
+          "proposta": {
+            "confianca": 0,
+            "estresse": 0,
+            "reputacao": 0
+          },
+          "daily": 1
+        },
+        {
+          "id": "minimizar",
+          "nome": "Dizer que os bugs são funcionalidades",
+          "efeito": "divida",
+          "tempo": 0,
+          "resultado": "Os bugs continuam abertos, e a dívida técnica aumentou.",
+          "proposta": {
+            "confianca": 0,
+            "estresse": 0,
+            "reputacao": 0
+          },
+          "daily": 2
+        }
+      ]
+    },
+    "daily_prazo": {
+      "canal": "daily",
+      "titulo": "Daily: prazo da sprint",
+      "condicao": "prazo",
+      "obrigatorio": true,
+      "peso": 6,
+      "texto": "Restam {dias} dia(s) e {restantes} pontos na sprint {sprint} de {empresa}. O que fazemos com o escopo?",
+      "opcoes": [
+        {
+          "id": "replanejar",
+          "nome": "Mover uma atividade não iniciada para a próxima sprint",
+          "efeito": "gestor_replanejar",
+          "tempo": 0,
+          "resultado": "A atividade foi movida para a próxima sprint.",
+          "proposta": {
+            "confianca": 0,
+            "estresse": 0,
+            "reputacao": 0
+          },
+          "daily": 0
+        },
+        {
+          "id": "ajuda",
+          "nome": "Manter o escopo e pedir ajuda",
+          "efeito": "ajuda",
+          "tempo": 0,
+          "resultado": "Você recebeu ajuda para o próximo bloco de trabalho de hoje.",
+          "proposta": {
+            "confianca": 0,
+            "estresse": 0,
+            "reputacao": 0
+          },
+          "daily": 1
+        },
+        {
+          "id": "prometer",
+          "nome": "Garantir que tudo cabe no prazo",
+          "efeito": "nenhum",
+          "tempo": 0,
+          "resultado": "A promessa foi registrada. O escopo não mudou.",
+          "proposta": {
+            "confianca": 0,
+            "estresse": 0,
+            "reputacao": 0
+          },
+          "daily": 2
+        }
+      ]
+    },
+    "daily_publicada": {
+      "canal": "daily",
+      "titulo": "Daily: acompanhamento da release",
+      "condicao": "publicada",
+      "obrigatorio": true,
+      "peso": 3,
+      "texto": "A versão {producao} de {empresa} está em produção, com exposição de {exposicao}. Como vamos acompanhar?",
+      "opcoes": [
+        {
+          "id": "monitorar",
+          "nome": "Combinar acompanhamento do monitoramento",
+          "efeito": "monitoramento",
+          "tempo": 0,
+          "resultado": "O monitoramento foi ativado para as próximas operações desta sprint.",
+          "proposta": {
+            "confianca": 0,
+            "estresse": 0,
+            "reputacao": 0
+          },
+          "daily": 0
+        },
+        {
+          "id": "ajuda",
+          "nome": "Oferecer ajuda a um colega",
+          "efeito": "ajuda",
+          "tempo": 0,
+          "resultado": "A troca com o colega deixou ajuda disponível para o próximo bloco de trabalho.",
+          "proposta": {
+            "confianca": 0,
+            "estresse": 0,
+            "reputacao": 0
+          },
+          "daily": 1
+        },
+        {
+          "id": "minimizar",
+          "nome": "Dizer que está tudo certo sem consultar dados",
+          "efeito": "nenhum",
+          "tempo": 0,
+          "resultado": "A daily terminou sem informações novas sobre a produção.",
+          "proposta": {
+            "confianca": 0,
+            "estresse": 0,
+            "reputacao": 0
+          },
+          "daily": 2
+        }
+      ]
+    },
+    "daily_normal": {
+      "canal": "daily",
+      "titulo": "Daily: planejamento do dia",
+      "condicao": "sempre",
+      "obrigatorio": true,
+      "peso": 1,
+      "texto": "Sprint {sprint} de {empresa}: {concluidos} pontos concluídos e {restantes} restantes. {cargo}, qual é o plano de hoje?",
+      "opcoes": [
+        {
+          "id": "revisar",
+          "nome": "Combinar uma revisão do código com o time",
+          "efeito": "daily_revisao",
+          "tempo": 0,
+          "resultado": "A revisão combinada dá +1 ao próximo deploy desta release.",
+          "proposta": {
+            "confianca": 0,
+            "estresse": 0,
+            "reputacao": 0
+          },
+          "daily": 0
+        },
+        {
+          "id": "ajuda",
+          "nome": "Pedir ajuda com os impedimentos",
+          "efeito": "ajuda",
+          "tempo": 0,
+          "resultado": "Você recebeu ajuda para o próximo bloco de trabalho de hoje.",
+          "proposta": {
+            "confianca": 0,
+            "estresse": 0,
+            "reputacao": 0
+          },
+          "daily": 1
+        },
+        {
+          "id": "minimizar",
+          "nome": "Dizer que está quase pronto sem olhar o ticket",
+          "efeito": "nenhum",
+          "tempo": 0,
+          "resultado": "O ticket continua sem saber que estava quase pronto.",
+          "proposta": {
+            "confianca": 0,
+            "estresse": 0,
+            "reputacao": 0
+          },
+          "daily": 2
+        }
+      ]
+    },
+    "incidente": {
+      "canal": "expediente",
+      "titulo": "Incidente em produção",
+      "condicao": "incidente_novo",
+      "obrigatorio": true,
+      "peso": 20,
+      "texto": "Usuários de {empresa} relataram problemas depois da publicação de {producao}.",
+      "opcoes": []
+    }
+  },
+  "textos": {
+    "abrir": "Eventos e incidentes",
+    "titulo": "Eventos e incidentes",
+    "voltar": "Voltar ao quadro",
+    "lista": "Lista de eventos",
+    "historico": "Histórico e indicadores",
+    "depois": "Atender depois",
+    "continuar": "Continuar",
+    "pular": "Pular animação",
+    "vazio": "Nenhum evento aberto. O silêncio no expediente costuma ser temporário.",
+    "incidente_sintoma": "Sintoma: usuários relatam erros em {feature}. Versão em produção: {producao}.",
+    "logs": "Logs: {bug} em {feature}, versão {producao}. {quantidade} defeito(s) associado(s). Migração: {migracao}.",
+    "metricas": "Métricas: {exposicao}% dos usuários expostos ao defeito, cerca de {afetados} de {usuarios}. Criticidade: {criticidade}. Duração: {duracao} min de trabalho.",
+    "mitigado": "Funcionalidade desativada para os usuários. O bug continua aberto até hotfix, roll-forward ou rollback.",
+    "hotfix": "Hotfix publicado em {versao}. O bug foi corrigido em produção.",
+    "roll_forward": "Roll-forward publicado em {versao}. A correção preservou os dados atuais.",
+    "rollback": "Rollback concluído. O defeito saiu de produção junto com a versão revertida.",
+    "falha": "A operação falhou antes de alterar a produção. Investigue novamente antes de tentar outra vez.",
+    "incorreta": "O serviço reiniciou e o mesmo erro voltou. Reiniciar não corrige o defeito.",
+    "externo": "O defeito não está mais exposto na produção atual."
+  },
+  "empresas": {
+    "Banco Itaquá": "critica",
+    "Nuvem Sertaneja": "critica",
+    "ZapFood": "comercial",
+    "Kaboom Labs": "comercial",
+    "TechNorte": "padrao",
+    "DataCaju": "padrao"
+  }
+}

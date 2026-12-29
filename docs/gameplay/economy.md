@@ -18,6 +18,10 @@ A data PJ aparece curta (`10/02`); a regra de calendário em `core/` continua co
 
 Não há freela jogável. A menção a pagamento de freela no desenho antigo do calendário não cria contratos de freela.
 
+Com `banco_horas_v1` ligada, o pagamento de horas extras entra no extrato uma vez, em centavos, na categoria `hora_extra`. Ver [RPG Social e jornada](rpg-social-jornada.md).
+
+Com `negociacao_salarial_v1`, um reajuste aprovado entra na folha do mês seguinte e não altera folhas já criadas. Ver [Negociação Salarial](negociacao-salarial.md).
+
 ## Planejado para a V1 (não implementado)
 
 Financiamento da Faculdade de R$ 1.000 × 60 (R$ 60.000), só para partidas novas. Hoje o código usa 30.000 centavos × 24, escalado por região. Ver [ADR 0016](../decisions/v1/0016-financiamento-e-economia.md).

@@ -17,6 +17,11 @@ const LISTA := Rect2(24, 82, 214, 192)
 const DETALHE := Rect2(246, 82, 314, 192)
 const ABA_CONTRATOS := "contratos"
 const ABA_PROPOSTAS := "propostas"
+const ABA_EMPRESA := "empresa"
+## Aba Empresa (Lote 5, ADR 0032): só leitura de Empresas.visao, sem atualizar nada.
+const EMPRESA_TOPO := Rect2(24, 82, 264, 70)
+const EMPRESA_MURAL := Rect2(24, 156, 264, 118)
+const EMPRESA_INDICADORES := Rect2(296, 82, 264, 192)
 
 var _aba := ABA_CONTRATOS
 var _contratos: Array[Dictionary] = []
@@ -29,6 +34,7 @@ var _resumo: Label
 var _aviso: Label
 var _aba_contratos: Button
 var _aba_propostas: Button
+var _aba_empresa: Button
 var _voltar: Button
 var _expediente: Button
 var _fechar: Button
@@ -40,6 +46,8 @@ var _chefe_y := 0.0
 var _tempo := 0.0
 var _respondendo := false
 var _aviso_disponibilidade := false
+var _vendo_salario := false
+var _conversar: Button
 
 
 func painel_cheio() -> bool:
@@ -139,6 +147,10 @@ func _montar_abas() -> void:
 	_aba_propostas.name = "AbaPropostas"
 	_aba_propostas.pressed.connect(trocar_aba.bind(ABA_PROPOSTAS))
 	linha.add_child(_aba_propostas)
+	_aba_empresa = _botao("Empresa", 160, ABAS.size.y)
+	_aba_empresa.name = "AbaEmpresa"
+	_aba_empresa.pressed.connect(trocar_aba.bind(ABA_EMPRESA))
+	linha.add_child(_aba_empresa)
 
 
 func _montar_rodape() -> void:
@@ -172,6 +184,7 @@ func trocar_aba(aba: String) -> void:
 	if aba == _aba:
 		return
 	_aba = aba
+	_vendo_salario = false
 	_redesenhar()
 	var foco := primeiro_foco()
 	if foco:
@@ -227,16 +240,23 @@ func _redesenhar() -> void:
 	_chefe = null
 	_aceitar = null
 	_recusar = null
+	_conversar = null
 	_aviso.text = ""
 	_aviso.tooltip_text = ""
 	_aviso_disponibilidade = false
 	TemaCelularV4.aplicar(_aba_contratos, _aba == ABA_CONTRATOS)
 	TemaCelularV4.aplicar(_aba_propostas, _aba == ABA_PROPOSTAS)
+	if _aba == ABA_EMPRESA and not mostra_empresa():
+		_aba = ABA_CONTRATOS
+	_aba_empresa.visible = mostra_empresa()
+	TemaCelularV4.aplicar(_aba_empresa, _aba == ABA_EMPRESA)
 	_aba_contratos.text = "Meus contratos" if _contratos.size() <= 1 else "Meus contratos (%d)" % _contratos.size()
 	_aba_propostas.text = "Propostas" if _propostas.is_empty() else "Propostas (%d)" % _propostas.size()
 	_atualizar_resumo()
 	if _aba == ABA_CONTRATOS:
 		_montar_contratos()
+	elif _aba == ABA_EMPRESA:
+		_montar_empresa()
 	else:
 		_montar_propostas()
 	_atualizar_expediente()
@@ -332,6 +352,10 @@ func _montar_contratos() -> void:
 		_vazio(ContratosV2.frase("sem_contrato", str(Game.state.dia)),
 			"Procure vagas no Linkadão. Quando uma proposta chegar, ela aparece em Propostas.")
 		return
+	if _vendo_salario and NegociacaoSalarial.ativa() and not Game.state.emprego.is_empty():
+		_montar_salario()
+		return
+	_vendo_salario = false
 	if _contratos.size() == 1:
 		_montar_unico(_contratos[0])
 	else:
@@ -352,8 +376,9 @@ func _montar_varios() -> void:
 	var col := _rolagem("ListaContratos", LISTA)
 	for item in _contratos:
 		col.add_child(_cartao_lista(item))
-	var det := _rolagem("DetalheContrato", DETALHE)
 	var c := ContratosV2.contrato(_contratos, _selecionado)
+	var com_acoes := _tem_acoes_rpg(c)
+	var det := _rolagem("DetalheContrato", Rect2(DETALHE.position, Vector2(DETALHE.size.x, DETALHE.size.y - (34 if com_acoes else 0))))
 	var w := DETALHE.size.x - 10
 	det.add_child(_caixa_fluxo(_cartao_principal, c, Vector2(w, 60)))
 	det.add_child(_caixa_fluxo(_cartao_jornada, c, Vector2(w, 62)))
@@ -364,6 +389,131 @@ func _montar_varios() -> void:
 		_mostrar_aviso("%s %s" % [ContratosV2.frase("sobreposicao", ""), sobre[0]], TemaCelularV4.CORAL)
 	else:
 		_mostrar_aviso(ContratosV2.frase("varios", _selecionado), TemaCelularV4.LILAS)
+	if com_acoes:
+		_montar_acoes_rpg(_corpo, Rect2(DETALHE.position.x, DETALHE.end.y - 28, DETALHE.size.x, 28))
+
+
+# ---------- Ações do RPG Social e negociação salarial (ADR 0034 e 0035) ----------
+
+## Só o vínculo ativo real recebe as ações; vínculos de demonstração ficam sem elas.
+func _tem_acoes_rpg(c: Dictionary) -> bool:
+	if c.is_empty() or Game.state.emprego.is_empty() or str(c.get("status", "")) != ContratosV2.STATUS_ATIVO:
+		return false
+	if str(c.get("id", "")) != NegociacaoSalarial.contrato_id(Game.state):
+		return false
+	return BancoHoras.ativa() or NegociacaoSalarial.ativa()
+
+
+func _montar_acoes_rpg(pai: Control, r: Rect2) -> void:
+	var acoes := HBoxContainer.new()
+	acoes.name = "AcoesRpg"
+	acoes.add_theme_constant_override("separation", 6)
+	_por_em(pai, acoes, r)
+	if BancoHoras.ativa():
+		var banco := _botao("Banco de horas", 0, r.size.y)
+		banco.name = "BancoHoras"
+		banco.add_theme_font_size_override("font_size", 15)
+		banco.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		banco.pressed.connect(func():
+			var ui := Game.get_node_or_null("ControladorJornada")
+			if ui:
+				ui.abrir_banco())
+		acoes.add_child(banco)
+	if NegociacaoSalarial.ativa():
+		var salario := _botao(NegociacaoSalarial.texto("botao"), 0, r.size.y)
+		salario.name = "NegociarSalario"
+		salario.add_theme_font_size_override("font_size", 15)
+		salario.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		salario.pressed.connect(abrir_salario)
+		acoes.add_child(salario)
+
+
+func abrir_salario() -> void:
+	_vendo_salario = true
+	_redesenhar()
+	var foco := primeiro_foco()
+	if foco:
+		foco.grab_focus()
+
+
+func _montar_salario() -> void:
+	var s: GameState = Game.state
+	var r := NegociacaoSalarial.resumo(s)
+	var u: Dictionary = r["ultima"]
+	var p := _painel(_corpo, Rect2(CORPO.position, Vector2(CORPO.size.x, CORPO.size.y - 34)), "PainelSalario")
+	var largura := p.size.x - 24
+	_linha(p, NegociacaoSalarial.texto("titulo"), Rect2(12, 4, largura, 22), 19, TemaCelularV4.OURO).name = "TituloSalario"
+	_linha(p, "Salário atual · %s/mês" % _moeda(int(r["salario"])), Rect2(12, 28, largura, 18), 16, TemaCelularV4.CREME).name = "SalarioAtual"
+	var ultima := "Última negociação · nenhuma" if u.is_empty() else "Última negociação · %s" % GameClock.formatar_data(int(u["dia"]))
+	_linha(p, ultima, Rect2(12, 46, largura, 18), 16, TemaCelularV4.CREME).name = "UltimaNegociacao"
+	var disponivel := bool(r["disponivel"])
+	var disp := "Disponível para solicitar reajuste" if disponivel else str(r["motivo"])
+	_linha(p, disp, Rect2(12, 64, largura, 18), 16, TemaCelularV4.VERDE if disponivel else TemaCelularV4.OURO).name = "DisponibilidadeSalario"
+	var detalhe := "Você pode pedir reajuste a cada %d dias. O novo salário vale a partir do próximo ciclo de pagamento." % int(NegociacaoSalarial.dados().get("cooldown_dias", 90))
+	if not u.is_empty():
+		var antes := int(u["salario_antes"])
+		var depois := int(u["salario_depois"])
+		detalhe = "Resultado · %s" % NegociacaoSalarial.texto(str(u["categoria"]))
+		if depois > antes:
+			var quando := "em vigor desde" if bool(u.get("aplicado", false)) else "vigência em"
+			detalhe += "\nNovo salário · %s/mês (+%s) · %s %s" % [_moeda(depois), NegociacaoSalarial.percentual_texto(antes, depois), quando,
+				GameClock.formatar_data(int(u["vigencia_dia"]))]
+			detalhe += "\nPrimeiro pagamento com o novo valor · %s" % GameClock.formatar_data(int(u["pagamento_dia"]))
+		else:
+			detalhe += "\nSalário mantido em %s/mês" % _moeda(antes)
+			if int(u.get("confianca", 0)) < 0:
+				detalhe += " · confiança do gestor %d" % int(u["confianca"])
+	var res := _rotulo(detalhe, 15, TemaCelularV4.LILAS)
+	res.name = "ResultadoNegociacao"
+	res.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	res.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	res.clip_text = true
+	res.custom_minimum_size = Vector2(largura, 0)
+	_por_em(p, res, Rect2(12, 86, largura, p.size.y - 90))
+	var acoes := HBoxContainer.new()
+	acoes.name = "AcoesSalario"
+	acoes.add_theme_constant_override("separation", 8)
+	_por_em(_corpo, acoes, Rect2(CORPO.position.x, CORPO.end.y - 28, CORPO.size.x, 28))
+	var voltar_contrato := _botao("Ver contrato", 0, 28)
+	voltar_contrato.name = "VerContrato"
+	voltar_contrato.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	voltar_contrato.pressed.connect(_fechar_salario)
+	acoes.add_child(voltar_contrato)
+	_conversar = _botao(NegociacaoSalarial.texto("conversar"), 0, 28, true)
+	_conversar.name = "ConversarGestor"
+	_conversar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_conversar.disabled = not disponivel
+	_conversar.tooltip_text = "" if disponivel else str(r["motivo"])
+	_conversar.pressed.connect(_conversar_salario)
+	acoes.add_child(_conversar)
+
+
+func _fechar_salario() -> void:
+	_vendo_salario = false
+	_redesenhar()
+	var b := _corpo.find_child("NegociarSalario", true, false) as Control
+	if b:
+		b.grab_focus()
+
+
+func _conversar_salario() -> void:
+	var ui := Game.get_node_or_null("ControladorJornada")
+	if ui == null:
+		return
+	if ui.abrir_salario(_depois_da_chamada) == null:
+		_redesenhar()
+
+
+func _depois_da_chamada() -> void:
+	if not is_inside_tree() or is_queued_for_deletion():
+		return
+	_vendo_salario = true
+	if not _forcar_lista:
+		_carregar()
+	_redesenhar()
+	var foco := primeiro_foco()
+	if foco:
+		foco.grab_focus()
 
 
 func _caixa_fluxo(montar_cartao: Callable, c: Dictionary, tam: Vector2) -> Control:
@@ -468,7 +618,12 @@ func _cartao_gestor(pai: Control, r: Rect2, c: Dictionary) -> void:
 		_chefe = fig
 		_chefe_y = fig.position.y
 	var x := 70.0
-	var nome := _linha(p, "%s · %s" % [pessoa["nome"], pessoa["cargo"]], Rect2(x, 4, r.size.x - x - 8, 20), 18, TemaCelularV4.CREME)
+	var texto_w := r.size.x - x - 8
+	if pai == _corpo and _tem_acoes_rpg(c):
+		var acoes_w := 264.0 if BancoHoras.ativa() and NegociacaoSalarial.ativa() else 140.0
+		_montar_acoes_rpg(p, Rect2(r.size.x - acoes_w - 8, (r.size.y - 30) / 2.0, acoes_w, 30))
+		texto_w -= acoes_w + 8
+	var nome := _linha(p, "%s · %s" % [pessoa["nome"], pessoa["cargo"]], Rect2(x, 4, texto_w, 20), 18, TemaCelularV4.CREME)
 	nome.name = "NomeGestor"
 	var frase := _rotulo("“%s”" % pessoa["saudacao"], 15, TemaCelularV4.CREME)
 	frase.name = "FraseGestor"
@@ -477,12 +632,123 @@ func _cartao_gestor(pai: Control, r: Rect2, c: Dictionary) -> void:
 	frase.clip_text = true
 	frase.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	frase.max_lines_visible = 2
-	frase.custom_minimum_size = Vector2(r.size.x - x - 8, 0)
+	frase.custom_minimum_size = Vector2(texto_w, 0)
 	frase.tooltip_text = frase.text
 	frase.mouse_filter = Control.MOUSE_FILTER_PASS
 	p.add_child(frase)
 	frase.position = Vector2(x, 24)
-	frase.size = Vector2(r.size.x - x - 8, r.size.y - 28)
+	frase.size = Vector2(texto_w, r.size.y - 28)
+
+
+# ---------- Empresa (Lote 5) ----------
+
+## A aba aparece com a flag ligada e um contrato selecionado.
+func mostra_empresa() -> bool:
+	return Empresas.ativa() and not ContratosV2.contrato(_contratos, _selecionado).is_empty()
+
+
+func empresa_mostrada() -> Dictionary:
+	var c := ContratosV2.contrato(_contratos, _selecionado)
+	if c.is_empty():
+		return {}
+	return Empresas.visao(Game.state, Empresas.id_de(str(c.get("empresa", "")), str(c.get("empresa_id", ""))))
+
+
+func _montar_empresa() -> void:
+	var c := ContratosV2.contrato(_contratos, _selecionado)
+	var v := empresa_mostrada()
+	if v.is_empty():
+		_vazio("Empresa sem ficha", "Esta empresa ainda não tem dados corporativos.")
+		return
+	var topo := _painel(_corpo, EMPRESA_TOPO, "CartaoEmpresa")
+	var caixa_logo := _painel(topo, Rect2(8, 13, 44, 44), "CaixaLogo")
+	var logo := _logo(c)
+	logo.position = Vector2(6, 6)
+	caixa_logo.add_child(logo)
+	var nome := _linha(topo, str(v["nome"]), Rect2(60, 0, 196, 21), 21, TemaCelularV4.CREME)
+	nome.name = "NomeEmpresa"
+	var perfil := _linha(topo, "%s · %s" % [v["perfil"], v["economia"]], Rect2(60, 20, 196, 16), 15, TemaCelularV4.AZUL)
+	perfil.name = "PerfilEmpresa"
+	perfil.tooltip_text = str(v["descricao"])
+	var sit := _rotulo(str(v["situacao"]), 13, TemaCelularV4.OURO)
+	sit.name = "Situacao"
+	sit.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sit.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	sit.clip_text = true
+	sit.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	sit.max_lines_visible = 2
+	sit.tooltip_text = sit.text
+	sit.mouse_filter = Control.MOUSE_FILTER_PASS
+	_por_em(topo, sit, Rect2(60, 36, 196, 32))
+	_montar_mural(v)
+	_montar_indicadores(v)
+	_mostrar_aviso(str(v["descricao"]), TemaCelularV4.LILAS)
+
+
+func _montar_mural(v: Dictionary) -> void:
+	var p := _painel(_corpo, EMPRESA_MURAL, "MuralEmpresa")
+	_glifo(p, "prancheta", Vector2(8, 5))
+	_linha(p, "Comunicados internos", Rect2(30, 1, EMPRESA_MURAL.size.x - 36, 22), 17, TemaCelularV4.CREME)
+	var rol := ScrollContainer.new()
+	rol.name = "ListaComunicados"
+	rol.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_por_em(p, rol, Rect2(6, 24, EMPRESA_MURAL.size.x - 10, EMPRESA_MURAL.size.y - 28))
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 4)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rol.add_child(col)
+	var hist: Array = v["historico"]
+	if hist.is_empty():
+		var nada := _rotulo("Nenhum comunicado. O silêncio corporativo também é uma estratégia.", 14, TemaCelularV4.LILAS)
+		nada.name = "SemComunicados"
+		nada.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		nada.custom_minimum_size = Vector2(EMPRESA_MURAL.size.x - 24, 0)
+		col.add_child(nada)
+		return
+	for i in hist.size():
+		var h: Dictionary = hist[i]
+		var data := _rotulo("%s · %s" % [GameClock.formatar_data(int(h["dia"])), h["nome"]], 13, TemaCelularV4.OURO)
+		data.name = "Data_%d" % i
+		data.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		data.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+		data.custom_minimum_size = Vector2(EMPRESA_MURAL.size.x - 24, 0)
+		col.add_child(data)
+		var item := _rotulo(str(h["frase"]), 14, TemaCelularV4.CREME)
+		item.name = "Comunicado_%d" % i
+		item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		item.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+		item.custom_minimum_size = Vector2(EMPRESA_MURAL.size.x - 24, 0)
+		col.add_child(item)
+
+
+func _montar_indicadores(v: Dictionary) -> void:
+	var p := _painel(_corpo, EMPRESA_INDICADORES, "IndicadoresEmpresa")
+	_glifo(p, "calendario", Vector2(8, 5))
+	_linha(p, "Indicadores", Rect2(30, 1, 150, 22), 17, TemaCelularV4.CREME)
+	var lista: Array = v["indicadores"]
+	for i in lista.size():
+		var ind: Dictionary = lista[i]
+		var y := 26.0 + i * 27.0
+		var valor := int(ind["valor"])
+		var inverso := bool(ind["inverso"])
+		var bom := 100 - valor if inverso else valor
+		var cor := TemaCelularV4.VERDE if bom >= 60 else (TemaCelularV4.OURO if bom >= 35 else TemaCelularV4.CORAL)
+		var rotulo := str(ind["nome"]) + (" (menor é melhor)" if inverso else "")
+		var nome := _linha(p, rotulo, Rect2(10, y, 196, 16), 14, TemaCelularV4.CREME)
+		nome.name = "Nome_" + str(ind["id"])
+		var num := _linha(p, str(valor), Rect2(206, y, 48, 16), 14, cor)
+		num.name = "Valor_" + str(ind["id"])
+		num.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		var trilho := ColorRect.new()
+		trilho.name = "Trilho_" + str(ind["id"])
+		trilho.color = TemaCelularV4.CARD
+		trilho.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_por_em(p, trilho, Rect2(10, y + 17, 244, 6))
+		var barra := ColorRect.new()
+		barra.name = "Barra_" + str(ind["id"])
+		barra.color = cor
+		barra.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_por_em(p, barra, Rect2(10, y + 17, roundf(244.0 * valor / 100.0), 6))
 
 
 # ---------- Propostas ----------
@@ -633,7 +899,10 @@ func _ao_voltar() -> void:
 
 
 func voltar() -> bool:
-	if _aba == ABA_PROPOSTAS:
+	if _vendo_salario:
+		_fechar_salario()
+		return true
+	if _aba == ABA_PROPOSTAS or _aba == ABA_EMPRESA:
 		trocar_aba(ABA_CONTRATOS)
 		return true
 	return false
@@ -666,6 +935,10 @@ func _ao_evento(nome: String) -> void:
 
 
 func primeiro_foco() -> Control:
+	if _aba == ABA_EMPRESA:
+		return _aba_empresa
+	if _vendo_salario and _conversar != null:
+		return _conversar if not _conversar.disabled else _corpo.find_child("VerContrato", true, false) as Control
 	if _aba == ABA_PROPOSTAS and _aceitar != null:
 		return _aceitar
 	if not _cartoes.is_empty() and _cartoes.has(_selecionado):

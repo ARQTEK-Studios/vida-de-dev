@@ -485,6 +485,8 @@
     "tentativa": "%s · dia %d · %s · %s",
     "tipo_deploy": "Deploy",
     "tipo_rollback": "Rollback",
+    "tipo_hotfix": "Hotfix",
+    "tipo_roll_forward": "Roll-forward",
     "em_andamento": "em andamento",
     "rollback_info": "Versão atual: %s\nVersão a restaurar: %s\nDados compatíveis: %s\n%s\nServiços: %s",
     "rollback_explica": "O rollback preserva tickets concluídos, XP e histórico. Os bugs da versão revertida não são corrigidos.",

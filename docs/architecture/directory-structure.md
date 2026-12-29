@@ -61,7 +61,13 @@ _arquivo_local/  ZIP, backup, relatório e temporário. Tem .gdignore
 | `motor_d20.gd` | Motor central do D20 e tentativas persistentes (ADR 0029) |
 | `piloto_d20.gd` | Piloto do D20 no expediente, sob feature flag (ADR 0029) |
 | `releases.gd` | Releases, deploy, rollback e sustentação, sob a flag `entregas_v1` (ADR 0030) |
+| `eventos_dinamicos.gd` | Eventos dinâmicos, dailys contextuais e incidentes, sob a flag `eventos_v1` (ADR 0031) |
+| `rpg_social.gd` | Rolagem social invisível sobre o D20, sob `rpg_social_v1` (ADR 0034) |
+| `jornada_flexivel.gd` | Escolha no fim do expediente, hora extra e desgaste, sob `jornada_flexivel_v2` (ADR 0034) |
+| `banco_horas.gd` | Fechamento mensal, pagamento e banco de horas, sob `banco_horas_v1` (ADR 0034) |
+| `negociacao_salarial.gd` | Reajuste salarial, cooldown, teto e vigência, sob `negociacao_salarial_v1` (ADR 0035) |
 | `trabalho.gd` | Jornada, sprint, colegas |
+| `quadro_sprint.gd` | Quadro de sprint, calendário de cinco dias corridos e capacidade de planejamento (ADR 0025 e 0033) |
 | `entrada_trabalho.gd` | Consulta e entrada no expediente por id do contrato (ADR 0027) |
 | `agenda_trabalho.gd` | Daily |
 | `agenda_calendario.gd` | Consulta somente leitura dos compromissos da Agenda V2 |
@@ -83,6 +89,10 @@ _arquivo_local/  ZIP, backup, relatório e temporário. Tem .gdignore
 `ui/painel_d20.gd`: painel reutilizável do D20 (ADR 0029). `ui/d20_apresentador.gd`: animação; `assets/art/ui/d20_v1/`: 52 PNG e manifesto.
 
 `ui/painel_entregas.gd`: telas de releases e sustentação (ADR 0030). `data/expediente_v2/entregas_v1.json`: cenários, estratégias, atividades e textos.
+
+`ui/painel_eventos.gd` e `ui/controlador_eventos.gd`: telas e abertura dos eventos dinâmicos (ADR 0031). `data/expediente_v2/eventos_v1.json`: catálogo, limites e proposta de balanceamento.
+
+`ui/controlador_jornada.gd`: escolha do fim do expediente, reunião de horas extras e pedido de banco (ADR 0034). Textos em `data/carreira/rpg_social_v1.json`. Também hospeda a chamada salarial de `ui/videochamada_trabalho.gd` (ADR 0035), com dados em `data/carreira/negociacao_salarial_v1.json`.
 
 ## scenes/
 

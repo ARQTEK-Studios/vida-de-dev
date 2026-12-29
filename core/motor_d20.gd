@@ -36,7 +36,19 @@ static func habilitado(flag: String) -> bool:
 		return true
 	# Permite ligar o piloto só na sessão de revisão: godot ... -- --piloto-d20
 	if flag == "entregas_v1":
-		return OS.get_cmdline_user_args().has("--entregas-v1")
+		return OS.get_cmdline_user_args().has("--entregas-v1") or OS.get_cmdline_user_args().has("--eventos-v1")
+	if flag == "eventos_v1":
+		return OS.get_cmdline_user_args().has("--eventos-v1")
+	if flag == "empresas_v1":
+		return OS.get_cmdline_user_args().has("--empresas-v1")
+	if flag == "rpg_social_v1":
+		return OS.get_cmdline_user_args().has("--rpg-social-v1")
+	if flag == "jornada_flexivel_v2":
+		return OS.get_cmdline_user_args().has("--jornada-flexivel-v2")
+	if flag == "negociacao_salarial_v1":
+		return OS.get_cmdline_user_args().has("--negociacao-salarial-v1")
+	if flag == "banco_horas_v1":
+		return OS.get_cmdline_user_args().has("--banco-horas-v1")
 	return flag == "piloto_d20" and OS.get_cmdline_user_args().has("--piloto-d20")
 
 
@@ -201,13 +213,24 @@ static func previa(s: GameState, a: Dictionary, estrategia := "") -> Dictionary:
 
 
 ## Resultado de uma face. Não grava nada.
+## Política operacional (deploy, incidente, piloto): 1 natural é falha crítica.
 static func calcular(p: Dictionary, dado: int) -> Dictionary:
+	return _calcular_com_politica(p, dado, 1)
+
+
+## Política social (ADR 0034): faces 1 a 4 são falha crítica; 20 natural é sucesso crítico.
+## Não altera calcular(), usado por deploy, incidentes e pelo piloto.
+static func calcular_social(p: Dictionary, dado: int) -> Dictionary:
+	return _calcular_com_politica(p, dado, 4)
+
+
+static func _calcular_com_politica(p: Dictionary, dado: int, falha_critica_ate: int) -> Dictionary:
 	if dado < 1 or dado > 20:
 		return {}
 	var total := dado + int(p["bonus_tecnico"]) + int(p["bonus_contexto"])
 	var dificuldade := int(p["dificuldade"])
 	var resultado := "sucesso" if total >= dificuldade else "falha"
-	if dado == 1:
+	if dado <= falha_critica_ate:
 		resultado = "falha_critica"
 	elif dado == 20:
 		resultado = "sucesso_critico"

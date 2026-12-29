@@ -48,6 +48,9 @@ func responder(id: int, tipo: String) -> void:
 
 func rodar() -> void:
 	create_timer(40).timeout.connect(func(): quit(1))
+	# Este verificador cobre o quadro anterior às entregas e aos eventos dinâmicos.
+	MotorD20.dados()["feature_flags"]["entregas_v1"] = false
+	MotorD20.dados()["feature_flags"]["eventos_v1"] = false
 	var memoria := GDScript.new()
 	memoria.source_code = "extends Node\nfunc escrever(_dados: Dictionary) -> Error:\n\treturn OK\n"
 	verificar(memoria.reload() == OK, "save isolado")

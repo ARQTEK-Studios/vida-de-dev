@@ -413,7 +413,7 @@ static func nervoso_do_delta(delta: int) -> int:
 
 ## Aplica a resposta uma única vez e avança. Id que não é do nó atual (toque duplo,
 ## tecla repetida, sessão já encerrada) volta vazio e não muda nada.
-static func escolher(sessao: Dictionary, opcao_global: String) -> Dictionary:
+static func escolher(sessao: Dictionary, opcao_global: String, s: GameState = null, dado_teste := 0) -> Dictionary:
 	if bool(sessao["finalizada"]):
 		return {}
 	var pergunta := pergunta_atual(sessao)
@@ -426,14 +426,32 @@ static func escolher(sessao: Dictionary, opcao_global: String) -> Dictionary:
 			break
 	if escolhida.is_empty():
 		return {}
-	var delta := clampi(int(escolhida["impressao"]), DELTA_MIN, DELTA_MAX)
+	var delta_tecnico := clampi(int(escolhida["impressao"]), DELTA_MIN, DELTA_MAX)
+	var delta := delta_tecnico
+	var social := {}
+	if s != null and RpgSocial.ativa():
+		var id := "entrevista:%s:%d:%s" % [str(sessao.get("candidatura", "")), int(sessao.get("semente", 0)), opcao_global]
+		var rolagem := RpgSocial.rolar(s, id, "entrevista", [], dado_teste)
+		if bool(rolagem.get("ok", false)):
+			social = rolagem["tentativa"]
+			delta = RpgSocial.impressao_final(delta_tecnico, str(social.get("resultado", "")))
+	# Nervoso segue a qualidade técnica da resposta, não o resultado social.
 	sessao["impressao"] = clampi(int(sessao["impressao"]) + delta, 0, 100)
-	sessao["nervoso"] = clampi(int(sessao["nervoso"]) + nervoso_do_delta(delta), 0, 100)
+	sessao["nervoso"] = clampi(int(sessao["nervoso"]) + nervoso_do_delta(delta_tecnico), 0, 100)
 	var resposta := {
 		"chave": pergunta["chave"], "opcao": opcao_global, "texto": escolhida["texto"],
-		"delta": delta, "reacao": escolhida["reacao"],
+		"delta": delta, "delta_tecnico": delta_tecnico, "reacao": escolhida["reacao"],
 		"impressao": sessao["impressao"], "nervoso": sessao["nervoso"],
 	}
+	if not social.is_empty():
+		resposta["social"] = {
+			"dado": int(social.get("dado", 0)),
+			"dificuldade": int(social.get("dificuldade", 0)),
+			"resultado": str(social.get("resultado", "")),
+			"modificadores": social.get("modificadores", []),
+		}
+		if not str(social.get("reacao", "")).is_empty():
+			resposta["reacao"] = "%s %s" % [str(escolhida["reacao"]), str(social["reacao"])]
 	sessao["respostas"].append(resposta)
 	var prox = escolhida["proximo"]
 	if prox != null:

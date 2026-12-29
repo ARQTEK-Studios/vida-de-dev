@@ -52,7 +52,8 @@ func test_feriado_sem_daily_falta_ou_consumo_de_sprint() -> void:
 	verdadeiro(AgendaTrabalho.descricao(s).contains("Dia do Trabalho"))
 	Simulation.dormir(s)
 	igual(s.trabalho["confianca"], 60)
-	igual(s.trabalho["sprint"]["decorridos"], 0)
+	igual(s.trabalho["sprint"]["decorridos"], 1, "feriado conta no calendário da sprint")
+	verdadeiro(not bool(s.trabalho.get("daily_pendente", false)), "feriado não registra falta na daily")
 	verdadeiro(Trabalho.dia_util(s))
 
 func test_quinto_util_pula_feriado_pais_e_consiste_com_folha() -> void:

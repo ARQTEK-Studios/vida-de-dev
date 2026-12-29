@@ -254,6 +254,9 @@ static func _criar(s: GameState, e: Dictionary, corretiva: bool, origem: Diction
 	if corretiva and not origem.is_empty():
 		r["tickets_base"] = (origem["tickets"] as Array).duplicate(true)
 		r["origem_release"] = str(origem["id"])
+	if int(e.get("bonus_eventos_proximo", 0)) != 0:
+		r["bonus_eventos"] = int(e["bonus_eventos_proximo"])
+		e.erase("bonus_eventos_proximo")
 	e["releases"][id_release] = r
 	(e["ordem"] as Array).append(id_release)
 	e["atual"] = id_release
@@ -366,6 +369,22 @@ static func _arquivar(s: GameState, e: Dictionary) -> void:
 		r["arquivada"] = true
 	else:
 		e["carregados"] = []
+		if s.trabalho.has("eventos_dinamicos") and int(r["sprint"]) != int(s.trabalho.get("sprint_numero", 1)):
+			e["carregados"] = (r.get("carregados_apos_publicacao", []) as Array).duplicate(true)
+		elif s.trabalho.has("eventos_dinamicos"):
+			var sprint: Dictionary = s.trabalho.get("sprint", {})
+			for c: Dictionary in sprint.get("tarefas", []):
+				if str(c.get("tipo", "atividade")) in ["bug", QuadroSprint.TIPO_DEPLOY] or str(c.get("etapa", "")) != "concluida":
+					continue
+				var codigo := str(c.get("codigo", ""))
+				if codigo.is_empty() or _ticket_publicado(e, codigo):
+					continue
+				var fid := str(c.get("feature", ""))
+				(e["carregados"] as Array).append(_com_vinculo(e, {
+					"codigo": codigo, "titulo": str(c.get("titulo", "")), "pontos": int(c.get("pontos", 0)),
+					"feature": fid, "feature_nome": str(QuadroSprint.feature(sprint, fid).get("nome", fid)),
+				}))
+			r["carregados_apos_publicacao"] = (e["carregados"] as Array).duplicate(true)
 
 
 ## Chamada antes de a sprint seguinte substituir a atual.
@@ -406,13 +425,24 @@ static func indicadores(s: GameState) -> Dictionary:
 	ind["bugs_corrigidos"] = corrigidos
 	ind["bugs_producao"] = soma_bugs(e.get("producao", {}).get("bugs", []))
 	ind["dias_restantes"] = maxi(0, int(sprint.get("dias", 10)) - int(sprint.get("decorridos", 0)))
+	if QuadroSprint.corrida(sprint):
+		var decorridos := clampi(s.dia - int(sprint["inicio_dia"]), 0, int(sprint["dias"]))
+		var jornada: Dictionary = s.trabalho.get("jornada", {})
+		if s.dia >= int(sprint["inicio_dia"]) and int(jornada.get("dia", 0)) == s.dia and bool(jornada.get("fechada", false)) and Trabalho.dia_util(s):
+			decorridos = clampi(decorridos + 1, 0, int(sprint["dias"]))
+		ind["dias_restantes"] = maxi(0, int(sprint["dias"]) - decorridos)
 	ind["estado_release"] = str(r.get("estado", ""))
 	return ind
 
 
 # ---------- Tempo ----------
 
-static func bloqueio(s: GameState, minutos: int = 0, energia: int = 0) -> String:
+static func bloqueio(s: GameState, minutos: int = 0, energia: int = 0, do_evento: bool = false) -> String:
+	if not do_evento and s != null and s.trabalho.has("eventos_dinamicos"):
+		if not EventosDinamicos.decisao_obrigatoria(s).is_empty():
+			return "Há uma decisão pendente em Eventos e incidentes."
+		if not (EventosDinamicos.estado(s).get("pendente", {}) as Dictionary).is_empty():
+			return "Há uma ação interrompida pela daily. Conclua a reunião."
 	if not ativa(s):
 		return "O ciclo de entregas está desligado."
 	if not s.fim_de_jogo.is_empty():
@@ -604,6 +634,8 @@ static func executar(s: GameState, operacao: String, parametros: Dictionary = {}
 		"nova_release":
 			return _nova_corretiva(s, e, r)
 		"expandir":
+			if bool(r.get("autorizacao_excepcional", {}).get("limitada", false)) and not (e["producao"]["bugs"] as Array).is_empty():
+				return _erro("A exposição continua limitada enquanto os bugs autorizados estiverem em produção.")
 			if str(r["estado"]) not in ["publicada", "em_sustentacao"] or str(e["producao"]["release_id"]) != str(r["id"]):
 				return _erro("Esta release não está ativa em produção.")
 			if int(e["producao"]["exposicao"]) >= 100:
@@ -679,6 +711,9 @@ static func _confirmar(s: GameState, e: Dictionary, r: Dictionary, estrategia: S
 	if not motivo.is_empty():
 		return _erro(motivo)
 	var op := estrategia_info(s, r, estrategia)
+	if bool(r.get("autorizacao_excepcional", {}).get("limitada", false)) \
+			and not EventosDinamicos.estrategias_limitadas(s, r).has(estrategia):
+		return _erro("A autorização negociada com o PO exige canary ou feature flags com exposição limitada.")
 	if not bool(op.get("disponivel", false)):
 		return _erro(str(op.get("motivo", "Estratégia indisponível.")))
 	r["estrategia"] = estrategia
@@ -798,6 +833,8 @@ static func montar_deploy(s: GameState, r: Dictionary = {}) -> Dictionary:
 		mods.append({"nome": "Recuperação após a falha", "valor": int(r["bonus_recuperacao"])})
 	if int(r.get("bonus_revisao", 0)) != 0:
 		mods.append({"nome": "Code review", "valor": int(r["bonus_revisao"])})
+	if int(r.get("bonus_eventos", 0)) != 0:
+		mods.append({"nome": "Preparação durante o expediente", "valor": int(r["bonus_eventos"])})
 	var opcoes: Dictionary = {}
 	for info: Dictionary in estrategias(s, r):
 		if bool(info["disponivel"]) and str(info["id"]) != "adiar":
@@ -840,6 +877,9 @@ static func motivo_deploy(s: GameState) -> String:
 	var motivo := _motivo_publicacao(s, e, r)
 	if not motivo.is_empty():
 		return motivo
+	if bool(r.get("autorizacao_excepcional", {}).get("limitada", false)) \
+			and not EventosDinamicos.estrategias_limitadas(s, r).has(str(r["estrategia"])):
+		return "A autorização negociada com o PO exige canary ou feature flags com exposição limitada."
 	var info := estrategia_info(s, r, str(r["estrategia"]))
 	if not bool(info["disponivel"]):
 		return str(info["motivo"])
@@ -868,6 +908,7 @@ static func _iniciar_deploy(s: GameState, e: Dictionary, r: Dictionary, dado_tes
 	}))
 	r["bonus_recuperacao"] = 0
 	r["bonus_revisao"] = 0
+	r.erase("bonus_eventos")
 	e["pendente"] = _com_vinculo(e, {
 		"tipo": "deploy", "release_id": str(r["id"]), "tentativa_id": id,
 		"estrategia": estrategia, "exposicao": int(info["exposicao"]),
@@ -1128,7 +1169,41 @@ static func _concluir_rollback(s: GameState, e: Dictionary, r: Dictionary, p: Di
 			"release_id": str(r["id"]), "versao": str(r["versao"]),
 			"bugs": _codigos(r.get("bugs_publicados", [])), "dia": s.dia,
 		})
-		e["carregados"] = (r["tickets"] as Array).duplicate(true)
+		if s.trabalho.has("eventos_dinamicos") and str(e.get("atual", "")) != str(r["id"]):
+			var juntos: Dictionary = {}
+			for lista: Array in [e.get("carregados", []), r["tickets"], r.get("tickets_base", [])]:
+				for item: Dictionary in lista:
+					juntos[str(item["codigo"])] = item.duplicate(true)
+			e["carregados"] = juntos.values()
+		else:
+			e["carregados"] = (r["tickets"] as Array).duplicate(true)
+			if r.has("correcao_incidente"):
+				e["carregados"] = (r.get("tickets_base", []) as Array).duplicate(true)
+		if r.has("correcao_incidente"):
+			# Reverter a correção devolve o defeito à produção e ao quadro.
+			for codigo: Variant in r["correcoes"]:
+				var voltou := false
+				for b: Dictionary in e["producao"]["bugs"]:
+					if str(b["codigo"]) == str(codigo):
+						voltou = true
+				if voltou:
+					e["bugs"][str(codigo)]["corrigido"] = false
+					var encontrado := false
+					for c: Dictionary in s.trabalho["sprint"]["tarefas"]:
+						if str(c.get("codigo", "")) == str(codigo):
+							encontrado = true
+							c["etapa"] = "a_fazer"
+							c.erase("resultado_aplicado")
+							c.erase("corrigido_por")
+					if not encontrado:
+						var b: Dictionary = e["bugs"][str(codigo)]
+						var tarefas: Array = s.trabalho["sprint"]["tarefas"]
+						tarefas.append({
+							"id": tarefas.size(), "codigo": str(codigo), "feature": str(b["feature"]), "tipo": "bug",
+							"titulo": str(b["titulo"]), "origem": -1, "origem_codigo": "",
+							"origem_tentativa": -1, "pontos": int(b["quantidade"]), "etapa": "a_fazer",
+							"bugs": 0, "tentativas": 0, "variante": 0, "bug": false,
+						})
 		# As correções que esta versão levou à produção deixam de estar publicadas.
 		for codigo: Variant in r["correcoes"]:
 			if (e["bugs"] as Dictionary).has(str(codigo)):
@@ -1317,3 +1392,98 @@ static func _concluir_sustentacao(s: GameState, e: Dictionary, r: Dictionary, id
 	if str(r["estado"]) == "publicada":
 		transicionar(s, r, "em_sustentacao", id)
 	e["aviso"] = "%s: %s" % [str(a["nome"]), mensagem("atividade")]
+
+
+# ---------- Lote 4: correções de incidentes ----------
+
+## Publica uma correção sobre a produção atual, sem descartar a release em andamento.
+static func publicar_correcao_incidente(s: GameState, codigo: String, tipo: String, tentativa_id: String) -> Dictionary:
+	var e := estado_entrega(s)
+	var prod: Dictionary = e.get("producao", {})
+	var origem := release(s, str(prod.get("release_id", "")))
+	if origem.is_empty():
+		return {}
+	var numero := int(s.trabalho.get("sprint_numero", 1))
+	var partes := str(prod["versao"]).trim_prefix("v").split(".")
+	var base := "v%s.%s." % [partes[0], partes[1]]
+	var patch := int(partes[2]) + 1
+	var usadas: Array = []
+	for id in e["ordem"]:
+		usadas.append(str(e["releases"][id]["versao"]))
+	while usadas.has(base + str(patch)):
+		patch += 1
+	e["sequencia"] = int(e["sequencia"]) + 1
+	var id_release := "release:%s:%d" % [str(e["contrato_id"]), int(e["sequencia"])]
+	var r := origem.duplicate(true)
+	var restantes: Array = []
+	for b: Dictionary in prod["bugs"]:
+		if str(b["codigo"]) != codigo:
+			restantes.append(b.duplicate(true))
+	var t := MotorD20.tentativa(s, tentativa_id)
+	var resultado := str(t.get("resultado", "sucesso"))
+	r.merge({
+		"id": id_release, "versao": base + str(patch), "sprint": numero,
+		"estado": "em_desenvolvimento", "tickets": [], "tickets_base": (origem["tickets"] as Array).duplicate(true),
+		"bugs_conhecidos": [], "correcoes": [codigo], "tentativas": [], "historico": [],
+		"estrategia": str(prod.get("estrategia", "")), "versao_anterior": str(prod["versao"]),
+		"release_anterior_id": str(prod["release_id"]), "autorizacao_excepcional": {},
+		"adiada_ate": 0, "corretiva": true, "arquivada": false, "publicada": true,
+		"falha_critica": false, "bonus_recuperacao": 0, "bonus_revisao": 0,
+		"origem_release": str(origem["id"]), "correcao_incidente": tipo,
+		"rollback_liberado": true, "bugs_publicados": restantes.duplicate(true),
+	}, true)
+	r.erase("bonus_eventos")
+	r.erase("exposicao_ampliada")
+	for b: Dictionary in restantes:
+		(r["bugs_conhecidos"] as Array).append(_com_vinculo(e, {
+			"codigo": str(b["codigo"]), "quantidade": int(b["quantidade"]),
+			"feature": str(b["feature"]), "titulo": str(b["titulo"]),
+		}))
+	e["releases"][id_release] = r
+	(e["ordem"] as Array).append(id_release)
+	for para: String in ["em_preparacao", "pronta_para_deploy", "deploy_em_andamento", "publicada"]:
+		transicionar(s, r, para, tipo)
+	if str(origem["estado"]) == "publicada":
+		transicionar(s, origem, "em_sustentacao", "substituída por correção de incidente")
+	(r["tentativas"] as Array).append(_com_vinculo(e, {
+		"id": tentativa_id, "tipo": tipo, "estrategia": tipo, "dia": s.dia, "minuto": s.minuto,
+		"resultado": resultado, "dado": int(t.get("dado", 0)), "total": int(t.get("total", 0)),
+		"dificuldade": int(t.get("dificuldade", 0)), "concluida": true, "publicou": true,
+	}))
+	var anterior := prod.duplicate(true)
+	anterior.erase("anterior")
+	e["producao"] = _com_vinculo(e, {
+		"release_id": id_release, "versao": str(r["versao"]),
+		"versao_anterior": str(prod["versao"]), "release_anterior_id": str(prod["release_id"]),
+		"estrategia": str(prod.get("estrategia", "")), "resultado": resultado, "bugs": restantes,
+		"exposicao_inicial": int(prod.get("exposicao_inicial", 100)),
+		"exposicao": int(prod.get("exposicao", 100)), "servico": "estavel", "anterior": anterior,
+	})
+	var bug: Dictionary = e["bugs"][codigo]
+	bug["corrigido"] = true
+	bug["correcao_publicada"] = true
+	for c: Dictionary in s.trabalho.get("sprint", {}).get("tarefas", []):
+		if str(c.get("tipo", "")) == "bug" and str(c.get("codigo", "")) == codigo and str(c.get("etapa", "")) != "concluida":
+			c["etapa"] = "concluida"
+			c["resultado_aplicado"] = true
+			c["corrigido_por"] = id_release
+
+	var corrente := atual(s)
+	if not corrente.is_empty() and str(corrente["id"]) == str(origem["id"]):
+		e["atual"] = id_release
+	elif not corrente.is_empty() and not bool(corrente.get("publicada", false)):
+		corrente["versao_anterior"] = str(r["versao"])
+		corrente["release_anterior_id"] = id_release
+	elif not corrente.is_empty() and str(corrente["id"]) != id_release:
+		# A release atual pode ser uma versão anterior da mesma produção, já substituída.
+		if str(corrente["estado"]) in ["publicada", "em_sustentacao"]:
+			e["atual"] = id_release
+	(e["historico_producao"] as Array).append(_com_vinculo(e, {
+		"tipo": "deploy", "correcao": tipo, "release_id": id_release, "versao": str(r["versao"]),
+		"versao_anterior": str(prod["versao"]), "estrategia": str(r["estrategia"]),
+		"resultado": resultado, "tentativa_id": tentativa_id, "dia": s.dia,
+		"exposicao_inicial": int(prod.get("exposicao_inicial", 100)), "bugs": restantes.duplicate(true),
+	}))
+	e["revisao"] = int(e["revisao"]) + 1
+	e["aviso"] = "Correção publicada em %s." % str(r["versao"])
+	return r

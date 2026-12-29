@@ -60,6 +60,12 @@ func _abrir_entregas() -> void:
 	pai.add_child(painel)
 
 
+func _abrir_eventos() -> void:
+	var controlador := Game.get_node_or_null("ControladorEventos")
+	if controlador != null:
+		controlador.call("abrir")
+
+
 func _bloqueio_d20(estrategia: String, id: String) -> String:
 	var s := Game.state
 	if s == null:
@@ -128,6 +134,10 @@ func _label(pai: Control, texto: String, rect: Rect2, tamanho: int = 16, cor: Co
 	pai.add_child(l)
 	l.size = rect.size
 	return l
+
+
+func _largura_texto(l: Label, texto: String) -> float:
+	return l.get_theme_font("font").get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
 
 
 func _icone(pai: Control, nome: String, pos: Vector2, cor: Color = Paleta.PAPEL) -> TextureRect:
@@ -247,6 +257,21 @@ func _quadro() -> void:
 	var li := _label(_conteudo, texto_ind, Rect2(16, 54, 808, 16), 13, Paleta.CINZA_CLARO)
 	li.name = "Indicadores"
 	li.clip_text = true
+	if QuadroSprint.corrida(sprint):
+		var plano: Dictionary = sprint.get("planejamento", {})
+		li.text += " · Sprint até %s" % GameClock.formatar_data_compacta(int(sprint["fim_dia"]))
+		li.mouse_filter = Control.MOUSE_FILTER_PASS
+		li.tooltip_text = "Sprint de %s a %s: 5 dias corridos.\n%d dia(s) de trabalho e %d de descanso.\nCapacidade: %d pontos de complexidade. %d h %02d min disponíveis, já descontadas reuniões, almoço e reserva para release.\nCada atividade é um bloco de 90 min." % [
+			GameClock.formatar_data_compacta(int(sprint["inicio_dia"])), GameClock.formatar_data_compacta(int(sprint["fim_dia"])),
+			int(plano.get("dias_trabalho", 0)), int(plano.get("dias_livres", 0)), int(sprint.get("capacidade", 0)),
+			int(int(plano.get("minutos_disponiveis", 0)) / 60.0), int(plano.get("minutos_disponiveis", 0)) % 60]
+		if s.dia < int(sprint["inicio_dia"]):
+			li.text = texto_ind.replace("Dia %d/%d" % [dia_sprint, dias], "Começa %s" % GameClock.formatar_data_compacta(int(sprint["inicio_dia"])))
+		elif _largura_texto(li, li.text) > li.size.x:
+			var data_fim := Calendario.data(int(sprint["fim_dia"]))
+			li.text = texto_ind + " · fim %02d/%02d" % [int(data_fim["dia"]), int(data_fim["mes"])]
+			if _largura_texto(li, li.text) > li.size.x:
+				li.text = texto_ind
 	li.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_caixa(_conteudo, Rect2(16, 72, 400, 8), Paleta.AZUL_NOITE)
 	var progresso := 0.0 if esforco == 0 else float(ind["progresso"])
@@ -278,6 +303,27 @@ func _quadro() -> void:
 			var piloto := _conteudo.get_node("AbrirD20") as Button
 			piloto.position.x = 466
 			piloto.size.x = 164
+	if EventosDinamicos.ativa(s):
+		var abertos := 0
+		var dados_ev := EventosDinamicos.estado(s)
+		for id_ev in dados_ev.get("ordem", []):
+			var ev: Dictionary = dados_ev["eventos"][id_ev]
+			if EventosDinamicos.aberto(ev) and str(ev["canal"]) != "daily":
+				abertos += 1
+		var rotulo := "Eventos (%d)" % abertos if abertos > 0 else "Eventos"
+		var entregas_b := _conteudo.get_node("AbrirEntregas") as Button
+		entregas_b.position.x = 686
+		entregas_b.size.x = 142
+		var eventos_b := _botao(_conteudo, rotulo, Rect2(570, 75, 110, 44), _abrir_eventos)
+		eventos_b.name = "AbrirEventos"
+		eventos_b.tooltip_text = "Eventos e incidentes"
+		daily.size.x = 270
+		rect_daily = Rect2(290, 75, 274, 44)
+		if Piloto.habilitado():
+			var piloto_b := _conteudo.get_node("AbrirD20") as Button
+			piloto_b.position.x = 430
+			piloto_b.size.x = 134
+			rect_daily = Rect2(290, 75, 134, 44)
 	if AgendaTrabalho.pode_entrar(s):
 		_botao(_conteudo, "Entrar na daily", rect_daily, func(): agir.emit("entrar_daily", 0))
 	elif j.get("agenda_daily", {}).get("status", "") in ["agendada", "adiada"]:
@@ -290,13 +336,13 @@ func _quadro() -> void:
 		aviso_l.clip_text = true
 		aviso_l.autowrap_mode = TextServer.AUTOWRAP_OFF
 		y_col = 139.0 if com_d20 else 130.0
-	var bloqueado := AgendaTrabalho.bloqueia_bloco(s) or s.energia < 10 or s.minuto > int(Trabalho.horario(s)["fim"]) - 90
+	var bloqueado := AgendaTrabalho.bloqueia_bloco(s) or s.energia < 10 or s.minuto > JornadaFlexivel.limite_acoes(s) - 90
 	var motivo := ""
 	if AgendaTrabalho.bloqueia_bloco(s):
 		motivo = "Daily primeiro; tickets depois."
 	elif s.energia < 10:
 		motivo = "Energia baixa: faça uma pausa ou almoce."
-	elif s.minuto > int(Trabalho.horario(s)["fim"]) - 90:
+	elif s.minuto > JornadaFlexivel.limite_acoes(s) - 90:
 		motivo = "Sem tempo para outro bloco de 90 min."
 	var h_rodape := 44.0
 	var y_acao := 338.0
@@ -409,7 +455,7 @@ func _card(t: Dictionary, col: int, bloqueado: bool, motivo: String, destaque: b
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.disabled = col == 2 or bloqueado
 	var estimativa: String = str(QuadroSprint.ESTIMATIVA.get(int(t.get("pontos", 1)), "?"))
-	b.tooltip_text = motivo if b.disabled and col != 2 and not motivo.is_empty() else ("Estimativa %s. Um bloco de 90 min com um desafio." % estimativa)
+	b.tooltip_text = motivo if b.disabled and col != 2 and not motivo.is_empty() else ("Complexidade: %d pts. Estimativa de planejamento: %s. Execução: um bloco de 90 min com um desafio." % [int(t.get("pontos", 1)), estimativa])
 	if col != 2:
 		b.pressed.connect(func(): agir.emit("tarefa", int(t["id"])))
 	return b

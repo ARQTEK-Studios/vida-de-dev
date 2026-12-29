@@ -54,8 +54,10 @@ func test_3a_sprint_mantem_calendario_apos_deploy() -> void:
 	A.proximo_dia(s)
 	igual(int(s.trabalho["sprint_numero"]), 1)
 	igual(int(s.trabalho["sprint"]["decorridos"]), 1)
-	for i in 9:
+	for i in 3:
 		A.proximo_dia(s)
+	igual(int(s.trabalho["sprint_numero"]), 1)
+	A.proximo_dia(s)
 	igual(int(s.trabalho["sprint_numero"]), 2)
 	igual(str(Releases.estado_entrega(s)["producao"]["versao"]), "v1.1.0")
 	igual(_estado(s), "em_desenvolvimento")
@@ -68,7 +70,7 @@ func test_3a_release_nao_publicada_passa_para_proxima_sprint() -> void:
 	var antiga := Releases.atual(s)
 	var id := str(antiga["id"])
 	var quantidade := (antiga["tickets"] as Array).size()
-	for i in 10:
+	for i in 5:
 		A.proximo_dia(s)
 	igual(int(s.trabalho["sprint_numero"]), 2)
 	verdadeiro(bool(Releases.release(s, id)["arquivada"]))

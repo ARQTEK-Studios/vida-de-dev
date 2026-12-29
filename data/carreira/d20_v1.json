@@ -3,7 +3,13 @@
   "nota": "Lote 2 (ADR 0029). Regras do D20 aprovadas em 2026-12-27. Valores do piloto propostos para aceite.",
   "feature_flags": {
     "piloto_d20": false,
-    "entregas_v1": false
+    "entregas_v1": true,
+    "eventos_v1": true,
+    "empresas_v1": false,
+    "rpg_social_v1": false,
+    "jornada_flexivel_v2": false,
+    "banco_horas_v1": false,
+    "negociacao_salarial_v1": false
   },
   "piloto": {
     "acao": "prototipo_melhoria",

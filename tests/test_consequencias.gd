@@ -137,7 +137,7 @@ func test_pip_e_demissao_na_review_preservam_recebiveis() -> void:
 		s.dia += 1
 	s.trabalho["confianca"] = 5
 	var sprint: Dictionary = s.trabalho["sprint"]
-	sprint["decorridos"] = int(sprint["dias"]) - 1
+	load("res://tests/apoio_entregas.gd").posicionar_sprint(s, int(sprint["dias"]) - 1)
 	sprint["entregas"] = 0
 	var ev_dem := Simulation.dormir(s)
 	verdadeiro(ev_dem.has("demitido"), "demissão disparada após review ruim com confiança crítica")

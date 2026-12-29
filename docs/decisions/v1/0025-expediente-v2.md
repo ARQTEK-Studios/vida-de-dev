@@ -33,6 +33,7 @@ O pedido citava uma "janela de liberação de 30 segundos". Ela não existia no 
 ## Decisões dos lotes seguintes (confirmadas em 2026-12-24)
 
 - **Sprint:** 10 dias úteis. Sprint em andamento num save antigo termina como está; as novas nascem com 10 dias.
+  - Desde o [ADR 0033](0033-sprint-cinco-dias-corridos.md), toda sprint nova dura cinco dias corridos e planeja pela capacidade disponível. Sprints anteriores terminam como estão.
 - **Fibonacci:** 1 = 4 h, 2 = 1 dia, 3 = 2 dias, 5 = 3 dias, 8 = 4 dias, 13 = 5 dias, 21 = 1 sprint.
 - **Retrabalho:** 1 ponto por bug (parcial gera 2 bugs, errada gera 10). A estimativa original não muda; o retrabalho é somado à parte.
 - **XP:** 50 XP por ponto Fibonacci concluído, uma vez por atividade, pelo motor da [0015](0015-progressao-origens-e-atributos.md). Retrabalho de bug não dá XP.
@@ -186,3 +187,9 @@ Testes: cinco novos em `test_sprint_v2.gd` e uma etapa nova em `verificar_quadro
 ## Revisão 2026-12-27 — Carreira e Produção V1, lote 3 (candidato)
 
 Com `entregas_v1` ligada, o ciclo do [ADR 0030](0030-entregas-deploy-rollback.md) substitui o card **Deploy da sprint**. Concluir as atividades planejadas libera a preparação da release, e a sprint mantém o calendário depois da publicação. Fibonacci, respostas, bugs, retrabalho e XP permanecem. Com a flag desligada, vale o card anterior.
+
+Com `eventos_v1` ligada, o [ADR 0031](0031-eventos-dinamicos-incidentes.md) acrescenta eventos durante o expediente e torna a daily contextual.
+
+## Revisão 2026-12-27 — DEV Lab V2A
+
+O [ADR 0033](0033-sprint-cinco-dias-corridos.md) substitui a duração e a capacidade das sprints novas. Nas sprints de cinco dias corridos, o card de deploy anterior também não encerra a sprint antes do prazo. As estimativas Fibonacci foram mantidas.

@@ -1,5 +1,78 @@
 # Testes
 
+## Validação da Negociação Salarial V1 (2026-12-29)
+
+Linha de base: 650 testes, 0 falhas. Depois da mudança: 660 testes, 0 falhas, com 10 testes novos em `tests/test_negociacao_salarial.gd`. Execuções com `HOME=/tmp/negociacao-salarial/home`.
+
+| Comando | Resultado |
+|---|---|
+| `godot --headless -s tests/rodar_testes.gd` | 660 testes, 0 falhas |
+| `godot --headless -s tests/verificar_negociacao_salarial.gd` | 572 verificações, 0 falhas |
+| `godot -s tests/verificar_negociacao_salarial.gd --resolution 844x390` e `1688x780` com `--capturas` | 572 verificações, 0 falhas em cada |
+| `verificar_regressoes`, `verificar_contratos_v2`, `verificar_entrevista_v2`, `verificar_daily`, `verificar_celular`, `verificar_empresas` | 0 falhas |
+| `verificar_rpg_social_jornada.gd -- --rpg-social-v1 --jornada-flexivel-v2 --banco-horas-v1` | 12 verificações, 0 falhas |
+| `verificar_expediente_v4` e `verificar_expediente_lote3` | Falhas já presentes antes deste lote |
+
+Beckett MCP, editor isolado na porta 8775: 80 verificações, 0 falhas, cobrindo os quatro resultados, cooldown, duplicidade, folha CLT e PJ, recarga do save, cópia do save do usuário, banco de horas, mouse, toque, teclado e as duas resoluções. `ui_audit` apontou `text_overflow` nas três respostas da chamada, que quebram linha e aparecem inteiras nas capturas.
+
+## Validação do RPG Social V1, jornada flexível e banco de horas (2026-12-28)
+
+Linha de base: 641 testes, 0 falhas. Depois da mudança, com as flags desligadas: 650 testes, 0 falhas, incluindo 9 testes novos em `tests/test_rpg_social_jornada.gd`.
+
+| Comando | Resultado |
+|---|---|
+| `HOME=/tmp/rpg-social/home godot --headless -s tests/rodar_testes.gd` | 650 testes, 0 falhas |
+| `HOME=/tmp/rpg-social/home godot --headless -s tests/verificar_regressoes.gd` | 0 falhas |
+| `godot --headless -s tests/verificar_rpg_social_jornada.gd -- --rpg-social-v1 --jornada-flexivel-v2 --banco-horas-v1` | 12 verificações, 0 falhas |
+| `godot -s tests/verificar_rpg_social_jornada.gd --resolution 844x390` e `1688x780` com `--capturas` | 12 verificações, 0 falhas em cada |
+
+Beckett MCP 1.17, editor isolado na porta 8775: `validate_script` sem avisos em `core/rpg_social.gd`, `core/jornada_flexivel.gd`, `core/banco_horas.gd`, `core/trabalho.gd`, `core/dialogo_entrevista.gd`, `core/motor_d20.gd` e `ui/controlador_jornada.gd`. Cena temporária com as flags ligadas abriu o painel de fim de expediente; `ui_audit` no painel apontou só ausência de foco inicial, corrigida com `grab_focus` adiado. `assert_screen_text` no modo quiet não leu o texto do botão. Evidências em `_arquivo_local/relatorios_validacao/rpg-social-jornada/`.
+
+Aceite visual e funcional: PENDENTE. Flags permanecem desligadas.
+
+## Validação da sprint de cinco dias corridos, V2A (2026-12-27)
+
+Linha de base: 627 testes, 0 falhas. Depois da mudança: 641 testes, 0 falhas, incluindo 13 testes novos em `tests/test_sprint_cinco_dias.gd`. `verificar_sprint_cinco_dias.gd` passou sem janela e com capturas. Também passaram `verificar_quadro_sprint.gd`, `verificar_entregas.gd`, `verificar_eventos.gd`, `verificar_daily.gd` e `verificar_regressoes.gd`. Beckett MCP validou deploy antecipado, passagem dos cinco dias, início na sexta, quadro com bugs, sprint anterior e salvar e carregar. `verificar_calendario.gd` e `verificar_expediente_lote3.gd` falharam da mesma forma com o código anterior a esta mudança.
+
+## Validação das empresas V1, lote 5, e das regras finais do lote 4 (2026-12-28)
+
+`tests/test_empresas.gd` (17 testes): flag desligada, identidades do catálogo, eventos completos, evolução sem emprego, dormir, empresas independentes, limites 0–100 em 400 noites, persistência e determinismo depois de carregar, uma atualização por período, eventos sem duplicar em 2 anos, frase do evento, incidente e entrega só na empregadora e uma vez, refatoração e sprint uma vez com teto, tela sem atualizar, contrato e save preservados, integração com o expediente, situação. `tests/test_eventos_lote4_final.gd` (9 testes): tabela aplicada uma vez, reputação, limites, criar bug e resolver sem saldo positivo, piora para P1 cobrando a diferença, falha, P0/P1 fora do limite diário, evento comum ainda limitado, energia e XP.
+
+| Comando | Resultado |
+|---|---|
+| `godot --headless -s tests/rodar_testes.gd` | 641 testes, 0 falhas |
+| `godot --headless -s tests/rodar_testes.gd -- --empresas-v1` | 641 testes, 0 falhas |
+| `godot --headless -s tests/verificar_empresas.gd` | 346 verificações, 0 falhas |
+| `godot -s tests/verificar_empresas.gd --resolution LxA -- --capturas` em 844×390, 1688×780, 2400×1080 e 1024×768 | 346 verificações, 0 falhas em cada |
+| `verificar_contratos_v2`, `verificar_eventos`, `verificar_entregas`, `verificar_celular`, `verificar_regressoes` (com e sem `-- --empresas-v1`) | 0 falhas |
+| `verificar_trabalho.gd` | 6 falhas, as mesmas com os arquivos anteriores a este lote (vêm da ativação das flags `entregas_v1` e `eventos_v1`) |
+
+Beckett MCP 1.17: `validate_script` sem avisos em `core/empresas.gd`; cena de demonstração com a aba aberta, `ui_audit` sem texto cortado (os alvos abaixo de 44 px são as abas de 26 px e o rodapé de 32 px que o app Contratos V2 já usava); assinatura do estado das empresas igual antes e depois de abrir a aba e voltar; sem erros no log.
+
+Evidências: `_arquivo_local/relatorios_validacao/empresas/`. Não validado em Android e iOS nem com toque físico. Aceite visual e funcional: PENDENTE.
+
+## Ativação das entregas e dos eventos (2026-12-27)
+
+Com `entregas_v1` e `eventos_v1` ligadas por padrão, `verificar_regressoes.gd`, `verificar_entregas.gd`, `verificar_eventos.gd`, `verificar_daily.gd` e `verificar_quadro_sprint.gd` passaram. `verificar_quadro_sprint.gd` desliga as duas flags para continuar verificando o quadro anterior. `tests/apoio_entregas.gd` e dois testes de `tests/test_desafios_trabalho.gd` desligam os eventos para isolar o comportamento que verificam.
+
+## Validação dos eventos V1, lote 4 (2026-12-27)
+
+`tests/test_eventos_dinamicos.gd` acrescenta 21 testes: limites, contexto, dailys, solicitações do PO, mudanças de escopo, incidentes, investigação, resoluções, persistência, XP e balanceamento.
+
+| Comando | Resultado |
+|---|---|
+| `godot --headless -s tests/rodar_testes.gd` | 601 testes, 0 falhas |
+| `godot -s tests/verificar_eventos.gd -- --capturas` | 2592 verificações, 0 falhas |
+| `godot --headless -s tests/verificar_entregas.gd` | 2338 verificações, 0 falhas |
+| `godot --headless -s tests/verificar_d20.gd` | 610 verificações, 0 falhas |
+| `godot --headless -s tests/verificar_videochamada_v3.gd` | 908 checagens, 0 falhas |
+| `godot --headless -s tests/verificar_entrada_trabalho.gd` | 145 verificações, 0 falhas |
+| `verificar_regressoes.gd`, `verificar_daily.gd`, `verificar_expediente_lote3.gd`, `verificar_quadro_sprint.gd`, `verificar_hud_relogio.gd` | 0 falhas |
+
+Beckett MCP, em cópia isolada: negociou uma solicitação do PO e abriu o histórico; replanejou a sprint com o gestor; respondeu a uma daily contextual; investigou incidentes e executou hotfix, rollback, roll-forward e mitigação. Encontrou referências de foco inválidas nas reuniões, corrigidas durante a validação. A auditoria de layout também apontou textos que quebram em duas linhas, listas com rolagem e controles desativados fora da navegação por foco.
+
+Evidências: `_arquivo_local/relatorios_validacao/eventos_v1/`. Não validado em Android e iOS nem com toque físico. Aceite visual e funcional: PENDENTE.
+
 ## Validação das entregas V1, lote 3 (2026-12-27)
 
 Linha de base: 562 testes, 0 falhas. `tests/test_entregas.gd` acrescenta 18 testes: 4 do sublote 3A, 8 do 3B, 2 do 3C e 4 de daily, expediente, saves, flag e troca de contrato.

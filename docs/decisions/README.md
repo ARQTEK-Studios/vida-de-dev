@@ -38,6 +38,11 @@ Antes de implementar, leia o [ADR 0014](0014-escopo-e-evolucao-do-jogo.md) e con
 | [0028](v1/0028-carreira-v1-cargos-e-elegibilidade.md) | Carreira V1: cargos e elegibilidade | V1 | CONFIRMADO quanto ao bloqueio e aos novos cargos; balanceamento PROPOSTO; execução candidata |
 | [0029](v1/0029-motor-d20.md) | Motor de probabilidades D20 | V1 | Regras CONFIRMADAS; balanceamento do piloto PROPOSTO; execução candidata |
 | [0030](v1/0030-entregas-deploy-rollback.md) | Releases, deploy, rollback e sustentação | V1 | Ciclo solicitado; balanceamento PROPOSTO; execução candidata |
+| [0031](v1/0031-eventos-dinamicos-incidentes.md) | Eventos dinâmicos e incidentes | V1 | Sistema solicitado; balanceamento APLICADO (revisão 2026-12-28); execução candidata |
+| [0032](v1/0032-evolucao-corporativa.md) | Evolução corporativa (empresas dinâmicas) | V1 | Sistema solicitado; valores PROPOSTOS; flag desligada; execução candidata |
+| [0033](v1/0033-sprint-cinco-dias-corridos.md) | Sprint de cinco dias corridos | V1 | Duração CONFIRMADA; capacidade candidata; execução implementada |
+| [0034](v1/0034-rpg-social-jornada-banco.md) | RPG Social V1, jornada flexível e banco de horas | V1 | Regras CONFIRMADAS; flags desligadas; execução candidata |
+| [0035](v1/0035-negociacao-salarial.md) | Negociação Salarial V1 | V1 | Regras CONFIRMADAS; flag desligada; execução candidata |
 
 ## Governança
 

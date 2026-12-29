@@ -10,6 +10,8 @@ static func flag(ligada: bool) -> void:
 
 static func partida(concluir: bool = true, parcial: bool = false, cenario: String = "") -> GameState:
 	flag(true)
+	# Os testes de entregas isolam o lote 3; apoio_eventos.gd liga os eventos depois.
+	MotorD20.dados()["feature_flags"]["eventos_v1"] = false
 	var s := D20.partida()
 	Trabalho.preparar(s)
 	if concluir:
@@ -70,6 +72,7 @@ static func proximo_dia(s: GameState) -> void:
 	Trabalho.fechar_antes_de_dormir(s)
 	s.dia += 1
 	while not Trabalho.dia_util(s):
+		Trabalho.fechar_antes_de_dormir(s)
 		s.dia += 1
 	s.minuto = 540
 	s.energia = 100
@@ -81,3 +84,12 @@ static func proximo_dia(s: GameState) -> void:
 	Trabalho.agir(s, "daily", 0)
 	s.energia = 100
 	s.estresse = 10
+
+
+## Posiciona o calendário da sprint para que hoje tenha `decorridos` dias já passados.
+static func posicionar_sprint(s: GameState, decorridos: int) -> void:
+	var sprint: Dictionary = s.trabalho["sprint"]
+	sprint["decorridos"] = decorridos
+	if QuadroSprint.corrida(sprint):
+		sprint["inicio_dia"] = s.dia - decorridos
+		sprint["fim_dia"] = int(sprint["inicio_dia"]) + int(sprint["dias"]) - 1

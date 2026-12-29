@@ -15,11 +15,19 @@ Nenhum lote funcional começa sem aprovação dos parâmetros do ADR corresponde
 
 ## Prioridade atual
 
+RPG Social V1, jornada flexível e banco de horas (2026-12-28, ADR 0034): implementado com flags desligadas, candidato a aceite. Ver [RPG Social e jornada](../gameplay/rpg-social-jornada.md).
+
+Negociação Salarial V1 (2026-12-29, ADR 0035): implementada com flag desligada, candidata a aceite. Ver [Negociação Salarial](../gameplay/negociacao-salarial.md).
+
+DEV Lab V2A (2026-12-27): sprint de cinco dias corridos implementada e ativa, candidata a aceite. Ver [sprint de cinco dias](../gameplay/sprint-cinco-dias.md). V2B (motor de desafios), V2C (Layout Builder, Code Builder, Debug Lab e SQL Lab), V2D (Pipeline Builder, Architecture Lab, AI Lab e Test Lab) e V2E (expansão do catálogo, meta de 720 cenários) estão PLANEJADOS e aguardam a apresentação do V2A.
+
 Carreira e Produção V1, lote 1 (2026-12-27): regras funcionais aprovadas pelo proprietário. Candidatura livre com compatibilidade técnica (bloqueio por habilidades revogado em 2026-12-27); sete cargos novos implementados com flags desligadas; balanceamento proposto. Ver [Carreira V1](../gameplay/career-v1.md).
 
 Carreira e Produção V1, [lote 2, motor D20](../gameplay/d20-v1.md) (2026-12-27): implementado e candidato a aceite, com um piloto desligado por feature flag. Apresentação com o pacote de arte D20 V1 integrada, também candidata a aceite.
 
-Carreira e Produção V1, [lote 3, sprint, deploy, rollback e sustentação](../gameplay/entregas-v1.md) (2026-12-27): sublotes 3A, 3B e 3C implementados e candidatos a aceite visual e funcional, com a flag `entregas_v1` desligada por padrão. Lotes 4 a 7 não iniciados.
+Carreira e Produção V1, [lote 3, sprint, deploy, rollback e sustentação](../gameplay/entregas-v1.md) (2026-12-27): sublotes 3A, 3B e 3C implementados e candidatos a aceite visual e funcional, com a flag `entregas_v1` ligada por padrão desde 2026-12-27.
+
+Carreira e Produção V1, [lote 4, eventos dinâmicos e incidentes](../gameplay/eventos-v1.md) (2026-12-27): sublotes 4A, 4B, 4C e 4D implementados e candidatos a aceite visual e funcional, com a flag `eventos_v1` ligada por padrão desde 2026-12-27. Lotes 5 a 7 não iniciados; a evolução das empresas e as promoções aguardam o aceite do lote 4.
 
 Sono V1 (2026-12-27): implementado e testado, aguardando aprovação visual e funcional. Ver [Sono V1](../art/production/sono-v1-integracao.md).
 

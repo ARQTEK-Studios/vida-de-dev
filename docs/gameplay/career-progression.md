@@ -30,3 +30,7 @@ A Evolução é a fonte oficial de conhecimento técnico. Desde a revisão de 20
 ## Entregas V1 (2026-12-27)
 
 Deploy, rollback e atividades complementares do [ciclo de entregas](entregas-v1.md) não concedem XP novo. Cada atividade planejada elegível continua dando o XP existente, uma única vez. O rollback não remove XP.
+
+## Eventos V1 (2026-12-27)
+
+Os [eventos dinâmicos](eventos-v1.md) registram indicadores profissionais para integração futura, sem iniciar evolução de empresas ou promoções. Investigação, hotfix, mitigação, rollback e roll-forward não concedem XP adicional. Cards de refatoração e code review com desafio técnico e pontos válidos seguem a regra existente de 50 XP por ponto.

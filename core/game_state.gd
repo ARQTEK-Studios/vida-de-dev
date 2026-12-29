@@ -45,6 +45,7 @@ var fim_de_jogo: Dictionary = {}          # vazio enquanto jogando; preenchido a
 var progressao: Dictionary = {}           # nível, XP e oito atributos de build (ver Progressao). Vazio = sem progressão
 var d20: Dictionary = {}                  # tentativas do D20 por id (ADR 0029); vazio = nenhuma
 var estudos: Dictionary = {}              # DevLab (ADR 0019): histórico por desafio, tentativas aplicadas (ver Estudos)
+var empresas: Dictionary = {}             # Evolução corporativa (ADR 0032); vazio = flag nunca ligada. Campo opcional, schema igual
 
 
 func to_dict() -> Dictionary:
@@ -84,6 +85,7 @@ func to_dict() -> Dictionary:
 		"progressao": progressao.duplicate(true),
 		"estudos": Estudos.normalizar(estudos), # forma canônica: save vai e volta igual
 		"d20": d20.duplicate(true),
+		"empresas": empresas.duplicate(true),
 	}
 
 
@@ -135,6 +137,9 @@ static func from_dict(dados: Dictionary) -> GameState:
 	s.estudos = Estudos.normalizar(d.get("estudos", {}))
 	var d20_salvo: Variant = d.get("d20", {})
 	s.d20 = _inteiros(d20_salvo) if d20_salvo is Dictionary else {}
+	# Opcional desde o Lote 5: save antigo não tem o campo e começa vazio, sem migração.
+	var empresas_salvo: Variant = d.get("empresas", {})
+	s.empresas = _inteiros(empresas_salvo) if empresas_salvo is Dictionary else {}
 	s.extrato.assign(d.get("extrato", []))
 	s.contas.assign(d.get("contas", []))
 	s.folhas.assign(d.get("folhas", []))
@@ -161,6 +166,8 @@ static func _normalizar_contrato(contrato: Dictionary) -> void:
 		contrato["dias_de_trabalho"] = dias
 	for pagamento in contrato.get("pagamentos", []):
 		pagamento["dia"] = int(pagamento.get("dia", 1))
+	if contrato.get("negociacao_salarial") is Dictionary:
+		contrato["negociacao_salarial"] = _inteiros(contrato["negociacao_salarial"])
 
 
 ## Atualiza saves antigos para o formato atual. Cada versão nova ganha um passo aqui.

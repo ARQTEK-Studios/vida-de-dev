@@ -1,0 +1,69 @@
+{
+  "versao": 1,
+  "nota": "RPG Social V1, Jornada V2 e Banco de Horas (ADR 0034). Flags desligadas até aceite.",
+  "dificuldades": {
+    "conversa": 8,
+    "entrevista": 8,
+    "daily": 12,
+    "po": 14,
+    "prazo": 14,
+    "gestor": 16,
+    "salario": 18,
+    "hora_extra": 18,
+    "banco_horas": 18
+  },
+  "modificador_entrevista": {
+    "falha_critica": -2,
+    "falha": -1,
+    "sucesso": 1,
+    "sucesso_critico": 2
+  },
+  "desgaste_hora_extra": {
+    "ate_2h": 100,
+    "ate_4h": 125,
+    "acima_4h": 150
+  },
+  "pagamento": {
+    "sucesso_num": 3,
+    "sucesso_den": 2,
+    "critico": 2
+  },
+  "mensagens": {
+    "falha_critica": [
+      "Seu reconhecimento será apresentado no próximo ciclo.",
+      "O financeiro reconheceu suas horas. Reconhecer não significa pagar.",
+      "Você demonstrou espírito de dono. Parabéns pelo empreendedorismo involuntário.",
+      "Parabéns pelo seu comprometimento! O financeiro avaliará essas horas no próximo ciclo."
+    ],
+    "falha": [
+      "O orçamento não permitiu o pagamento, mas temos uma excelente notícia: banco de horas.",
+      "Não conseguimos aprovar o pagamento, mas você poderá utilizar seu banco de horas."
+    ],
+    "sucesso": [
+      "Suas horas extras foram aprovadas. Não conte para todo mundo."
+    ],
+    "sucesso_critico": [
+      "O financeiro aprovou o valor integral com adicional. Estamos investigando o que deu certo."
+    ]
+  },
+  "reacoes": {
+    "falha_critica": "O gestor sorriu, anotou seu nome e mudou de assunto.",
+    "falha": "A sala ficou em silêncio. Alguém pediu para 'alinhar depois'.",
+    "sucesso": "A conversa seguiu. O fato técnico, esse, não mudou.",
+    "sucesso_critico": "Houve um aceno raro de aprovação. O ticket continua igual."
+  },
+  "banco": {
+    "falha_critica": "Pedido negado. O banco de horas existe, mas hoje ele está de home office.",
+    "falha": "Não deu. Escolha outra data; esta já tem dono, e não é você.",
+    "sucesso": "Compensação aprovada. Use as horas; o calendário já sabe.",
+    "sucesso_critico": "Aprovado, e ainda ouviu um 'obrigado por avisar com antecedência'."
+  },
+  "textos": {
+    "encerrar": "Encerrar expediente",
+    "continuar": "Continuar trabalhando",
+    "hora_extra": "O horário acabou. Encerrar ou continuar em hora extra?",
+    "reuniao_horas": "Reunião de horas extras",
+    "banco_titulo": "Banco de horas",
+    "desligado": "Esta regra está desligada."
+  }
+}

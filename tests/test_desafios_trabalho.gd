@@ -80,6 +80,8 @@ func test_claudete_so_dados_no_maximo_e_progressao_limitada() -> void:
 
 func test_entregas_nao_aumentam_stack_legada() -> void:
 	# Lote 3: a regra de +1 stack a cada 3 entregas foi descontinuada; o valor antigo fica.
+	var eventos: bool = MotorD20.dados()["feature_flags"]["eventos_v1"]
+	MotorD20.dados()["feature_flags"]["eventos_v1"] = false
 	var s := partida("front")
 	s.stacks["front"] = 2
 	for id in [0, 1, 2, 3]:
@@ -90,6 +92,7 @@ func test_entregas_nao_aumentam_stack_legada() -> void:
 		var d: Dictionary = s.trabalho["jornada"]["desafio"]
 		Trabalho.agir(s, "responder", int(d["correta"]))
 	igual(s.stacks["front"], 2)
+	MotorD20.dados()["feature_flags"]["eventos_v1"] = eventos
 
 func test_poder_do_minigame_le_o_maior_entre_stack_e_evolucao() -> void:
 	var s := partida("dados")
@@ -159,6 +162,8 @@ func test_pipeline_monta_tres_etapas_preserva_fluxo_e_acumula_bug() -> void:
 	igual(s.trabalho["sprint"]["tarefas"][0]["bugs"], 2)
 
 func test_pode_responder_bloco_ja_iniciado_perto_do_fim() -> void:
+	var eventos: bool = MotorD20.dados()["feature_flags"]["eventos_v1"]
+	MotorD20.dados()["feature_flags"]["eventos_v1"] = false
 	var s := partida()
 	s.minuto = 980
 	Trabalho.agir(s, "tarefa", 0)
@@ -167,6 +172,7 @@ func test_pode_responder_bloco_ja_iniciado_perto_do_fim() -> void:
 	Trabalho.agir(s, "responder", int(d["correta"]))
 	igual(s.trabalho["sprint"]["tarefas"][0]["etapa"], "concluida")
 	igual(s.minuto, 1070)
+	MotorD20.dados()["feature_flags"]["eventos_v1"] = eventos
 
 func test_tempo_extra_e_poderes_nao_recarregam_ao_salvar() -> void:
 	var s := partida()

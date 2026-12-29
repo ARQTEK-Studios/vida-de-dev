@@ -164,3 +164,5 @@ O proprietário definiu a Evolução como fonte oficial de conhecimento técnico
 ## Revisão 2026-12-27 — Entregas V1
 
 O [ciclo de entregas](../../gameplay/entregas-v1.md) usa DevOps da Evolução no D20. Deploy, rollback e atividades complementares não concedem XP novo. As atividades planejadas e a correção de bugs mantêm as regras existentes.
+
+Os [eventos dinâmicos](../../gameplay/eventos-v1.md) preservam 50 XP por ponto nas atividades técnicas elegíveis. Os cards de refatoração e code review criados nesses eventos têm desafio técnico e usam essa regra.

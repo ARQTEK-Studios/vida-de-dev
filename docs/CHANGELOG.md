@@ -1,5 +1,29 @@
 # Registro
 
+## 2026-12-29 — Negociação Salarial V1 (candidato)
+
+[ADR 0035](decisions/v1/0035-negociacao-salarial.md). Reajuste de 10% no sucesso crítico e 5% no sucesso; falha crítica tira 3 de confiança. Intervalo de 90 dias. Novo salário no próximo ciclo mensal de folha, limitado pelo teto do cargo. Conversa na Videochamada V3 a partir do contrato ativo no app Contratos. Horas extras preservam o valor-hora de cada intervalo. Flag `negociacao_salarial_v1` desligada. Schema 17, dados opcionais em `emprego.negociacao_salarial`. 660 testes, 0 falhas. Status: **CANDIDATO A ACEITE VISUAL/FUNCIONAL**.
+
+## 2026-12-28 — RPG Social V1, jornada flexível e banco de horas (candidato)
+
+[ADR 0034](decisions/v1/0034-rpg-social-jornada-banco.md). Rolagem social invisível reutiliza o D20, com falha crítica nas faces 1 a 4. Entrevista soma o modificador social ao delta técnico. Com `jornada_flexivel_v2`, o expediente não fecha sozinho no horário. Hora extra, fechamento mensal e banco de horas ficam atrás de `banco_horas_v1`. Flags `rpg_social_v1`, `jornada_flexivel_v2` e `banco_horas_v1` desligadas. Schema 17, dados opcionais em `trabalho`. 650 testes, 0 falhas, com as flags desligadas. Status: **CANDIDATO A ACEITE VISUAL/FUNCIONAL**.
+
+## 2026-12-27 — DEV Lab V2A: sprint de cinco dias corridos (candidato)
+
+[ADR 0033](decisions/v1/0033-sprint-cinco-dias-corridos.md). Novas sprints duram cinco dias corridos e planejam pela capacidade disponível. Sprints existentes terminam no calendário original. Estimativas Fibonacci, bugs e XP preservados. Schema 17. 641 testes, 0 falhas.
+
+## 2026-12-28 — Carreira e Produção V1, lote 5: evolução corporativa (candidato)
+
+[ADR 0032](decisions/v1/0032-evolucao-corporativa.md). 5A: estado por empresa em `GameState.empresas` (campo opcional, schema 17) e catálogo `data/empresas/empresas_v1.json` com 9 perfis, os 45 setores do Linkadão e as 6 empresas antigas, sem cadastro novo. 5B: `core/empresas.gd` com ciclos diário, semanal, mensal e de sprint, chamado só ao dormir, determinístico pela semente. 5C: 12 eventos corporativos com condição, chance, intervalo, efeitos, frases satíricas e histórico sem duplicar; influência limitada do jogador por deploys, rollbacks, incidentes, sprints e refatorações, cada uma contada uma vez; pesos do PO e do ambiente no expediente. 5D: aba "Empresa" no app Contratos. Flag `empresas_v1` desligada. Regras finais do Lote 4: [ADR 0031](decisions/v1/0031-eventos-dinamicos-incidentes.md), revisão 2026-12-28 (tabela aplicada, reputação, limites 0–100, abertura de incidente sem saldo positivo, P0/P1 fora do limite diário). 641 testes, 0 falhas, com a flag desligada e ligada (inclui 14 testes de outra sessão em andamento). Status: **CANDIDATO A ACEITE VISUAL/FUNCIONAL**.
+
+## 2026-12-27 — Ativação das entregas e dos eventos
+
+A pedido do proprietário, `entregas_v1` e `eventos_v1` passaram a vir ligadas. O piloto D20 continua desligado. Testes do fluxo anterior passaram a desligar explicitamente as flags correspondentes.
+
+## 2026-12-27 — Carreira e Produção V1, lote 4: eventos dinâmicos e incidentes (candidato)
+
+[ADR 0031](decisions/v1/0031-eventos-dinamicos-incidentes.md). 4A: motor e catálogo de eventos. 4B: dailys contextuais, solicitações do PO, mudanças de escopo e reuniões com gestores. 4C: incidentes de P0 a P3, investigação, hotfix, mitigação, rollback e roll-forward. 4D: integração, interface, testes e proposta de balanceamento. Flag `eventos_v1` desligada por padrão, schema 17 e XP preservados. 601 testes, 0 falhas. Status: **CANDIDATO A ACEITE VISUAL/FUNCIONAL**.
+
 ## 2026-12-27 — Carreira e Produção V1, lote 3: entregas (candidata)
 
 [ADR 0030](decisions/v1/0030-entregas-deploy-rollback.md). 3A: releases persistentes com estados explícitos, sem encerrar a sprint antecipadamente. 3B: estratégias de deploy, exposição, bugs em produção e rollback com o D20. 3C: oito atividades complementares, limitadas a quatro por sprint. Flag `entregas_v1` desligada por padrão, schema 17 e XP preservados. Corrigido o fechamento do painel D20 quando controles do quadro já tinham sido removidos. 580 testes, 0 falhas. Status: **CANDIDATA A ACEITE VISUAL/FUNCIONAL**.

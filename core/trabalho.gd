@@ -51,14 +51,27 @@ static func preparar(s: GameState) -> void:
 		var anteriores: Array = (s.trabalho.get("entregas_anteriores", []) as Array).duplicate(true)
 		if s.trabalho.has("entregas"):
 			anteriores.append((s.trabalho["entregas"] as Dictionary).duplicate(true))
+		var eventos_anteriores: Array = (s.trabalho.get("eventos_dinamicos_anteriores", []) as Array).duplicate(true)
+		if s.trabalho.has("eventos_dinamicos"):
+			eventos_anteriores.append((s.trabalho["eventos_dinamicos"] as Dictionary).duplicate(true))
 		s.trabalho = {"vinculo": vinculo, "onboarding": false, "manual": false, "confianca": 60,
 			"sprint_numero": 0, "historico": [], "resumo": "", "ultimo_dia": s.dia - 1}
 		if not anteriores.is_empty():
 			s.trabalho["entregas_anteriores"] = anteriores
+		if not eventos_anteriores.is_empty():
+			s.trabalho["eventos_dinamicos_anteriores"] = eventos_anteriores
 		_nova_sprint(s)
 	# Expediente V2: sprint de save antigo vira quadro com pontos, sem mudar dias nem estado.
 	if not QuadroSprint.eh_v2(s.trabalho.get("sprint", {})):
 		QuadroSprint.migrar_legado(s)
+	# Recupera o calendário se a data avançou sem passar pelo encerramento do dia.
+	while QuadroSprint.corrida(s.trabalho.get("sprint", {})) and s.dia > int(s.trabalho["sprint"]["fim_dia"]):
+		var vencida: Dictionary = s.trabalho["sprint"]
+		vencida["decorridos"] = int(vencida["dias"])
+		s.trabalho["resumo"] = "Sprint encerrada pelo calendário."
+		_encerrar_sprint_v2(s, int(vencida["fim_dia"]) + 1)
+		_registrar_historico(s)
+	QuadroSprint.sincronizar_calendario(s)
 	# Backlog zerado antes do prazo (inclusive em saves que já estavam assim): card de deploy.
 	if not Releases.ativa(s):
 		QuadroSprint.garantir_deploy(s.trabalho["sprint"])
@@ -73,12 +86,12 @@ static func preparar(s: GameState) -> void:
 	if Releases.ativa(s):
 		Releases.sincronizar(s)
 
-## Expediente V2: sprint de 10 dias úteis com features e atividades em pontos Fibonacci
-## (QuadroSprint). Pendências da sprint anterior entram primeiro, com a feature de origem.
-static func _nova_sprint(s: GameState, pendencias: Dictionary = {}) -> void:
+## Sprint de cinco dias corridos com features e atividades em pontos Fibonacci (QuadroSprint).
+## Pendências da sprint anterior entram primeiro, com a feature de origem.
+static func _nova_sprint(s: GameState, pendencias: Dictionary = {}, inicio: int = -1) -> void:
 	var t := s.trabalho
 	t["sprint_numero"] = int(t.get("sprint_numero", 0)) + 1
-	t["sprint"] = QuadroSprint.criar_sprint(s, int(t["sprint_numero"]), pendencias.get("cards", []), pendencias.get("features", []))
+	t["sprint"] = QuadroSprint.criar_sprint(s, int(t["sprint_numero"]), pendencias.get("cards", []), pendencias.get("features", []), inicio)
 
 static func colega(s: GameState) -> Dictionary:
 	return COLEGAS[int(s.trabalho.get("jornada", {}).get("colega", 0)) % COLEGAS.size()]
@@ -89,9 +102,12 @@ static func _nota(s: GameState, texto: String) -> void:
 static func _confianca(s: GameState, delta: int) -> void:
 	s.trabalho["confianca"] = clampi(int(s.trabalho.get("confianca", 60)) + delta, 0, 100)
 
-static func _gastar(s: GameState, minutos: int, energia: int = 0, estresse: int = 0) -> Array[String]:
-	s.energia = clampi(s.energia - energia, 0, 100)
-	s.estresse = clampi(s.estresse + estresse, 0, 100)
+static func _gastar(s: GameState, minutos: int, energia: int = 0, estresse: int = 0, trabalho_efetivo := false) -> Array[String]:
+	var custo := {"energia": energia, "estresse": estresse}
+	if trabalho_efetivo:
+		custo = JornadaFlexivel.desgastar_trabalho(s, energia, estresse, minutos)
+	s.energia = clampi(s.energia - int(custo["energia"]), 0, 100)
+	s.estresse = clampi(s.estresse + int(custo["estresse"]), 0, 100)
 	# Expediente V2, lote 3: ação que avança o relógio não atravessa a chamada da daily.
 	# Para no minuto da convocação; o saldo de duração fica em jornada.saldo_acao e retoma
 	# depois da daily, sem perder nem duplicar minutos.
@@ -101,13 +117,21 @@ static func _gastar(s: GameState, minutos: int, energia: int = 0, estresse: int 
 		var j: Dictionary = s.trabalho.get("jornada", {})
 		j["saldo_acao"] = {"minutos": minutos - usado}
 		_nota(s, "A daily chamou no meio do caminho. O resto continua depois.")
-		return Simulation.avancar_tempo(s, usado)
-	return Simulation.avancar_tempo(s, minutos)
+		var inicio_parcial := s.minuto
+		var parcial := Simulation.avancar_tempo(s, usado)
+		if trabalho_efetivo:
+			JornadaFlexivel.registrar_trabalho(s, s.minuto - inicio_parcial, inicio_parcial)
+		return parcial
+	var inicio := s.minuto
+	var eventos := Simulation.avancar_tempo(s, minutos)
+	if trabalho_efetivo:
+		JornadaFlexivel.registrar_trabalho(s, s.minuto - inicio, inicio)
+	return eventos
 
 
 ## Tempo das entregas do lote 3, pela mesma regra das demais ações do expediente.
 static func gastar_tempo_entrega(s: GameState, minutos: int, energia: int = 0, estresse: int = 0) -> Array[String]:
-	return _gastar(s, minutos, energia, estresse)
+	return _gastar(s, minutos, energia, estresse, true)
 
 ## Consome o saldo de uma ação interrompida pela daily. Energia e estresse já foram
 ## cobrados na primeira parte; aqui só o tempo restante anda.
@@ -161,6 +185,8 @@ static func _entrar(s: GameState, chegada: int = -1) -> void:
 	j["local"] = "casa" if remoto(s) else "escritorio"
 	j["entrada_minuto"] = momento
 	j["atraso"] = maxi(0, momento - int(horario(s)["inicio"]))
+	if BancoHoras.cobre(s, s.dia, momento):
+		j["atraso"] = 0
 	j["iniciou"] = true
 	j.erase("entrada_adiada")
 	if int(j["atraso"]) > 0:
@@ -197,12 +223,26 @@ static func atualizar(s: GameState) -> Array[String]:
 		eventos.append_array(_retomar_saldo(s))
 	if s.trabalho.has("entregas"):
 		Releases.retomar(s)
+	if s.trabalho.has("eventos_dinamicos"):
+		EventosDinamicos.retomar(s)
 	if j.get("desafio", {}).has("prazo") and s.minuto >= int(j["desafio"]["prazo"]) \
 			and str(j.get("fase", "")) in ["desafio", "quadro"]:
 		eventos.append_array(agir(s, "tempo_esgotado"))
 	if dia_util(s) and s.minuto >= int(horario(s)["fim"]) and not j.get("fechada", false) and j.get("fase", "") != "trajeto":
+		if JornadaFlexivel.ativa() and j.get("iniciou", false) and s.minuto < GameClock.FIM_DIA:
+			if not j.get("hora_extra", false) and not j.get("escolheu_fim", false):
+				eventos.append("trabalho_atualizado")
+			elif s.minuto >= GameClock.FIM_DIA:
+				_fechar_dia(s)
+				eventos.append("trabalho_atualizado")
+		else:
+			_fechar_dia(s)
+			eventos.append("trabalho_atualizado")
+	if JornadaFlexivel.ativa() and s.minuto >= GameClock.FIM_DIA and not j.get("fechada", false) and j.get("fase", "") != "trajeto" and dia_util(s):
 		_fechar_dia(s)
 		eventos.append("trabalho_atualizado")
+	if EventosDinamicos.ativa(s):
+		eventos.append_array(EventosDinamicos.atualizar(s))
 	var sair := aviso_entrada(s)
 	if dia_util(s) and s.minuto >= sair and s.minuto < int(horario(s)["fim"]) and not j.get("lembrete", false):
 		j["lembrete"] = true
@@ -244,37 +284,41 @@ static func _fechar_dia(s: GameState) -> void:
 		return
 	var agenda: Dictionary = j.get("agenda_daily", {})
 	if agenda.get("status", "") not in ["concluida", "dispensada", "recusada"]:
-		s.trabalho["daily_pendente"] = true
-		s.trabalho["daily_falta_dia"] = s.dia
-		agenda["alerta"] = false
-		agenda["status"] = "faltou"
+		if BancoHoras.cobre(s, s.dia):
+			agenda["alerta"] = false
+			agenda["status"] = "dispensada"
+		else:
+			s.trabalho["daily_pendente"] = true
+			s.trabalho["daily_falta_dia"] = s.dia
+			agenda["alerta"] = false
+			agenda["status"] = "faltou"
 	j["fechada"] = true
 	if not j.get("iniciou", false):
-		_confianca(s, -15)
-		s.estresse = clampi(s.estresse + 4, 0, 100)
-		s.humor = clampi(s.humor - 4, 0, 100)
-	elif s.minuto < int(horario(s)["fim"]):
+		if BancoHoras.cobre(s, s.dia):
+			j["iniciou"] = false
+		else:
+			_confianca(s, -15)
+			s.estresse = clampi(s.estresse + 4, 0, 100)
+			s.humor = clampi(s.humor - 4, 0, 100)
+	elif s.minuto < int(horario(s)["fim"]) and not BancoHoras.cobre(s, s.dia, s.minuto):
 		_confianca(s, -5)
 	var sprint: Dictionary = t["sprint"]
 	# O dia terminou com uma entrega interrompida: o resultado já sorteado é aplicado uma vez.
 	if t.has("entregas") and not (t["entregas"].get("pendente", {}) as Dictionary).is_empty():
 		Releases.concluir_pendente(s)
-	sprint["decorridos"] = int(sprint["decorridos"]) + 1
+	if t.has("eventos_dinamicos"):
+		EventosDinamicos.fechar_dia(s)
+	var corrida := QuadroSprint.corrida(sprint)
+	if corrida:
+		sprint["decorridos"] = clampi(s.dia - int(sprint["inicio_dia"]) + 1, 0, int(sprint["dias"]))
+	else:
+		sprint["decorridos"] = int(sprint["decorridos"]) + 1
 	t["resumo"] = "%s · %d entrega(s), %d min de atraso. Confiança: %d/100." % [
 		"Expediente encerrado" if j.get("iniciou", false) else "Falta registrada", int(j["entregas"]), int(j["atraso"]), int(t["confianca"])]
-	var deploy := QuadroSprint.eh_v2(sprint) and QuadroSprint.deploy_concluido(sprint)
-	if (int(sprint["decorridos"]) >= int(sprint["dias"]) or deploy) and QuadroSprint.eh_v2(sprint):
-		if t.has("entregas"):
-			Releases.encerrar_sprint(s)
-		var ind := QuadroSprint.indicadores(sprint)
-		var cumprida := QuadroSprint.meta_cumprida(sprint)
-		_confianca(s, 8 if cumprida else -8)
-		Consequencias.avaliar_sprint(s, cumprida)
-		t["resumo"] += "\nReview da sprint %d: %d de %d pontos (%d de retrabalho). %s" % [int(t["sprint_numero"]),
-			int(ind["concluidos"]), int(ind["esforco"]), int(ind["retrabalho"]),
-			("Deploy feito no dia %d de %d. A próxima sprint começa amanhã." % [int(sprint["decorridos"]), int(sprint["dias"])]) if deploy
-			else ("As features planejadas foram entregues." if cumprida else "Pendências voltam ao backlog da próxima sprint.")]
-		_nova_sprint(s, QuadroSprint.pendencias(sprint))
+	var deploy := not corrida and QuadroSprint.eh_v2(sprint) and QuadroSprint.deploy_concluido(sprint)
+	var terminou := s.dia >= int(sprint["fim_dia"]) if corrida else int(sprint["decorridos"]) >= int(sprint["dias"])
+	if (terminou or deploy) and QuadroSprint.eh_v2(sprint):
+		_encerrar_sprint_v2(s, s.dia + 1, deploy)
 	elif int(sprint["decorridos"]) >= int(sprint["dias"]):
 		var entregas := int(sprint["entregas"])
 		var meta := int(sprint["dias"]) * 2
@@ -286,17 +330,54 @@ static func _fechar_dia(s: GameState) -> void:
 		for tarefa in sprint["tarefas"]:
 			if tarefa["etapa"] != "concluida":
 				pendentes.append(tarefa.duplicate(true))
-		_nova_sprint(s)
+		_nova_sprint(s, {}, s.dia + 1)
 		# Reaproveita pendências dentro da capacidade, sem backlog infinito.
 		for i in mini(pendentes.size(), s.trabalho["sprint"]["tarefas"].size()):
 			pendentes[i]["id"] = i
 			s.trabalho["sprint"]["tarefas"][i] = pendentes[i]
-	t["historico"].append({"dia": s.dia, "texto": t["resumo"]})
-	if t["historico"].size() > 30:
-		t["historico"].pop_front()
+	_registrar_historico(s)
 	j.erase("desafio")
 	j["fase"] = "retorno" if j.get("local", "casa") != "casa" else "concluido"
 	t["ultimo_dia"] = s.dia
+
+static func _registrar_historico(s: GameState, descanso: bool = false) -> void:
+	var t := s.trabalho
+	var item := {"dia": s.dia, "texto": t["resumo"]}
+	if descanso:
+		item["descanso"] = true
+	t["historico"].append(item)
+	if t["historico"].size() > 30:
+		t["historico"].pop_front()
+
+
+static func _encerrar_sprint_v2(s: GameState, proximo_inicio: int, deploy: bool = false) -> void:
+	var t := s.trabalho
+	var sprint: Dictionary = t["sprint"]
+	if t.has("entregas"):
+		Releases.encerrar_sprint(s)
+	var ind := QuadroSprint.indicadores(sprint)
+	var cumprida := QuadroSprint.meta_cumprida(sprint)
+	var sem_trabalho := QuadroSprint.corrida(sprint) and int(sprint.get("planejamento", {}).get("dias_trabalho", 1)) == 0
+	var mensagem := ""
+	if sem_trabalho:
+		mensagem = "Sprint sem dias de trabalho no contrato. As pendências continuam no backlog."
+	else:
+		_confianca(s, 8 if cumprida else -8)
+		Empresas.registrar(s, "meta_cumprida" if cumprida else "meta_perdida", "%s:%d" % [str(t.get("vinculo", "")), int(t["sprint_numero"])])
+		Consequencias.avaliar_sprint(s, cumprida)
+		if deploy:
+			mensagem = "Deploy feito no dia %d de %d. A próxima sprint começa amanhã." % [int(sprint["decorridos"]), int(sprint["dias"])]
+		elif cumprida:
+			mensagem = "As features planejadas foram entregues."
+		else:
+			mensagem = "Pendências voltam ao backlog da próxima sprint."
+	t["resumo"] += "\nReview da sprint %d: %d de %d pontos (%d de retrabalho). %s" % [int(t["sprint_numero"]),
+		int(ind["concluidos"]), int(ind["esforco"]), int(ind["retrabalho"]), mensagem]
+	var proximas := QuadroSprint.pendencias(sprint)
+	if t.has("eventos_dinamicos"):
+		proximas = EventosDinamicos.carregar_backlog(s, proximas)
+	_nova_sprint(s, proximas, proximo_inicio)
+
 
 static func fechar_antes_de_dormir(s: GameState) -> void:
 	if s.emprego.is_empty():
@@ -304,6 +385,21 @@ static func fechar_antes_de_dormir(s: GameState) -> void:
 	preparar(s)
 	if dia_util(s):
 		_fechar_dia(s)
+		return
+	# Fim de semana e feriado contam no calendário, sem gerar falta nem trabalho.
+	var t := s.trabalho
+	var sprint: Dictionary = t.get("sprint", {})
+	if not QuadroSprint.corrida(sprint) or s.dia < int(sprint["inicio_dia"]):
+		return
+	sprint["decorridos"] = clampi(s.dia - int(sprint["inicio_dia"]) + 1, 0, int(sprint["dias"]))
+	if s.dia >= int(sprint["fim_dia"]):
+		if t.has("entregas") and not (t["entregas"].get("pendente", {}) as Dictionary).is_empty():
+			Releases.concluir_pendente(s)
+		if t.has("eventos_dinamicos"):
+			EventosDinamicos.fechar_dia(s)
+		t["resumo"] = "Dia de descanso."
+		_encerrar_sprint_v2(s, s.dia + 1)
+		_registrar_historico(s, true)
 
 static func pode_dormir(s: GameState) -> bool:
 	var j: Dictionary = s.trabalho.get("jornada", {})
@@ -390,6 +486,14 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 		eventos.append_array(_gastar(s, maxi(0, int(a["proxima"]) - s.minuto)))
 		eventos.append("trabalho_atualizado")
 		return eventos
+	if not EventosDinamicos.decisao_obrigatoria(s).is_empty() \
+			and acao in ["tarefa", "pausa", "almoco", "cumprir", "interrupcao", "encerrar"]:
+		_nota(s, "Há uma decisão pendente em Eventos e incidentes.")
+		return []
+	if t.has("eventos_dinamicos") and not (EventosDinamicos.estado(s).get("pendente", {}) as Dictionary).is_empty() \
+			and acao in ["tarefa", "pausa", "almoco", "cumprir", "interrupcao"]:
+		_nota(s, "Há uma ação interrompida pela daily. Conclua a reunião para continuar.")
+		return []
 	if acao == "entrar_daily" and AgendaTrabalho.pode_entrar(s):
 		if not j.get("iniciou", false):
 			_entrar(s)
@@ -401,6 +505,7 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 			j["retorno_justificativa"] = "daily"
 		else:
 			j["fase"] = "daily"
+		EventosDinamicos.criar_daily(s)
 		return ["trabalho_atualizado"]
 	if acao == "justificar" and fase == "justificativa" and valor in [0, 1, 2]:
 		var comprovado: bool = j.get("cancelamento_comprovado", false)
@@ -426,10 +531,14 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 	if acao == "iniciar" and pode_iniciar(s):
 		_entrar(s)
 		return ["trabalho_atualizado"]
+	if acao == "continuar_hora_extra":
+		return JornadaFlexivel.continuar(s)
 	if acao == "encerrar" and j.get("iniciou", false) and not j["fechada"]:
+		if JornadaFlexivel.ativa():
+			return JornadaFlexivel.encerrar(s)
 		_fechar_dia(s)
 		return ["trabalho_atualizado"]
-	if j["fechada"] or s.minuto >= int(horario(s)["fim"]):
+	if j["fechada"] or (s.minuto >= int(horario(s)["fim"]) and not JornadaFlexivel.em_hora_extra(s)):
 		return []
 	if t.has("entregas") and not (t["entregas"].get("pendente", {}) as Dictionary).is_empty() \
 			and acao in ["tarefa", "pausa", "almoco", "cumprir", "interrupcao"]:
@@ -443,6 +552,10 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 		_nota(s, "Acesso liberado. O manual ajuda a revisar: teste antes do deploy." if valor == 0 else "Pulou o manual. Agora todo erro é uma descoberta.")
 		eventos.append_array(_gastar(s, 30 if valor != 2 else 5, 3))
 	elif acao == "daily" and fase == "daily" and valor in [0, 1, 2]:
+		if not EventosDinamicos.daily_permitida(s, valor):
+			_nota(s, "Esta opção não está mais disponível. Escolha outra.")
+			return []
+		var resultado_daily := EventosDinamicos.responder_daily(s, valor)
 		j["daily"] = true
 		j["agenda_daily"]["status"] = "concluida"
 		j["agenda_daily"]["alerta"] = false
@@ -459,12 +572,17 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 		_confianca(s, -3 if valor == 2 else 2)
 		j["ajuda"] = valor == 1
 		_nota(s, str(colega(s)["fala"]) if valor == 1 else "Daily concluída. Os cinco minutinhos custaram quinze.")
+		if not resultado_daily.is_empty():
+			_nota(s, resultado_daily)
 		var daily := Balanceamento.desgaste("daily")
-		eventos.append_array(_gastar(s, DURACAO_DAILY, int(daily["energia"]), int(daily["estresse"]) + (Balanceamento.DAILY_CONFLITO_ESTRESSE if valor == 2 else 0)))
+		var reacao_daily := RpgSocial.reagir(s, "daily:%s:%d" % [str(s.trabalho.get("vinculo", "")), s.dia], "daily")
+		if not reacao_daily.is_empty():
+			_nota(s, reacao_daily)
+		eventos.append_array(_gastar(s, DURACAO_DAILY, int(daily["energia"]), int(daily["estresse"]) + (Balanceamento.DAILY_CONFLITO_ESTRESSE if valor == 2 else 0), true))
 		eventos.append_array(_retomar_saldo(s))
 	elif acao == "tarefa" and fase == "quadro":
 		var tarefas: Array = t["sprint"]["tarefas"]
-		if valor < 0 or valor >= tarefas.size() or tarefas[valor]["etapa"] == "concluida" or s.energia < 10 or AgendaTrabalho.bloqueia_bloco(s) or s.minuto > int(horario(s)["fim"]) - 90:
+		if valor < 0 or valor >= tarefas.size() or tarefas[valor]["etapa"] == "concluida" or s.energia < 10 or AgendaTrabalho.bloqueia_bloco(s) or s.minuto > JornadaFlexivel.limite_acoes(s) - 90:
 			return []
 		var tarefa: Dictionary = tarefas[valor]
 		if Releases.ativa(s) and QuadroSprint.eh_deploy(tarefa):
@@ -504,7 +622,7 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 			return []
 		if atual.has("prazo") and s.minuto >= int(atual["prazo"]):
 			valor = -1
-		if int(atual.get("inicio", s.minuto)) > int(horario(s)["fim"]) - 90:
+		if int(atual.get("inicio", s.minuto)) > JornadaFlexivel.limite_acoes(s) - 90:
 			j.erase("desafio")
 			j["fase"] = "quadro"
 			_nota(s, "O horário acabou para este bloco. A tarefa continua na próxima jornada.")
@@ -528,6 +646,8 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 			# Expediente V2: um desafio decide o card. Correta conclui; parcial conclui com 2 bugs;
 			# errada (ou tempo esgotado) não conclui e abre 10 bugs. Bugs viram card de retrabalho.
 			var r := QuadroSprint.aplicar_resultado(s, int(d["tarefa"]), "correta" if acertou else ("parcial" if parcial else "errada"))
+			if r["concluiu"]:
+				EventosDinamicos.concluir_card(s, tarefa)
 			if r["concluiu"] and str(tarefa.get("tipo", "atividade")) not in ["bug", QuadroSprint.TIPO_DEPLOY]:
 				Consequencias.registrar_entrega(s)
 				j["entregas"] = int(j["entregas"]) + 1
@@ -559,7 +679,7 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 		j["fase"] = "interrupcao" if int(j["blocos"]) == 2 and not j["interrupcao"] else "quadro"
 		if QuadroSprint.eh_v2(t["sprint"]):
 			if bool(d.get("deploy", false)):
-				_nota(s, ("Deploy no ar. O review da sprint sai no fim do expediente e a próxima começa amanhã. " if acertou
+				_nota(s, (("Deploy no ar. A sprint continua até o fim do prazo. " if QuadroSprint.corrida(t["sprint"]) else "Deploy no ar. O review da sprint sai no fim do expediente e a próxima começa amanhã. ") if acertou
 					else "Deploy falhou e voltou pelo rollback. Nada quebrou em produção, mas o card voltou para A fazer. ") + str(d["explicacao"]))
 			else:
 				_nota(s, ("Boa! Concluída sem bug. " if acertou else ("Concluída, mas abriu 2 bugs. " if parcial else ("Tempo esgotado: 10 bugs. " if valor == -1 else "Não concluiu e abriu 10 bugs. "))) + str(d["explicacao"]))
@@ -577,25 +697,35 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 		var chave := Balanceamento.chave_trabalho(int(tarefa.get("pontos", 1)), str(tarefa.get("tipo", "atividade")) == "bug")
 		var custo := Balanceamento.energia_trabalho(chave, reducao)
 		var estresse_bloco := int(Balanceamento.desgaste(chave)["estresse"])
-		eventos.append_array(_gastar(s, mini(maxi(0, 90 - (s.minuto - int(d.get("inicio", s.minuto)))), int(horario(s)["fim"]) - s.minuto), custo, estresse_bloco))
+		eventos.append_array(_gastar(s, mini(maxi(0, 90 - (s.minuto - int(d.get("inicio", s.minuto)))), JornadaFlexivel.limite_acoes(s) - s.minuto), custo, estresse_bloco, true))
 	elif acao == "interrupcao" and fase == "interrupcao" and valor in [0, 1, 2]:
 		j["interrupcao"] = true
 		j["fase"] = "quadro"
 		_nota(s, ["Você ajudou o colega. A reunião ganhou ata e perdeu o mistério.", "Alinhou para depois. O foco sobreviveu.", "Ignorou o chamado. O colega mandou um 'oi sumido'."][valor])
 		_confianca(s, [2, 1, -3][valor])
+		var reacao_colega := RpgSocial.reagir(s, "interrupcao:%s:%d" % [str(s.trabalho.get("vinculo", "")), s.dia], "conversa")
+		if not reacao_colega.is_empty():
+			_nota(s, reacao_colega)
 		eventos.append_array(_gastar(s, [30, 5, 0][valor], 2, [0, 1, 4][valor]))
 	elif acao == "pausa" and fase == "quadro" and int(j["pausas"]) < 2:
 		j["pausas"] = int(j["pausas"]) + 1
 		s.humor = clampi(s.humor + 3, 0, 100)
+		JornadaFlexivel.quebrar_sequencia(s)
 		eventos.append_array(_gastar(s, 15, -15, -5))
 		_nota(s, "Pausa feita. O café não resolve o legado, mas ajuda.")
 	elif acao == "almoco" and fase == "quadro" and not j["almoco"]:
 		j["almoco"] = true
 		s.humor = clampi(s.humor + 5, 0, 100)
+		JornadaFlexivel.quebrar_sequencia(s)
 		eventos.append_array(_gastar(s, 60, -25, -8))
 		_nota(s, "Almoço concluído. Uma hora sem mastigar requisito.")
 	elif acao == "cumprir" and fase == "quadro":
-		eventos.append_array(_gastar(s, int(horario(s)["fim"]) - s.minuto, 5, 2))
+		var proximo := EventosDinamicos.proximo_minuto(s)
+		if proximo > s.minuto and not EventosDinamicos.candidatos(s).is_empty():
+			eventos.append_array(_gastar(s, proximo - s.minuto))
+		else:
+			var alvo := JornadaFlexivel.limite_acoes(s) if JornadaFlexivel.em_hora_extra(s) else int(horario(s)["fim"])
+			eventos.append_array(_gastar(s, maxi(0, alvo - s.minuto), 5, 2, true))
 	else:
 		return []
 	eventos.append("trabalho_atualizado")

@@ -317,4 +317,8 @@ A Evolução é a fonte oficial de conhecimento técnico. O inventário de consu
 
 ## Carreira e Produção V1, lote 3 (2026-12-27)
 
-O [ciclo de releases, deploy, rollback e sustentação](entregas-v1.md) está implementado e é candidato a aceite. A flag `entregas_v1` vem desligada.
+O [ciclo de releases, deploy, rollback e sustentação](entregas-v1.md) está implementado e é candidato a aceite. A flag `entregas_v1` vem ligada.
+
+## Carreira e Produção V1, lote 4 (2026-12-27)
+
+Os [eventos dinâmicos e incidentes](eventos-v1.md) estão implementados e são candidatos a aceite. A flag `eventos_v1` vem ligada. Os indicadores ficam registrados para os lotes seguintes, que não foram iniciados.

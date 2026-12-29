@@ -2,7 +2,7 @@
 
 Lote 3 de Carreira e Produção V1, em 2026-12-27. **Implementado, CANDIDATA A ACEITE VISUAL/FUNCIONAL.** Decisões no [ADR 0030](../decisions/v1/0030-entregas-deploy-rollback.md).
 
-A flag `feature_flags.entregas_v1`, em `data/carreira/d20_v1.json`, vem desligada e é independente de `piloto_d20`. Para ativar somente numa sessão:
+A flag `feature_flags.entregas_v1`, em `data/carreira/d20_v1.json`, vem ligada desde 2026-12-27, a pedido do proprietário, e é independente de `piloto_d20`. Para desligar, defina a flag como `false` nesse arquivo. Com ela desligada, é possível ativar somente numa sessão:
 
 ```bash
 godot --path . -- --entregas-v1
@@ -18,6 +18,8 @@ Com a flag ligada, o quadro do expediente mostra **Release e sustentação**. De
 | `ui/painel_entregas.gd` | Telas de resumo, preparação, rolagem, resultado, rollback, sustentação e histórico. Estende `ui/painel_d20.gd` e usa a arte D20 V1. |
 
 ## 3A — Sprint e estados da release
+
+Novas sprints duram cinco dias corridos ([ADR 0033](../decisions/v1/0033-sprint-cinco-dias-corridos.md)). Os dias restantes dessas sprints também são corridos.
 
 As estimativas Fibonacci continuam: 1 ponto = 4 horas, 2 = 1 dia, 3 = 2 dias, 5 = 3 dias, 8 = 4 dias, 13 = 5 dias e 21 = uma sprint. Respostas corretas, parciais e incorretas, bugs, retrabalho e XP seguem o [ADR 0025](../decisions/v1/0025-expediente-v2.md).
 
@@ -72,7 +74,7 @@ Deploy e rollback usam `MotorD20` com a habilidade DevOps da Evolução: `floor(
 
 Deploy e rollback consomem 3 de energia. Depois de investigar, o jogador escolhe novamente a estratégia e faz uma nova tentativa independente, com +1. Limite: 3 tentativas de deploy por release por dia e 2 de rollback por dia.
 
-Bugs conhecidos impedem a publicação normal. `Releases.autorizar_publicacao_excepcional(s, release_id, origem, motivo)` registra uma autorização para a lista atual de bugs. Se essa lista mudar, a autorização deixa de valer. Nenhum evento do jogo chama essa função neste lote; os eventos do PO ficam para o lote 4.
+Bugs conhecidos impedem a publicação normal. `Releases.autorizar_publicacao_excepcional(s, release_id, origem, motivo)` registra uma autorização para a lista atual de bugs. Se essa lista mudar, a autorização deixa de valer. Com `eventos_v1` ligada, o PO pode autorizar essa publicação; a autorização negociada limita a publicação a canary ou feature flags. Ver [eventos V1](eventos-v1.md).
 
 A produção registra versão ativa, versão anterior, estratégia, resultado, bugs publicados e exposição inicial e atual. Corrigir um bug já publicado remove o defeito da produção somente quando uma release corretiva é publicada.
 
