@@ -163,7 +163,6 @@ const DURACAO_DAILY := 15
 ## (ID de evento estável no motor de progressão). Bug não paga XP. Sem retroativo.
 static func _pagar_xp(s: GameState, card: Dictionary) -> Array[String]:
 	if str(card.get("tipo", "atividade")) == "bug" or card.get("xp_pago", false):
-		s.trabalho.erase("ultimo_xp")
 		return []
 	var evento := "trabalho:%s:%s" % [str(s.emprego.get("candidatura", "emprego")), str(card.get("codigo", card.get("id", "")))]
 	var quantidade := XP_POR_PONTO * maxi(1, int(card.get("pontos", 1)))
@@ -719,6 +718,9 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 		var acertou := valor == int(d["correta"])
 		var parcial := valor >= 0 and valor == int(d.get("parcial", -2))
 		d["aplicado"] = true
+		# F7: todo resultado de ticket limpa o crédito anterior, inclusive bug, deploy,
+		# errada e tempo esgotado — _pagar_xp só grava quando há XP novo.
+		s.trabalho.erase("ultimo_xp")
 		if QuadroSprint.eh_v2(t["sprint"]):
 			# Expediente V2: um desafio decide o card. Correta conclui; parcial conclui com 2 bugs;
 			# errada (ou tempo esgotado) não conclui e abre 10 bugs. Bugs viram card de retrabalho.
