@@ -328,6 +328,9 @@ func _atualizar(forcar: bool = false) -> void:
 	_dados = dados
 	_rotulo_mes.text = Calendario.mes_ano(_mes)
 	_anterior.disabled = _mes <= 0
+	var texto_anterior := _texto("anterior_primeiro_mes") if _anterior.disabled else _texto("anterior")
+	_anterior.tooltip_text = texto_anterior
+	_anterior.accessibility_name = texto_anterior
 	var grade: Array[int] = Agenda.grade(_mes)
 	var semanas := int(grade.size() / 7.0)
 	var altura := floorf((207.0 - float(semanas - 1) * 2.0) / float(semanas))

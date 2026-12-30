@@ -273,7 +273,6 @@ func _atualizar(s: GameState) -> void:
 	_atualizar_controles()
 	if has_node("Palco/Botoes/Trabalhar"):
 		$Palco/Botoes/Trabalhar.visible = true
-		$Palco/Botoes/Trabalhar.disabled = Game.pausa_manual()
 	_moradores.definir_base(Expressoes.do_jogador(s))
 	_quarto.aplicar_estado(s)
 	_quarto.definir_quadro_porta(_moradores.porta_atual())
@@ -688,6 +687,8 @@ func _atualizar_controles() -> void:
 	%Pausar.disabled = Game.pausa_automatica() or _intro != null or _gate != null
 	%Celular.disabled = Game.pausa_manual()
 	%Dormir.disabled = Game.pausa_manual()
+	if has_node("Palco/Botoes/Trabalhar"):
+		$Palco/Botoes/Trabalhar.disabled = Game.pausa_manual()
 
 
 ## Balanceamento (2026-12-27): ao acordar, um aviso discreto com o que o sono aplicou.
