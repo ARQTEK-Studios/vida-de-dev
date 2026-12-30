@@ -69,6 +69,16 @@ func test_parcial_paga_atividade_e_bug_nao_paga() -> void:
 	igual(s.trabalho["sprint"]["tarefas"][bug]["etapa"], "concluida")
 	igual(int(s.progressao["xp"]), antes, "retrabalho de bug não dá XP")
 
+func test_bug_limpa_ultimo_xp_do_ticket_anterior() -> void:
+	var s := partida()
+	iniciar(s)
+	responder(s, 1, "correta")
+	verdadeiro(s.trabalho.has("ultimo_xp"), "ticket pago grava ultimo_xp")
+	var bug := int(s.trabalho["sprint"]["tarefas"].size()) - 1
+	responder(s, bug, "correta")
+	igual(s.trabalho["sprint"]["tarefas"][bug]["etapa"], "concluida")
+	verdadeiro(not s.trabalho.has("ultimo_xp"), "bug não deixa crédito de ticket anterior na tela de resultado")
+
 func test_errada_nao_paga_e_depois_a_correta_paga() -> void:
 	var s := partida()
 	iniciar(s)

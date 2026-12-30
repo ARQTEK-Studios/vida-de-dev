@@ -163,6 +163,7 @@ const DURACAO_DAILY := 15
 ## (ID de evento estável no motor de progressão). Bug não paga XP. Sem retroativo.
 static func _pagar_xp(s: GameState, card: Dictionary) -> Array[String]:
 	if str(card.get("tipo", "atividade")) == "bug" or card.get("xp_pago", false):
+		s.trabalho.erase("ultimo_xp")
 		return []
 	var evento := "trabalho:%s:%s" % [str(s.emprego.get("candidatura", "emprego")), str(card.get("codigo", card.get("id", "")))]
 	var quantidade := XP_POR_PONTO * maxi(1, int(card.get("pontos", 1)))
