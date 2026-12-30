@@ -37,6 +37,14 @@ git config submodule.recurse true
 
 A segunda linha faz o `git pull` atualizar também os submódulos. Ela vale só para o clone local, então cada pessoa roda uma vez. Também passa a valer para `checkout`, `switch` e `reset`: um `git reset --hard` na raiz descarta mudanças não commitadas dentro dos submódulos. Se um submódulo novo entrar no projeto, rode `git submodule update --init` de novo.
 
+O `git pull` segue o commit registrado neste repositório, não o `main` de cada submódulo. Para trazer sempre a versão mais nova dos dois, crie uma vez o comando `git atualizar` e use-o no lugar do `git pull`:
+
+```bash
+git config alias.atualizar '!git pull && git submodule update --init --remote --merge'
+```
+
+Se algum submódulo avançar, ele aparece modificado no `git status`. Commite o novo ponteiro; sem isso, um `git pull` comum volta ao commit registrado.
+
 Depois de um pull que mude o ponteiro, o submódulo fica em HEAD destacado. Antes de commitar arte, rode `git -C assets switch main` e `git -C assets pull`.
 
 ```bash
