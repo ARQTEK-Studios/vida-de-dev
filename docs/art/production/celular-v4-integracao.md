@@ -73,3 +73,8 @@ Sátira intencional: vaga anunciada como "A combinar" segue "A combinar" durante
 ## Unificação de Contratos e Expediente (2026-12-27)
 
 O ícone Expediente foi removido. AbreFácil ocupa sua posição na primeira página, indisponível. A primeira página tem 9 aplicativos e a segunda tem 4. As rotas antigas `trabalho` e `expediente` abrem Contratos. Ver [ADR 0027](../decisions/v1/0027-unificacao-contratos-e-expediente.md).
+
+## Selo de cadeado e folha de ícones (ARQ-66, 2026-12-31)
+
+- `assets/art/ui/celular_v4/icones/selo_cadeado.png` (16×16) foi criado para os apps bloqueados (Imóveis, Casa, Mochila, AbreFácil). **Ainda não está ligado ao jogo**: a integração deve desenhá-lo em 16×16 lógicos, no canto inferior direito do ícone de 38 px, sem o `modulate` cinza do ícone. O `.import` ainda precisa ser gerado pelo Godot.
+- Folha em tamanho real e avaliação de serrilhado em `referencia/icones_b1/`. Nenhum redesenho foi autorizado ou feito.
