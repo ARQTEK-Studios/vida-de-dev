@@ -96,7 +96,7 @@ Evolução V1 (distribuição inicial e app Evolução): `godot --headless -s te
 
 HUD e controle temporal: `godot --headless -s tests/verificar_hud_relogio.gd`. Capturas: `godot -s tests/capturar_hud_relogio.gd` e `-- --escala=2`. GIF: `python3 tools/montar_gif_hud_relogio.py`. Saída em `_arquivo_local/relatorios_validacao/hud_relogio/`.
 
-Menus B1 (ARQ-67 B1.3): HUD da casa e home do celular com alvos >= 44×44 e fontes >= 14; teste de fonte A/B só nessas telas via variações de tema `FonteA`/`FonteB` e o argumento `-- --fonte=a|b` (padrão `b`), sem campo no save. Detalhe em `docs/art/production/menus-b1-3-hud-casa-celular.md`.
+Menus B1 (ARQ-67 B1.3 e ARQ-68 B1.4): HUD da casa, home do celular, Linkadão e Kanban com alvos >= 44×44 e fontes >= 14; teste de fonte A/B só nessas telas via variações de tema `FonteA`/`FonteB` e o argumento `-- --fonte=a|b` (padrão `b`), sem campo no save. Detalhe em `docs/art/production/menus-b1-3-hud-casa-celular.md` e `docs/art/production/menus-b1-4-linkadao-kanban.md`.
 
 Celular V4: `godot -s tests/verificar_linkadao.gd -- --capturas` grava as telas e `godot -s tests/capturar_celular_v4.gd` grava a casa com e sem pet e os quadros do fluxo, tudo em `_arquivo_local/relatorios_validacao/celular_v4/`. `python3 tools/montar_gif_celular_v4.py` monta o GIF. O verificador e a captura do Linkadão V1 e os do Celular V3 ficaram em `referencia/` para rollback.
 
