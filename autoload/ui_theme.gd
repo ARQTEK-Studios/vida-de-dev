@@ -8,19 +8,39 @@ extends Node
 # quando o autoload é criado antes das fontes serem importadas.
 const CAMINHO_FONTE_TEXTO := "res://assets/fonts/VT323-Regular.ttf"
 const CAMINHO_FONTE_TITULO := "res://assets/fonts/PressStart2P-Regular.ttf"
+const CAMINHO_FONTE_B := "res://assets/fonts/AtkinsonHyperlegible-Regular.ttf"
 
 var FONTE_TEXTO: FontFile
 var FONTE_TITULO: FontFile
+var FONTE_B: FontFile
 var tema: Theme
+## Teste A/B de fonte (ARQ-67 B1.3): "a" = VT323, "b" = Atkinson Hyperlegible.
+## Só o argumento de lançamento `-- --fonte=a|b` troca (padrão "b"); não entra no save
+## nem nas opções. As telas B1 usam as variações de tema "FonteA"/"FonteB".
+var fonte_ab := "b"
 
 
 func _ready() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg == "--fonte=a" or arg == "--fonte=b":
+			fonte_ab = arg.substr(arg.length() - 1)
 	FONTE_TEXTO = load(CAMINHO_FONTE_TEXTO)
 	FONTE_TITULO = load(CAMINHO_FONTE_TITULO)
+	FONTE_B = load(CAMINHO_FONTE_B)
 	for fonte in [FONTE_TEXTO, FONTE_TITULO]:
 		_pixelar(fonte)
 	tema = criar_tema()
 	get_tree().root.theme = tema
+
+
+## A fonte do teste A/B ativo: A = VT323 (pixelada), B = Atkinson (antialiased).
+func fonte_teste_ab() -> FontFile:
+	return FONTE_TEXTO if fonte_ab == "a" else FONTE_B
+
+
+## Nome da variação de tema que as telas B1 aplicam nos rótulos e botões.
+func variacao_fonte_ab() -> StringName:
+	return &"FonteA" if fonte_ab == "a" else &"FonteB"
 
 
 func _pixelar(fonte: FontFile) -> void:
@@ -45,6 +65,21 @@ func criar_tema() -> Theme:
 	t.set_color("font_color", "Sub", Paleta.CINZA_CLARO)
 	t.set_type_variation("Terminal", "Label")
 	t.set_font_size("font_size", "Terminal", 22)
+
+	# Teste A/B (ARQ-67 B1.3): só as telas B1 (HUD da casa e início do celular) usam
+	# essas variações. A = VT323 >= 18; B = Atkinson Hyperlegible antialiased, >= 18.
+	t.set_type_variation("FonteA", "Label")
+	t.set_font("font", "FonteA", FONTE_TEXTO)
+	t.set_font_size("font_size", "FonteA", 18)
+	t.set_type_variation("FonteB", "Label")
+	t.set_font("font", "FonteB", FONTE_B)
+	t.set_font_size("font_size", "FonteB", 18)
+	t.set_type_variation("FonteA", "Button")
+	t.set_font("font", "FonteA", FONTE_TEXTO)
+	t.set_font_size("font_size", "FonteA", 18)
+	t.set_type_variation("FonteB", "Button")
+	t.set_font("font", "FonteB", FONTE_B)
+	t.set_font_size("font_size", "FonteB", 18)
 
 	# Botões
 	t.set_stylebox("normal", "Button", _caixa(Paleta.PAPEL, Paleta.TINTA))
