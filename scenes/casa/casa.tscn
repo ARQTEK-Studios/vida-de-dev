@@ -72,7 +72,7 @@ mouse_filter = 2
 [node name="ChipTempo" type="PanelContainer" parent="Palco"]
 layout_mode = 0
 offset_left = 10.0
-offset_top = 8.0
+offset_top = 10.0
 offset_right = 210.0
 offset_bottom = 66.0
 z_index = 400
@@ -99,7 +99,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"Titulo"
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 16
 text = "07:00"
 vertical_alignment = 1
 
@@ -119,28 +119,28 @@ theme_override_constants/separation = 4
 
 [node name="Pausar" type="Button" parent="Palco/ChipTempo/Itens/Controles"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(40, 24)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_horizontal = 3
 tooltip_text = "Pausa"
 
 [node name="Normal" type="Button" parent="Palco/ChipTempo/Itens/Controles"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(40, 24)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_horizontal = 3
 tooltip_text = "Normal: 1 hora em 60 s"
 
 [node name="Rapido" type="Button" parent="Palco/ChipTempo/Itens/Controles"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(40, 24)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_horizontal = 3
 tooltip_text = "Rápido: 1 hora em 40 s"
 
 [node name="MuitoRapido" type="Button" parent="Palco/ChipTempo/Itens/Controles"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(40, 24)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_horizontal = 3
 tooltip_text = "Máximo: 1 hora em 20 s"
@@ -148,7 +148,7 @@ tooltip_text = "Máximo: 1 hora em 20 s"
 [node name="ChipStatus" type="PanelContainer" parent="Palco"]
 layout_mode = 0
 offset_left = 619.0
-offset_top = 8.0
+offset_top = 10.0
 offset_right = 834.0
 offset_bottom = 66.0
 z_index = 400
@@ -192,7 +192,7 @@ theme_override_constants/separation = 1
 [node name="EnergiaValor" type="Label" parent="Palco/ChipStatus/Itens/Medidores/LinhaEnergia/Coluna"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 16
 text = "100%"
 vertical_alignment = 1
 
@@ -225,7 +225,7 @@ theme_override_constants/separation = 1
 [node name="HumorValor" type="Label" parent="Palco/ChipStatus/Itens/Medidores/LinhaHumor/Coluna"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 16
 text = "70%"
 vertical_alignment = 1
 
@@ -258,7 +258,7 @@ theme_override_constants/separation = 1
 [node name="EstresseValor" type="Label" parent="Palco/ChipStatus/Itens/Medidores/LinhaEstresse/Coluna"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 16
 text = "10%"
 vertical_alignment = 1
 
@@ -292,24 +292,24 @@ autowrap_mode = 3
 
 [node name="Botoes" type="HBoxContainer" parent="Palco"]
 layout_mode = 0
-offset_left = 334.0
-offset_top = 350.0
+offset_left = 500.0
+offset_top = 336.0
 offset_right = 834.0
-offset_bottom = 382.0
+offset_bottom = 380.0
 z_index = 400
 theme_override_constants/separation = 8
 alignment = 2
 
 [node name="Celular" type="Button" parent="Palco/Botoes"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 30)
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 size_flags_vertical = 4
 text = "Celular"
 
 [node name="Dormir" type="Button" parent="Palco/Botoes"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 30)
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 size_flags_vertical = 4
 text = "Dormir"
@@ -344,8 +344,8 @@ alignment = 1
 
 [node name="Titulo" type="Label" parent="Palco/Pausa/Janela/Itens"]
 layout_mode = 2
-theme_type_variation = &"Titulo"
-theme_override_font_sizes/font_size = 14
+# "JOGO PAUSADO" tem 12 caracteres: fora da regra do Press Start 2P (só títulos <= 10).
+theme_override_font_sizes/font_size = 24
 text = "JOGO PAUSADO"
 horizontal_alignment = 1
 

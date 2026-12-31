@@ -11,14 +11,17 @@ const CENA_TESTE := "res://scenes/teste/teste_tecnico.tscn"
 const CENA_ENTREVISTA := "res://scenes/entrevista/entrevista.tscn"
 const PASTA_GLIFOS := "res://assets/art/ui/celular_v4/glifos/"
 const CABECALHO := TemaCelularV4.PAINEL_CABECALHO
-const ABAS := TemaCelularV4.PAINEL_ABAS
-const BUSCA := TemaCelularV4.PAINEL_BUSCA
-const LISTA := TemaCelularV4.PAINEL_LISTA
-const DETALHE := TemaCelularV4.PAINEL_DETALHE
-const RODAPE := TemaCelularV4.PAINEL_RODAPE
+# Faixas locais (ARQ-68 B1.4): controles com alvo de toque >= 44 px. As constantes
+# compartilhadas de TemaCelularV4 (PAINEL_ABAS/BUSCA/LISTA/RODAPE) ficam como estão,
+# porque o celular e a Agenda as usam com 24 px.
+const ABAS := Rect2(24, 48, 536, 44)
+const BUSCA := Rect2(24, 98, 536, 44)
+const LISTA := Rect2(24, 148, 536, 154)
+const DETALHE := Rect2(24, 48, 536, 256)
+const RODAPE := Rect2(24, 308, 536, 44)
 const ALTURA_CARD_VAGA := 58.0
 const ALTURA_CARD_CANDIDATURA := 54.0
-const ALTURA_CONTROLE := 24.0
+const ALTURA_CONTROLE := 44.0
 const GAP := 5
 const TODOS := "todos"
 const OUTROS := "outros"
@@ -63,6 +66,8 @@ func painel_cheio() -> bool:
 
 func _ready() -> void:
 	size = Vector2(584, 354)
+	# Tela B1: o app usa a variação de tema do teste de fonte A/B (ARQ-68 B1.4).
+	theme_type_variation = UiTheme.variacao_fonte_ab()
 	montar()
 
 

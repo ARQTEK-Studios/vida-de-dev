@@ -47,7 +47,7 @@ func configurar(op: Dictionary, estado: Dictionary, largura: float) -> void:
 	textos.add_child(cargo)
 	textos.add_child(EstiloLinkadao.rotulo("%s · %s · %s" % [op["empresa"], op["nivel_nome"], op["stack_nome"]], 14, Paleta.AZUL_FOCO))
 	var local: String = op["local"] if not str(op["local"]).is_empty() else Linkadao.nome_modalidade(op["modalidade"])
-	textos.add_child(EstiloLinkadao.rotulo("%s · %s · %s" % [op["contratacao"], local, op["regiao"]], 13, Paleta.CINZA_CLARO))
+	textos.add_child(EstiloLinkadao.rotulo("%s · %s · %s" % [op["contratacao"], local, op["regiao"]], 14, Paleta.CINZA_CLARO))
 
 	var lado := VBoxContainer.new()
 	lado.custom_minimum_size = Vector2(LARGURA_LADO, 0)
@@ -57,7 +57,7 @@ func configurar(op: Dictionary, estado: Dictionary, largura: float) -> void:
 	var salario := EstiloLinkadao.rotulo(op["salario_texto"], 15, Paleta.AMARELO)
 	salario.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	lado.add_child(salario)
-	_estado = EstiloLinkadao.rotulo("", 13, Paleta.CINZA_CLARO)
+	_estado = EstiloLinkadao.rotulo("", 14, Paleta.CINZA_CLARO)
 	_estado.name = "Estado"
 	_estado.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	lado.add_child(_estado)

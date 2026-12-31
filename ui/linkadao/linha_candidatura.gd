@@ -39,7 +39,7 @@ func configurar(c: Dictionary, largura: float) -> void:
 	var detalhe := "%s · enviada no dia %d" % [c["empresa"], c["dia_envio"]]
 	if not str(c["salario_texto"]).is_empty():
 		detalhe += " · " + c["salario_texto"]
-	textos.add_child(EstiloLinkadao.rotulo(detalhe, 13, Paleta.CINZA_CLARO))
+	textos.add_child(EstiloLinkadao.rotulo(detalhe, 14, Paleta.CINZA_CLARO))
 	var lado := VBoxContainer.new()
 	lado.custom_minimum_size = Vector2(150, 0)
 	lado.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -48,7 +48,7 @@ func configurar(c: Dictionary, largura: float) -> void:
 	etapa.name = "Etapa"
 	etapa.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	lado.add_child(etapa)
-	var proximo := EstiloLinkadao.rotulo(str(c["estado"].get("texto", "")), 13, Paleta.AMARELO if c["estado"].get("destaque", false) else Paleta.CINZA_CLARO)
+	var proximo := EstiloLinkadao.rotulo(str(c["estado"].get("texto", "")), 14, Paleta.AMARELO if c["estado"].get("destaque", false) else Paleta.CINZA_CLARO)
 	proximo.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	lado.add_child(proximo)
 	_destaque = Panel.new()

@@ -1,0 +1,99 @@
+# Inventário de menus B1 — ARQ-65 B1.1
+
+Escopo: inventário estático de todos os menus, telas e popups em `scenes/` e `ui/`, com base na branch `main` (0aaf3eb0). Critérios do plano B1: fonte abaixo de 14 px (corpo abaixo de 16 px), alvos de toque abaixo de 44x44, escala fracionária de ícone e prováveis recortes/sobreposições. Cada achado está marcado como `medido no código` ou `precisa de verificação em runtime`.
+
+Fontes de tamanho base (tema global, `autoload/ui_theme.gd`): padrão 20, `Titulo` 10 (Press Start 2P), `Sub` 16, `Terminal` 22, `ItemMenu` 26, `Primario` 21. O próprio `Titulo` a 10 px já é abaixo do piso de 14 px (`medido no código`).
+
+## 1. Tabela de telas
+
+| Tela / popup | Arquivos | Fonte < 14 (corpo < 16) | Alvo < 44x44 | Escala fracionária de ícone | Recorte/sobreposição provável |
+|---|---|---|---|---|---|
+| Menu inicial V2 | `scenes/menu/tela_inicial.tscn`, `ui/menu_inicial_arte.gd` | `Titulo` 10 herdado do tema (medido no código) | precisa de verificação em runtime | não encontrado | arte do terraço em camada própria; sobreposição só em runtime |
+| Abertura | `scenes/abertura/abertura.gd` | nenhum literal < 14 (medido no código) | precisa de verificação em runtime | não encontrado | terminal com digitação; recorte precisa de runtime |
+| Novo Jogo V2.1 (etapas) | `scenes/novo_jogo/*.gd`, `ui/tema_novo_jogo_v2.gd` | `Titulo` 10 em `ui/tema_novo_jogo_v2.gd:21`; 10 em `etapa_confirmar.gd:19`; 13 em `etapa_pet.gd:216`; 14 em `etapa_pet.gd:82`, `etapa_regiao.gd:70`=15 (medido no código) | botões 34 px (`etapa.gd:89,104`), 34 em `etapa_personagem.gd:215`, 32 em `etapa_regiao.gd:160`, ícones 18/16 px não interativos (medido no código) | não encontrado | textos longos de origem/região com `autowrap`; sobreposição precisa de runtime |
+| Opções | `scenes/opcoes/opcoes.tscn` | nenhum literal < 14 (medido no código) | sliders com trilho fino; altura alvo precisa de runtime | não encontrado | — |
+| Casa/quitinete + HUD (tela B1) | `scenes/casa/casa.tscn`, `scenes/casa/casa.gd`, `ui/hud_v1/tema_hud_v1.gd`, `ui/moradores.gd` | 12 em `casa.tscn:102` (hora do chip), 14 em `casa.tscn:348`, 15 em `casa.tscn:195,228,261`, 13 em `casa.gd:649` (medido no código) | botão Trabalhar 30 px (`casa.gd:79`) (medido no código) | não encontrado | chip de tempo com hora 12 px em retângulo fixo; recorte precisa de runtime |
+| Celular V4 — home/início (tela B1) | `scenes/celular/celular.tscn`, `celular.gd`, `app_inicio.gd`, `ui/celular_v4/tema_celular_v4.gd` | 11 no selo de não lidas (`app_inicio.gd:287`), 14 em `app_inicio.gd:114`, 15/14 em `celular.gd:124-125`, 15 em `celular.tscn:137`, `FONTE_RODAPE`/`FONTE_CONTROLE` 15 e 13 em `tema_celular_v4.gd:29-30,76` (medido no código) | grade de apps com células ~`GRADE` 144x188; botões de app e paginação 22 px (`app_inicio.gd:24`), modal 30 px (`celular.gd:494,501`) (medido no código) | não encontrado | selo encaixado em Rect2 15x13 com fonte 11 (medido no código); sobreposição app bloqueado precisa de runtime |
+| Linkadão / Vagas (tela B1) | `scenes/celular/app_vagas.gd`, `ui/linkadao/*.gd` | `painel_filtros.gd:46`=14; selo 8 px × escala em `estilo_linkadao.gd:85` (medido no código) | botões de filtro/CTA com `ALTURA_CONTROLE`; avatar 40x40 (`app_vagas.gd:1246`) (medido no código) | `estilo_linkadao.gd:171` escala 1.25 fracionária; ícone 12 px × escala (medido no código) | `clip_contents` ausente em vários cartões; textos com `OVERRUN_TRIM_ELLIPSIS`; sobreposição precisa de runtime |
+| Empregos/Contratos | `scenes/celular/app_empregos.gd` | 15/14 em `app_empregos.gd:446-471` (medido no código) | botão 31 px (`app_empregos.gd:1103`), linhas 40 px, marca 24x24 não interativa (medido no código) | não encontrado | 15 `clip_contents`; sobreposição precisa de runtime |
+| Banco | `scenes/celular/app_banco.gd` | 15 em `app_banco.gd:227,297` (medido no código) | precisa de verificação em runtime | não encontrado | valores de dinheiro longos (7 dígitos, negativos) precisam de runtime |
+| Mensagens | `scenes/celular/app_mensagens.gd` | 15 em `app_mensagens.gd:76,143` (medido no código) | botões 28/32 px (`app_mensagens.gd:142,212`) (medido no código) | não encontrado | 5 `clip_contents`; assunto longo precisa de runtime |
+| Agenda V2 | `scenes/celular/app_agenda.gd`, `ui/celular_v4/tema_agenda_v2.gd` | 15 em `tema_agenda_v2.gd:52` (medido no código) | botões de dia 24 px (`app_agenda.gd:452`) (medido no código) | não encontrado | célula do dia com texto 15 px; recorte precisa de runtime |
+| Saúde V2 | `scenes/celular/app_saude.gd`, `ui/celular_v4/tema_saude_v2.gd` | nenhum literal < 14 (medido no código) | botões 28 px (`app_saude.gd:903,907`), marcador 30x13 não interativo (medido no código) | não encontrado | cartões com altura fixa 118 px; sobreposição precisa de runtime |
+| Evolução (app) | `scenes/celular/app_evolucao.gd`, `ui/evolucao_v1/*` | nenhum literal < 14 (medido no código) | botões 28/34 px (`app_evolucao.gd:133,166,179`), `+` 30x26 (`tema_evolucao.gd:54`), gate 32 px (`gate_habilidades.gd:266,277`) (medido no código) | não encontrado | barras 14 px de altura; precisa de runtime |
+| Trabalho/expediente | `scenes/celular/app_trabalho.gd`, `scenes/trabalho/trabalho.gd` | nenhum literal < 14 (medido no código) | precisa de verificação em runtime | não encontrado | — |
+| Kanban do expediente (tela B1) | `ui/computador_trabalho.gd`, `ui/expediente_v4/tema_expediente_v4.gd` | 12/13/14 em `computador_trabalho.gd:425,453,587,619,741,841,852`; 13 (compacto) e 14 em `tema_expediente_v4.gd:63,97` (medido no código) | botão 44 px (`computador_trabalho.gd:604`) no limite; demais alvos precisam de runtime | não encontrado | 13 `clip_contents`; colunas com textos longos precisam de runtime |
+| Entrada no trabalho | `ui/entrada_trabalho.gd`, `ui/tema_entrada_trabalho.gd` | tema próprio com padrão 17 (medido no código) | botão 30 px (`entrada_trabalho.gd:826`) (medido no código) | não encontrado | 7 `clip_contents`; precisa de runtime |
+| Teste técnico | `scenes/teste/teste_tecnico.tscn`, `teste_tecnico.gd` | 11 e 9 px e 14 em `teste_tecnico.tscn:66,77,112`, 17 em `:127` (medido no código) | botão 54 px OK; opções precisam de runtime | não encontrado | enunciado longo com fonte 9 px: legibilidade crítica, precisa de runtime |
+| Entrevista V2 | `scenes/entrevista/entrevista.tscn`, `entrevista.gd`, `ui/tema_entrevista_v2.gd` | `FONTE_TEXTO` 16 (limite) em `tema_entrevista_v2.gd:20` (medido no código) | botões 32 px (`entrevista.gd:487,494`) (medido no código) | não encontrado | 4 `clip_contents`; balão de fala precisa de runtime |
+| Videochamada V3 | `ui/videochamada_v3/videochamada_v3.gd`, `ui/videochamada_trabalho.gd` | `FONTE_RESPOSTA` 17; 17 em `videochamada_trabalho.gd` (medido no código) | botões de confirmação 34 px (`videochamada_v3.gd:281,288`) (medido no código) | câmeras secundárias em escala não inteira (precisa de verificação em runtime) | sobreposição de legendas precisa de runtime |
+| D20 / entregas / eventos | `ui/painel_d20.gd`, `ui/painel_entregas.gd`, `ui/painel_eventos.gd`, `ui/d20_apresentador.gd` | nenhum literal < 14 (medido no código) | botão 48 px (`painel_d20.gd:412`), 44 px (`painel_entregas.gd:281`) no limite (medido no código) | arte do D20 em `assets/art/ui/d20_v1/`; escala precisa de runtime | 8 `clip_contents` no painel D20; precisa de runtime |
+| DevLab | `ui/devlab/devlab.gd`, `janela_devlab.gd` | 13 em `devlab.gd:259`, 15 em `:397` (medido no código) | botão 42x42 (`devlab.gd:127`) abaixo de 44 (medido no código) | não encontrado | 5 `clip_contents`; enunciado longo precisa de runtime |
+| Fim de jogo | `scenes/fim_de_jogo/fim_de_jogo.tscn`, `fim_de_jogo.gd` | 18 (acima do piso de corpo, abaixo do padrão) (medido no código) | precisa de verificação em runtime | não encontrado | — |
+| Mudança (rollback) | `scenes/mudanca/mudanca.gd` | fora do fluxo normal; não auditado em detalhe | — | — | — |
+| Popup de notificação | `ui/popup_notificacao.gd` | 22 (OK) (medido no código) | botão 36 px (`popup_notificacao.gd:180`) abaixo de 44 (medido no código) | ícone 32x32 não interativo | modal sobre o painel; sobreposição precisa de runtime |
+| Toast de progresso | `ui/toast_progresso.gd` | 14 em `toast_progresso.gd:56` (medido no código) | não interativo | não encontrado | canto da tela; sobreposição precisa de runtime |
+| Convite de daily / jornada | `ui/convite_daily.gd`, `ui/controlador_jornada.gd` | nenhum literal < 14 (medido no código) | botão 36 px (`controlador_jornada.gd:132`) (medido no código) | não encontrado | precisa de runtime |
+| Laboratórios dev | `scenes/dev/character_lab.gd`, `laboratorio_moradias.gd` | 16 (OK) (medido no código) | botões 28 px (`character_lab.gd:369,395`) (medido no código) | não encontrado | fora do jogo; retenue apenas como referência |
+
+Notas de marcação: dimensoes de `custom_minimum_size` com um eixo em 0 foram lidas como "sem piso nesse eixo" e não contam como alvo < 44 por si; alvos interativos abaixo de 44 px em qualquer eixo estão listados. Itens visuais não interativos (ícones, selos, marcadores) estão noted como tais.
+
+## 2. Estimativa de esforço B2 por tela (em execuções de agente), excluindo as 4 telas B1
+
+As 4 telas B1 (HUD da casa, início do Celular, Linkadão, Kanban) ficam de fora, conforme o escopo.
+
+| Tela | Estimativa B2 | Justificativa |
+|---|---|---|
+| Menu inicial V2 | 2 runs | apenas título 10 px e captura de sobreposição |
+| Abertura | 1 run | sem achados abaixo do piso |
+| Novo Jogo V2.1 | 4 runs | 6 pontos de fonte baixa + vários botões 32-34 px |
+| Opções | 1 run | sem achados de fonte; alvo do slider em runtime |
+| Empregos/Contratos | 3 runs | fontes 14-15 e botão 31 px em várias linhas |
+| Banco | 2 runs | fontes 15 e casos de dinheiro (negativo, 7 dígitos) |
+| Mensagens | 2 runs | fontes 15 e botões 28-32 px |
+| Agenda V2 | 2 runs | fonte 15 e botões de dia 24 px |
+| Saúde V2 | 2 runs | botões 28 px e cartões de altura fixa |
+| Evolução (app) | 3 runs | vários botões 26-34 px e barras finas |
+| Trabalho/expediente (app) | 1 run | sem achados estáticos |
+| Entrada no trabalho | 2 runs | botão 30 px e 7 pontos de clip |
+| Teste técnico | 3 runs | fontes 9/11 px são o pior caso de legibilidade |
+| Entrevista V2 | 2 runs | botões 32 px e balão de fala |
+| Videochamada V3 | 3 runs | botões 34 px e escala fracionária das câmeras |
+| D20/entregas/eventos | 3 runs | clip Contents e escala da arte do D20 |
+| DevLab | 2 runs | botão 42 px e fonte 13 |
+| Fim de jogo | 1 run | sem achados críticos |
+| Popup de notificação | 1 run | botão 36 px |
+| Toast de progresso | 1 run | fonte 14 não interativo |
+| Convite de daily / jornada | 1 run | botão 36 px |
+
+Total B2 estimado (fora as 4 telas B1): 38 runs.
+
+## 3. Linha de base na main (0aaf3eb0)
+
+Comandos `python3 tools/validar_*.py` listados em CLAUDE.md, um a um, limite de 120 s cada, nesta árvore (branch do issue, commit 0aaf3eb0, sem alterações):
+
+| Validador | Resultado | Detalhe |
+|---|---|---|
+| validar_paper.py | NÃO RODADO (ambiente) | `ModuleNotFoundError: No module named 'PIL'` em < 1 s; instalação de ferramentas não autorizada pela issue |
+| validar_menu_inicial_v2.py | NÃO RODADO (ambiente) | mesmo erro de PIL |
+| validar_pets_v2.py | NÃO RODADO (ambiente) | mesmo erro de PIL |
+| validar_pets_v2_anim.py | NÃO RODADO (ambiente) | mesmo erro de PIL |
+| validar_pets_v2_completo.py | NÃO RODADO (ambiente) | mesmo erro de PIL |
+| validar_v21b_piloto.py | NÃO RODADO (ambiente) | mesmo erro de PIL |
+| validar_novo_jogo_v2.py | NÃO RODADO (ambiente) | mesmo erro de PIL |
+| validar_moradias_v1.py | NÃO RODADO (ambiente) | mesmo erro de PIL |
+| validar_moradias_v12.py | NÃO RODADO (ambiente) | mesmo erro de PIL |
+| validar_caminhada_v3a.py | NÃO RODADO (ambiente) | mesmo erro de PIL |
+| validar_moradia_v3b.py | NÃO RODADO (ambiente) | mesmo erro de PIL |
+| validar_digitacao.py | PASSOU | saída: `5 WAVs, saída 0`, rc 0, < 1 s |
+| validar_audio.py | PASSOU | saída: `11 WAVs, saída 0`, rc 0, < 1 s |
+| validar_celular_v4.py | NÃO RODADO (ambiente) | mesmo erro de PIL |
+| validar_evolucao_v1.py | NÃO RODADO (ambiente) | mesmo erro de PIL |
+
+Validadores extras presentes em `tools/` (fora da lista do CLAUDE.md), mesma condição: `validar_cabelos_frontais_v2`, `validar_celular_v3`, `validar_d20_v1`, `validar_posto_v1`, `validar_posto_v2`, `validar_posto_v2a` e `validar_linkadao` também exigem PIL e ficaram NÃO RODADO (ambiente).
+
+Suítes Godot (`godot --headless -s tests/...`): NÃO RODADAS — não há binário Godot no servidor do agente e o editor MCP está aberto no checkout do Isaac; nada foi executado, nada foi marcado como aprovado.
+
+## 4. Script de auditoria
+
+`tests/verificar_menus_b1.gd` abre menus e popups em 844x390, 1920x1080 e 2400x1080; no modo headless reporta fonte, alvo, fora do painel, sobreposição e contraste; com `-- --capturas` grava PNGs em `/tmp/`. Casos de borda do plano: nomes mais longos, dinheiro negativo e de 7 dígitos, listas vazias e cheias, pausa, popup e app bloqueado. Não grava no save real. Execução: NÃO RODADA neste ambiente (sem binário Godot).

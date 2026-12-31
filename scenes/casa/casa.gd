@@ -76,7 +76,7 @@ func _ready() -> void:
 	trabalho.pressed.connect(func(): Game.entrada_trabalho_controlador().call("abrir", "casa"))
 	$Palco/Botoes.add_child(trabalho)
 	trabalho.name = "Trabalhar"
-	trabalho.custom_minimum_size = Vector2(0, 30)
+	trabalho.custom_minimum_size = Vector2(0, 44)
 	trabalho.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	TemaHudV1.aplicar_botao_rodape(trabalho, TemaHudV1.ICONE_TRABALHAR)
 	_montar_acesso_devlab.call_deferred()
@@ -583,6 +583,9 @@ func devlab() -> JanelaDevLab:
 
 func _montar_hud() -> void:
 	# HUD V1.1: painéis leves (fundo azul-escuro, borda roxa de 1 px), sem a moldura do celular.
+	# Teste de fonte A/B (ARQ-67 B1.3): só a HUD da casa usa a variação FonteA/FonteB.
+	for hud in [$Palco/ChipTempo, $Palco/ChipStatus, $Palco/Botoes, $Palco/Pausa]:
+		(hud as Control).theme_type_variation = UiTheme.variacao_fonte_ab()
 	$Palco/ChipTempo.add_theme_stylebox_override("panel", TemaHudV1.painel_hud())
 	$Palco/ChipStatus.add_theme_stylebox_override("panel", TemaHudV1.painel_hud())
 	$Palco/Pausa/Janela.add_theme_stylebox_override("panel", TemaHudV1.painel())
@@ -646,7 +649,7 @@ func _montar_selo_celular() -> void:
 	selo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	selo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	selo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	selo.add_theme_font_size_override("font_size", 13)
+	selo.add_theme_font_size_override("font_size", 14)
 	selo.add_theme_color_override("font_color", TemaHudV1.FUNDO)
 	var fundo := TemaHudV1.caixa_leve(TemaHudV1.OURO, TemaHudV1.FUNDO, 1, 3, 0)
 	fundo.set_corner_radius_all(4)

@@ -82,6 +82,8 @@ func _ready() -> void:
 	_conteudo = Control.new()
 	_conteudo.name = "Conteudo"
 	_conteudo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# Tela B1: o quadro usa a variação de tema do teste de fonte A/B (ARQ-68 B1.4).
+	_conteudo.theme_type_variation = UiTheme.variacao_fonte_ab()
 	add_child(_conteudo)
 	Game.evento.connect(_evento)
 	Game.tempo_mudou.connect(_tick)
@@ -225,7 +227,7 @@ func _quadro() -> void:
 	_cabecalho_base()
 	_label(_conteudo, "%s / Sprint %d" % [str(s.emprego.get("empresa", "Expediente")), numero], Rect2(16, 10, 200, 20), 15, Paleta.AMARELO).clip_text = true
 	var atual_cab := QuadroSprint.feature_atual(sprint)
-	_label(_conteudo, str(atual_cab.get("nome", atual_cab.get("id", "Sem feature"))), Rect2(16, 28, 200, 18), 12, Paleta.CINZA_CLARO).clip_text = true
+	_label(_conteudo, str(atual_cab.get("nome", atual_cab.get("id", "Sem feature"))), Rect2(16, 28, 200, 18), 14, Paleta.CINZA_CLARO).clip_text = true
 	_label(_conteudo, GameClock.formatar_data_compacta(s.dia), Rect2(220, 10, 88, 20), 14, Paleta.PAPEL)
 	_icone(_conteudo, "relogio", Vector2(308, 12), Paleta.AMARELO)
 	_relogio = _label(_conteudo, GameClock.formatar_hora(s.minuto), Rect2(326, 10, 58, 20), 16, Paleta.AMARELO)
@@ -242,7 +244,7 @@ func _quadro() -> void:
 		var faixa := maxi(1, Progressao.xp_da_proxima(s))
 		var w := int(200.0 * float(Progressao.xp_da_faixa(s)) / float(faixa))
 		_caixa(_conteudo, Rect2(482, 32, clampi(w, 0, 200), 8), Paleta.AMARELO)
-	var zlack := _botao(_conteudo, "Zlack", Rect2(700, 8, 128, 42), func():
+	var zlack := _botao(_conteudo, "Zlack", Rect2(700, 6, 128, 44), func():
 		_chat = not _chat
 		atualizar())
 	zlack.name = "Zlack"
@@ -257,7 +259,7 @@ func _quadro() -> void:
 	var esforco := int(ind["esforco"])
 	var texto_ind := "Planejado %d pts · Retrabalho +%d · Concluído %d/%d · Restante %d pts · Dia %d/%d · prazo %s" % [
 		int(ind["planejados"]), int(ind["retrabalho"]), int(ind["concluidos"]), esforco, int(ind["restantes"]), dia_sprint, dias, prazo]
-	var li := _label(_conteudo, texto_ind, Rect2(16, 54, 808, 16), 13, Paleta.CINZA_CLARO)
+	var li := _label(_conteudo, texto_ind, Rect2(16, 54, 808, 16), 14, Paleta.CINZA_CLARO)
 	li.name = "Indicadores"
 	li.clip_text = true
 	if QuadroSprint.corrida(sprint):
@@ -284,13 +286,13 @@ func _quadro() -> void:
 	var texto_daily := AgendaTrabalho.descricao(s).split("\n")[0]
 	if AgendaTrabalho.bloqueia_bloco(s):
 		texto_daily = "Daily primeiro; tickets depois.  " + texto_daily
-	var daily := _label(_conteudo, texto_daily, Rect2(16, 90, 560, 22), 13, Paleta.PAPEL)
+	var daily := _label(_conteudo, texto_daily, Rect2(16, 90, 560, 22), 14, Paleta.PAPEL)
 	daily.name = "Daily"
 	daily.clip_text = true
 	daily.autowrap_mode = TextServer.AUTOWRAP_OFF
 	var com_entregas := Releases.ativa(s)
 	var com_d20 := Piloto.habilitado() or com_entregas
-	var rect_daily := Rect2(430, 75, 198, 44) if com_d20 else Rect2(640, 88, 188, 24)
+	var rect_daily := Rect2(430, 75, 198, 44) if com_d20 else Rect2(640, 88, 188, 44)
 	if Piloto.habilitado():
 		daily.size.x = 408
 		var id_d20 := Piloto.id_tentativa(s.trabalho, s.dia)
@@ -347,7 +349,7 @@ func _quadro() -> void:
 	if falta_energia and _eh_motivo_energia(_aviso_zlack):
 		aviso_visivel = false
 	if aviso_visivel:
-		var aviso_l := _label(_conteudo, "# Zlack · " + _aviso_zlack, Rect2(16, 120 if com_d20 else 112, 812, 16), 13, Paleta.VERDE)
+		var aviso_l := _label(_conteudo, "# Zlack · " + _aviso_zlack, Rect2(16, 120 if com_d20 else 112, 812, 16), 14, Paleta.VERDE)
 		aviso_l.name = "ZlackAviso"
 		aviso_l.clip_text = true
 		aviso_l.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -373,7 +375,7 @@ func _quadro() -> void:
 		var cadeado := _icone(_conteudo, "cadeado", Vector2(14, y_energia + 1), Paleta.ROSA)
 		cadeado.name = "CadeadoAviso"
 		_aviso_energia_base = EnergiaAtividade.texto("aviso_energia", {"energia": s.energia})
-		_aviso_energia = _label(_conteudo, _aviso_energia_base, Rect2(34, y_energia, 796, 18), 13, Paleta.ROSA)
+		_aviso_energia = _label(_conteudo, _aviso_energia_base, Rect2(34, y_energia, 796, 18), 14, Paleta.ROSA)
 		_aviso_energia.name = "AvisoEnergia"
 		_aviso_energia.clip_text = true
 		_aviso_energia.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -450,7 +452,7 @@ func _rodape_quadro(j: Dictionary, y_acao: float, h_rodape: float) -> void:
 			var custo := Trabalho.custo_cumprir_restante(Game.state)
 			if custo > 0:
 				b.text = "%s\n%s" % [EnergiaAtividade.texto("cumprir"), EnergiaAtividade.texto("custo", {"custo": custo})]
-				b.add_theme_font_size_override("font_size", 12)
+				b.add_theme_font_size_override("font_size", 14)
 		elif i == 3:
 			b.disabled = not Trabalho.pode_dormir(Game.state)
 			b.tooltip_text = "Voltar à casa" if not b.disabled else "Ainda não dá para ir para casa."
@@ -616,7 +618,7 @@ func _botao_contextual(lista: VBoxContainer, a: Dictionary, nome: String, primar
 		l.name = "Motivo" + nome
 		l.text = motivo
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.add_theme_font_size_override("font_size", 13)
+		l.add_theme_font_size_override("font_size", 14)
 		l.add_theme_color_override("font_color", Paleta.ROSA)
 		lista.add_child(l)
 
@@ -646,7 +648,7 @@ func _chat_view() -> void:
 	var s := Game.state
 	_cabecalho_base()
 	_label(_conteudo, "# Zlack · sala do time", Rect2(16, 14, 500, 28), 18, Paleta.AMARELO)
-	_botao(_conteudo, "Voltar", Rect2(700, 8, 128, 42), func():
+	_botao(_conteudo, "Voltar", Rect2(700, 6, 128, 44), func():
 		_chat = false
 		atualizar())
 	var chefe := Catalogo.chefe(str(s.emprego.get("chefe", "")))
@@ -683,12 +685,12 @@ func _minigame() -> void:
 	var stack := str(d.get("stack", DesafiosTrabalho.stack(s)))
 	var codigo := str(card.get("codigo", "T"))
 	var pts := int(card.get("pontos", 1))
-	_label(_conteudo, "%s · %s · %d pt" % [codigo, stack, pts], Rect2(margem_titulo, 28, 280, 18), 13, Paleta.CINZA_CLARO).clip_text = true
+	_label(_conteudo, "%s · %s · %d pt" % [codigo, stack, pts], Rect2(margem_titulo, 28, 280, 18), 14, Paleta.CINZA_CLARO).clip_text = true
 	_icone(_conteudo, "relogio", Vector2(500, 20), Paleta.AMARELO)
 	_tempo = _label(_conteudo, "%d min de jogo" % maxi(0, int(d.get("prazo", s.minuto)) - s.minuto), Rect2(520, 16, 160, 24), 16, Paleta.AMARELO)
 	_tempo.name = "Tempo"
 	_tick(s)
-	var zlack := _botao(_conteudo, "Zlack", Rect2(700, 8, 128, 42), func():
+	var zlack := _botao(_conteudo, "Zlack", Rect2(700, 6, 128, 44), func():
 		_chat = not _chat
 		atualizar())
 	zlack.name = "Zlack"
@@ -707,11 +709,11 @@ func _minigame() -> void:
 func _evidencia(d: Dictionary, card: Dictionary) -> void:
 	_caixa(_conteudo, Rect2(10, 92, 360, 240), Paleta.LILAS)
 	_caixa(_conteudo, Rect2(11, 93, 358, 238), Paleta.FUNDO_MENU)
-	var codigo_btn := _botao(_conteudo, "Código", Rect2(16, 96, 100, 24), func():
+	var codigo_btn := _botao(_conteudo, "Código", Rect2(16, 96, 100, 44), func():
 		_aba_evidencia = "codigo"
 		atualizar())
 	codigo_btn.icon = Tema.icone("codigo")
-	var logs_btn := _botao(_conteudo, "Logs", Rect2(120, 96, 90, 24), func():
+	var logs_btn := _botao(_conteudo, "Logs", Rect2(120, 96, 90, 44), func():
 		_aba_evidencia = "logs"
 		atualizar())
 	logs_btn.icon = Tema.icone("logs")
@@ -719,15 +721,15 @@ func _evidencia(d: Dictionary, card: Dictionary) -> void:
 	if tipo in ["cor", "login", "dashboard", "pipeline"]:
 		_preview = Control.new()
 		_preview.name = "Preview"
-		_preview.position = Vector2(18, 124)
-		_preview.size = Vector2(344, 200)
+		_preview.position = Vector2(18, 144)
+		_preview.size = Vector2(344, 180)
 		_preview.draw.connect(_desenhar_preview.bind(_preview))
 		_conteudo.add_child(_preview)
 		return
 	var scroll := ScrollContainer.new()
 	scroll.name = "Evidencia"
-	scroll.position = Vector2(16, 124)
-	scroll.size = Vector2(348, 200)
+	scroll.position = Vector2(16, 144)
+	scroll.size = Vector2(348, 180)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_conteudo.add_child(scroll)
 	var lista := VBoxContainer.new()
@@ -838,8 +840,8 @@ func _rodape_editor(s: GameState, d: Dictionary) -> void:
 		if n > 1:
 			linha = EnergiaAtividade.texto("etapa", {"etapa": int(d.get("passo", 0)) + 1, "total": n, "custo": custo})
 		executar.text = executar_txt + "\n" + EnergiaAtividade.texto("custo", {"custo": custo})
-		executar.add_theme_font_size_override("font_size", 13)
-		var aviso := _label(_conteudo, linha, Rect2(290, 12, 204, 34), 13, Paleta.VERDE)
+		executar.add_theme_font_size_override("font_size", 14)
+		var aviso := _label(_conteudo, linha, Rect2(290, 12, 204, 34), 14, Paleta.VERDE)
 		aviso.name = "CustoEnergia"
 		aviso.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		if not motivo.is_empty():
@@ -849,7 +851,7 @@ func _rodape_editor(s: GameState, d: Dictionary) -> void:
 			aviso.text = EnergiaAtividade.texto("editor_bloqueado", {"custo": maxi(custo, int(EnergiaAtividade.cfg()["bloqueio_ate"]) + 1), "energia": s.energia})
 			aviso.tooltip_text = motivo
 			aviso.add_theme_color_override("font_color", Paleta.ROSA)
-			aviso.add_theme_font_size_override("font_size", 12)
+			aviso.add_theme_font_size_override("font_size", 14)
 
 
 func _modal_voltar() -> void:

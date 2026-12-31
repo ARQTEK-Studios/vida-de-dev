@@ -1,0 +1,28 @@
+# Menus B1.3 — HUD da casa e início do Celular (fontes A/B)
+
+Escopo: itens 2 e 3 (parte 1) da entrega B1 (ARQ-64), implementados na branch do ARQ-67.
+Base: inventário da B1.1 (`menus-b1-inventario.md`); selo de cadeado da B1.2 (`assets/art/ui/celular_v4/icones/selo_cadeado.png`, ARQ-66).
+
+## HUD da casa (`scenes/casa/casa.tscn`, `casa.gd`, `ui/hud_v1/tema_hud_v1.gd`)
+
+- Alvos do rodapé (Celular, Dormir, Trabalhar) e dos controles de tempo com mínimo de 44×44; chips a 10 px da borda (área segura >= 10 px).
+- Fontes do HUD >= 14 px (hora 16, valores 16, selo do celular 14, título do modal de pausa 24 sem Press Start 2P — "JOGO PAUSADO" tem 12 caracteres, fora da regra de títulos <= 10).
+- A barra de botões (y 336–380) começa em x 500: o personagem nasce com os pés em ~(422, 350) e a barra não pode cobrir a posição inicial nem interativos da casa.
+
+## Início do celular (`scenes/celular/app_inicio.gd`)
+
+- Grade 3×3 com célula 46×56 (>= 44×44), ícone 36×36, nome do app na fonte do teste A/B com o maior tamanho de [16, 15, 14] que cabe em 46 px (mínimo 14).
+- Paginação e botão Fechar com alvo de 44 px de altura (setas 44×44, Fechar 100×44); selo de não lidas com fonte 14.
+- Selo de cadeado (`selo_cadeado.png`, 16×16) no canto inferior direito do ícone dos quatro apps bloqueados (AbreFácil, Imóveis, Casa, Mochila); o aviso ao tocar ("indisponível") não mudou.
+
+## Teste de fonte A/B (ARQ-67 B1.3)
+
+- `autoload/ui_theme.gd` carrega `AtkinsonHyperlegible-Regular.ttf` (OFL, arquivo `assets/fonts/OFL_AtkinsonHyperlegible.txt`) e expõe as variações de tema `FonteA` (VT323 >= 18) e `FonteB` (Atkinson Hyperlegible, antialiased, >= 18) para `Label` e `Button`.
+- As variações são usadas somente pelas telas B1: HUD da casa (`theme_type_variation` aplicado em `casa.gd`) e home do celular (`app_inicio.gd`).
+- Chave única: argumento de lançamento `-- --fonte=a|b` (padrão `b`). Não entra no save nem nas opções.
+- Press Start 2P continua restrito a títulos de até 10 caracteres, a 16 ou 24 px.
+
+## Verificação
+
+- `tests/verificar_hud_v11.gd` e `tests/verificar_celular_v4_interacao.gd` atualizados para os novos números (44×44, chips 200×56/215×56, Fechar 100×44, grade 178, ícone 36).
+- Suítes Godot NÃO RODADAS neste ambiente (sem binário Godot no servidor do agente); nada foi marcado como aprovado em runtime.

@@ -12,20 +12,24 @@ const PASTA_ICONES := "res://assets/art/ui/celular_v4/icones/"
 const HORA := Rect2(28, 24, 58, 17)
 const BATERIA := Rect2(116, 24, 46, 17)
 const TITULO := Rect2(25, 42, 140, 15)
-const GRADE := Rect2(23, 60, 144, 188)
-## Passo da grade (49×64) maior que o botão (46×60): 3 px entre colunas, 4 px entre linhas.
-const PASSO := Vector2(49, 64)
-const CELULA := Vector2(46, 60)
-const ICONE := 38.0
-const ICONE_Y := 3.0
-const NOME_Y := 44.0
-const PAGINACAO := Rect2(25, 256, 140, 22)
-const SETA := Vector2(26, 22)
-const FECHAR := Rect2(45, 290, 100, 22)
-## Nome do app: o maior tamanho entre 12 e 10 px que cabe na largura do botão (medido na
-## fonte real). Os nomes longos ("Contratos", "Mensagens", "Expediente") descem para 11.
-const TAMANHOS_NOME := [12, 11, 10]
-const LARGURA_NOME := 44.0
+const GRADE := Rect2(23, 58, 144, 178)
+## Passo da grade (49×60) maior que o botão (46×56): 3 px entre colunas, 4 px entre linhas.
+## Célula 46×56 fica acima do alvo mínimo de 44×44 (B1).
+const PASSO := Vector2(49, 60)
+const CELULA := Vector2(46, 56)
+const ICONE := 36.0
+const ICONE_Y := 2.0
+const NOME_Y := 40.0
+const PAGINACAO := Rect2(25, 240, 140, 44)
+const SETA := Vector2(44, 44)
+const FECHAR := Rect2(45, 288, 100, 44)
+## Nome do app: o maior tamanho entre 16 e 14 px que cabe na largura da célula (medido na
+## fonte do teste A/B). Os nomes longos ("Contratos", "Mensagens") descem para 14 (B1: fonte >= 14).
+const TAMANHOS_NOME := [16, 15, 14]
+const LARGURA_NOME := 46.0
+## Selo de cadeado (ARQ-66) sobre o ícone dos apps bloqueados; o aviso ao tocar continua igual.
+const SELO_CADEADO := "res://assets/art/ui/celular_v4/icones/selo_cadeado.png"
+const TAMANHO_CADEADO := 16.0
 ## [id ou "", rótulo, ícone, página, estado]. estado: ativo, bloqueado, planejado.
 ## Rotas reais: vagas = Linkadão, empregos = Contratos, evolucao = Evolução, estudos = DevLab
 ## (ADR 0019: guarda o celular e abre o DevLab na quitinete).
@@ -62,6 +66,8 @@ var _tween_aviso: Tween
 func _ready() -> void:
 	size = Vector2(190, 354)
 	mouse_filter = Control.MOUSE_FILTER_PASS
+	# Tela B1: a home usa a variação de tema do teste de fonte A/B (ARQ-67 B1.3).
+	theme_type_variation = UiTheme.variacao_fonte_ab()
 	montar()
 
 
@@ -101,7 +107,7 @@ func montar() -> void:
 	nav.add_child(_botao_nav("‹", Vector2.ZERO, SETA, _ir_pagina.bind(-1), "Anterior"))
 	var meio_x := SETA.x + 4
 	var meio_w := PAGINACAO.size.x - 2 * meio_x
-	_indicador = _rotulo("", Rect2(meio_x, 4, meio_w, 14), 13, TemaCelularV4.CREME)
+	_indicador = _rotulo("", Rect2(meio_x, 0, meio_w, PAGINACAO.size.y), 14, TemaCelularV4.CREME)
 	_indicador.name = "Indicador"
 	_indicador.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_indicador.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -122,7 +128,7 @@ func montar() -> void:
 	add_child(fechar)
 
 	# Aviso curto sobre a linha da marca, com fundo próprio: não cobre ícones nem rótulos.
-	_aviso_home = _rotulo("", Rect2(TITULO.position - Vector2(0, 1), TITULO.size + Vector2(0, 2)), 13, TemaCelularV4.FUNDO)
+	_aviso_home = _rotulo("", Rect2(TITULO.position - Vector2(0, 1), TITULO.size + Vector2(0, 2)), 14, TemaCelularV4.FUNDO)
 	_aviso_home.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_aviso_home.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_aviso_home.clip_text = true
@@ -259,7 +265,8 @@ func _bloco(app: Array, indice: int) -> Button:
 	nome.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Fonte e posição explícitas: o nome é centralizado pela medida real do texto,
 	# sem depender do alinhamento nem do recorte do Label (que deslocavam o texto).
-	var fonte_nome: Font = UiTheme.FONTE_TEXTO if UiTheme.FONTE_TEXTO else ThemeDB.fallback_font
+	# A home é tela B1: o nome do app usa a fonte do teste A/B ativa (ARQ-67 B1.3).
+	var fonte_nome: Font = UiTheme.fonte_teste_ab() if UiTheme.fonte_teste_ab() else ThemeDB.fallback_font
 	nome.add_theme_font_override("font", fonte_nome)
 	var tamanho: int = TAMANHOS_NOME[-1]
 	for t in TAMANHOS_NOME:
@@ -268,7 +275,7 @@ func _bloco(app: Array, indice: int) -> Button:
 			break
 	nome.add_theme_font_size_override("font_size", tamanho)
 	var largura := ceilf(fonte_nome.get_string_size(nome.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho).x)
-	_encaixar(nome, Rect2(roundf((CELULA.x - largura) / 2.0), NOME_Y, largura, 13))
+	_encaixar(nome, Rect2(roundf((CELULA.x - largura) / 2.0), NOME_Y, largura, 14))
 	nome.set_meta("largura_texto", largura)
 	nome.set_meta("tamanho_fonte", tamanho)
 	b.add_child(nome)
@@ -284,17 +291,27 @@ func _bloco(app: Array, indice: int) -> Button:
 			# Dentro do botão (canto superior direito do ícone): não sai da tela nem do foco.
 			selo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			selo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			selo.add_theme_font_size_override("font_size", 11)
+			selo.add_theme_font_size_override("font_size", 14)
 			selo.add_theme_color_override("font_color", TemaCelularV4.FUNDO)
 			var fundo := TemaCelularV4.caixa(TemaCelularV4.OURO, TemaCelularV4.FUNDO, 1, 8)
 			fundo.set_content_margin_all(0)
 			selo.add_theme_stylebox_override("normal", fundo)
 			selo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			_encaixar(selo, Rect2(CELULA.x - 17, 1, 15, 13))
+			_encaixar(selo, Rect2(CELULA.x - 19, 0, 18, 16))
 			b.add_child(selo)
 	else:
 		icone.modulate = Color(0.5, 0.5, 0.55, 1)
 		nome.add_theme_color_override("font_color", Color("#818595"))
+		# Selo de cadeado (ARQ-66) no canto inferior direito do ícone: marca o app bloqueado.
+		var cadeado := TextureRect.new()
+		cadeado.name = "Cadeado"
+		cadeado.texture = load(SELO_CADEADO)
+		cadeado.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		cadeado.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		cadeado.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		cadeado.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_encaixar(cadeado, Rect2(CELULA.x - TAMANHO_CADEADO - 2.0, ICONE_Y + ICONE - TAMANHO_CADEADO - 1.0, TAMANHO_CADEADO, TAMANHO_CADEADO))
+			b.add_child(cadeado)
 		b.pressed.connect(_indisponivel.bind(str(app[1]), estado))
 	b.focus_entered.connect(_pintar.bind(b))
 	b.focus_exited.connect(_pintar.bind(b))
