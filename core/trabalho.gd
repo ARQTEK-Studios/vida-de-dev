@@ -89,6 +89,8 @@ static func preparar(s: GameState) -> void:
 		ContinuidadeExpediente.sincronizar(s)
 	if Desempenho.ativo():
 		Desempenho.garantir(s)
+	if EquipeExpediente.habilitada():
+		EquipeExpediente.sincronizar(s)
 
 ## Sprint de cinco dias corridos com features e atividades em pontos Fibonacci (QuadroSprint).
 ## Pendências da sprint anterior entram primeiro, com a feature de origem.
@@ -96,6 +98,8 @@ static func _nova_sprint(s: GameState, pendencias: Dictionary = {}, inicio: int 
 	var t := s.trabalho
 	t["sprint_numero"] = int(t.get("sprint_numero", 0)) + 1
 	t["sprint"] = QuadroSprint.criar_sprint(s, int(t["sprint_numero"]), pendencias.get("cards", []), pendencias.get("features", []), inicio)
+	if t.has(EquipeExpediente.CHAVE) and EquipeExpediente.habilitada():
+		EquipeExpediente.sincronizar(s)
 
 static func colega(s: GameState) -> Dictionary:
 	return COLEGAS[int(s.trabalho.get("jornada", {}).get("colega", 0)) % COLEGAS.size()]
@@ -166,6 +170,11 @@ static func _pagar_xp(s: GameState, card: Dictionary) -> Array[String]:
 		return []
 	var evento := "trabalho:%s:%s" % [str(s.emprego.get("candidatura", "emprego")), str(card.get("codigo", card.get("id", "")))]
 	var quantidade := XP_POR_PONTO * maxi(1, int(card.get("pontos", 1)))
+	if card.has("progresso_equipe") or card.has("executor"):
+		quantidade = EquipeExpediente.xp_jogador(card, quantidade)
+		if quantidade <= 0:
+			card["xp_pago"] = true
+			return []
 	var r := Progressao.conceder_xp(s, quantidade, evento)
 	if not r["ok"]:
 		# Evento já creditado (save/load ou replay): marca o card e não paga de novo.
@@ -229,6 +238,8 @@ static func atualizar(s: GameState) -> Array[String]:
 		Releases.retomar(s)
 	if s.trabalho.has("eventos_dinamicos"):
 		EventosDinamicos.retomar(s)
+	if s.trabalho.has(EquipeExpediente.CHAVE):
+		eventos.append_array(EquipeExpediente.atualizar(s))
 	if j.get("desafio", {}).has("prazo") and s.minuto >= int(j["desafio"]["prazo"]) \
 			and str(j.get("fase", "")) in ["desafio", "quadro"]:
 		eventos.append_array(agir(s, "tempo_esgotado"))
@@ -307,6 +318,8 @@ static func _fechar_dia(s: GameState) -> void:
 			s.humor = clampi(s.humor - 4, 0, 100)
 	elif s.minuto < int(horario(s)["fim"]) and not BancoHoras.cobre(s, s.dia, s.minuto):
 		_confianca(s, -5)
+	if t.has(EquipeExpediente.CHAVE):
+		EquipeExpediente.atualizar(s)
 	var sprint: Dictionary = t["sprint"]
 	# O dia terminou com uma entrega interrompida: o resultado já sorteado é aplicado uma vez.
 	if t.has("entregas") and not (t["entregas"].get("pendente", {}) as Dictionary).is_empty():
@@ -381,6 +394,8 @@ static func _encerrar_sprint_v2(s: GameState, proximo_inicio: int, deploy: bool 
 			mensagem = "Pendências voltam ao backlog da próxima sprint."
 	t["resumo"] += "\nReview da sprint %d: %d de %d pontos (%d de retrabalho). %s" % [int(t["sprint_numero"]),
 		int(ind["concluidos"]), int(ind["esforco"]), int(ind["retrabalho"]), mensagem]
+	if t.has(EquipeExpediente.CHAVE):
+		EquipeExpediente.encerrar_sprint(s, sprint)
 	var proximas := QuadroSprint.pendencias(sprint)
 	if t.has("eventos_dinamicos"):
 		proximas = EventosDinamicos.carregar_backlog(s, proximas)
@@ -624,6 +639,8 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 		if valor < 0 or valor >= tarefas.size() or tarefas[valor]["etapa"] == "concluida" or sem_energia_bloco or AgendaTrabalho.bloqueia_bloco(s) or s.minuto > JornadaFlexivel.limite_acoes(s) - 90:
 			return []
 		var tarefa: Dictionary = tarefas[valor]
+		if tarefa.has("responsavel") and not EquipeExpediente.ativa(s):
+			Equipe.liberar(EquipeExpediente.estado(s), tarefa)
 		if EnergiaAtividade.ativa():
 			var motivo_card := ContinuidadeExpediente.motivo_card(s, tarefa)
 			if not motivo_card.is_empty():
@@ -723,6 +740,8 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 			# errada (ou tempo esgotado) não conclui e abre 10 bugs. Bugs viram card de retrabalho.
 			var resposta := "correta" if acertou else ("parcial" if parcial else "errada")
 			var r := QuadroSprint.aplicar_resultado(s, int(d["tarefa"]), resposta)
+			if bool(tarefa.get("equipe", false)) and int(r["bug_card"]) >= 0:
+				t["sprint"]["tarefas"][int(r["bug_card"])]["equipe"] = true
 			Desempenho.registrar_tentativa(s, tarefa, resposta, r)
 			if r["concluiu"]:
 				EventosDinamicos.concluir_card(s, tarefa)

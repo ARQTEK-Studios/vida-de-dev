@@ -181,6 +181,8 @@ static func indicadores(s: GameState) -> Dictionary:
 		r["desempenho"] = EventosDinamicos.reputacao_atual(s)
 	if trabalho_do_contrato and s.trabalho.get("sprint") is Dictionary:
 		var ind := QuadroSprint.indicadores(s.trabalho["sprint"])
+		if bool(s.trabalho["sprint"].get("equipe", false)):
+			ind = QuadroSprint.indicadores({"tarefas": (s.trabalho["sprint"]["tarefas"] as Array).filter(func(c): return not bool(c.get("equipe", false)))})
 		if int(ind["esforco"]) > 0:
 			r["retrabalho"] = int(float(ind["retrabalho"]) * 100.0 / float(ind["esforco"]))
 	var orc := orcamento(s)

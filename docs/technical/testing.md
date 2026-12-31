@@ -1,5 +1,32 @@
 # Testes
 
+## Devolução de cards próprios (2026-12-29)
+
+Linha de base: 787 testes, 0 falhas. Depois: 790 testes, 0 falhas. `tests/test_equipe.gd` passou a ter 26 testes, cobrindo devolução direta, eventos de equipe, flag desligada e meta da sprint. `tests/verificar_equipe.gd`: 2168 verificações, 0 falhas. Execuções com `HOME` isolado em `/tmp/equipe-v1`. Aceite visual e funcional: PENDENTE.
+
+## Responsabilidades e gestão de equipe (2026-12-29)
+
+Linha de base registrada antes das alterações: 756 testes, 0 falhas. Depois: 787 testes, 0 falhas, com 8 testes em `tests/test_responsabilidades.gd` e 23 em `tests/test_equipe.gd`, apoiados por `tests/apoio_equipe.gd`. Execuções com `HOME` isolado em `/tmp/equipe-v1`.
+
+| Comando | Resultado |
+|---|---|
+| `godot --headless -s tests/rodar_testes.gd` | 787 testes, 0 falhas |
+| `verificar_equipe.gd` sem janela, 844×390 e 1688×780 | 2168 verificações, 0 falhas em cada |
+| Beckett MCP em editor isolado | 49 verificações, 0 falhas |
+| `verificar_integracao_expediente.gd` | 359 verificações, 0 falhas |
+| `verificar_continuidade.gd` | 618 verificações, 0 falhas |
+| `verificar_d20.gd` | 611 verificações, 0 falhas |
+| `verificar_entregas.gd` | 2338 verificações, 0 falhas |
+| `verificar_eventos.gd` | 2592 verificações, 0 falhas |
+| `verificar_desempenho.gd` | 631 verificações, 0 falhas |
+| `verificar_promocoes.gd` | 1135 verificações, 0 falhas |
+| `verificar_videochamada_v3.gd` | 908 checagens, 0 falhas |
+| `verificar_regressoes`, `verificar_d20_apresentacao`, `verificar_empresas`, `verificar_daily`, `verificar_agenda_v2`, `verificar_devlab_jogo`, `verificar_expediente_v4`, `verificar_expediente_lote3`, `verificar_quadro_sprint`, `verificar_sprint_cinco_dias`, `verificar_rpg_social_jornada`, `verificar_negociacao_salarial`, `verificar_carreira`, `verificar_contratos_v2`, `verificar_celular_v4_interacao`, `verificar_entrada_trabalho`, `verificar_saude_v2`, `verificar_sono_v1`, `verificar_hud_relogio` | 0 falhas |
+
+`tests/verificar_equipe.gd` estende `verificar_integracao_expediente.gd` e cobre arrastar e soltar, mouse, toque e teclado, sobrecarga, execução autônoma, impedimento, revisão, evento de equipe, save/load e o ciclo de deploy e refinamento. Capturas em `/tmp/equipe-v1/capturas`.
+
+Aceite visual e funcional: PENDENTE.
+
 ## Ajustes finais da continuidade do expediente (2026-12-29)
 
 Linha de base registrada antes dos ajustes: 747 testes, 0 falhas. Depois: 756 testes, 0 falhas. `tests/test_continuidade.gd` tem 29 testes, `tests/test_energia_atividade.gd` tem 26 e `tests/test_desempenho.gd` tem 14. Execuções com `HOME` isolado em `/tmp/continuidade-ajustes`.

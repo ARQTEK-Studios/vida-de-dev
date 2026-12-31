@@ -14,6 +14,10 @@ Textos em português do Brasil, curtos, sem empresas reais. A sátira fica em no
 
 O app Saúde tem as abas Saúde, Autocuidado e Pet. As atividades existentes exigem confirmação e mantêm seus valores e o limite de uma vez por dia cada. As novas atividades estão indisponíveis até a aprovação do balanceamento. Ver [integração](../art/production/saude-v2-integracao.md).
 
+## Responsabilidades e equipe (ADR 0040 e 0041, candidato)
+
+Atividades e permissões por cargo contratado e gestão de uma equipe de NPCs no expediente, com flags desligadas. Ver [Responsabilidades e equipe](responsabilidades-equipe.md).
+
 ## Continuidade e energia (ADR 0039, candidato)
 
 Lote corretivo com `continuidade_v1` desligada: ciclo contínuo do expediente, refinamento e consumo de energia por atividade. Ver [Continuidade do expediente](continuidade-expediente.md).

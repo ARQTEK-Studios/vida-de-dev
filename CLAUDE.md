@@ -57,6 +57,7 @@ Capturas com janela: `godot -s tests/verificar_<nome>.gd -- --capturas`. Saída 
 - Negociação Salarial V1 (ADR 0035, candidato): flag `negociacao_salarial_v1` desligada. Ver `docs/gameplay/negociacao-salarial.md`.
 - Desempenho e promoções (ADR 0036–0038, candidatos): flags `desempenho_v1` e `promocoes_v1` desligadas. Ver `docs/gameplay/promocoes-carreira.md`.
 - Continuidade do expediente, refinamento e energia (ADR 0039, candidato): flag `continuidade_v1` desligada; revisão com `godot -- --continuidade-v1`. Integração com todas as flags em `tests/verificar_integracao_expediente.gd`. Ver `docs/gameplay/continuidade-expediente.md`.
+- Responsabilidades por cargo e gestão de equipe (ADRs 0040 e 0041, candidato): flags `responsabilidades_v1` e `equipe_v1` desligadas; revisão com `godot -- --equipe-v1 --cargo-revisao=tech_lead` numa cópia do save. Ver `docs/gameplay/responsabilidades-equipe.md`.
 
 - `core/`: regras puras. Funções estáticas recebem `GameState` e devolvem `Array[String]`. Sem nós, cenas ou autoloads.
 - Autoloads: `Settings`, `SaveSystem`, `UiTheme`, `Transicao`, `Game`, `Som`.

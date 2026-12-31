@@ -70,6 +70,10 @@ _arquivo_local/  ZIP, backup, relatório e temporário. Tem .gdignore
 | `promocoes.gd` | Transições, avaliação, proposta e aceite de promoção, sob `promocoes_v1` (ADR 0037 e 0038) |
 | `continuidade_expediente.gd` | Ciclo contínuo, refinamento, backlog e histórico, sob `continuidade_v1` (ADR 0039) |
 | `energia_atividade.gd` | Custos e bloqueios de energia, sob `continuidade_v1` (ADR 0039) |
+| `responsabilidades.gd` | Catálogo de responsabilidades, permissões e atividades por cargo, sob `responsabilidades_v1` (ADR 0040) |
+| `equipe.gd` | Domínio reutilizável de equipes e NPCs (ADR 0041) |
+| `equipe_expediente.gd` | Liga a equipe ao expediente, sob `equipe_v1` (ADR 0041) |
+| `eventos_equipe.gd` | Eventos de gestão de pessoas (ADR 0041) |
 | `trabalho.gd` | Jornada, sprint, colegas |
 | `quadro_sprint.gd` | Quadro de sprint, calendário de cinco dias corridos e capacidade de planejamento (ADR 0025 e 0033) |
 | `entrada_trabalho.gd` | Consulta e entrada no expediente por id do contrato (ADR 0027) |
@@ -101,6 +105,8 @@ _arquivo_local/  ZIP, backup, relatório e temporário. Tem .gdignore
 A reunião de promoção usa os mesmos `ui/controlador_jornada.gd` e `ui/videochamada_trabalho.gd` (ADR 0038). Configuração e textos em `data/carreira/desempenho_v1.json` e `data/carreira/promocoes_v1.json`.
 
 O refinamento usa os mesmos `ui/controlador_jornada.gd` e `ui/videochamada_trabalho.gd` (ADR 0039). Configuração e textos em `data/expediente_v2/continuidade_v1.json`.
+
+`ui/painel_equipe.gd` mostra cargo e equipe dentro do expediente (ADRs 0040 e 0041). Configuração em `data/carreira/responsabilidades_v1.json` e `data/expediente_v2/equipe_v1.json`.
 
 ## scenes/
 

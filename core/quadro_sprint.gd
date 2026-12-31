@@ -55,6 +55,12 @@ static func eh_v2(sprint: Dictionary) -> bool:
 
 ## Senioridade do emprego atual: nível da candidatura, ou o cargo ("Júnior", "Pleno", "Sênior").
 static func nivel_do_emprego(s: GameState) -> String:
+	if Responsabilidades.ativa():
+		return Responsabilidades.cargo_atual(s)
+	return nivel_legado(s)
+
+
+static func nivel_legado(s: GameState) -> String:
 	if s.emprego.has("promocoes"):
 		var fixo := Promocoes.nivel_expediente(s)
 		if not fixo.is_empty():
@@ -208,7 +214,7 @@ static func criar_sprint(s: GameState, numero: int, carregados: Array = [], feat
 	var restante := 0
 	var cards_pendentes := 0
 	for c in carregados:
-		if str(c.get("etapa", "")) != "concluida":
+		if str(c.get("etapa", "")) != "concluida" and not bool(c.get("equipe", false)):
 			restante += int(c.get("pontos", 1))
 			cards_pendentes += 1
 	var livre := maxi(0, capacidade - restante)
@@ -250,6 +256,8 @@ static func criar_sprint(s: GameState, numero: int, carregados: Array = [], feat
 				"pontos": int(divisao[k]), "etapa": "a_fazer", "bugs": 0, "tentativas": 0,
 				"variante": posmod(s.semente + numero + id, 3), "bug": false,
 			})
+	if Responsabilidades.ativa():
+		Responsabilidades.aplicar_sprint(s, sprint, carregados.size(), features_carregadas.size())
 	return sprint
 
 
@@ -386,6 +394,8 @@ static func deploy_concluido(sprint: Dictionary) -> bool:
 
 
 static func _pool(s: GameState, card: Dictionary) -> Array:
+	if Responsabilidades.ativa():
+		return Responsabilidades.desafios(s, card)
 	var nivel := nivel_do_emprego(s)
 	if CatalogoCargos.eh_novo(nivel):
 		return CatalogoCargos.conteudo(nivel).get("trabalho", [])
@@ -402,7 +412,7 @@ static func criar_desafio(s: GameState, id: int) -> Dictionary:
 	var card: Dictionary = s.trabalho["sprint"]["tarefas"][id]
 	if eh_deploy(card):
 		return _desafio_deploy(s, id, card)
-	var proprio := CatalogoCargos.eh_novo(nivel_do_emprego(s))
+	var proprio := CatalogoCargos.eh_novo(nivel_do_emprego(s)) or Responsabilidades.ativa()
 	if id % 2 == 0 and not proprio:
 		var classico := DesafiosTrabalho.criar(s, id, str(card.get("tipo", "")) == "bug")
 		classico["nivel"] = nivel_do_emprego(s)
@@ -411,6 +421,8 @@ static func criar_desafio(s: GameState, id: int) -> Dictionary:
 		return classico
 	var pool := _pool(s, card)
 	var item: Dictionary = pool[posmod(int(card.get("variante", 0)) + (1 if str(card.get("tipo", "")) == "bug" else 0), pool.size())]
+	if Responsabilidades.ativa():
+		item = pool[posmod(int(card.get("variante", 0)) + id + int(card.get("tentativas", 0)), pool.size())]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([s.semente, int(s.trabalho.get("sprint_numero", 1)), id, int(card.get("tentativas", 0))])
 	var ordem := [0, 1, 2, 3]

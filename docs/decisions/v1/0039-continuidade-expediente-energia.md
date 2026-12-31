@@ -53,7 +53,7 @@ Este ADR, `docs/gameplay/continuidade-expediente.md`, os retoques finais da prim
 
 ## Fora deste lote
 
-6D, 6E, 6F, AbreFácil e múltiplos contratos.
+6D, 6E, 6F, AbreFácil e múltiplos contratos. 6D e 6E foram tratados depois nos [ADR 0040](0040-responsabilidades-por-cargo.md) e [ADR 0041](0041-gestao-de-equipe.md).
 
 ## Detalhe
 

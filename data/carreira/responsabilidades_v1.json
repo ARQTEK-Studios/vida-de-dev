@@ -1,0 +1,954 @@
+{
+ "versao": 1,
+ "nota": "ADR 0040. Responsabilidades, permissões e atividades por cargo contratado.",
+ "permissoes": {
+  "executar": "Executar atividades do próprio cargo",
+  "documentar": "Documentar o trabalho",
+  "testar": "Executar testes",
+  "revisar_codigo": "Revisar código",
+  "mentorar": "Mentorar colegas",
+  "decidir_tecnica": "Tomar decisões técnicas",
+  "ver_equipe": "Acompanhar a equipe",
+  "delegar": "Delegar atividades",
+  "planejar": "Planejar a sprint",
+  "gerir_impedimentos": "Resolver impedimentos",
+  "negociar_po": "Negociar com o PO",
+  "conduzir_reuniao": "Conduzir reuniões",
+  "avaliar": "Avaliar profissionais",
+  "recomendar": "Recomendar aumento ou promoção",
+  "mediar_conflito": "Mediar conflitos",
+  "aprovar_aumento": "Aprovar aumento",
+  "aprovar_promocao": "Aprovar promoção",
+  "desligar": "Desligar profissionais",
+  "definir_padroes": "Definir padrões técnicos",
+  "estrategia": "Definir estratégia tecnológica",
+  "aprovar_investimento": "Aprovar investimentos",
+  "decisao_organizacional": "Tomar decisões organizacionais"
+ },
+ "especialidades": {
+  "front": [
+   "a tela de cadastro",
+   "o painel de pedidos",
+   "o formulário de login",
+   "a lista de produtos"
+  ],
+  "back": [
+   "a API de pagamentos",
+   "o cadastro de parceiros",
+   "a fila de pedidos",
+   "o relatório financeiro"
+  ],
+  "devops": [
+   "o pipeline de entrega",
+   "o cluster de produção",
+   "os alertas",
+   "a infraestrutura como código"
+  ],
+  "ia": [
+   "o assistente virtual",
+   "o modelo de classificação",
+   "a busca semântica",
+   "o fluxo de prompts"
+  ],
+  "qa": [
+   "a suíte de regressão",
+   "os testes de ponta a ponta",
+   "o plano de testes",
+   "a automação de testes"
+  ],
+  "full_stack": [
+   "o checkout completo",
+   "o portal do cliente",
+   "o cadastro de ponta a ponta",
+   "o painel administrativo"
+  ],
+  "mobile": [
+   "a tela inicial do app",
+   "as notificações",
+   "o modo offline",
+   "o login no celular"
+  ],
+  "ciencia_dados": [
+   "o modelo de previsão",
+   "o painel de indicadores",
+   "a análise de churn",
+   "o experimento de recomendação"
+  ],
+  "engenharia_dados": [
+   "o pipeline de dados",
+   "o data lake",
+   "a ingestão de eventos",
+   "a base analítica"
+  ]
+ },
+ "cargos": {
+  "estagiario": {
+   "senioridade": 0,
+   "permissoes": [
+    "executar",
+    "documentar",
+    "testar"
+   ],
+   "responsabilidades": [
+    "Documentar o que aprende",
+    "Aprender com a supervisão",
+    "Executar testes",
+    "Fazer tarefas supervisionadas"
+   ],
+   "atividades": [
+    {
+     "id": "documentacao",
+     "nome": "Documentação",
+     "titulo": "Documentar {alvo}",
+     "categoria": "manutencao",
+     "gestao": false
+    },
+    {
+     "id": "aprendizado",
+     "nome": "Aprendizado",
+     "titulo": "Estudar {alvo}",
+     "categoria": "manutencao",
+     "gestao": false
+    },
+    {
+     "id": "testes",
+     "nome": "Testes",
+     "titulo": "Executar roteiro de testes de {alvo}",
+     "categoria": "testes",
+     "gestao": false
+    },
+    {
+     "id": "supervisionada",
+     "nome": "Tarefa supervisionada",
+     "titulo": "Ajustar {alvo} com supervisão",
+     "categoria": "funcionalidade",
+     "gestao": false
+    }
+   ],
+   "features": [
+    "Documentação de {alvo}",
+    "Aprendizado em {alvo}",
+    "Testes supervisionados de {alvo}"
+   ],
+   "desafios": [
+    {
+     "titulo": "Tarefa supervisionada",
+     "pergunta": "A tarefa pede uma alteração que você não entendeu. O que fazer?",
+     "opcoes": [
+      "Tirar a dúvida com a supervisão antes de alterar.",
+      "Tentar uma alteração e mostrar no fim do dia.",
+      "Alterar direto em produção.",
+      "Marcar a tarefa como concluída."
+     ],
+     "explicacao": "A supervisão evita retrabalho e ensina o caminho.",
+     "id": "resp_estagiario_1"
+    },
+    {
+     "titulo": "Roteiro de testes",
+     "pergunta": "Um passo do roteiro de testes falhou. Qual é a atitude?",
+     "opcoes": [
+      "Registrar os passos, o resultado e avisar a supervisão.",
+      "Repetir o teste e anotar depois.",
+      "Pular o passo que falhou.",
+      "Apagar o roteiro."
+     ],
+     "explicacao": "Um registro claro permite reproduzir o defeito.",
+     "id": "resp_estagiario_2"
+    }
+   ]
+  },
+  "junior": {
+   "senioridade": 1,
+   "permissoes": [
+    "executar",
+    "documentar",
+    "testar"
+   ],
+   "responsabilidades": [
+    "Implementações simples",
+    "CRUDs",
+    "Componentes",
+    "Correções"
+   ],
+   "atividades": [
+    {
+     "id": "implementacao",
+     "nome": "Implementação simples",
+     "titulo": "Implementar ajuste em {alvo}",
+     "categoria": "funcionalidade",
+     "gestao": false
+    },
+    {
+     "id": "crud",
+     "nome": "CRUD",
+     "titulo": "Criar CRUD de {alvo}",
+     "categoria": "funcionalidade",
+     "gestao": false
+    },
+    {
+     "id": "componente",
+     "nome": "Componente",
+     "titulo": "Montar componente de {alvo}",
+     "categoria": "funcionalidade",
+     "gestao": false
+    },
+    {
+     "id": "correcao",
+     "nome": "Correção",
+     "titulo": "Corrigir defeito em {alvo}",
+     "categoria": "correcao",
+     "gestao": false
+    }
+   ],
+   "features": [
+    "CRUD de {alvo}",
+    "Componentes de {alvo}",
+    "Correções em {alvo}"
+   ],
+   "desafios": [
+    {
+     "titulo": "CRUD",
+     "pergunta": "O formulário de cadastro aceita campos vazios. Como corrigir?",
+     "opcoes": [
+      "Validar os campos e mostrar a mensagem de erro.",
+      "Validar só na tela e deixar o resto para depois.",
+      "Esconder o botão de salvar.",
+      "Preencher valores aleatórios."
+     ],
+     "explicacao": "A validação impede dados inválidos e orienta quem usa.",
+     "id": "resp_junior_1"
+    },
+    {
+     "titulo": "Componente",
+     "pergunta": "Dois lugares usam o mesmo bloco visual. O que fazer?",
+     "opcoes": [
+      "Extrair um componente reutilizável.",
+      "Copiar o bloco e ajustar os dois.",
+      "Duplicar o projeto inteiro.",
+      "Remover o bloco dos dois lugares."
+     ],
+     "explicacao": "Um componente compartilhado reduz duplicação.",
+     "id": "resp_junior_2"
+    }
+   ]
+  },
+  "pleno": {
+   "senioridade": 2,
+   "permissoes": [
+    "executar",
+    "documentar",
+    "testar"
+   ],
+   "responsabilidades": [
+    "Integrações",
+    "Funcionalidades completas",
+    "Refatorações",
+    "Investigações"
+   ],
+   "atividades": [
+    {
+     "id": "integracao",
+     "nome": "Integração",
+     "titulo": "Integrar {alvo}",
+     "categoria": "melhoria",
+     "gestao": false
+    },
+    {
+     "id": "funcionalidade",
+     "nome": "Funcionalidade completa",
+     "titulo": "Entregar recurso completo em {alvo}",
+     "categoria": "funcionalidade",
+     "gestao": false
+    },
+    {
+     "id": "refatoracao",
+     "nome": "Refatoração",
+     "titulo": "Refatorar {alvo}",
+     "categoria": "refatoracao",
+     "gestao": false
+    },
+    {
+     "id": "investigacao",
+     "nome": "Investigação",
+     "titulo": "Investigar falha em {alvo}",
+     "categoria": "correcao",
+     "gestao": false
+    }
+   ],
+   "features": [
+    "Integração de {alvo}",
+    "Evolução de {alvo}",
+    "Refatoração de {alvo}"
+   ],
+   "desafios": [
+    {
+     "titulo": "Integração",
+     "pergunta": "O serviço parceiro às vezes demora para responder. Como integrar?",
+     "opcoes": [
+      "Definir tempo limite, novas tentativas e tratamento de erro.",
+      "Aumentar o tempo limite e monitorar.",
+      "Esperar indefinidamente.",
+      "Ignorar as respostas com erro."
+     ],
+     "explicacao": "Limites e novas tentativas controladas protegem o sistema.",
+     "id": "resp_pleno_1"
+    },
+    {
+     "titulo": "Refatoração",
+     "pergunta": "Você vai refatorar um módulo sem testes. Por onde começar?",
+     "opcoes": [
+      "Cobrir o comportamento atual com testes antes de mudar.",
+      "Mudar em partes pequenas e testar manualmente.",
+      "Reescrever tudo de uma vez.",
+      "Remover o módulo."
+     ],
+     "explicacao": "Testes dão segurança para mudar a estrutura.",
+     "id": "resp_pleno_2"
+    }
+   ]
+  },
+  "senior": {
+   "senioridade": 3,
+   "permissoes": [
+    "executar",
+    "documentar",
+    "testar",
+    "revisar_codigo",
+    "mentorar",
+    "decidir_tecnica",
+    "ver_equipe"
+   ],
+   "responsabilidades": [
+    "Decisões complexas",
+    "Code review",
+    "Segurança",
+    "Performance",
+    "Mentoria",
+    "Incidentes"
+   ],
+   "atividades": [
+    {
+     "id": "decisao",
+     "nome": "Decisão complexa",
+     "titulo": "Decidir solução para {alvo}",
+     "categoria": "funcionalidade",
+     "gestao": false
+    },
+    {
+     "id": "code_review",
+     "nome": "Code review",
+     "titulo": "Revisar código de {alvo}",
+     "categoria": "testes",
+     "gestao": false
+    },
+    {
+     "id": "seguranca",
+     "nome": "Segurança",
+     "titulo": "Reforçar segurança de {alvo}",
+     "categoria": "seguranca",
+     "gestao": false
+    },
+    {
+     "id": "performance",
+     "nome": "Performance",
+     "titulo": "Otimizar {alvo}",
+     "categoria": "performance",
+     "gestao": false
+    },
+    {
+     "id": "mentoria",
+     "nome": "Mentoria",
+     "titulo": "Mentorar colega em {alvo}",
+     "categoria": "manutencao",
+     "gestao": true
+    },
+    {
+     "id": "incidente",
+     "nome": "Incidente",
+     "titulo": "Tratar incidente em {alvo}",
+     "categoria": "correcao",
+     "gestao": false
+    }
+   ],
+   "features": [
+    "Segurança de {alvo}",
+    "Desempenho de {alvo}",
+    "Decisões técnicas de {alvo}"
+   ],
+   "desafios": [
+    {
+     "titulo": "Mentoria",
+     "pergunta": "Um colega júnior repete o mesmo erro nas entregas. Como ajudar?",
+     "opcoes": [
+      "Parear com ele e explicar o raciocínio da correção.",
+      "Mandar um link de documentação.",
+      "Fazer a tarefa no lugar dele.",
+      "Expor o erro no canal geral."
+     ],
+     "explicacao": "A mentoria desenvolve autonomia.",
+     "id": "resp_senior_1"
+    },
+    {
+     "titulo": "Segurança",
+     "pergunta": "Uma chave de acesso apareceu no repositório. Qual é a prioridade?",
+     "opcoes": [
+      "Revogar a chave e investigar o uso.",
+      "Remover a chave do código e revogar depois.",
+      "Deixar a chave e renomear o arquivo.",
+      "Publicar a chave na documentação."
+     ],
+     "explicacao": "A chave exposta precisa ser invalidada imediatamente.",
+     "id": "resp_senior_2"
+    }
+   ]
+  },
+  "especialista": {
+   "senioridade": 4,
+   "permissoes": [
+    "executar",
+    "documentar",
+    "testar",
+    "revisar_codigo",
+    "mentorar",
+    "decidir_tecnica",
+    "definir_padroes",
+    "ver_equipe"
+   ],
+   "responsabilidades": [
+    "Desafios avançados da especialidade",
+    "Provas de conceito",
+    "Padrões técnicos",
+    "Gargalos"
+   ],
+   "atividades": [
+    {
+     "id": "avancado",
+     "nome": "Desafio avançado",
+     "titulo": "Resolver desafio avançado em {alvo}",
+     "categoria": "correcao",
+     "gestao": false
+    },
+    {
+     "id": "poc",
+     "nome": "Prova de conceito",
+     "titulo": "Construir prova de conceito de {alvo}",
+     "categoria": "funcionalidade",
+     "gestao": false
+    },
+    {
+     "id": "padrao",
+     "nome": "Padrão técnico",
+     "titulo": "Definir padrão técnico de {alvo}",
+     "categoria": "manutencao",
+     "gestao": false
+    },
+    {
+     "id": "gargalo",
+     "nome": "Gargalo",
+     "titulo": "Eliminar gargalo em {alvo}",
+     "categoria": "performance",
+     "gestao": false
+    }
+   ],
+   "features": [
+    "Prova de conceito de {alvo}",
+    "Padrões técnicos de {alvo}",
+    "Gargalos de {alvo}"
+   ],
+   "desafios": [
+    {
+     "titulo": "Prova de conceito",
+     "pergunta": "O time quer adotar uma tecnologia nova. Como avaliar?",
+     "opcoes": [
+      "Fazer uma prova de conceito com critérios de sucesso.",
+      "Adotar em um módulo pequeno sem critérios.",
+      "Migrar tudo imediatamente.",
+      "Proibir qualquer tecnologia nova."
+     ],
+     "explicacao": "Critérios claros transformam a prova de conceito em decisão.",
+     "id": "resp_especialista_1"
+    },
+    {
+     "titulo": "Gargalo",
+     "pergunta": "O sistema ficou lento sob carga. Qual é o primeiro passo?",
+     "opcoes": [
+      "Medir o fluxo e localizar o gargalo.",
+      "Aumentar os recursos e medir depois.",
+      "Reescrever o sistema.",
+      "Desligar o monitoramento."
+     ],
+     "explicacao": "Medir antes evita otimizar o lugar errado.",
+     "id": "resp_especialista_2"
+    }
+   ]
+  },
+  "tech_lead": {
+   "senioridade": 4,
+   "permissoes": [
+    "executar",
+    "documentar",
+    "testar",
+    "revisar_codigo",
+    "mentorar",
+    "decidir_tecnica",
+    "ver_equipe",
+    "delegar",
+    "planejar",
+    "gerir_impedimentos",
+    "negociar_po",
+    "conduzir_reuniao",
+    "avaliar",
+    "recomendar",
+    "mediar_conflito"
+   ],
+   "responsabilidades": [
+    "Delegação",
+    "Revisão de código",
+    "Planejamento",
+    "Gestão de impedimentos",
+    "Negociação com o PO"
+   ],
+   "atividades": [
+    {
+     "id": "delegacao",
+     "nome": "Delegação",
+     "titulo": "Planejar distribuição de {alvo}",
+     "categoria": "funcionalidade",
+     "gestao": true
+    },
+    {
+     "id": "revisao",
+     "nome": "Revisão de código",
+     "titulo": "Conduzir revisão de {alvo}",
+     "categoria": "testes",
+     "gestao": true
+    },
+    {
+     "id": "planejamento",
+     "nome": "Planejamento",
+     "titulo": "Planejar entrega de {alvo}",
+     "categoria": "manutencao",
+     "gestao": true
+    },
+    {
+     "id": "impedimentos",
+     "nome": "Gestão de impedimentos",
+     "titulo": "Remover impedimento de {alvo}",
+     "categoria": "correcao",
+     "gestao": true
+    },
+    {
+     "id": "negociacao_po",
+     "nome": "Negociação com o PO",
+     "titulo": "Negociar escopo de {alvo} com o PO",
+     "categoria": "funcionalidade",
+     "gestao": true
+    }
+   ],
+   "features": [
+    "Planejamento de {alvo}",
+    "Revisão técnica de {alvo}",
+    "Negociação de {alvo}"
+   ],
+   "desafios": [
+    {
+     "titulo": "Negociação com o PO",
+     "pergunta": "O PO quer incluir um recurso grande no meio da sprint. Como responder?",
+     "opcoes": [
+      "Mostrar o impacto e negociar uma troca de escopo.",
+      "Aceitar parte do recurso sem revisar o plano.",
+      "Aceitar tudo e exigir hora extra.",
+      "Ignorar o pedido."
+     ],
+     "explicacao": "Negociar com dados protege a entrega e o time.",
+     "id": "resp_tech_lead_1"
+    },
+    {
+     "titulo": "Impedimento",
+     "pergunta": "Uma atividade está parada esperando outro time. O que fazer?",
+     "opcoes": [
+      "Acionar o outro time e combinar uma saída.",
+      "Pedir que a pessoa espere mais um dia.",
+      "Culpar a pessoa na daily.",
+      "Marcar a atividade como concluída."
+     ],
+     "explicacao": "O Tech Lead remove impedimentos.",
+     "id": "resp_tech_lead_2"
+    }
+   ]
+  },
+  "arquiteto": {
+   "senioridade": 5,
+   "permissoes": [
+    "executar",
+    "documentar",
+    "testar",
+    "revisar_codigo",
+    "mentorar",
+    "decidir_tecnica",
+    "definir_padroes",
+    "ver_equipe",
+    "planejar",
+    "conduzir_reuniao"
+   ],
+   "responsabilidades": [
+    "Desenho de soluções",
+    "Dependências",
+    "Integração",
+    "Escalabilidade",
+    "Modernização"
+   ],
+   "atividades": [
+    {
+     "id": "desenho",
+     "nome": "Desenho de solução",
+     "titulo": "Desenhar solução para {alvo}",
+     "categoria": "arquitetura",
+     "gestao": false
+    },
+    {
+     "id": "dependencias",
+     "nome": "Dependências",
+     "titulo": "Mapear dependências de {alvo}",
+     "categoria": "arquitetura",
+     "gestao": false
+    },
+    {
+     "id": "integracao",
+     "nome": "Integração",
+     "titulo": "Definir integração de {alvo}",
+     "categoria": "melhoria",
+     "gestao": false
+    },
+    {
+     "id": "escalabilidade",
+     "nome": "Escalabilidade",
+     "titulo": "Escalar {alvo}",
+     "categoria": "performance",
+     "gestao": false
+    },
+    {
+     "id": "modernizacao",
+     "nome": "Modernização",
+     "titulo": "Modernizar {alvo}",
+     "categoria": "refatoracao",
+     "gestao": false
+    }
+   ],
+   "features": [
+    "Arquitetura de {alvo}",
+    "Escalabilidade de {alvo}",
+    "Modernização de {alvo}"
+   ],
+   "desafios": [
+    {
+     "titulo": "Modernização",
+     "pergunta": "O sistema legado precisa ser modernizado sem parar a operação. Qual caminho?",
+     "opcoes": [
+      "Migrar por partes, mantendo o legado até validar cada etapa.",
+      "Migrar um módulo grande de uma vez.",
+      "Desligar o legado e começar do zero.",
+      "Nunca mexer no legado."
+     ],
+     "explicacao": "A migração incremental reduz o risco.",
+     "id": "resp_arquiteto_1"
+    },
+    {
+     "titulo": "Dependências",
+     "pergunta": "Vários serviços dependem do mesmo banco. Como desenhar a evolução?",
+     "opcoes": [
+      "Definir limites de dados e contratos entre os serviços.",
+      "Documentar as tabelas compartilhadas.",
+      "Dar acesso total a todos os serviços.",
+      "Duplicar o banco sem sincronizar."
+     ],
+     "explicacao": "Limites claros reduzem o acoplamento.",
+     "id": "resp_arquiteto_2"
+    }
+   ]
+  },
+  "principal_engineer": {
+   "senioridade": 6,
+   "permissoes": [
+    "executar",
+    "documentar",
+    "testar",
+    "revisar_codigo",
+    "mentorar",
+    "decidir_tecnica",
+    "definir_padroes",
+    "ver_equipe",
+    "planejar",
+    "conduzir_reuniao",
+    "avaliar",
+    "recomendar",
+    "estrategia"
+   ],
+   "responsabilidades": [
+    "Estratégia técnica entre equipes",
+    "Padronização",
+    "Decisões de alto impacto"
+   ],
+   "atividades": [
+    {
+     "id": "estrategia_tecnica",
+     "nome": "Estratégia entre equipes",
+     "titulo": "Alinhar estratégia técnica de {alvo}",
+     "categoria": "manutencao",
+     "gestao": true
+    },
+    {
+     "id": "padronizacao",
+     "nome": "Padronização",
+     "titulo": "Padronizar {alvo} entre equipes",
+     "categoria": "refatoracao",
+     "gestao": false
+    },
+    {
+     "id": "alto_impacto",
+     "nome": "Decisão de alto impacto",
+     "titulo": "Decidir rumo técnico de {alvo}",
+     "categoria": "funcionalidade",
+     "gestao": false
+    },
+    {
+     "id": "risco_sistemico",
+     "nome": "Risco sistêmico",
+     "titulo": "Reduzir risco sistêmico em {alvo}",
+     "categoria": "seguranca",
+     "gestao": false
+    }
+   ],
+   "features": [
+    "Estratégia técnica de {alvo}",
+    "Padronização de {alvo}",
+    "Decisões de alto impacto em {alvo}"
+   ],
+   "desafios": [
+    {
+     "titulo": "Padronização",
+     "pergunta": "Cinco equipes usam ferramentas diferentes para o mesmo problema. Como agir?",
+     "opcoes": [
+      "Construir um padrão comum com as equipes e um plano de adoção.",
+      "Publicar uma recomendação sem acompanhar.",
+      "Impor a troca em uma semana.",
+      "Deixar cada equipe criar mais uma ferramenta."
+     ],
+     "explicacao": "Padrões construídos em conjunto são adotados.",
+     "id": "resp_principal_engineer_1"
+    },
+    {
+     "titulo": "Alto impacto",
+     "pergunta": "Uma decisão técnica afeta todos os produtos. Como conduzir?",
+     "opcoes": [
+      "Registrar alternativas, riscos e consultar as equipes afetadas.",
+      "Consultar só uma equipe.",
+      "Decidir sozinho e anunciar depois.",
+      "Adiar para sempre."
+     ],
+     "explicacao": "Decisões amplas precisam de contexto compartilhado.",
+     "id": "resp_principal_engineer_2"
+    }
+   ]
+  },
+  "engineering_manager": {
+   "senioridade": 6,
+   "permissoes": [
+    "executar",
+    "documentar",
+    "ver_equipe",
+    "delegar",
+    "planejar",
+    "gerir_impedimentos",
+    "negociar_po",
+    "conduzir_reuniao",
+    "avaliar",
+    "recomendar",
+    "mediar_conflito",
+    "mentorar",
+    "aprovar_aumento",
+    "aprovar_promocao",
+    "desligar"
+   ],
+   "responsabilidades": [
+    "Capacidade",
+    "Desempenho",
+    "Conflitos",
+    "Desenvolvimento da equipe",
+    "Retenção"
+   ],
+   "atividades": [
+    {
+     "id": "capacidade",
+     "nome": "Capacidade",
+     "titulo": "Planejar capacidade de {alvo}",
+     "categoria": "manutencao",
+     "gestao": true
+    },
+    {
+     "id": "desempenho",
+     "nome": "Desempenho",
+     "titulo": "Avaliar desempenho em {alvo}",
+     "categoria": "correcao",
+     "gestao": true
+    },
+    {
+     "id": "conflitos",
+     "nome": "Conflitos",
+     "titulo": "Mediar conflito em {alvo}",
+     "categoria": "correcao",
+     "gestao": true
+    },
+    {
+     "id": "desenvolvimento",
+     "nome": "Desenvolvimento",
+     "titulo": "Montar plano de desenvolvimento em {alvo}",
+     "categoria": "manutencao",
+     "gestao": true
+    },
+    {
+     "id": "retencao",
+     "nome": "Retenção",
+     "titulo": "Conduzir conversa de retenção sobre {alvo}",
+     "categoria": "correcao",
+     "gestao": true
+    }
+   ],
+   "features": [
+    "Capacidade de {alvo}",
+    "Desenvolvimento da equipe em {alvo}",
+    "Retenção da equipe de {alvo}"
+   ],
+   "desafios": [
+    {
+     "titulo": "Retenção",
+     "pergunta": "Uma pessoa importante demonstra desmotivação. O que fazer?",
+     "opcoes": [
+      "Conversar em particular e montar um plano com ela.",
+      "Enviar uma pesquisa anônima.",
+      "Aumentar a cobrança.",
+      "Ignorar o sinal."
+     ],
+     "explicacao": "Escuta e plano concreto ajudam a reter pessoas.",
+     "id": "resp_engineering_manager_1"
+    },
+    {
+     "titulo": "Conflito",
+     "pergunta": "Duas pessoas do time discutem em público. Como agir?",
+     "opcoes": [
+      "Ouvir as duas e mediar um acordo.",
+      "Separar as tarefas sem conversar.",
+      "Escolher um lado em público.",
+      "Fingir que não viu."
+     ],
+     "explicacao": "A mediação trata a causa do conflito.",
+     "id": "resp_engineering_manager_2"
+    }
+   ]
+  },
+  "cto": {
+   "senioridade": 7,
+   "permissoes": [
+    "executar",
+    "documentar",
+    "ver_equipe",
+    "delegar",
+    "planejar",
+    "gerir_impedimentos",
+    "negociar_po",
+    "conduzir_reuniao",
+    "avaliar",
+    "recomendar",
+    "mediar_conflito",
+    "mentorar",
+    "aprovar_aumento",
+    "aprovar_promocao",
+    "desligar",
+    "decidir_tecnica",
+    "definir_padroes",
+    "estrategia",
+    "aprovar_investimento",
+    "decisao_organizacional"
+   ],
+   "responsabilidades": [
+    "Estratégia tecnológica",
+    "Riscos",
+    "Investimentos",
+    "Infraestrutura",
+    "Decisões organizacionais"
+   ],
+   "atividades": [
+    {
+     "id": "estrategia",
+     "nome": "Estratégia tecnológica",
+     "titulo": "Definir estratégia de {alvo}",
+     "categoria": "manutencao",
+     "gestao": true
+    },
+    {
+     "id": "riscos",
+     "nome": "Riscos",
+     "titulo": "Avaliar riscos de {alvo}",
+     "categoria": "seguranca",
+     "gestao": true
+    },
+    {
+     "id": "investimentos",
+     "nome": "Investimentos",
+     "titulo": "Decidir investimento em {alvo}",
+     "categoria": "funcionalidade",
+     "gestao": true
+    },
+    {
+     "id": "infraestrutura",
+     "nome": "Infraestrutura",
+     "titulo": "Planejar infraestrutura de {alvo}",
+     "categoria": "arquitetura",
+     "gestao": true
+    },
+    {
+     "id": "organizacional",
+     "nome": "Decisão organizacional",
+     "titulo": "Reorganizar equipes de {alvo}",
+     "categoria": "refatoracao",
+     "gestao": true
+    }
+   ],
+   "features": [
+    "Estratégia tecnológica de {alvo}",
+    "Investimentos em {alvo}",
+    "Riscos e infraestrutura de {alvo}"
+   ],
+   "desafios": [
+    {
+     "titulo": "Investimento",
+     "pergunta": "Há orçamento para um único investimento. Como decidir?",
+     "opcoes": [
+      "Comparar impacto no negócio, risco e custo total.",
+      "Escolher o pedido mais antigo.",
+      "Comprar a ferramenta da moda.",
+      "Gastar tudo sem análise."
+     ],
+     "explicacao": "Investimentos seguem a estratégia do negócio.",
+     "id": "resp_cto_1"
+    },
+    {
+     "titulo": "Decisão organizacional",
+     "pergunta": "A área cresceu e as entregas travaram. Qual decisão tomar?",
+     "opcoes": [
+      "Reorganizar as equipes por domínio com responsabilidades claras.",
+      "Criar mais reuniões de alinhamento.",
+      "Centralizar todas as decisões no CTO.",
+      "Demitir metade da área."
+     ],
+     "explicacao": "Domínios claros reduzem dependências.",
+     "id": "resp_cto_2"
+    }
+   ]
+  }
+ },
+ "textos": {
+  "sem_permissao": "O cargo de %s não tem permissão para: %s.",
+  "responsabilidades": "Responsabilidades de %s"
+ }
+}

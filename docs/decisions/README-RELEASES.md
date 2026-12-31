@@ -28,6 +28,8 @@ V1, V2 e V3 são versões do produto. Pets V2, Novo Jogo V2.1, Moradias V1.2 e C
 | [0024](v1/0024-hud-e-controle-temporal.md) | HUD e controle temporal | CONFIRMADA | IMPLEMENTADA como candidata | PENDENTE |
 | [0025](v1/0025-expediente-v2.md) | Expediente V2 | Parâmetros CONFIRMADOS | Lotes 1–3, Videochamada V3, Kanban, Expediente V4 e Agenda V2 candidatos; lote 4 planejado | PENDENTE |
 | [0026](v1/0026-saude-v2-autocuidado-e-pet.md) | Saúde V2: autocuidado e companheiro | Interface CONFIRMADA; balanceamento e migração PROPOSTOS | PARCIAL, candidata | PENDENTE |
+| [0040](v1/0040-responsabilidades-por-cargo.md) | Responsabilidades por cargo (6D) | Escopo CONFIRMADO, catálogo CANDIDATO | IMPLEMENTADA, flag desligada | PENDENTE |
+| [0041](v1/0041-gestao-de-equipe.md) | Gestão de equipe (6E) | Escopo CONFIRMADO, balanceamento CANDIDATO | IMPLEMENTADA, flag desligada | PENDENTE |
 
 ## [V2 — Rede social](v2/README.md)
 

@@ -1,5 +1,13 @@
 # Registro
 
+## 2026-12-29 — Devolução de cards próprios na gestão de equipe (candidato)
+
+[ADR 0041](decisions/v1/0041-gestao-de-equipe.md). Um card do jogador delegado e devolvido ao quadro volta a ser do jogador, inclusive por eventos de equipe e com a flag desligada. Card próprio delegado e pendente no fim da sprint conta na meta e no desempenho individual. `progresso_equipe` é preservado. Flags seguem desligadas. 790 testes, 0 falhas. Status: **CANDIDATO A ACEITE VISUAL/FUNCIONAL**.
+
+## 2026-12-29 — Responsabilidades profissionais e gestão de equipe V1: 6D e 6E (candidato)
+
+[ADR 0040](decisions/v1/0040-responsabilidades-por-cargo.md) e [ADR 0041](decisions/v1/0041-gestao-de-equipe.md). 6D: responsabilidades, permissões, atividades e desafios dos dez cargos, conforme o cargo contratado e a especialidade. 6E: domínio reutilizável de equipes com NPCs Paper Doll, delegação com confirmação de sobrecarga, execução autônoma pelo D20 operacional, revisões, impedimentos, oito eventos de equipe e painel Minha equipe no expediente. Trabalho de NPC não dá XP técnico ao jogador; a recompensa de liderança é só registrada. Flags `responsabilidades_v1` e `equipe_v1` desligadas. Cargos avançados seguem fora do feed. Schema 17, dados opcionais. 787 testes, 0 falhas. Status: **CANDIDATO A ACEITE VISUAL/FUNCIONAL**.
+
 ## 2026-12-29 — Ajustes finais da continuidade do expediente (candidato)
 
 [ADR 0039](decisions/v1/0039-continuidade-expediente-energia.md) e [ADR 0036](decisions/v1/0036-desempenho-profissional.md). Saíram os limites fixos de três refinamentos por sprint e 13 pontos de backlog; o ciclo exige trabalho concluído e o quadro mostra o próximo objetivo quando a capacidade acaba. Desenvolvimento simples custa 4, estudos custam 4, 8 ou 12 e rollback custa 8 em qualquer origem. Sair de uma reunião por falta de energia não penaliza. O quadro tem um único aviso de energia, com cadeado e tooltip nos itens bloqueados. Hora extra passou a ser neutra no desempenho. `verificar_integracao_expediente.gd` roda com todas as flags relacionadas; eventos dinâmicos deixaram de cobrir o resultado do ticket e as telas de jornada, e uma decisão obrigatória sem saída expira. O commit `aa05cc89` está descrito no ADR 0039. Flags seguem desligadas por padrão. 756 testes, 0 falhas. Status: **CANDIDATO A ACEITE VISUAL/FUNCIONAL**.

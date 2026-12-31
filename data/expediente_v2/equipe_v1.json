@@ -1,0 +1,972 @@
+{
+ "versao": 1,
+ "nota": "ADR 0041. Parâmetros candidatos de balanceamento da equipe.",
+ "composicao": {
+  "tech_lead": [
+   "junior",
+   "pleno",
+   "senior"
+  ],
+  "engineering_manager": [
+   "junior",
+   "pleno",
+   "pleno",
+   "senior"
+  ],
+  "cto": [
+   "pleno",
+   "senior",
+   "tech_lead",
+   "engineering_manager"
+  ],
+  "padrao": [
+   "junior",
+   "pleno",
+   "senior"
+  ]
+ },
+ "nomes": {
+  "f": [
+   "Nina",
+   "Lia",
+   "Bia",
+   "Duda",
+   "Lara",
+   "Malu"
+  ],
+  "m": [
+   "Beto",
+   "Caio",
+   "Davi",
+   "Léo",
+   "Rui",
+   "Téo"
+  ]
+ },
+ "geracao": {
+  "variacao_habilidade": 4,
+  "produtividade": [
+   85,
+   115
+  ],
+  "energia": 100,
+  "humor": 70,
+  "estresse": 15,
+  "confianca": 55,
+  "satisfacao": 65,
+  "deslocamentos_jornada": [
+   -60,
+   0,
+   60
+  ],
+  "almoco_apos": 180,
+  "almoco_minutos": 60
+ },
+ "execucao": {
+  "minutos_por_ponto": 120,
+  "minutos_por_bug": 20,
+  "passo": 5,
+  "fator_senioridade": {
+   "estagiario": 70,
+   "junior": 85,
+   "pleno": 100,
+   "senior": 115,
+   "especialista": 120,
+   "tech_lead": 100,
+   "arquiteto": 110,
+   "principal_engineer": 110,
+   "engineering_manager": 90,
+   "cto": 90
+  },
+  "penalidade_incompatibilidade": 30,
+  "penalidade_senioridade": 15,
+  "penalidade_energia": 25,
+  "energia_baixa": 30,
+  "penalidade_estresse": 15,
+  "estresse_alto": 70,
+  "energia_por_hora": 6,
+  "estresse_por_hora": 2,
+  "recuperacao_ociosa_por_hora": 2,
+  "energia_minima": 5,
+  "hora_extra": {
+   "ativa": false,
+   "minutos": 60,
+   "estresse_por_hora": 6
+  }
+ },
+ "senioridade_por_pontos": {
+  "1": 0,
+  "2": 1,
+  "3": 1,
+  "5": 2,
+  "8": 3,
+  "13": 4,
+  "21": 5
+ },
+ "resultado": {
+  "dificuldade": {
+   "1": 6,
+   "2": 7,
+   "3": 8,
+   "5": 9,
+   "8": 11,
+   "13": 13,
+   "21": 15
+  },
+  "dificuldade_bug": 6,
+  "mod_incompativel": -3,
+  "mod_senioridade": -2,
+  "mod_sobrecarga": -2,
+  "mod_mentoria": 3,
+  "mod_humor_baixo": -1,
+  "humor_baixo": 35,
+  "faixas_falha": [
+   [
+    -2,
+    "parcial"
+   ],
+   [
+    -4,
+    "bugs"
+   ],
+   [
+    -6,
+    "atraso"
+   ],
+   [
+    -99,
+    "impedimento"
+   ]
+  ],
+  "falha_critica": "retrabalho",
+  "atraso_percentual": 40,
+  "retrabalho_percentual": 50,
+  "max_falhas": 2
+ },
+ "sobrecarga": {
+  "estresse": 10,
+  "satisfacao": -8,
+  "humor": -6,
+  "energia_extra_por_hora": 3
+ },
+ "efeitos": {
+  "correta": {
+   "humor": 4,
+   "confianca": 2,
+   "satisfacao": 1
+  },
+  "parcial": {
+   "humor": -1
+  },
+  "bugs": {
+   "humor": -2,
+   "estresse": 2
+  },
+  "retrabalho": {
+   "humor": -5,
+   "estresse": 6,
+   "confianca": -2
+  },
+  "atraso": {
+   "estresse": 4,
+   "humor": -2
+  },
+  "impedimento": {
+   "estresse": 4,
+   "humor": -3
+  }
+ },
+ "descanso": {
+  "energia": 100,
+  "estresse": -15,
+  "humor": 5
+ },
+ "revisao": {
+  "ate_senioridade": 1,
+  "automatica_minutos": 120,
+  "ajuste_percentual": 30
+ },
+ "impedimento": {
+  "automatico_minutos": 240,
+  "motivos": [
+   "Aguardando acesso ao ambiente",
+   "Dependência externa sem resposta",
+   "Requisito pouco claro",
+   "Ambiente de testes fora do ar"
+  ]
+ },
+ "sprint": {
+  "ocupacao_percentual": 70,
+  "pontos_feature": [
+   8,
+   5,
+   13
+  ],
+  "max_features": 3,
+  "refinamento_percentual": 50
+ },
+ "acoes": {
+  "delegar": {
+   "minutos": 5,
+   "custo": "delegacao"
+  },
+  "devolver": {
+   "minutos": 5,
+   "custo": "delegacao"
+  },
+  "revisar": {
+   "minutos": 20,
+   "custo": "revisao"
+  },
+  "impedimento": {
+   "minutos": 20,
+   "custo": "gestao"
+  },
+  "mentoria": {
+   "minutos": 30,
+   "custo": "mentoria"
+  },
+  "reuniao": {
+   "minutos": 30,
+   "custo": "reuniao"
+  }
+ },
+ "custos_energia": {
+  "delegacao": 1,
+  "gestao": 4,
+  "revisao": 4,
+  "mentoria": 5,
+  "reuniao": 3
+ },
+ "reuniao": {
+  "estresse": -5,
+  "confianca": 3,
+  "humor": 3
+ },
+ "eventos_cfg": {
+  "sobrecarga_energia": 35,
+  "sobrecarga_estresse": 60,
+  "conflito_humor": 50,
+  "aumento_entregas": 3,
+  "promocao_entregas": 5,
+  "retencao_satisfacao": 35,
+  "ajuda_falhas": 1
+ },
+ "desempenho": {
+  "peso_entrega": 60,
+  "peso_qualidade": 25,
+  "peso_satisfacao": 15,
+  "penalidade_bug": 3
+ },
+ "lideranca": {
+  "aplicar": false,
+  "xp_tecnico": 0,
+  "pontos_por_entrega": 2,
+  "bonus_compativel": 1,
+  "pontos_revisao": 1,
+  "pontos_impedimento": 1,
+  "pontos_mentoria": 1,
+  "limite_por_sprint": 30,
+  "confianca_meta_equipe": 0
+ },
+ "historico_maximo": 40,
+ "canal": "Conversa com a equipe",
+ "eventos": {
+  "equipe_ajuda": {
+   "canal": "equipe",
+   "titulo": "Colega pede ajuda",
+   "condicao": "equipe",
+   "obrigatorio": false,
+   "peso": 6,
+   "texto": "{membro} travou em {card} e pede sua ajuda.",
+   "permissao": "mentorar",
+   "opcoes": [
+    {
+     "id": "eq_mentorar",
+     "nome": "Mentorar agora",
+     "efeito": "equipe",
+     "tempo": 30,
+     "resultado": "{membro} entendeu o caminho e segue com mais segurança.",
+     "falha": "A explicação não ficou clara.",
+     "proposta": {
+      "confianca": 0,
+      "estresse": 0,
+      "reputacao": 0
+     },
+     "permissao": "mentorar",
+     "custo": "mentoria",
+     "npc": {
+      "confianca": 6,
+      "satisfacao": 4,
+      "estresse": -5
+     },
+     "npc_falha": {
+      "confianca": 1
+     },
+     "social": true,
+     "acao": "mentoria"
+    },
+    {
+     "id": "eq_parear",
+     "nome": "Pedir apoio de outro colega",
+     "efeito": "equipe",
+     "tempo": 10,
+     "resultado": "Outro colega vai parear com {membro}.",
+     "falha": "O pareamento não avançou.",
+     "proposta": {
+      "confianca": 0,
+      "estresse": 0,
+      "reputacao": 0
+     },
+     "permissao": "delegar",
+     "custo": "gestao",
+     "npc": {
+      "confianca": 2,
+      "estresse": -3
+     },
+     "npc_falha": {},
+     "social": true,
+     "acao": "parear"
+    },
+    {
+     "id": "eq_adiar",
+     "nome": "Pedir que tente sozinho",
+     "efeito": "equipe",
+     "tempo": 5,
+     "resultado": "{membro} continua tentando sozinho.",
+     "falha": "{membro} continua tentando sozinho.",
+     "proposta": {
+      "confianca": 0,
+      "estresse": 0,
+      "reputacao": 0
+     },
+     "permissao": "ver_equipe",
+     "custo": "gestao",
+     "npc": {
+      "satisfacao": -4,
+      "estresse": 3
+     },
+     "npc_falha": {},
+     "social": false
+    }
+   ]
+  },
+  "equipe_sobrecarga": {
+   "canal": "equipe",
+   "titulo": "Profissional sobrecarregado",
+   "condicao": "equipe",
+   "obrigatorio": false,
+   "peso": 6,
+   "texto": "{membro} está com {carga} pontos e energia em {energia}%.",
+   "permissao": "delegar",
+   "opcoes": [
+    {
+     "id": "eq_redistribuir",
+     "nome": "Devolver uma atividade ao quadro",
+     "efeito": "equipe",
+     "tempo": 15,
+     "resultado": "Uma atividade de {membro} voltou ao quadro.",
+     "falha": "Uma atividade de {membro} voltou ao quadro.",
+     "proposta": {
+      "confianca": 0,
+      "estresse": 0,
+      "reputacao": 0
+     },
+     "permissao": "delegar",
+     "custo": "gestao",
+     "npc": {
+      "estresse": -10,
+      "satisfacao": 5
+     },
+     "npc_falha": {},
+     "social": false,
+     "acao": "aliviar"
+    },
+    {
+     "id": "eq_priorizar",
+     "nome": "Priorizar junto com a pessoa",
+     "efeito": "equipe",
+     "tempo": 20,
+     "resultado": "{membro} reorganizou as prioridades.",
+     "falha": "A reorganização não aliviou a carga.",
+     "proposta": {
+      "confianca": 0,
+      "estresse": 0,
+      "reputacao": 0
+     },
+     "permissao": "avaliar",
+     "custo": "gestao",
+     "npc": {
+      "estresse": -6,
+      "confianca": 3
+     },
+     "npc_falha": {
+      "estresse": 2
+     },
+     "social": true
+    },
+    {
+     "id": "eq_manter",
+     "nome": "Manter a carga",
+     "efeito": "equipe",
+     "tempo": 5,
+     "resultado": "A carga de {membro} continua igual.",
+     "falha": "A carga de {membro} continua igual.",
+     "proposta": {
+      "confianca": 0,
+      "estresse": 0,
+      "reputacao": 0
+     },
+     "permissao": "delegar",
+     "custo": "gestao",
+     "npc": {
+      "estresse": 8,
+      "satisfacao": -6
+     },
+     "npc_falha": {},
+     "social": false
+    }
+   ]
+  },
+  "equipe_conflito": {
+   "canal": "equipe",
+   "titulo": "Conflito na equipe",
+   "condicao": "equipe",
+   "obrigatorio": false,
+   "peso": 6,
+   "texto": "{membro} e {outro} discordam sobre como conduzir o trabalho.",
+   "permissao": "mediar_conflito",
+   "opcoes": [
+    {
+     "id": "eq_mediar",
+     "nome": "Mediar uma conversa",
+     "efeito": "equipe",
+     "tempo": 30,
+     "resultado": "{membro} e {outro} chegaram a um acordo.",
+     "falha": "A conversa aumentou a tensão.",
+     "proposta": {
+      "confianca": 0,
+      "estresse": 0,
+      "reputacao": 0
+     },
+     "permissao": "mediar_conflito",
+     "custo": "reuniao",
+     "npc": {
+      "humor": 8,
+      "estresse": -6,
+      "confianca": 4
+     },
+     "npc_falha": {
+      "humor": -5,
+      "estresse": 5
+     },
+     "social": true,
+     "acao": "ambos"
+    },
+    {
+     "id": "eq_separar",
+     "nome": "Separar as frentes de trabalho",
+     "efeito": "equipe",
+     "tempo": 15,
+     "resultado": "As frentes foram separadas por enquanto.",
+     "falha": "As frentes foram separadas por enquanto.",
+     "proposta": {
+      "confianca": 0,
+      "estresse": 0,
+      "reputacao": 0
+     },
+     "permissao": "delegar",
+     "custo": "gestao",
+     "npc": {
+      "estresse": -3
+     },
+     "npc_falha": {},
+     "social": false,
+     "acao": "ambos"
+    }
+   ]
+  },
+  "equipe_revisao": {
+   "canal": "equipe",
+   "titulo": "Solicitação de revisão",
+   "condicao": "equipe",
+   "obrigatorio": false,
+   "peso": 6,
+   "texto": "{membro} pede que você revise {card}.",
+   "permissao": "revisar_codigo",
+   "opcoes": [
+    {
+     "id": "eq_revisar",
+     "nome": "Revisar agora",
+     "efeito": "equipe",
+     "tempo": 20,
+     "resultado": "A revisão de {card} foi concluída.",
+     "falha": "A revisão de {card} foi concluída.",
+     "proposta": {
+      "confianca": 0,
+      "estresse": 0,
+      "reputacao": 0
+     },
+     "permissao": "revisar_codigo",
+     "custo": "revisao",
+     "npc": {
+      "confianca": 3
+     },
+     "npc_falha": {},
+     "social": false,
+     "acao": "revisar"
+    },
+    {
+     "id": "eq_par",
+     "nome": "Pedir revisão a um par",
+     "efeito": "equipe",
+     "tempo": 5,
+     "resultado": "Um par revisou {card}.",
+     "falha": "Um par revisou {card}.",
+     "proposta": {
+      "confianca": 0,
+      "estresse": 0,
+      "reputacao": 0
+     },
+     "permissao": "delegar",
+     "custo": "gestao",
+     "npc": {
+      "confianca": 1
+     },
+     "npc_falha": {},
+     "social": false,
+     "acao": "revisar"
+    }
+   ]
+  },
+  "equipe_aumento": {
+   "canal": "equipe",
+   "titulo": "Pedido de aumento",
+   "condicao": "equipe",
+   "obrigatorio": false,
+   "peso": 6,
+   "texto": "{membro} pede um aumento salarial.",
+   "permissao": "avaliar",
+   "opcoes": [
+    {
+     "id": "eq_recomendar_aumento",
+     "nome": "Avaliar e recomendar à gestão",
+     "efeito": "equipe",
+     "tempo": 20,
+     "resultado": "Você recomendou o aumento de {membro} à gestão.",
+     "falha": "{membro} esperava uma resposta mais firme.",
+     "proposta": {
+      "confianca": 0,
+      "estresse": 0,
+      "reputacao": 0
+     },
+     "permissao": "recomendar",
+     "custo": "reuniao",
+     "npc": {
+      "satisfacao": 6,
+      "confianca": 4
+     },
+     "npc_falha": {
+      "satisfacao": -2
+     },
+     "social": true,
+     "acao": "recomendar_aumento"
+    },
+    {
+     "id": "eq_aprovar_aumento",
+     "nome": "Aprovar o aumento",
+     "efeito": "equipe",
+     "tempo": 20,
+     "resultado": "O aumento de {membro} foi aprovado.",
+     "falha": "O aumento de {membro} foi aprovado.",
+     "proposta": {
+      "confianca": 0,
+      "estresse": 0,
+      "reputacao": 0
+     },
+     "permissao": "aprovar_aumento",
+     "custo": "reuniao",
+     "npc": {
+      "satisfacao": 12,
+      "humor": 8
+     },
+     "npc_falha": {},
+     "social": false,
+     "acao": "aprovar_aumento"
+    },
+    {
+     "id": "eq_negar_aumento",
+     "nome": "Negar o pedido",
+     "efeito": "equipe",
+     "tempo": 10,
+     "resultado": "O pedido de {membro} foi negado.",
+     "falha": "O pedido de {membro} foi negado.",
+     "proposta": {
+      "confianca": 0,
+      "estresse": 0,
+      "reputacao": 0
+     },
+     "permissao": "avaliar",
+     "custo": "reuniao",
+     "npc": {
+      "satisfacao": -10,
+      "confianca": -4
+     },
+     "npc_falha": {},
+     "social": false
+    }
+   ]
+  },
+  "equipe_promocao": {
+   "canal": "equipe",
+   "titulo": "Pedido de promoção",
+   "condicao": "equipe",
+   "obrigatorio": false,
+   "peso": 6,
+   "texto": "{membro} quer saber como chegar ao próximo cargo.",
+   "permissao": "avaliar",
+   "opcoes": [
+    {
+     "id": "eq_plano",
+     "nome": "Montar um plano de desenvolvimento",
+     "efeito": "equipe",
+     "tempo": 30,
+     "resultado": "{membro} saiu com um plano de desenvolvimento.",
+     "falha": "O plano não convenceu {membro}.",
+     "proposta": {
+      "confianca": 0,
+      "estresse": 0,
+      "reputacao": 0
+     },
+     "permissao": "avaliar",
+     "custo": "reuniao",
+     "npc": {
+      "satisfacao": 6,
+      "confianca": 5
+     },
+     "npc_falha": {
+      "satisfacao": -2
+     },
+     "social": true
+    },
+    {
+     "id": "eq_recomendar_promocao",
+     "nome": "Recomendar a promoção",
+     "efeito": "equipe",
+     "tempo": 20,
+     "resultado": "Você recomendou a promoção de {membro}.",
+     "falha": "{membro} ficou em dúvida sobre a recomendação.",
+     "proposta": {
+      "confianca": 0,
+      "estresse": 0,
+      "reputacao": 0
+     },
+     "permissao": "recomendar",
+     "custo": "reuniao",
+     "npc": {
+      "satisfacao": 8,
+      "confianca": 4
+     },
+     "npc_falha": {
+      "satisfacao": -2
+     },
+     "social": true,
+     "acao": "recomendar_promocao"
+    },
+    {
+     "id": "eq_aprovar_promocao",
+     "nome": "Aprovar a promoção",
+     "efeito": "equipe",
+     "tempo": 20,
+     "resultado": "{membro} foi promovido.",
+     "falha": "{membro} foi promovido.",
+     "proposta": {
+      "confianca": 0,
+      "estresse": 0,
+      "reputacao": 0
+     },
+     "permissao": "aprovar_promocao",
+     "custo": "reuniao",
+     "npc": {
+      "satisfacao": 15,
+      "humor": 10
+     },
+     "npc_falha": {},
+     "social": false,
+     "acao": "aprovar_promocao"
+    }
+   ]
+  },
+  "equipe_atraso": {
+   "canal": "equipe",
+   "titulo": "Atividade atrasada",
+   "condicao": "equipe",
+   "obrigatorio": false,
+   "peso": 6,
+   "texto": "{card}, com {membro}, está atrasada.",
+   "permissao": "delegar",
+   "opcoes": [
+    {
+     "id": "eq_destravar",
+     "nome": "Ajudar a destravar",
+     "efeito": "equipe",
+     "tempo": 20,
+     "resultado": "{card} voltou a andar.",
+     "falha": "A ajuda não resolveu o atraso.",
+     "proposta": {
+      "confianca": 0,
+      "estresse": 0,
+      "reputacao": 0
+     },
+     "permissao": "gerir_impedimentos",
+     "custo": "gestao",
+     "npc": {
+      "estresse": -4,
+      "confianca": 3
+     },
+     "npc_falha": {
+      "estresse": 2
+     },
+     "social": true,
+     "acao": "destravar"
+    },
+    {
+     "id": "eq_replanejar",
+     "nome": "Devolver a atividade ao quadro",
+     "efeito": "equipe",
+     "tempo": 10,
+     "resultado": "{card} voltou ao quadro.",
+     "falha": "{card} voltou ao quadro.",
+     "proposta": {
+      "confianca": 0,
+      "estresse": 0,
+      "reputacao": 0
+     },
+     "permissao": "delegar",
+     "custo": "gestao",
+     "npc": {
+      "estresse": -5
+     },
+     "npc_falha": {},
+     "social": false,
+     "acao": "devolver"
+    },
+    {
+     "id": "eq_cobrar",
+     "nome": "Cobrar a entrega",
+     "efeito": "equipe",
+     "tempo": 5,
+     "resultado": "{membro} recebeu a cobrança.",
+     "falha": "{membro} recebeu a cobrança.",
+     "proposta": {
+      "confianca": 0,
+      "estresse": 0,
+      "reputacao": 0
+     },
+     "permissao": "avaliar",
+     "custo": "gestao",
+     "npc": {
+      "estresse": 8,
+      "satisfacao": -5
+     },
+     "npc_falha": {},
+     "social": false
+    }
+   ]
+  },
+  "equipe_retencao": {
+   "canal": "equipe",
+   "titulo": "Risco de saída",
+   "condicao": "equipe",
+   "obrigatorio": false,
+   "peso": 6,
+   "texto": "{membro} demonstra insatisfação e pode deixar a empresa.",
+   "permissao": "avaliar",
+   "opcoes": [
+    {
+     "id": "eq_reter",
+     "nome": "Conversar e propor melhorias",
+     "efeito": "equipe",
+     "tempo": 30,
+     "resultado": "{membro} decidiu continuar e acompanhar as melhorias.",
+     "falha": "A conversa não mudou a decisão de {membro}.",
+     "proposta": {
+      "confianca": 0,
+      "estresse": 0,
+      "reputacao": 0
+     },
+     "permissao": "avaliar",
+     "custo": "reuniao",
+     "npc": {
+      "satisfacao": 15,
+      "confianca": 6,
+      "humor": 8
+     },
+     "npc_falha": {
+      "satisfacao": -5
+     },
+     "social": true,
+     "acao": "retencao"
+    },
+    {
+     "id": "eq_encaminhar",
+     "nome": "Encaminhar à gestão",
+     "efeito": "equipe",
+     "tempo": 10,
+     "resultado": "A gestão vai conversar com {membro}.",
+     "falha": "A gestão não conseguiu reter {membro}.",
+     "proposta": {
+      "confianca": 0,
+      "estresse": 0,
+      "reputacao": 0
+     },
+     "permissao": "recomendar",
+     "custo": "gestao",
+     "npc": {
+      "satisfacao": 5
+     },
+     "npc_falha": {
+      "satisfacao": -5
+     },
+     "social": true,
+     "acao": "retencao"
+    },
+    {
+     "id": "eq_desligar",
+     "nome": "Encerrar o vínculo",
+     "efeito": "equipe",
+     "tempo": 20,
+     "resultado": "O vínculo de {membro} foi encerrado.",
+     "falha": "O vínculo de {membro} foi encerrado.",
+     "proposta": {
+      "confianca": 0,
+      "estresse": 0,
+      "reputacao": 0
+     },
+     "permissao": "desligar",
+     "custo": "reuniao",
+     "npc": {},
+     "npc_falha": {},
+     "social": false,
+     "acao": "desligar"
+    }
+   ]
+  }
+ },
+ "textos": {
+  "desligada": "A gestão de equipe está desligada.",
+  "sem_equipe": "Seu cargo não gerencia uma equipe.",
+  "repetida": "Esta ação já foi processada ou a tela mudou.",
+  "card_invalido": "Atividade indisponível.",
+  "membro_invalido": "Profissional indisponível.",
+  "ja_atribuida": "{codigo} já está com {membro}.",
+  "card_jogador": "{codigo} está em andamento com você.",
+  "sobrecarga": "{membro} ficará sobrecarregado. Confirme para delegar mesmo assim.",
+  "delegada": "{codigo} foi delegada para {membro}.",
+  "devolvida": "{codigo} voltou ao quadro.",
+  "com_membro": "{codigo} está com {membro}. Use Minha equipe para acompanhar.",
+  "revisada": "Revisão de {codigo} concluída.",
+  "ajuste": "{codigo} voltou para ajustes com {membro}.",
+  "resolvido": "Impedimento de {codigo} resolvido.",
+  "mentorado": "{membro} recebeu mentoria em {codigo}.",
+  "ja_mentorado": "{codigo} já recebeu mentoria.",
+  "reuniao_feita": "Reunião de alinhamento concluída.",
+  "reuniao_repetida": "A reunião de alinhamento de hoje já aconteceu.",
+  "sem_revisao": "Não há revisão pendente.",
+  "sem_impedimento": "Não há impedimento aberto.",
+  "resultado_correta": "{membro} entregou {codigo}.",
+  "resultado_parcial": "{membro} entregou {codigo} parcialmente.",
+  "resultado_bugs": "{membro} entregou {codigo} com bugs.",
+  "resultado_retrabalho": "{membro} precisa refazer {codigo}.",
+  "resultado_atraso": "{codigo} atrasou com {membro}.",
+  "resultado_impedimento": "{membro} encontrou um impedimento em {codigo}.",
+  "resultado_revisao": "{codigo} aguarda revisão de código.",
+  "saida": "{membro} deixou a equipe.",
+  "aviso_incompativel": "Especialidade diferente",
+  "aviso_senioridade": "Senioridade abaixo da necessária",
+  "aviso_dependencia": "Depende de {codigo}",
+  "aviso_energia": "Energia baixa",
+  "aviso_estresse": "Estresse alto",
+  "aviso_prazo": "Pode passar do prazo",
+  "aviso_sobrecarga": "Acima da capacidade restante",
+  "mod_incompativel": "Fora da especialidade",
+  "mod_senioridade": "Senioridade insuficiente",
+  "mod_sobrecarga": "Sobrecarga",
+  "mod_mentoria": "Mentoria",
+  "mod_humor": "Humor baixo",
+  "equipe_livre": "Equipe · sem responsável",
+  "voce": "Você",
+  "impedido": "Impedido",
+  "em_revisao": "Em revisão",
+  "aguardando": "Aguarda {codigo}"
+ },
+ "ui": {
+  "abrir": "Equipe",
+  "titulo": "Minha equipe",
+  "aba_equipe": "Equipe",
+  "aba_distribuicao": "Distribuição",
+  "aba_capacidade": "Capacidade",
+  "aba_impedimentos": "Impedimentos",
+  "aba_revisoes": "Revisões",
+  "aba_cargo": "Meu cargo",
+  "voltar": "Voltar ao quadro",
+  "perfil": "Perfil",
+  "delegar": "Delegar",
+  "confirmar": "Confirmar delegação",
+  "confirmar_sobrecarga": "Delegar com sobrecarga",
+  "cancelar": "Cancelar",
+  "devolver": "Devolver ao quadro",
+  "mentorar": "Mentorar",
+  "reuniao": "Reunião de alinhamento",
+  "aprovar": "Aprovar",
+  "ajustar": "Pedir ajustes",
+  "resolver": "Resolver",
+  "atividades": "Atividades",
+  "profissionais": "Profissionais",
+  "previa": "Prévia da delegação",
+  "dica": "Arraste uma atividade até um profissional ou selecione os dois e confirme.",
+  "escolha": "Selecione uma atividade e um profissional.",
+  "sem_atividades": "Nenhuma atividade disponível para delegar.",
+  "sem_impedimentos": "Nenhum impedimento aberto.",
+  "sem_revisoes": "Nenhuma revisão pendente.",
+  "individual": "Desempenho individual",
+  "time": "Desempenho da equipe",
+  "lideranca": "Liderança (proposta)",
+  "responsabilidades": "Responsabilidades",
+  "permissoes": "Permissões",
+  "historico": "Histórico",
+  "habilidades": "Habilidades",
+  "atribuicoes": "Atividades atribuídas",
+  "sem_atribuicoes": "Nenhuma atividade atribuída.",
+  "sem_historico": "Ainda sem entregas.",
+  "livre": "Livre",
+  "ocupado": "Trabalhando",
+  "fora": "Fora da jornada",
+  "esgotado": "Sem energia",
+  "chance": "Chance de entrega correta: {n}%",
+  "duracao": "Duração estimada: {t}",
+  "capacidade": "Capacidade restante: {t}",
+  "carga": "Carga: {n} pts",
+  "livre_tempo": "{t} livres",
+  "conversa": "Conversa (D20 social)",
+  "chance_social": "{n}% de chance na conversa",
+  "jornada": "Jornada: {a} às {b}",
+  "produtividade": "Produtividade: {n}%",
+  "energia": "Energia",
+  "humor": "Humor",
+  "estresse": "Estresse",
+  "confianca": "Confiança",
+  "satisfacao": "Satisfação",
+  "entregas": "Entregas",
+  "bugs": "Bugs",
+  "retrabalho": "Retrabalho",
+  "correta": "Entrega correta",
+  "parcial": "Entrega parcial",
+  "bugs_r": "Bugs",
+  "retrabalho_r": "Retrabalho",
+  "atraso": "Atraso",
+  "impedimento": "Impedimento",
+  "sem_dados": "sem dados",
+  "abrir_cargo": "Cargo"
+ }
+}
