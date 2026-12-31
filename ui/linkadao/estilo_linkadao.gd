@@ -95,7 +95,7 @@ static func logo(empresa_id: String, nome: String, cor: String, escala := 1) -> 
 
 
 ## Selo curto (chip) com texto: estado, nova, filtro ativo.
-static func chip(texto: String, cor: Color, tamanho := 13) -> PanelContainer:
+static func chip(texto: String, cor: Color, tamanho := 14) -> PanelContainer:
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", caixa(Paleta.TINTA, cor, 1, 2))
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE

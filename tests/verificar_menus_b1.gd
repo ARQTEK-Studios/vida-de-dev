@@ -1,9 +1,10 @@
 extends SceneTree
-## Auditoria B1 de menus (ARQ-65 B1.1). Abre menus, telas e popups em
-## 844x390, 1920x1080 e 2400x1080. Headless reporta fonte abaixo do piso,
-## alvo abaixo de 44x44, controle fora do painel, sobreposição e contraste.
-## Com `-- --capturas` grava PNGs em /tmp/. Nunca grava no save real:
-## o SaveSystem é substituído por um stub em memória.
+## Auditoria B1 de menus (ARQ-65 B1.1; ARQ-68 B1.4 estende ao Linkadão e ao Kanban).
+## Abre menus, telas e popups em 844x390, 1920x1080 e 2400x1080. Headless reporta
+## fonte abaixo do piso, alvo abaixo de 44x44, controle fora do painel, sobreposição
+## e contraste. As telas B1 usam a variação FonteA/FonteB: rode duas vezes,
+## com `-- --fonte=a` e `-- --fonte=b` (padrão b). Com `-- --capturas` grava PNGs
+## em /tmp/. Nunca grava no save real: o SaveSystem é substituído por um stub em memória.
 
 const RESOLUCOES := [Vector2i(844, 390), Vector2i(1920, 1080), Vector2i(2400, 1080)]
 const PISO_FONTE := 14
@@ -226,6 +227,31 @@ func rodar() -> void:
 		var celular = await abrir_caminho("res://scenes/celular/celular.tscn", "celular-home")
 		# App bloqueado: AbreFácil indisponivel
 		auditar_arvore(celular, "celular-home")
+		# Linkadão V4 (ARQ-68 B1.4): as 4 telas fixas do app, auditadas no painel
+		celular.abrir_app("vagas")
+		await acomodar()
+		var app = celular.app()
+		auditar_arvore(app, "linkadao-vagas")
+		await captura("linkadao-vagas")
+		if not game.state.vagas.is_empty():
+			app.abrir_detalhe(str(game.state.vagas[0]["id"]))
+			await acomodar()
+			auditar_arvore(app, "linkadao-detalhe-vaga")
+			await captura("linkadao-detalhe-vaga")
+			app.fechar_detalhe()
+			await acomodar()
+		app.trocar_aba("candidaturas")
+		await acomodar()
+		auditar_arvore(app, "linkadao-candidaturas")
+		await captura("linkadao-candidaturas")
+		var candidaturas: Array = Linkadao.candidaturas(game.state)
+		if not candidaturas.is_empty():
+			app.abrir_candidatura(str(candidaturas[0]["id"]))
+			await acomodar()
+			auditar_arvore(app, "linkadao-detalhe-candidatura")
+			await captura("linkadao-detalhe-candidatura")
+			app.fechar_detalhe_candidatura()
+			await acomodar()
 		celular.queue_free()
 		await acomodar(2)
 		await abrir_caminho("res://scenes/teste/teste_tecnico.tscn", "teste-tecnico")

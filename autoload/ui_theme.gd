@@ -80,6 +80,19 @@ func criar_tema() -> Theme:
 	t.set_type_variation("FonteB", "Button")
 	t.set_font("font", "FonteB", FONTE_B)
 	t.set_font_size("font_size", "FonteB", 18)
+	# ARQ-68 B1.4: Linkadão usa LineEdit e OptionButton nas telas B1.
+	t.set_type_variation("FonteA", "LineEdit")
+	t.set_font("font", "FonteA", FONTE_TEXTO)
+	t.set_font_size("font_size", "FonteA", 18)
+	t.set_type_variation("FonteB", "LineEdit")
+	t.set_font("font", "FonteB", FONTE_B)
+	t.set_font_size("font_size", "FonteB", 18)
+	t.set_type_variation("FonteA", "OptionButton")
+	t.set_font("font", "FonteA", FONTE_TEXTO)
+	t.set_font_size("font_size", "FonteA", 18)
+	t.set_type_variation("FonteB", "OptionButton")
+	t.set_font("font", "FonteB", FONTE_B)
+	t.set_font_size("font_size", "FonteB", 18)
 
 	# Botões
 	t.set_stylebox("normal", "Button", _caixa(Paleta.PAPEL, Paleta.TINTA))

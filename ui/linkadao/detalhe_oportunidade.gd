@@ -8,7 +8,7 @@ signal voltar_pedido
 signal acao_pedida(acao: String)
 
 const ALTURA_TOPO := 38.0
-const ALTURA_RODAPE := 30.0
+const ALTURA_RODAPE := 48.0
 
 var oportunidade: Dictionary = {}
 var _rolagem: ScrollContainer
@@ -82,7 +82,7 @@ func montar(op: Dictionary, estado: Dictionary, largura: float, altura: float) -
 		_paragrafo(corpo, "\"%s\"" % frase, Paleta.CINZA_CLARO, largura_texto)
 	if not op["selos"].is_empty():
 		_paragrafo(corpo, " · ".join(op["selos"]), Paleta.AMARELO, largura_texto, 14)
-	_paragrafo(corpo, CatalogoLinkadao.texto("detalhe.aviso_ficcao"), Paleta.TEXTO_DESATIVADO, largura_texto, 13)
+	_paragrafo(corpo, CatalogoLinkadao.texto("detalhe.aviso_ficcao"), Paleta.TEXTO_DESATIVADO, largura_texto, 14)
 
 	# Rodapé fixo.
 	_rodape = HBoxContainer.new()
