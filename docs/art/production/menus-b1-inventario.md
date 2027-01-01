@@ -106,12 +106,12 @@ ARQ-73 (B1.6) corrigiu a medição: o Kanban agora abre com contrato ativo; nós
 
 PC do proprietário, Godot 4.8, dados de jogo isolados (`save.json` sem alteração). `main` 0aaf3eb0 contra B1 5baccf5a.
 
-- Suítes: import e 15 suítes. Na B1 só `verificar_refinamento_visual` falha, com as mesmas 2 checagens da `main` (`teclado inicia o card`, `daily respondida volta ao quadro`). `verificar_celular_v4_interacao` falha na `main` e passa na B1.
+- Suítes: import e 15 suítes. Última verificação da B1 em efde1726: só `verificar_refinamento_visual` falha, com as mesmas 2 checagens da `main` (`teclado inicia o card`, `daily respondida volta ao quadro`). `verificar_celular_v4_interacao` falha na `main` e passa na B1. Com o padrão A, as capturas 844×390 são idênticas às de 5baccf5a, menos `entrevista` e `casa-pausa` (modal agora aberto).
 - Auditoria e capturas: 844×390, 1920×1080 e 2400×1080, fontes A e B. Os achados são iguais nas três resoluções e nas duas fontes.
-- **Defeito: o teste de fonte A/B não tem efeito.** As capturas 844×390 A e B são idênticas, pixel a pixel, em HUD da casa, home do celular, lista, detalhe e candidaturas do Linkadão e Kanban. Causa provável (lida no código, ainda não testada): `theme_type_variation` é aplicado só ao contêiner e não passa para os filhos. Correção pendente (ARQ-73).
+- **Teste de fonte A/B (corrigido em d90d1c4a):** a variação de tipo no contêiner não chegava aos textos. Com `UiTheme.tema_fonte_ab()` na raiz das telas B1, A e B passam a ser diferentes. Com B (Atkinson), `verificar_hud_v11` e `verificar_celular_v4_interacao` falham: relógio do HUD 214×76 (previsto 200×72), indicadores 215×61 (215×56), rótulo da bateria encosta na moldura do celular e cabeçalho do Linkadão com 24 px (22). Por isso o padrão é A até o proprietário escolher. Em 844×390 a auditoria conta 2 sobreposições com A e 4 com B; as contagens de fonte, alvo, contraste e fora não mudam.
 - Achados de fonte nas telas B1 (844×390, fonte B): 68 textos com 14 px e 55 com 15 px, abaixo do corpo de 16 px; nenhum abaixo de 14 px.
 
-Esta tabela substitui as marcações `precisa de verificação em runtime` para as telas que o script abre. Achados em 844×390, fonte B, na ordem fonte / alvo / contraste / fora / sobreposição:
+Esta tabela substitui as marcações `precisa de verificação em runtime` para as telas que o script abre. Achados em 844×390, com os textos em VT323 (medidos em 5baccf5a), na ordem fonte / alvo / contraste / fora / sobreposição:
 
 | Tela | main | B1 |
 |---|---|---|
@@ -126,7 +126,7 @@ Esta tabela substitui as marcações `precisa de verificação em runtime` para 
 | app-saude-aba3 | 16 / 5 / 2 / 0 / 0 | 11 / 2 / 0 / 0 / 0 |
 | app-transporte | 14 / 8 / 2 / 0 / 0 | 9 / 5 / 0 / 0 / 0 |
 | casa-hud | 4 / 7 / 0 / 0 / 0 | 0 / 0 / 0 / 0 / 0 |
-| casa-pausa | 4 / 7 / 0 / 0 / 0 | 0 / 0 / 0 / 0 / 0 |
+| casa-pausa | não medido | 0 / 3 / 1 / 0 / 0 |
 | casos-de-borda | 0 / 30 / 0 / 0 / 0 | 0 / 30 / 0 / 0 / 0 |
 | celular-home | 14 / 3 / 3 / 0 / 0 | 9 / 0 / 1 / 0 / 0 |
 | celular-home-contratado | 13 / 3 / 2 / 0 / 0 | 8 / 0 / 0 / 0 / 0 |
@@ -152,6 +152,8 @@ Esta tabela substitui as marcações `precisa de verificação em runtime` para 
 | toast-progresso | 1 / 0 / 0 / 0 / 0 | 1 / 0 / 0 / 0 / 0 |
 | trabalho-kanban | 14 / 1 / 0 / 0 / 0 | 14 / 0 / 0 / 0 / 0 |
 | videochamada-daily | 14 / 1 / 0 / 0 / 0 | 14 / 0 / 0 / 0 / 0 |
+
+Pendente (ARQ-73): em efde1726 a auditoria passou a abrir o modal de pausa; `Continuar`, `Opções` e `Salvar e sair` medem 288×36, abaixo de 44×44.
 
 Continuam sem verificação em execução: D20, entregas, eventos, controlador de jornada, videochamada fora da daily e laboratórios.
 
