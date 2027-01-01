@@ -143,7 +143,11 @@ static func gerar_npc(semente: int, papel: String) -> Dictionary:
 	a["cor_roupa"] = Catalogo.CORES_ROUPA[posmod(n, Catalogo.CORES_ROUPA.size())][0]
 	if str(a["sexo"]) == "m":
 		n = _passo(n)
-		a["barba_estilo"] = BARBAS[posmod(n, BARBAS.size())]
+		var estilo: String = BARBAS[posmod(n, BARBAS.size())]
+		# cavanhaque não tem arte no paper doll; curta é o estilo com PNG aprovado.
+		if estilo == "cavanhaque":
+			estilo = "curta"
+		a["barba_estilo"] = estilo
 	var opcoes: Array = EXPRESSAO_DO_PAPEL[cargo]
 	n = _passo(n)
 	var expressa: String = opcoes[posmod(n, opcoes.size())]

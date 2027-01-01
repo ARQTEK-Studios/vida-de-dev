@@ -50,6 +50,15 @@ func test_npc_e_estavel_e_o_cargo_nao_escolhe_o_sexo() -> void:
 		verdadeiro(cabelo in ["raspado", "curto", "longo", "cacheado"], "NPC usa cabelo do paper doll")
 
 
+func test_npc_cavanhaque_vira_curta_sem_mudar_a_semente() -> void:
+	# A semente 42 caía em cavanhaque antes da correção; cavanhaque não tem PNG.
+	verdadeiro("cavanhaque" in Aparencia.BARBAS, "cavanhaque continua no sorteio")
+	var pessoa := Aparencia.gerar_npc(42, "qa")
+	igual(pessoa["sexo"], "m")
+	igual(pessoa["barba_estilo"], "curta")
+	igual(pessoa, Aparencia.gerar_npc(42, "qa"))
+
+
 func test_save_v12_ganha_olhos_sem_perder_saldo() -> void:
 	var s := GameState.from_dict({
 		"schema_version": 12, "dia": 3, "saldo": 222,

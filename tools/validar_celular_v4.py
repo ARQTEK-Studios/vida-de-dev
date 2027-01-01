@@ -22,7 +22,11 @@ def inside(a,b):
 def separate(a,b):
     x,y,w,h=a; X,Y,W,H=b
     return x+w<=X or X+W<=x or y+h<=Y or Y+H<=y
-files=list(ui.rglob('*.png'))
+# The B1 lock badge is an overlay on app icons, outside the V4 package manifest.
+seal=ui/'icones/selo_cadeado.png'
+with Image.open(seal) as i:
+    check(i.mode=='RGBA' and i.size==(16,16),'selo_cadeado RGBA 16x16')
+files=[p for p in ui.rglob('*.png') if p!=seal]
 check(len(files)==29,'29 PNGs')
 check(len(m['arquivos'])==len(files),'manifesto completo')
 for f in m['arquivos']:

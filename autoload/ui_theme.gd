@@ -8,19 +8,49 @@ extends Node
 # quando o autoload é criado antes das fontes serem importadas.
 const CAMINHO_FONTE_TEXTO := "res://assets/fonts/VT323-Regular.ttf"
 const CAMINHO_FONTE_TITULO := "res://assets/fonts/PressStart2P-Regular.ttf"
+const CAMINHO_FONTE_B := "res://assets/fonts/AtkinsonHyperlegible-Regular.ttf"
 
 var FONTE_TEXTO: FontFile
 var FONTE_TITULO: FontFile
+var FONTE_B: FontFile
 var tema: Theme
+## Teste A/B de fonte (ARQ-67 B1.3): "a" = VT323, "b" = Atkinson Hyperlegible.
+## Só o argumento de lançamento `-- --fonte=a|b` troca; não entra no save nem nas opções.
+## Padrão "b": o proprietário escolheu a Atkinson (ARQ-73). "a" segue só para comparação.
+## As telas B1 recebem o tema parcial de `tema_fonte_ab()`.
+var fonte_ab := "b"
+var _tema_ab: Theme
 
 
 func _ready() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg == "--fonte=a" or arg == "--fonte=b":
+			fonte_ab = arg.substr(arg.length() - 1)
 	FONTE_TEXTO = load(CAMINHO_FONTE_TEXTO)
 	FONTE_TITULO = load(CAMINHO_FONTE_TITULO)
+	FONTE_B = load(CAMINHO_FONTE_B)
 	for fonte in [FONTE_TEXTO, FONTE_TITULO]:
 		_pixelar(fonte)
 	tema = criar_tema()
 	get_tree().root.theme = tema
+
+
+## A fonte do teste A/B ativo: A = VT323 (pixelada), B = Atkinson (antialiased).
+func fonte_teste_ab() -> FontFile:
+	return FONTE_TEXTO if fonte_ab == "a" else FONTE_B
+
+
+## Tema parcial, só com a fonte do teste A/B, atribuído à raiz de cada tela B1.
+## Um tema chega aos filhos; uma variação de tipo no contêiner não chega.
+## Tamanhos, cores e estilos continuam vindo do tema do jogo, e títulos em
+## Press Start 2P não mudam.
+func tema_fonte_ab() -> Theme:
+	if _tema_ab == null:
+		_tema_ab = Theme.new()
+		_tema_ab.default_font = fonte_teste_ab()
+		_tema_ab.set_type_variation("Titulo", "Label")
+		_tema_ab.set_font("font", "Titulo", FONTE_TITULO)
+	return _tema_ab
 
 
 func _pixelar(fonte: FontFile) -> void:

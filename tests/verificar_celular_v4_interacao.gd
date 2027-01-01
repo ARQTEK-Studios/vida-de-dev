@@ -437,7 +437,7 @@ func _verificar_telefone(contexto: String) -> void:
 	var pecas: Array = []
 	for b in botoes:
 		var rb := (b as Control).get_global_rect()
-		for n in ["Icone", "Nome", "Selo"]:
+		for n in ["Icone", "Nome", "Selo", "Cadeado"]:
 			var p: Control = (b as Control).get_node_or_null(n)
 			if p:
 				_verificar(rb.grow(0.5).encloses(p.get_global_rect()), "%s: %s dentro do botão %s" % [contexto, n, b.get_meta("rotulo")])
@@ -459,23 +459,24 @@ func _verificar_telefone(contexto: String) -> void:
 	for b in botoes:
 		fim_icones = maxf(fim_icones, (b as Control).get_global_rect().end.y)
 	_verificar(pag.get_global_rect().position.y - fim_icones >= 4.0, "%s: espaço entre a grade e a paginação" % contexto)
-	_verificar(fechar.get_global_rect().position.y - pag.get_global_rect().end.y >= 8.0, "%s: espaço visível entre paginação e Fechar (%.0f px)" % [contexto, fechar.get_global_rect().position.y - pag.get_global_rect().end.y])
-	_verificar(fechar.size == Vector2(100, 22), "%s: Fechar não cresceu (%s)" % [contexto, str(fechar.size)])
-	_verificar(grade.size.y <= 188.5, "%s: grade dentro da faixa" % contexto)
+	_verificar(fechar.get_global_rect().position.y - pag.get_global_rect().end.y >= 4.0, "%s: espaço visível entre paginação e Fechar (%.0f px)" % [contexto, fechar.get_global_rect().position.y - pag.get_global_rect().end.y])
+	_verificar(fechar.size == Vector2(100, 44), "%s: Fechar com alvo de 44 px (B1) (%s)" % [contexto, str(fechar.size)])
+	_verificar(grade.size.y <= 178.5, "%s: grade dentro da faixa (B1)" % contexto)
 	for b in botoes:
 		var icone: Control = (b as Control).get_node("Icone")
-		_verificar(icone.size == Vector2(38, 38), "%s: ícone %s 38×38" % [contexto, b.get_meta("rotulo")])
+		_verificar(icone.size == Vector2(36, 36), "%s: ícone %s 36×36 (B1)" % [contexto, b.get_meta("rotulo")])
 
 
 ## As faixas fixas do Linkadão têm a altura e a posição definidas (nenhuma cresceu).
 func _verificar_faixas_linkadao(app: Control, contexto: String) -> void:
-	var faixas := {"Cabecalho": _tema.PAINEL_CABECALHO, "Rodape": _tema.PAINEL_RODAPE}
+	# Cabeçalho do tema; as demais faixas são as B1 do Linkadão (controles de 44 px).
+	var faixas := {"Cabecalho": _tema.PAINEL_CABECALHO, "Rodape": Rect2(32, 286, 520, 44)}
 	if app.modo() in ["vagas", "candidaturas"]:
-		faixas["Abas"] = _tema.PAINEL_ABAS
-		faixas["BuscaFiltro"] = _tema.PAINEL_BUSCA
-		faixas["Lista"] = _tema.PAINEL_LISTA
+		faixas["Abas"] = Rect2(24, 46, 536, 44)
+		faixas["BuscaFiltro"] = Rect2(24, 94, 536, 44)
+		faixas["Lista"] = Rect2(24, 142, 536, 140)
 	else:
-		faixas["Detalhe"] = _tema.PAINEL_DETALHE
+		faixas["Detalhe"] = Rect2(24, 46, 536, 236)
 	var rects := {}
 	for n in faixas:
 		var no: Control = app.get_node(n)

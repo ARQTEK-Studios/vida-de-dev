@@ -44,7 +44,7 @@ func montar(s: GameState, filtros: Dictionary, largura: float, altura: float) ->
 		var opcao := OptionButton.new()
 		opcao.name = "Filtro_" + campo
 		opcao.add_theme_font_size_override("font_size", 14)
-		opcao.custom_minimum_size = Vector2(largura_campo, 24)
+		opcao.custom_minimum_size = Vector2(largura_campo, 44)
 		opcao.clip_text = true
 		opcao.fit_to_longest_item = false
 		opcao.add_item(CatalogoLinkadao.texto("filtros.todos", "Todos"))

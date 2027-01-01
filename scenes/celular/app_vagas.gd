@@ -11,14 +11,18 @@ const CENA_TESTE := "res://scenes/teste/teste_tecnico.tscn"
 const CENA_ENTREVISTA := "res://scenes/entrevista/entrevista.tscn"
 const PASTA_GLIFOS := "res://assets/art/ui/celular_v4/glifos/"
 const CABECALHO := TemaCelularV4.PAINEL_CABECALHO
-const ABAS := TemaCelularV4.PAINEL_ABAS
-const BUSCA := TemaCelularV4.PAINEL_BUSCA
-const LISTA := TemaCelularV4.PAINEL_LISTA
-const DETALHE := TemaCelularV4.PAINEL_DETALHE
-const RODAPE := TemaCelularV4.PAINEL_RODAPE
+# Faixas locais (ARQ-68 B1.4): controles com alvo de toque >= 44 px. As constantes
+# compartilhadas de TemaCelularV4 (PAINEL_ABAS/BUSCA/LISTA/RODAPE) ficam como estão,
+# porque o celular e a Agenda as usam com 24 px.
+# O interior de painel.png termina em y 337, com chanfros: o rodapé acaba em 330 e recua 8 px.
+const ABAS := Rect2(24, 46, 536, 44)
+const BUSCA := Rect2(24, 94, 536, 44)
+const LISTA := Rect2(24, 142, 536, 140)
+const DETALHE := Rect2(24, 46, 536, 236)
+const RODAPE := Rect2(32, 286, 520, 44)
 const ALTURA_CARD_VAGA := 58.0
 const ALTURA_CARD_CANDIDATURA := 54.0
-const ALTURA_CONTROLE := 24.0
+const ALTURA_CONTROLE := 44.0
 const GAP := 5
 const TODOS := "todos"
 const OUTROS := "outros"
@@ -63,6 +67,8 @@ func painel_cheio() -> bool:
 
 func _ready() -> void:
 	size = Vector2(584, 354)
+	# Tela B1: o app recebe o tema do teste de fonte A/B (ARQ-68 B1.4).
+	theme = UiTheme.tema_fonte_ab()
 	montar()
 
 
@@ -147,8 +153,8 @@ func _montar_cabecalho() -> void:
 		m.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		linha.add_child(m)
 	else:
-		linha.add_child(_rotulo("LINKADÃO", 18, TemaCelularV4.OURO))
-	linha.add_child(_rotulo("|", 18, TemaCelularV4.LILAS))
+		linha.add_child(_rotulo("LINKADÃO", 16, TemaCelularV4.OURO))
+	linha.add_child(_rotulo("|", 16, TemaCelularV4.LILAS))
 	_contador = _rotulo("", 16, TemaCelularV4.VERDE)
 	_contador.name = "Contador"
 	_contador.size_flags_horizontal = Control.SIZE_EXPAND_FILL
