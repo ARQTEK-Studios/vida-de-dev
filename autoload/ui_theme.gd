@@ -16,8 +16,9 @@ var FONTE_B: FontFile
 var tema: Theme
 ## Teste A/B de fonte (ARQ-67 B1.3): "a" = VT323, "b" = Atkinson Hyperlegible.
 ## Só o argumento de lançamento `-- --fonte=a|b` troca (padrão "b"); não entra no save
-## nem nas opções. As telas B1 usam as variações de tema "FonteA"/"FonteB".
+## nem nas opções. As telas B1 recebem o tema parcial de `tema_fonte_ab()`.
 var fonte_ab := "b"
+var _tema_ab: Theme
 
 
 func _ready() -> void:
@@ -38,9 +39,17 @@ func fonte_teste_ab() -> FontFile:
 	return FONTE_TEXTO if fonte_ab == "a" else FONTE_B
 
 
-## Nome da variação de tema que as telas B1 aplicam nos rótulos e botões.
-func variacao_fonte_ab() -> StringName:
-	return &"FonteA" if fonte_ab == "a" else &"FonteB"
+## Tema parcial, só com a fonte do teste A/B, atribuído à raiz de cada tela B1.
+## Um tema chega aos filhos; uma variação de tipo no contêiner não chega.
+## Tamanhos, cores e estilos continuam vindo do tema do jogo, e títulos em
+## Press Start 2P não mudam.
+func tema_fonte_ab() -> Theme:
+	if _tema_ab == null:
+		_tema_ab = Theme.new()
+		_tema_ab.default_font = fonte_teste_ab()
+		_tema_ab.set_type_variation("Titulo", "Label")
+		_tema_ab.set_font("font", "Titulo", FONTE_TITULO)
+	return _tema_ab
 
 
 func _pixelar(fonte: FontFile) -> void:
@@ -65,34 +74,6 @@ func criar_tema() -> Theme:
 	t.set_color("font_color", "Sub", Paleta.CINZA_CLARO)
 	t.set_type_variation("Terminal", "Label")
 	t.set_font_size("font_size", "Terminal", 22)
-
-	# Teste A/B (ARQ-67 B1.3): só as telas B1 (HUD da casa e início do celular) usam
-	# essas variações. A = VT323 >= 18; B = Atkinson Hyperlegible antialiased, >= 18.
-	t.set_type_variation("FonteA", "Label")
-	t.set_font("font", "FonteA", FONTE_TEXTO)
-	t.set_font_size("font_size", "FonteA", 18)
-	t.set_type_variation("FonteB", "Label")
-	t.set_font("font", "FonteB", FONTE_B)
-	t.set_font_size("font_size", "FonteB", 18)
-	t.set_type_variation("FonteA", "Button")
-	t.set_font("font", "FonteA", FONTE_TEXTO)
-	t.set_font_size("font_size", "FonteA", 18)
-	t.set_type_variation("FonteB", "Button")
-	t.set_font("font", "FonteB", FONTE_B)
-	t.set_font_size("font_size", "FonteB", 18)
-	# ARQ-68 B1.4: Linkadão usa LineEdit e OptionButton nas telas B1.
-	t.set_type_variation("FonteA", "LineEdit")
-	t.set_font("font", "FonteA", FONTE_TEXTO)
-	t.set_font_size("font_size", "FonteA", 18)
-	t.set_type_variation("FonteB", "LineEdit")
-	t.set_font("font", "FonteB", FONTE_B)
-	t.set_font_size("font_size", "FonteB", 18)
-	t.set_type_variation("FonteA", "OptionButton")
-	t.set_font("font", "FonteA", FONTE_TEXTO)
-	t.set_font_size("font_size", "FonteA", 18)
-	t.set_type_variation("FonteB", "OptionButton")
-	t.set_font("font", "FonteB", FONTE_B)
-	t.set_font_size("font_size", "FonteB", 18)
 
 	# Botões
 	t.set_stylebox("normal", "Button", _caixa(Paleta.PAPEL, Paleta.TINTA))

@@ -67,8 +67,8 @@ func painel_cheio() -> bool:
 
 func _ready() -> void:
 	size = Vector2(584, 354)
-	# Tela B1: o app usa a variação de tema do teste de fonte A/B (ARQ-68 B1.4).
-	theme_type_variation = UiTheme.variacao_fonte_ab()
+	# Tela B1: o app recebe o tema do teste de fonte A/B (ARQ-68 B1.4).
+	theme = UiTheme.tema_fonte_ab()
 	montar()
 
 

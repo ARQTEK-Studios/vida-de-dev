@@ -82,8 +82,6 @@ func _ready() -> void:
 	_conteudo = Control.new()
 	_conteudo.name = "Conteudo"
 	_conteudo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	# Tela B1: o quadro usa a variação de tema do teste de fonte A/B (ARQ-68 B1.4).
-	_conteudo.theme_type_variation = UiTheme.variacao_fonte_ab()
 	add_child(_conteudo)
 	Game.evento.connect(_evento)
 	Game.tempo_mudou.connect(_tick)
@@ -194,6 +192,8 @@ func atualizar() -> void:
 	if _fase not in ["quadro", "desafio"]:
 		_chat = false
 		_confirmar_voltar = false
+	# Teste de fonte A/B (ARQ-68 B1.4): só o quadro; chat, desafio e resultado não.
+	_conteudo.theme = UiTheme.tema_fonte_ab() if _fase == "quadro" and not _chat and not _resultado_aberto else null
 	_caixa(_conteudo, Rect2(0, 0, size.x, size.y), Paleta.FUNDO_TERMINAL)
 	var aviso := str(s.trabalho.get("aviso", ""))
 	if _fase == "quadro" and not aviso.is_empty() and aviso != _aviso_zlack:

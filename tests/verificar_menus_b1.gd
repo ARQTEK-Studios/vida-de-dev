@@ -201,37 +201,73 @@ func partida_contratada(ate_o_quadro := true) -> GameState:
 	return s
 
 
+# O teste A/B só vale se a fonte escolhida chegar aos textos (ARQ-73). Fontes com
+# override (nomes da home em VT323) e títulos em Press Start 2P ficam de fora.
+func verificar_fonte_ab(raiz: Node, nome: String) -> void:
+	var ui := root.get_node("UiTheme")
+	if not ui.has_method("tema_fonte_ab"):
+		return
+	var esperada: Font = ui.call("fonte_teste_ab")
+	var pilha: Array[Node] = [raiz]
+	var conferidos := 0
+	while not pilha.is_empty():
+		var no: Node = pilha.pop_back()
+		pilha.append_array(no.get_children())
+		if not (no is Label or no is Button or no is LineEdit) or not (no as Control).is_visible_in_tree():
+			continue
+		var c := no as Control
+		if c.has_theme_font_override("font") or c.theme_type_variation == &"Titulo":
+			continue
+		conferidos += 1
+		verificar(c.get_theme_font("font") == esperada, "%s sem a fonte do teste A/B: %s" % [nome, c.get_path()])
+	verificar(conferidos > 0, "%s sem texto para conferir a fonte A/B" % nome)
+
+
 func telas_b1() -> void:
 	nova_partida()
 	var casa := await abrir("res://scenes/casa/casa.tscn", "casa-hud")
+	for parte in ["ChipTempo", "ChipStatus", "Botoes"]:
+		verificar_fonte_ab(casa.get_node("Palco/" + parte), "casa-hud")
 	game.pausar("auditoria_b1", game.TIPO_MANUAL)
 	await registrar("casa-pausa", casa)
+	verificar_fonte_ab(casa.get_node("Palco/Pausa"), "casa-pausa")
 	await fechar(casa)
 
 	var celular := await abrir("res://scenes/celular/celular.tscn", "celular-home")
 	celular.definir_pagina_home(1)
 	await registrar("celular-home-pagina2", celular)
 	celular.definir_pagina_home(0)
+	verificar_fonte_ab(celular.get("_home"), "celular-home")
 	celular.abrir_app("vagas")
 	await acomodar()
 	var app: Node = celular.app()
 	await registrar("linkadao-vagas", celular)
+	verificar_fonte_ab(app, "linkadao-vagas")
 	if not game.state.vagas.is_empty():
 		app.abrir_detalhe(str(game.state.vagas[0]["id"]))
 		await registrar("linkadao-detalhe-vaga", celular)
+		verificar_fonte_ab(app, "linkadao-detalhe-vaga")
 		app.fechar_detalhe()
 	app.trocar_aba("candidaturas")
 	await registrar("linkadao-candidaturas", celular)
+	verificar_fonte_ab(app, "linkadao-candidaturas")
 	var candidaturas: Array = Linkadao.candidaturas(game.state)
 	if not candidaturas.is_empty():
 		app.abrir_candidatura(str(candidaturas[0]["id"]))
 		await registrar("linkadao-detalhe-candidatura", celular)
+		verificar_fonte_ab(app, "linkadao-detalhe-candidatura")
 	await fechar(celular)
 
 	var s := partida_contratada()
 	verificar(str(s.trabalho["jornada"]["fase"]) == "quadro", "expediente chega ao quadro (Kanban)")
 	game.contrato_expediente = ""
 	var trabalho := await abrir("res://scenes/trabalho/trabalho.tscn", "trabalho-kanban")
+	var quadros := trabalho.find_children("*", "Control", true, false).filter(func(n: Node) -> bool:
+		var roteiro: Script = n.get_script()
+		return roteiro != null and roteiro.resource_path == "res://ui/computador_trabalho.gd")
+	verificar(quadros.size() == 1, "quadro do Kanban encontrado")
+	if not quadros.is_empty():
+		verificar_fonte_ab(quadros[0].get_node("Conteudo"), "trabalho-kanban")
 	await fechar(trabalho)
 	completas += 1
 

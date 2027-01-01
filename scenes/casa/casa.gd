@@ -583,9 +583,9 @@ func devlab() -> JanelaDevLab:
 
 func _montar_hud() -> void:
 	# HUD V1.1: painéis leves (fundo azul-escuro, borda roxa de 1 px), sem a moldura do celular.
-	# Teste de fonte A/B (ARQ-67 B1.3): só a HUD da casa usa a variação FonteA/FonteB.
+	# Teste de fonte A/B (ARQ-67 B1.3): na casa, só a HUD recebe o tema da fonte.
 	for hud in [$Palco/ChipTempo, $Palco/ChipStatus, $Palco/Botoes, $Palco/Pausa]:
-		(hud as Control).theme_type_variation = UiTheme.variacao_fonte_ab()
+		(hud as Control).theme = UiTheme.tema_fonte_ab()
 	$Palco/ChipTempo.add_theme_stylebox_override("panel", TemaHudV1.painel_hud())
 	$Palco/ChipStatus.add_theme_stylebox_override("panel", TemaHudV1.painel_hud())
 	$Palco/Pausa/Janela.add_theme_stylebox_override("panel", TemaHudV1.painel())

@@ -69,8 +69,8 @@ var _tween_aviso: Tween
 func _ready() -> void:
 	size = Vector2(190, 354)
 	mouse_filter = Control.MOUSE_FILTER_PASS
-	# Tela B1: a home usa a variação de tema do teste de fonte A/B (ARQ-67 B1.3).
-	theme_type_variation = UiTheme.variacao_fonte_ab()
+	# Tela B1: a home recebe o tema do teste de fonte A/B (ARQ-67 B1.3).
+	theme = UiTheme.tema_fonte_ab()
 	montar()
 
 
