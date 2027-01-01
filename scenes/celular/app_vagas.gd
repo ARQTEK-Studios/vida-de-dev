@@ -153,8 +153,8 @@ func _montar_cabecalho() -> void:
 		m.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		linha.add_child(m)
 	else:
-		linha.add_child(_rotulo("LINKADÃO", 18, TemaCelularV4.OURO))
-	linha.add_child(_rotulo("|", 18, TemaCelularV4.LILAS))
+		linha.add_child(_rotulo("LINKADÃO", 16, TemaCelularV4.OURO))
+	linha.add_child(_rotulo("|", 16, TemaCelularV4.LILAS))
 	_contador = _rotulo("", 16, TemaCelularV4.VERDE)
 	_contador.name = "Contador"
 	_contador.size_flags_horizontal = Control.SIZE_EXPAND_FILL

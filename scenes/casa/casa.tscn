@@ -73,8 +73,8 @@ mouse_filter = 2
 layout_mode = 0
 offset_left = 10.0
 offset_top = 10.0
-offset_right = 210.0
-offset_bottom = 82.0
+offset_right = 224.0
+offset_bottom = 86.0
 z_index = 400
 mouse_filter = 0
 
@@ -150,7 +150,7 @@ layout_mode = 0
 offset_left = 619.0
 offset_top = 10.0
 offset_right = 834.0
-offset_bottom = 66.0
+offset_bottom = 71.0
 z_index = 400
 mouse_filter = 2
 

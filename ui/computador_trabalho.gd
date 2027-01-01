@@ -317,18 +317,26 @@ func _quadro() -> void:
 				abertos += 1
 		var rotulo := "Eventos (%d)" % abertos if abertos > 0 else "Eventos"
 		var entregas_b := _conteudo.get_node("AbrirEntregas") as Button
-		entregas_b.position.x = 686
-		entregas_b.size.x = 142
-		var eventos_b := _botao(_conteudo, rotulo, Rect2(570, 75, 110, 44), _abrir_eventos)
+		entregas_b.position.x = 658
+		entregas_b.size.x = 170
+		var eventos_b := _botao(_conteudo, rotulo, Rect2(550, 75, 100, 44), _abrir_eventos)
 		eventos_b.name = "AbrirEventos"
 		eventos_b.tooltip_text = "Eventos e incidentes"
-		daily.size.x = 270
-		rect_daily = Rect2(290, 75, 274, 44)
+		daily.size.x = 252
+		rect_daily = Rect2(290, 75, 252, 44)
 		if Piloto.habilitado():
+			# Four controls on one row only fit with the 14 px floor.
 			var piloto_b := _conteudo.get_node("AbrirD20") as Button
-			piloto_b.position.x = 430
-			piloto_b.size.x = 134
-			rect_daily = Rect2(290, 75, 134, 44)
+			for botao: Button in [piloto_b, eventos_b, entregas_b]:
+				botao.add_theme_font_size_override("font_size", 14)
+			entregas_b.position.x = 668
+			entregas_b.size.x = 160
+			eventos_b.position.x = 574
+			eventos_b.size.x = 88
+			piloto_b.position.x = 418
+			piloto_b.size.x = 150
+			daily.size.x = 252
+			rect_daily = Rect2(290, 75, 120, 44)
 	if AgendaTrabalho.pode_entrar(s) and EnergiaAtividade.ativa():
 		var sem_energia := Trabalho.motivo_energia_daily(s)
 		if sem_energia.is_empty():
@@ -432,7 +440,7 @@ func _quadro() -> void:
 
 func _rodape_quadro(j: Dictionary, y_acao: float, h_rodape: float) -> void:
 	_caixa(_conteudo, Rect2(10, y_acao, 824, h_rodape), Paleta.FUNDO_MENU)
-	var larguras := [108, 91, 151, 100, 111, 104, 111]
+	var larguras := [126, 110, 156, 92, 102, 98, 92]
 	var textos := ["Pausa 15 min", "Almoço 1h", "Cumprir restante", "Casa", "Celular", "Pausar", "Menu"]
 	var nomes := ["Pausa", "Almoco", "Cumprir", "Casa", "Celular", "Pausar", "Menu"]
 	var icones := ["pausa", "relogio", "check", "casa", "celular", "pausa", "menu"]
