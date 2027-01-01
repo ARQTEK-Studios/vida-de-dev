@@ -164,10 +164,28 @@ Continuam sem verificação em execução: D20, entregas, eventos, controlador d
 
 Abaixo do plano B1 (não relaxado): as telas B1 do celular, do Linkadão e do Kanban ainda têm achados de fonte, e o celular e o Linkadão ainda têm achados de contraste. Os de `fora` (Novo Jogo) e `sobreposição` (Banco e Contratos) já existiam na `main` e estão fora do escopo B1.
 
-## 6. ARQ-76 B1.8 (2027-01-01): corpo em 16 px e contraste no celular, Linkadão e Kanban
+## 6. ARQ-76 B1.8 e ARQ-81 B1.9 (2027-01-01): corpo em 16 px e contraste no celular, Linkadão e Kanban
 
-Corpo de texto (Labels) das telas B1 elevado de 14/15 px para o piso de 16 px: home do celular (`app_inicio.gd`: hora, bateria, marca, indicador de página, aviso, selo de badge, botão Fechar; `celular.gd`: subtítulo e aviso do painel), Linkadão (`app_vagas.gd`, `cartao_oportunidade.gd`, `detalhe_oportunidade.gd`, `linha_candidatura.gd`, `painel_filtros.gd`, `requisitos_carreira_v4.gd`, chip padrão de `estilo_linkadao.gd`) e Kanban (`computador_trabalho.gd`: cabeçalho, medidores, indicadores, colunas e avisos). Cores de texto abaixo de 4.5: `Color("#818595")` e `Color("#9aa0b4")` substituídos por `Paleta.DESATIVADO`; `Paleta.TEXTO_DESATIVADO` no aviso de ficção passou para `Paleta.DESATIVADO`. Botões mantêm o piso de 14 px da auditoria.
+Corpo de texto (Labels) das telas B1 elevado de 14/15 px para o piso de 16 px: home do celular (`app_inicio.gd`: hora, bateria, marca, indicador de página, aviso, selo de badge, botão Fechar; `celular.gd`: subtítulo e aviso do painel), Linkadão (`app_vagas.gd`, `cartao_oportunidade.gd`, `detalhe_oportunidade.gd`, `linha_candidatura.gd`, `painel_filtros.gd`, `requisitos_carreira_v4.gd`, chip padrão de `estilo_linkadao.gd`) e Kanban (`computador_trabalho.gd`: cabeçalho, medidores, indicadores, colunas e avisos). Cores de texto abaixo de 4.5: `Color("#818595")` e `Color("#9aa0b4")` substituídos por `Paleta.DESATIVADO`; `Paleta.TEXTO_DESATIVADO` no aviso de ficção passou para `Paleta.DESATIVADO`.
 
-**Exceção remanescente (reportada, sem corte de conteúdo):** os nomes dos apps na home do celular continuam em VT323 com `TAMANHOS_NOME := [16, 15, 14]` — "Contratos", "Mensagens" e congêneres não cabem em 16 px na largura de 46 px das três colunas (com Atkinson, "Mensagens" chega a 70 px). Encaminhado para Haruto.
+Ajustes do ARQ-81 depois da verificação em execução: hora, bateria e marca voltaram para dentro da moldura do celular; no cabeçalho do quadro, Energia e Estresse passaram para duas linhas sem sobreposição e os grupos de data, relógio, medidores e XP foram afastados. Com 16 px, "Energia" encostava em "Estresse" e o título da sprint encostava na data. `verificar_refinamento_visual` agora exige 4 px nesses dois vãos.
 
-Verificação em execução pendente no PC do Isaac: `verificar_menus_b1.gd` nas três resoluções (antes/depois) e suítes do Celular V4, Linkadão e refinamento visual.
+Verificação no PC do proprietário, Godot 4.8, dados de jogo isolados (`save.json` sem alteração), 851786de (antes) contra 6ef7173a (depois), em 844×390, 1920×1080 e 2400×1080, iguais entre si:
+
+- Auditoria (todas as telas): fonte 332 → 180, contraste 33 → 32; alvo 219, fora 3 e sobreposição 2 inalterados.
+- Suítes: Linkadão, Celular V4, regressões, expediente, entrada no trabalho, videochamada, HUD, equipe e `validar_celular_v4.py` passam. `verificar_refinamento_visual` mantém as 2 falhas anteriores (`teclado inicia o card`, `daily respondida volta ao quadro`) e `rodar_testes` mantém as falhas anteriores de `test_caminhada_v3c`.
+
+Achados restantes nas telas B1, cada um com o motivo:
+
+| Achado | Medida (844×390) | Motivo |
+|---|---|---|
+| Nomes de app na home: `Linkadão`, 14 px | pede 51 px em 16 px; caixa de 45 | não cabe sem mudar o layout; decisão de Haruto |
+| Nomes `Contratos`, `Mensagens`, `AbreFácil`, 14 px | pedem 58 px; caixa de 50 | idem |
+| Data do quadro `Seg 08/01/24`, 14 px | pede 100 px; cabem 88 antes do relógio | não cabe sem cortar outro item do cabeçalho |
+| Contraste em `Ver vaga ›`, abas ativas, `Candidatar-se`, `Ver vagas` e selo de não lidas | texto `#0c1426` sobre `#f8bc45` = 10,73:1 | limite da medição: o script compara o texto com o painel atrás do botão (1,15 a 1,38) |
+
+Fora dos totais da auditoria:
+
+- Linha da daily no quadro (estado com daily pendente, que a auditoria não abre): 14 px, pede 340 px (388 em 16 px) e tem 270 por causa dos botões ao lado. O texto é cortado antes e depois desta mudança.
+- Legendas de botões seguem em 14 ou 15 px (piso de 14 px da auditoria para botões). Nos cartões de tickets bloqueados, 16 px pediria até 258 px em 254.
+- Reduções condicionais para 14 px, só quando o texto não cabe em 16 px: aviso da home do celular, título da sprint e linha da daily. Com `responsabilidades_v1` ligada, o nível e XP seguem em 12 px.
