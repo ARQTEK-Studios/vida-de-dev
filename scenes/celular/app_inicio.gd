@@ -9,8 +9,8 @@ extends AppCelular
 const PASTA_ICONES := "res://assets/art/ui/celular_v4/icones/"
 ## Hora à esquerda e bateria à direita da câmera, como num celular de verdade. Medida pela
 ## Atkinson 14: o rótulo da bateria pede 49×19 (o "▮" vem da fonte reserva).
-const HORA := Rect2(28, 23, 58, 19)
-const BATERIA := Rect2(113, 23, 49, 19)
+const HORA := Rect2(28, 24, 58, 19)
+const BATERIA := Rect2(113, 24, 49, 19)
 const TITULO := Rect2(25, 42, 140, 15)
 const GRADE := Rect2(23, 58, 145, 178)
 ## Três colunas encostadas, 4 px entre linhas. As duas primeiras têm 50 px porque é onde
