@@ -310,8 +310,8 @@ func _bloco(app: Array, indice: int) -> Button:
 		cadeado.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		cadeado.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		cadeado.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			_encaixar(cadeado, Rect2(CELULA.x - TAMANHO_CADEADO - 2.0, ICONE_Y + ICONE - TAMANHO_CADEADO - 1.0, TAMANHO_CADEADO, TAMANHO_CADEADO))
-			b.add_child(cadeado)
+		_encaixar(cadeado, Rect2(CELULA.x - TAMANHO_CADEADO - 2.0, ICONE_Y + ICONE - TAMANHO_CADEADO - 1.0, TAMANHO_CADEADO, TAMANHO_CADEADO))
+		b.add_child(cadeado)
 		b.pressed.connect(_indisponivel.bind(str(app[1]), estado))
 	b.focus_entered.connect(_pintar.bind(b))
 	b.focus_exited.connect(_pintar.bind(b))
