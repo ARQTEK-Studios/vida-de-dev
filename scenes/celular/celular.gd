@@ -121,8 +121,8 @@ func _aplicar_geometria_painel() -> void:
 		no.position = r.position
 		no.size = r.size
 	_titulo.add_theme_font_size_override("font_size", 18)
-	_subtitulo.add_theme_font_size_override("font_size", 15)
-	_aviso.add_theme_font_size_override("font_size", 14)
+	_subtitulo.add_theme_font_size_override("font_size", 16)
+	_aviso.add_theme_font_size_override("font_size", 16)
 
 
 func _tema_v4() -> Theme:

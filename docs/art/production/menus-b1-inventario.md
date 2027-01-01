@@ -163,3 +163,11 @@ A captura `entrevista` muda entre execuções sem mudança de código nessa tela
 Continuam sem verificação em execução: D20, entregas, eventos, controlador de jornada, videochamada fora da daily e laboratórios.
 
 Abaixo do plano B1 (não relaxado): as telas B1 do celular, do Linkadão e do Kanban ainda têm achados de fonte, e o celular e o Linkadão ainda têm achados de contraste. Os de `fora` (Novo Jogo) e `sobreposição` (Banco e Contratos) já existiam na `main` e estão fora do escopo B1.
+
+## 6. ARQ-76 B1.8 (2027-01-01): corpo em 16 px e contraste no celular, Linkadão e Kanban
+
+Corpo de texto (Labels) das telas B1 elevado de 14/15 px para o piso de 16 px: home do celular (`app_inicio.gd`: hora, bateria, marca, indicador de página, aviso, selo de badge, botão Fechar; `celular.gd`: subtítulo e aviso do painel), Linkadão (`app_vagas.gd`, `cartao_oportunidade.gd`, `detalhe_oportunidade.gd`, `linha_candidatura.gd`, `painel_filtros.gd`, `requisitos_carreira_v4.gd`, chip padrão de `estilo_linkadao.gd`) e Kanban (`computador_trabalho.gd`: cabeçalho, medidores, indicadores, colunas e avisos). Cores de texto abaixo de 4.5: `Color("#818595")` e `Color("#9aa0b4")` substituídos por `Paleta.DESATIVADO`; `Paleta.TEXTO_DESATIVADO` no aviso de ficção passou para `Paleta.DESATIVADO`. Botões mantêm o piso de 14 px da auditoria.
+
+**Exceção remanescente (reportada, sem corte de conteúdo):** os nomes dos apps na home do celular continuam em VT323 com `TAMANHOS_NOME := [16, 15, 14]` — "Contratos", "Mensagens" e congêneres não cabem em 16 px na largura de 46 px das três colunas (com Atkinson, "Mensagens" chega a 70 px). Encaminhado para Haruto.
+
+Verificação em execução pendente no PC do Isaac: `verificar_menus_b1.gd` nas três resoluções (antes/depois) e suítes do Celular V4, Linkadão e refinamento visual.

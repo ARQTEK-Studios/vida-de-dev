@@ -35,20 +35,20 @@ func configurar(c: Dictionary, largura: float) -> void:
 	textos.add_theme_constant_override("separation", -2)
 	textos.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	linha.add_child(textos)
-	textos.add_child(EstiloLinkadao.rotulo(c["cargo"], 15, Paleta.PAPEL))
+	textos.add_child(EstiloLinkadao.rotulo(c["cargo"], 16, Paleta.PAPEL))
 	var detalhe := "%s · enviada no dia %d" % [c["empresa"], c["dia_envio"]]
 	if not str(c["salario_texto"]).is_empty():
 		detalhe += " · " + c["salario_texto"]
-	textos.add_child(EstiloLinkadao.rotulo(detalhe, 14, Paleta.CINZA_CLARO))
+	textos.add_child(EstiloLinkadao.rotulo(detalhe, 16, Paleta.CINZA_CLARO))
 	var lado := VBoxContainer.new()
 	lado.custom_minimum_size = Vector2(150, 0)
 	lado.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	linha.add_child(lado)
-	var etapa := EstiloLinkadao.rotulo(c["etapa_nome"], 14, _cor_da_etapa(c["etapa"]))
+	var etapa := EstiloLinkadao.rotulo(c["etapa_nome"], 16, _cor_da_etapa(c["etapa"]))
 	etapa.name = "Etapa"
 	etapa.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	lado.add_child(etapa)
-	var proximo := EstiloLinkadao.rotulo(str(c["estado"].get("texto", "")), 14, Paleta.AMARELO if c["estado"].get("destaque", false) else Paleta.CINZA_CLARO)
+	var proximo := EstiloLinkadao.rotulo(str(c["estado"].get("texto", "")), 16, Paleta.AMARELO if c["estado"].get("destaque", false) else Paleta.CINZA_CLARO)
 	proximo.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	lado.add_child(proximo)
 	_destaque = Panel.new()

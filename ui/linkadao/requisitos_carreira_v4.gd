@@ -16,17 +16,17 @@ func montar(c: Dictionary) -> void:
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(col)
 	if not bool(c.get("valida", false)):
-		var erro := _rotulo(str(c.get("mensagem", CatalogoCargos.texto("indisponivel"))), 15, TemaCelularV4.CORAL, true)
+		var erro := _rotulo(str(c.get("mensagem", CatalogoCargos.texto("indisponivel"))), 16, TemaCelularV4.CORAL, true)
 		erro.name = "Mensagem"
 		col.add_child(erro)
 		return
 
 	col.add_child(_rotulo(CatalogoCargos.texto("titulo_compatibilidade"), 16, TemaCelularV4.LILAS))
 	var pct := int(c.get("compatibilidade", 0))
-	var resumo := _rotulo(str(c.get("mensagem", "")), 15, TemaCelularV4.VERDE if pct >= 100 else TemaCelularV4.OURO, true)
+	var resumo := _rotulo(str(c.get("mensagem", "")), 16, TemaCelularV4.VERDE if pct >= 100 else TemaCelularV4.OURO, true)
 	resumo.name = "Compatibilidade"
 	col.add_child(resumo)
-	var dificuldade := _rotulo(CatalogoCargos.texto("dificuldade") % str(c.get("dificuldade", "")).to_lower(), 15, TemaCelularV4.CREME, true)
+	var dificuldade := _rotulo(CatalogoCargos.texto("dificuldade") % str(c.get("dificuldade", "")).to_lower(), 16, TemaCelularV4.CREME, true)
 	dificuldade.name = "Dificuldade"
 	col.add_child(dificuldade)
 	var lista := VBoxContainer.new()
@@ -37,10 +37,10 @@ func montar(c: Dictionary) -> void:
 	for h in c["habilidades"]:
 		var linha := _rotulo("%s %s" % ["✓" if bool(h["atende"]) else "×",
 			CatalogoCargos.texto("habilidade_comparada") % [str(h["nome"]), int(h["atual"]), int(h["exigido"])]],
-			15, TemaCelularV4.VERDE if bool(h["atende"]) else TemaCelularV4.CORAL, true)
+			16, TemaCelularV4.VERDE if bool(h["atende"]) else TemaCelularV4.CORAL, true)
 		linha.name = "Habilidade_" + str(h["id"])
 		lista.add_child(linha)
-	var aviso := _rotulo(str(c.get("aviso", "")), 14, Color("#9aa0b4"), true)
+	var aviso := _rotulo(str(c.get("aviso", "")), 16, Paleta.DESATIVADO, true)
 	aviso.name = "Aviso"
 	col.add_child(aviso)
 

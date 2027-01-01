@@ -46,7 +46,7 @@ func montar(op: Dictionary, estado: Dictionary, largura: float, altura: float) -
 	var linha_empresa := "%s · %s" % [op["empresa"], op["regiao"]]
 	if not str(op["setor"]).is_empty():
 		linha_empresa = "%s · %s · %s" % [op["empresa"], op["setor"], op["regiao"]]
-	var empresa := EstiloLinkadao.rotulo(linha_empresa, 14, Paleta.AZUL_FOCO)
+	var empresa := EstiloLinkadao.rotulo(linha_empresa, 16, Paleta.AZUL_FOCO)
 	empresa.name = "Empresa"
 	nomes.add_child(empresa)
 	var salario := EstiloLinkadao.rotulo(op["salario_texto"], 17, Paleta.AMARELO)
@@ -81,8 +81,8 @@ func montar(op: Dictionary, estado: Dictionary, largura: float, altura: float) -
 			continue # feed antigo repetia o requisito na descrição
 		_paragrafo(corpo, "\"%s\"" % frase, Paleta.CINZA_CLARO, largura_texto)
 	if not op["selos"].is_empty():
-		_paragrafo(corpo, " · ".join(op["selos"]), Paleta.AMARELO, largura_texto, 14)
-	_paragrafo(corpo, CatalogoLinkadao.texto("detalhe.aviso_ficcao"), Paleta.TEXTO_DESATIVADO, largura_texto, 14)
+		_paragrafo(corpo, " · ".join(op["selos"]), Paleta.AMARELO, largura_texto, 16)
+	_paragrafo(corpo, CatalogoLinkadao.texto("detalhe.aviso_ficcao"), Paleta.DESATIVADO, largura_texto, 16)
 
 	# Rodapé fixo.
 	_rodape = HBoxContainer.new()
@@ -95,7 +95,7 @@ func montar(op: Dictionary, estado: Dictionary, largura: float, altura: float) -
 	_voltar.name = "Voltar"
 	_voltar.pressed.connect(func(): voltar_pedido.emit())
 	_rodape.add_child(_voltar)
-	_estado = EstiloLinkadao.rotulo("", 15, Paleta.CINZA_CLARO)
+	_estado = EstiloLinkadao.rotulo("", 16, Paleta.CINZA_CLARO)
 	_estado.name = "Estado"
 	_estado.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_estado.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -165,9 +165,9 @@ func _dados(pai: Control, op: Dictionary) -> void:
 		var rotulo := HBoxContainer.new()
 		rotulo.add_theme_constant_override("separation", 4)
 		rotulo.add_child(EstiloLinkadao.icone(l[0]))
-		rotulo.add_child(EstiloLinkadao.rotulo(l[1], 14, Paleta.CINZA_CLARO))
+		rotulo.add_child(EstiloLinkadao.rotulo(l[1], 16, Paleta.CINZA_CLARO))
 		grade.add_child(rotulo)
-		var valor := EstiloLinkadao.rotulo(str(l[2]), 15, Paleta.PAPEL, true)
+		var valor := EstiloLinkadao.rotulo(str(l[2]), 16, Paleta.PAPEL, true)
 		valor.custom_minimum_size = Vector2(size.x - 160, 0)
 		grade.add_child(valor)
 
@@ -176,7 +176,7 @@ func _secao(pai: Control, chave: String, icone: String, cor: Color) -> void:
 	var linha := HBoxContainer.new()
 	linha.add_theme_constant_override("separation", 6)
 	linha.add_child(EstiloLinkadao.icone(icone))
-	var titulo := EstiloLinkadao.rotulo(CatalogoLinkadao.texto("detalhe." + chave, chave).to_upper(), 15, cor)
+	var titulo := EstiloLinkadao.rotulo(CatalogoLinkadao.texto("detalhe." + chave, chave).to_upper(), 16, cor)
 	titulo.name = "Secao_" + chave
 	linha.add_child(titulo)
 	pai.add_child(linha)
@@ -190,7 +190,7 @@ func _lista(pai: Control, chave: String, icone: String, cor: Color, itens: Array
 		var marcador := EstiloLinkadao.icone(icone)
 		marcador.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		linha.add_child(marcador)
-		var r := EstiloLinkadao.rotulo(str(item), 15, cor, true)
+		var r := EstiloLinkadao.rotulo(str(item), 16, cor, true)
 		r.custom_minimum_size = Vector2(largura - 18, 0)
 		r.name = "Item_" + chave
 		linha.add_child(r)

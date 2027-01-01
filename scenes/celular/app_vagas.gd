@@ -727,8 +727,8 @@ func _card_vaga(o: Dictionary, e: Dictionary) -> CartaoV4:
 	linha.add_child(meio)
 	meio.add_child(_rotulo(str(o["cargo"]), 17, TemaCelularV4.CREME, true))
 	var local := "%s · %s" % [str(o["empresa"]), Linkadao.nome_modalidade(str(o["modalidade"]))]
-	meio.add_child(_rotulo(local, 15, TemaCelularV4.AZUL, true))
-	meio.add_child(_rotulo("</> Stack: %s · %s" % [str(o["stack_nome"]), str(o["nivel_nome"])], 15, TemaCelularV4.CREME, true))
+	meio.add_child(_rotulo(local, 16, TemaCelularV4.AZUL, true))
+	meio.add_child(_rotulo("</> Stack: %s · %s" % [str(o["stack_nome"]), str(o["nivel_nome"])], 16, TemaCelularV4.CREME, true))
 	var direita := VBoxContainer.new()
 	direita.custom_minimum_size = Vector2(132, 0)
 	direita.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -788,10 +788,10 @@ func _card_candidatura(item: Dictionary, c: Dictionary) -> CartaoV4:
 	meio.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	linha.add_child(meio)
 	meio.add_child(_rotulo(str(item["cargo"]), 17, TemaCelularV4.CREME, true))
-	meio.add_child(_rotulo(str(item["empresa"]), 15, TemaCelularV4.AZUL, true))
+	meio.add_child(_rotulo(str(item["empresa"]), 16, TemaCelularV4.AZUL, true))
 	var frase := StatusCandidaturaV4.frase(c)
 	if frase != "":
-		var f := _rotulo(frase, 15, TemaCelularV4.CREME, true)
+		var f := _rotulo(frase, 16, TemaCelularV4.CREME, true)
 		f.name = "Frase"
 		meio.add_child(f)
 	var direita := VBoxContainer.new()
@@ -814,7 +814,7 @@ func _card_candidatura(item: Dictionary, c: Dictionary) -> CartaoV4:
 		linha_data.add_theme_constant_override("separation", 4)
 		linha_data.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		linha_data.add_child(_glifo("calendario", 14))
-		var dt := _rotulo("%s %s" % [d["rotulo"], GameClock.formatar_data_curta(int(d["dia"]))], 15, TemaCelularV4.CREME)
+		var dt := _rotulo("%s %s" % [d["rotulo"], GameClock.formatar_data_curta(int(d["dia"]))], 16, TemaCelularV4.CREME)
 		dt.name = "Data"
 		linha_data.add_child(dt)
 		direita.add_child(linha_data)
@@ -899,7 +899,7 @@ func _montar_corpo_vaga(o: Dictionary) -> void:
 	cargo.name = "Cargo"
 	meio.add_child(cargo)
 	var local := "%s · %s · %s" % [str(o["empresa"]), Linkadao.nome_modalidade(str(o["modalidade"])), str(o["regiao"])]
-	var empresa := _rotulo(local, 15, TemaCelularV4.AZUL, true)
+	var empresa := _rotulo(local, 16, TemaCelularV4.AZUL, true)
 	empresa.name = "EmpresaModalidade"
 	meio.add_child(empresa)
 	var salario := _rotulo(str(o["salario_texto"]), 18, TemaCelularV4.OURO)
@@ -919,7 +919,7 @@ func _montar_corpo_vaga(o: Dictionary) -> void:
 		chips.add_child(_chip(str(o["escala"]), TemaCelularV4.LILAS, ""))
 	# Só cargo ainda não liberado impede a candidatura; habilidades apenas informam (ADR 0028).
 	if bool(carreira.get("indisponivel", false)):
-		var bloqueio := _rotulo(str(carreira["motivo"]), 15, TemaCelularV4.CORAL, true)
+		var bloqueio := _rotulo(str(carreira["motivo"]), 16, TemaCelularV4.CORAL, true)
 		bloqueio.name = "MotivoBloqueio"
 		_detalhe_corpo.add_child(bloqueio)
 	if bool(carreira.get("valida", false)):
@@ -971,7 +971,7 @@ func _montar_corpo_vaga(o: Dictionary) -> void:
 		var tecnicos := RequisitosCarreiraV4.new()
 		tecnicos.montar(carreira)
 		_detalhe_corpo.add_child(tecnicos)
-	var aviso := _rotulo(CatalogoLinkadao.texto("detalhe.aviso_ficcao", "Empresa fictícia."), 14, Color("#818595"), true)
+	var aviso := _rotulo(CatalogoLinkadao.texto("detalhe.aviso_ficcao", "Empresa fictícia."), 16, Paleta.DESATIVADO, true)
 	aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	aviso.name = "AvisoFiccao"
 	_detalhe_corpo.add_child(aviso)
@@ -990,16 +990,16 @@ func _bloco_lista(titulo_bloco: String, glifo: String, itens: Array, cor: Color,
 	cab.add_child(_rotulo(titulo_bloco, 16, cor))
 	col.add_child(cab)
 	if itens.is_empty():
-		col.add_child(_rotulo("Nada informado.", 14, Color("#818595"), true))
+		col.add_child(_rotulo("Nada informado.", 16, Paleta.DESATIVADO, true))
 	for item in itens:
 		# Marcador e texto separados: o texto do item fica idêntico ao dado real.
 		var linha := HBoxContainer.new()
 		linha.add_theme_constant_override("separation", 6)
 		linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var m := _rotulo(marcador, 15, cor)
+		var m := _rotulo(marcador, 16, cor)
 		m.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		linha.add_child(m)
-		var l := _rotulo(str(item), 15, TemaCelularV4.CREME, true)
+		var l := _rotulo(str(item), 16, TemaCelularV4.CREME, true)
 		l.name = "Item"
 		linha.add_child(l)
 		col.add_child(linha)
@@ -1064,7 +1064,7 @@ func _montar_corpo_candidatura(c: Dictionary) -> void:
 	meio.add_theme_constant_override("separation", 1)
 	linha.add_child(meio)
 	meio.add_child(_rotulo(str(c.get("cargo", "")), 18, TemaCelularV4.CREME, true))
-	meio.add_child(_rotulo(str(c.get("empresa", "")), 15, TemaCelularV4.AZUL, true))
+	meio.add_child(_rotulo(str(c.get("empresa", "")), 16, TemaCelularV4.AZUL, true))
 	var chip := _chip(StatusCandidaturaV4.rotulo_etapa(etapa), StatusCandidaturaV4.cor(g), StatusCandidaturaV4.glifo(g) if g != "" else "prancheta", true)
 	chip.name = "Status"
 	chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1072,7 +1072,7 @@ func _montar_corpo_candidatura(c: Dictionary) -> void:
 	var frase := StatusCandidaturaV4.frase(c)
 	if frase != "":
 		# A frase fica dentro do resumo, logo abaixo do status que ela comenta.
-		var f := _rotulo(frase, 15, TemaCelularV4.CREME, true)
+		var f := _rotulo(frase, 16, TemaCelularV4.CREME, true)
 		f.name = "Frase"
 		resumo.add_child(f)
 	var historico := StatusCandidaturaV4.historico(s, c)
@@ -1099,10 +1099,10 @@ func _montar_corpo_candidatura(c: Dictionary) -> void:
 	elif oculto:
 		texto_salario = "Salário da vaga: " + CatalogoLinkadao.texto("detalhe.salario_oculto", "A combinar")
 	if texto_salario != "":
-		var rot_salario := _rotulo(texto_salario, 15, TemaCelularV4.OURO, true)
+		var rot_salario := _rotulo(texto_salario, 16, TemaCelularV4.OURO, true)
 		rot_salario.name = "SalarioCandidatura"
 		col_notas.add_child(rot_salario)
-	var lacuna := _rotulo("O jogo guarda só o estado atual da candidatura e as datas acima.", 14, Color("#818595"), true)
+	var lacuna := _rotulo("O jogo guarda só o estado atual da candidatura e as datas acima.", 16, Paleta.DESATIVADO, true)
 	lacuna.name = "Lacuna"
 	col_notas.add_child(lacuna)
 
@@ -1280,7 +1280,7 @@ func _chip(texto: String, cor: Color, glifo: String, cheio := false) -> PanelCon
 	p.add_child(linha)
 	if glifo != "":
 		linha.add_child(_glifo(glifo, 14))
-	var l := _rotulo(texto, 15, TemaCelularV4.FUNDO if cheio else cor)
+	var l := _rotulo(texto, 16, TemaCelularV4.FUNDO if cheio else cor)
 	l.name = "Texto"
 	linha.add_child(l)
 	return p

@@ -9,9 +9,9 @@ extends AppCelular
 const PASTA_ICONES := "res://assets/art/ui/celular_v4/icones/"
 ## Hora à esquerda e bateria à direita da câmera, como num celular de verdade. Medida pela
 ## Atkinson 14: o rótulo da bateria pede 49×19 (o "▮" vem da fonte reserva).
-const HORA := Rect2(28, 24, 58, 19)
-const BATERIA := Rect2(113, 24, 49, 19)
-const TITULO := Rect2(25, 42, 140, 15)
+const HORA := Rect2(28, 22, 58, 20)
+const BATERIA := Rect2(111, 22, 56, 20)
+const TITULO := Rect2(21, 42, 148, 19)
 const GRADE := Rect2(23, 58, 145, 178)
 ## Três colunas encostadas, 4 px entre linhas. As duas primeiras têm 50 px porque é onde
 ## caem os nomes longos (50 px em VT323 14); todas ficam acima do alvo de 44×44 (B1).
@@ -26,8 +26,8 @@ const PAGINACAO := Rect2(25, 240, 140, 44)
 const SETA := Vector2(44, 44)
 const FECHAR := Rect2(45, 288, 100, 44)
 ## Nome do app: o maior tamanho entre 16 e 14 px que cabe em LARGURA_NOME; os longos
-## ("Contratos", "Mensagens") ficam em 14 (B1: fonte >= 14). Sempre em VT323, também no
-## teste B: a Atkinson 14 leva "Mensagens" a 70 px e três colunas não cabem na tela.
+## ("Contratos", "Mensagens") ficam abaixo de 16 (ARQ-76: três colunas não cabem em 16 px
+## com Atkinson; reportado no inventário B1). Sempre em VT323.
 const TAMANHOS_NOME := [16, 15, 14]
 const LARGURA_NOME := 46.0
 ## Selo de cadeado (ARQ-66) sobre o ícone dos apps bloqueados; o aviso ao tocar continua igual.
@@ -85,14 +85,14 @@ func subtitulo() -> String:
 
 func montar() -> void:
 	_pagina = celular.pagina_home() if celular else 0
-	_hora = _rotulo("", HORA, 14, TemaCelularV4.CREME)
+	_hora = _rotulo("", HORA, 16, TemaCelularV4.CREME)
 	_hora.name = "Hora"
 	add_child(_hora)
-	_bateria = _rotulo("", BATERIA, 14, TemaCelularV4.VERDE)
+	_bateria = _rotulo("", BATERIA, 16, TemaCelularV4.VERDE)
 	_bateria.name = "Bateria"
 	_bateria.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	add_child(_bateria)
-	var marca := _rotulo("</> Vida de Dev </>", TITULO, 14, TemaCelularV4.OURO)
+	var marca := _rotulo("</> Vida de Dev </>", TITULO, 16, TemaCelularV4.OURO)
 	marca.name = "Marca"
 	marca.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(marca)
@@ -110,7 +110,7 @@ func montar() -> void:
 	nav.add_child(_botao_nav("‹", Vector2.ZERO, SETA, _ir_pagina.bind(-1), "Anterior"))
 	var meio_x := SETA.x + 4
 	var meio_w := PAGINACAO.size.x - 2 * meio_x
-	_indicador = _rotulo("", Rect2(meio_x, 0, meio_w, PAGINACAO.size.y), 14, TemaCelularV4.CREME)
+	_indicador = _rotulo("", Rect2(meio_x, 0, meio_w, PAGINACAO.size.y), 16, TemaCelularV4.CREME)
 	_indicador.name = "Indicador"
 	_indicador.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_indicador.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -120,7 +120,7 @@ func montar() -> void:
 	var fechar := Button.new()
 	fechar.name = "FecharCelular"
 	fechar.text = "✕ Fechar"
-	fechar.add_theme_font_size_override("font_size", 14)
+	fechar.add_theme_font_size_override("font_size", 16)
 	TemaCelularV4.aplicar(fechar)
 	fechar.add_theme_stylebox_override("normal", TemaCelularV4.caixa(TemaCelularV4.FUNDO, Color("#3A3550"), 1, 6))
 	fechar.add_theme_stylebox_override("hover", TemaCelularV4.caixa(TemaCelularV4.CARD, TemaCelularV4.LILAS, 1, 6))
@@ -131,7 +131,7 @@ func montar() -> void:
 	add_child(fechar)
 
 	# Aviso curto sobre a linha da marca, com fundo próprio: não cobre ícones nem rótulos.
-	_aviso_home = _rotulo("", Rect2(TITULO.position - Vector2(0, 1), TITULO.size + Vector2(0, 2)), 14, TemaCelularV4.FUNDO)
+	_aviso_home = _rotulo("", Rect2(TITULO.position - Vector2(0, 1), TITULO.size + Vector2(0, 2)), 16, TemaCelularV4.FUNDO)
 	_aviso_home.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_aviso_home.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_aviso_home.clip_text = true
@@ -295,7 +295,7 @@ func _bloco(app: Array, indice: int) -> Button:
 			# Dentro do botão (canto superior direito do ícone): não sai da tela nem do foco.
 			selo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			selo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			selo.add_theme_font_size_override("font_size", 14)
+			selo.add_theme_font_size_override("font_size", 16)
 			selo.add_theme_color_override("font_color", TemaCelularV4.FUNDO)
 			var fundo := TemaCelularV4.caixa(TemaCelularV4.OURO, TemaCelularV4.FUNDO, 1, 8)
 			fundo.set_content_margin_all(0)
