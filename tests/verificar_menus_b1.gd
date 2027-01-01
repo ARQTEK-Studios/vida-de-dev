@@ -232,6 +232,12 @@ func telas_b1() -> void:
 	casa._pausar()
 	verificar(casa.get_node("Palco/Pausa").visible, "modal de pausa aberto")
 	await registrar("casa-pausa", casa)
+	for nome_botao in ["Retomar", "AbrirOpcoes", "SalvarESair"]:
+		var botao := casa.get_node("%" + nome_botao) as Control
+		verificar(botao.size.x >= ALVO_MIN and botao.size.y >= ALVO_MIN, "casa-pausa %s abaixo de 44x44 (%s)" % [nome_botao, botao.size])
+	var palco := (casa.get_node("Palco") as Control).get_global_rect()
+	var janela := (casa.get_node("Palco/Pausa/Janela") as Control).get_global_rect()
+	verificar(palco.grow(TOLERANCIA).encloses(janela), "casa-pausa: janela fora do palco (%s)" % janela)
 	verificar_fonte_ab(casa.get_node("Palco/Pausa"), "casa-pausa")
 	casa._retomar_jogo()
 	await fechar(casa)
