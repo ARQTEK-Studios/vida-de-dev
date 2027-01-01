@@ -182,6 +182,21 @@ func palco() -> Control:
 	return cena.get_node("Palco") as Control
 
 
+# ARQ-75: the header meter labels must not run into each other or into their neighbours.
+func conferir_medidores(conteudo: Control) -> void:
+	for nome in ["Energia", "Estresse"]:
+		var rotulo := conteudo.get_node_or_null("Rotulo" + nome) as Label
+		verificar(rotulo != null and rotulo.text == nome, "rótulo no cabeçalho: " + nome)
+		if rotulo == null:
+			continue
+		verificar(rotulo.get_theme_font_size("font_size") >= 14, "rótulo com 14 px ou mais: " + nome)
+		for no in conteudo.get_children():
+			var outro := no as Control
+			if outro == null or outro == rotulo or outro is ColorRect or outro.position.y >= 49.0:
+				continue
+			verificar(not rotulo.get_global_rect().intersects(outro.get_global_rect()), "rótulo %s sem sobreposição com %s" % [nome, outro.name])
+
+
 func conferir_kanban(s: GameState) -> void:
 	var desktop: Control = cena._computador
 	verificar(desktop.visible, "kanban visível")
@@ -190,6 +205,7 @@ func conferir_kanban(s: GameState) -> void:
 	verificar(relogio != null, "relógio no cabeçalho")
 	if relogio:
 		verificar(relogio.text == GameClock.formatar_hora(s.minuto), "relógio oficial: %s / %s" % [relogio.text, GameClock.formatar_hora(s.minuto)])
+	conferir_medidores(desktop._conteudo)
 	var indicadores := desktop._conteudo.get_node_or_null("Indicadores") as Label
 	var daily := desktop._conteudo.get_node_or_null("Daily") as Label
 	verificar(indicadores != null and daily != null, "sprint e daily em áreas próprias")

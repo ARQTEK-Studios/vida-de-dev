@@ -219,6 +219,16 @@ func _cabecalho_base() -> void:
 	_caixa(_conteudo, Rect2(10, 49, 824, 1), Paleta.LILAS)
 
 
+func _medidor_cabecalho(icone: String, nome: String, valor: int, x: float, largura: float, cor: Color) -> void:
+	_icone(_conteudo, icone, Vector2(x, 12), cor)
+	_label(_conteudo, str(valor), Rect2(x + 18, 10, 28, 20), 14, Paleta.PAPEL)
+	var rotulo := _label(_conteudo, nome, Rect2(x, 28, largura, 18), 14, cor)
+	rotulo.name = "Rotulo" + nome
+	rotulo.autowrap_mode = TextServer.AUTOWRAP_OFF
+	rotulo.tooltip_text = nome
+	rotulo.accessibility_name = nome
+
+
 func _quadro() -> void:
 	var s := Game.state
 	var j: Dictionary = s.trabalho["jornada"]
@@ -230,24 +240,12 @@ func _quadro() -> void:
 	_label(_conteudo, str(atual_cab.get("nome", atual_cab.get("id", "Sem feature"))), Rect2(16, 28, 200, 18), 14, Paleta.CINZA_CLARO).clip_text = true
 	_label(_conteudo, GameClock.formatar_data_compacta(s.dia), Rect2(220, 10, 88, 20), 14, Paleta.PAPEL)
 	_icone(_conteudo, "relogio", Vector2(308, 12), Paleta.AMARELO)
-	_relogio = _label(_conteudo, GameClock.formatar_hora(s.minuto), Rect2(326, 10, 58, 20), 16, Paleta.AMARELO)
+	_relogio = _label(_conteudo, GameClock.formatar_hora(s.minuto), Rect2(326, 10, 44, 20), 16, Paleta.AMARELO)
 	_relogio.name = "Relogio"
-	_icone(_conteudo, "energia", Vector2(386, 12), Paleta.VERDE)
-	_label(_conteudo, str(s.energia), Rect2(404, 10, 28, 20), 14, Paleta.PAPEL)
-	var rotulo_energia := _label(_conteudo, "Energia", Rect2(326, 28, 58, 18), 14, Paleta.VERDE)
-	rotulo_energia.name = "RotuloEnergia"
-	rotulo_energia.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	rotulo_energia.autowrap_mode = TextServer.AUTOWRAP_OFF
-	rotulo_energia.tooltip_text = "Energia"
-	rotulo_energia.accessibility_name = "Energia"
-	_icone(_conteudo, "estresse", Vector2(432, 12), Paleta.ROSA)
-	_label(_conteudo, str(s.estresse), Rect2(450, 10, 28, 20), 14, Paleta.PAPEL)
-	var rotulo_estresse := _label(_conteudo, "Estresse", Rect2(364, 28, 66, 18), 14, Paleta.ROSA)
-	rotulo_estresse.name = "RotuloEstresse"
-	rotulo_estresse.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	rotulo_estresse.autowrap_mode = TextServer.AUTOWRAP_OFF
-	rotulo_estresse.tooltip_text = "Estresse"
-	rotulo_estresse.accessibility_name = "Estresse"
+	_relogio.autowrap_mode = TextServer.AUTOWRAP_OFF
+	# Each label sits under its own icon; both groups must end before the XP block (x=482).
+	_medidor_cabecalho("energia", "Energia", s.energia, 372, 48, Paleta.VERDE)
+	_medidor_cabecalho("estresse", "Estresse", s.estresse, 426, 55, Paleta.ROSA)
 	if Progressao.ativa(s):
 		var nivel := _label(_conteudo, "Nv %d · %d/%d XP" % [Progressao.level(s), Progressao.xp_da_faixa(s), Progressao.xp_da_proxima(s)], Rect2(482, 10, 210, 20), 14, Paleta.AMARELO)
 		nivel.clip_text = true
