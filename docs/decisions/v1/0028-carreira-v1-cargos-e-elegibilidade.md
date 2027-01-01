@@ -82,3 +82,7 @@ O proprietário aprovou as regras funcionais do lote 1 com orientações finais.
 ## Nota 2026-12-27 — apresentação do D20
 
 O lote 2 recebeu a apresentação do pacote D20 V1, conforme o [ADR 0029](0029-motor-d20.md). As regras de carreira, candidatura e habilidades deste ADR permanecem as mesmas.
+
+## Revisão 2027-01-01 — posição da compatibilidade no detalhe
+
+Aprovada pelo proprietário (ARQ-77, item 2). O painel de compatibilidade técnica saiu da última seção do detalhe e passou a vir logo após o resumo da vaga (e do motivo de bloqueio, quando houver), antes das responsabilidades, para ficar visível ao abrir a vaga. Só a ordem mudou: o conteúdo e as regras são os mesmos.

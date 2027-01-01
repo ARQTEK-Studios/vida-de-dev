@@ -104,13 +104,10 @@
   "Dívida técnica"
  ],
  "andamento": {
-  "hoje": "Enviada hoje",
-  "um_dia": "Enviada há 1 dia",
-  "dias": "Enviada há %d dias",
-  "sem_data": "Enviada"
- },
- "card": {
-  "requisito": "Req: %s"
+  "hoje": "Em análise · enviada hoje",
+  "um_dia": "Em análise · enviada há 1 dia",
+  "dias": "Em análise · enviada há %d dias",
+  "sem_data": "Em análise"
  },
  "estados": {
   "candidatar": "Candidatar",

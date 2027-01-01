@@ -59,6 +59,8 @@ var _cards_candidatura: Dictionary = {}
 ## Evento do jogo chegou com o dedo/mouse apertado na lista: remontar agora apagaria o
 ## card sob o ponteiro e perderia o clique. A remontagem espera o ponteiro soltar.
 var _recarga_pendente := false
+## Dia do jogo em que o andamento das candidaturas foi montado.
+var _dia_andamento := 0
 
 
 func painel_cheio() -> bool:
@@ -70,6 +72,7 @@ func _ready() -> void:
 	# Tela B1: o app recebe o tema do teste de fonte A/B (ARQ-68 B1.4).
 	theme = UiTheme.tema_fonte_ab()
 	montar()
+	Game.tempo_mudou.connect(_ao_tempo)
 
 
 func titulo() -> String:
@@ -428,6 +431,23 @@ func atualizar_por_evento(_nome: String) -> void:
 		atualizar_cabecalho_proprio()
 
 
+## O andamento conta dias: só a virada do dia remonta a lista ou o detalhe aberto.
+func _ao_tempo(s: GameState) -> void:
+	if s == null or s.dia == _dia_andamento:
+		return
+	_dia_andamento = s.dia
+	if _modo == "candidaturas":
+		atualizar_por_evento("")
+	elif _modo == "detalhe_candidatura":
+		var c := ProcessoSeletivo.candidatura(s, _candidatura_aberta)
+		if c.is_empty():
+			return
+		var antes := _detalhe_rolagem.scroll_vertical
+		_montar_corpo_candidatura(c)
+		_detalhe_rolagem.set_deferred("scroll_vertical", antes)
+		_atualizar_rodape()
+
+
 func _recarregar_mantendo_rolagem() -> void:
 	_recarga_pendente = false
 	var antes := _lista_rolagem.scroll_vertical
@@ -492,6 +512,7 @@ func _montar_candidaturas() -> void:
 	_recarga_pendente = false
 	_limpar_lista()
 	var s := Game.state
+	_dia_andamento = s.dia
 	var todas := Linkadao.candidaturas(s)
 	_preencher_status(todas)
 	var busca := Linkadao._normalizar(_busca_candidaturas)
@@ -729,12 +750,6 @@ func _card_vaga(o: Dictionary, e: Dictionary) -> CartaoV4:
 	var local := "%s · %s" % [str(o["empresa"]), Linkadao.nome_modalidade(str(o["modalidade"]))]
 	meio.add_child(_rotulo(local, 16, TemaCelularV4.AZUL, true))
 	meio.add_child(_rotulo("</> Stack: %s · %s" % [str(o["stack_nome"]), str(o["nivel_nome"])], 16, TemaCelularV4.CREME, true))
-	# Requisitos visíveis já no card do feed (ARQ-79 item 2): o texto vem do dado real da vaga.
-	var requisito := str(o.get("requisito", ""))
-	if requisito != "":
-		var req := _rotulo(CatalogoLinkadao.texto("card.requisito", "Req: %s") % requisito, 16, TemaCelularV4.OURO, true)
-		req.name = "Requisitos"
-		meio.add_child(req)
 	var direita := VBoxContainer.new()
 	direita.custom_minimum_size = Vector2(132, 0)
 	direita.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -800,12 +815,6 @@ func _card_candidatura(item: Dictionary, c: Dictionary) -> CartaoV4:
 		var f := _rotulo(frase, 16, TemaCelularV4.CREME, true)
 		f.name = "Frase"
 		meio.add_child(f)
-	# Andamento (ARQ-79 item 1): dias desde o envio no grupo "aguardando".
-	# Ghosting (sem_resposta) e enviada mostram o mesmo texto.
-	if StatusCandidaturaV4.grupo(str(item["etapa"])) == "aguardando":
-		var a := _rotulo(texto_andamento(Game.state, c), 16, TemaCelularV4.AZUL, true)
-		a.name = "Andamento"
-		meio.add_child(a)
 	var direita := VBoxContainer.new()
 	direita.custom_minimum_size = Vector2(160, 0)
 	direita.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -820,7 +829,13 @@ func _card_candidatura(item: Dictionary, c: Dictionary) -> CartaoV4:
 	chip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	direita.add_child(chip)
 	var d := StatusCandidaturaV4.data(c)
-	if not d.is_empty():
+	if etapa == "enviada":
+		# Ocupa o lugar da linha "Candidatura <data>"; quebra no separador para caber na coluna.
+		var andamento := _rotulo(texto_andamento(Game.state, c).replace(" · ", "\n"), 16, TemaCelularV4.CREME, true)
+		andamento.name = "Andamento"
+		andamento.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		direita.add_child(andamento)
+	elif not d.is_empty():
 		var linha_data := HBoxContainer.new()
 		linha_data.alignment = BoxContainer.ALIGNMENT_CENTER
 		linha_data.add_theme_constant_override("separation", 4)
@@ -934,6 +949,11 @@ func _montar_corpo_vaga(o: Dictionary) -> void:
 		var bloqueio := _rotulo(str(carreira["motivo"]), 16, TemaCelularV4.CORAL, true)
 		bloqueio.name = "MotivoBloqueio"
 		_detalhe_corpo.add_child(bloqueio)
+	# Compatibilidade logo após o resumo: visível ao abrir a vaga, antes de candidatar.
+	if not carreira.is_empty():
+		var tecnicos := RequisitosCarreiraV4.new()
+		tecnicos.montar(carreira)
+		_detalhe_corpo.add_child(tecnicos)
 	if bool(carreira.get("valida", false)):
 		var itens_cargo: Array = [str(carreira["responsabilidades"])]
 		var cargo_id := str(carreira.get("cargo_id", ""))
@@ -979,10 +999,6 @@ func _montar_corpo_vaga(o: Dictionary) -> void:
 	_detalhe_corpo.add_child(bloco_alertas)
 	if str(o.get("frase", "")) != "":
 		bloco_alertas.find_children("Item", "Label", true, false)[-1].name = "FraseSatirica"
-	if not carreira.is_empty():
-		var tecnicos := RequisitosCarreiraV4.new()
-		tecnicos.montar(carreira)
-		_detalhe_corpo.add_child(tecnicos)
 	var aviso := _rotulo(CatalogoLinkadao.texto("detalhe.aviso_ficcao", "Empresa fictícia."), 16, Paleta.DESATIVADO, true)
 	aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	aviso.name = "AvisoFiccao"
@@ -1020,18 +1036,18 @@ func _bloco_lista(titulo_bloco: String, glifo: String, itens: Array, cor: Color,
 
 # ---------- Candidaturas: detalhe ----------
 
-## Andamento da candidatura (ARQ-79 item 1): texto por dias desde o envio, lido do catálogo.
-## Save antigo sem dia_envio cai no rótulo neutro. Ghosting (sem_resposta) e enviada
-## chegarem aqui pelo mesmo grupo "aguardando" e geram o mesmo texto.
+## Andamento de uma candidatura na etapa "enviada": dias desde o envio, com textos do catálogo.
+## Save antigo sem dia_envio mostra só "Em análise". Nunca lê a flag oculta sem_resposta:
+## candidatura ignorada e candidatura normal mostram o mesmo texto.
 static func texto_andamento(s: GameState, c: Dictionary) -> String:
 	if not c.has("dia_envio"):
-		return CatalogoLinkadao.texto("andamento.sem_data", "Enviada")
-	var n := int(s.dia) - int(c["dia_envio"])
-	if n <= 0:
-		return CatalogoLinkadao.texto("andamento.hoje", "Enviada hoje")
+		return CatalogoLinkadao.texto("andamento.sem_data", "Em análise")
+	var n := maxi(0, s.dia - int(c["dia_envio"]))
+	if n == 0:
+		return CatalogoLinkadao.texto("andamento.hoje", "Em análise · enviada hoje")
 	if n == 1:
-		return CatalogoLinkadao.texto("andamento.um_dia", "Enviada há 1 dia")
-	return CatalogoLinkadao.texto("andamento.dias", "Enviada há %d dias") % n
+		return CatalogoLinkadao.texto("andamento.um_dia", "Em análise · enviada há 1 dia")
+	return CatalogoLinkadao.texto("andamento.dias", "Em análise · enviada há %d dias") % n
 
 
 func abrir_candidatura(id: String) -> void:
@@ -1101,6 +1117,11 @@ func _montar_corpo_candidatura(c: Dictionary) -> void:
 		var f := _rotulo(frase, 16, TemaCelularV4.CREME, true)
 		f.name = "Frase"
 		resumo.add_child(f)
+	if etapa == "enviada":
+		var andamento := _rotulo(texto_andamento(s, c), 16, TemaCelularV4.CREME, true)
+		andamento.name = "Andamento"
+		resumo.add_child(andamento)
+	_dia_andamento = s.dia
 	var historico := StatusCandidaturaV4.historico(s, c)
 	var bloco := _bloco_lista("Andamento", "calendario", historico, TemaCelularV4.LILAS, "•", "Historico")
 	_detalhe_corpo.add_child(bloco)
