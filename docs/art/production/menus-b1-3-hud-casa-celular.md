@@ -30,4 +30,5 @@ Base: inventário da B1.1 (`menus-b1-inventario.md`); selo de cadeado da B1.2 (`
 
 - `tests/verificar_hud_v11.gd` e `tests/verificar_celular_v4_interacao.gd` atualizados para os novos números (44×44, chips 200×72/215×56, Fechar 100×44, grade 178, ícone 36).
 - ARQ-73 (2027-01-01, commit 5baccf5a): suítes rodadas no PC do proprietário, Godot 4.8, com dados isolados; resultado na seção 5 de `menus-b1-inventario.md`. Não há aceite visual.
+- ARQ-73 (3ea83db5): os três botões do modal de pausa passaram de 36 para 44 px de altura e a janela foi recentralizada (`scenes/casa/casa.tscn`); a auditoria `verificar_menus_b1.gd` cobre os dois pontos.
 - `tools/validar_celular_v4.py` trata `selo_cadeado.png` (16×16) à parte dos 29 PNGs do pacote V4.

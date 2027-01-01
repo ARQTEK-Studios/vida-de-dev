@@ -126,7 +126,7 @@ Esta tabela substitui as marcações `precisa de verificação em runtime` para 
 | app-saude-aba3 | 16 / 5 / 2 / 0 / 0 | 11 / 2 / 0 / 0 / 0 |
 | app-transporte | 14 / 8 / 2 / 0 / 0 | 9 / 5 / 0 / 0 / 0 |
 | casa-hud | 4 / 7 / 0 / 0 / 0 | 0 / 0 / 0 / 0 / 0 |
-| casa-pausa | não medido | 0 / 3 / 1 / 0 / 0 |
+| casa-pausa | não medido | 0 / 0 / 1 / 0 / 0 |
 | casos-de-borda | 0 / 30 / 0 / 0 / 0 | 0 / 30 / 0 / 0 / 0 |
 | celular-home | 14 / 3 / 3 / 0 / 0 | 9 / 0 / 1 / 0 / 0 |
 | celular-home-contratado | 13 / 3 / 2 / 0 / 0 | 8 / 0 / 0 / 0 / 0 |
@@ -153,7 +153,11 @@ Esta tabela substitui as marcações `precisa de verificação em runtime` para 
 | trabalho-kanban | 14 / 1 / 0 / 0 / 0 | 14 / 0 / 0 / 0 / 0 |
 | videochamada-daily | 14 / 1 / 0 / 0 / 0 | 14 / 0 / 0 / 0 / 0 |
 
-Pendente (ARQ-73): em efde1726 a auditoria passou a abrir o modal de pausa; `Continuar`, `Opções` e `Salvar e sair` medem 288×36, abaixo de 44×44.
+Modal de pausa (ARQ-73, 3ea83db5): em efde1726 a auditoria passou a abri-lo e `Continuar`, `Opções` e `Salvar e voltar ao menu` mediam 288×36. Agora têm 44 px de altura, a janela continua centralizada no palco e a auditoria falha se os botões encolherem ou a janela sair do palco. Verificação focada no PC do proprietário, com dados isolados: import, `verificar_hud_relogio`, `verificar_hud_v11` e a auditoria com a fonte A nas três resoluções terminaram sem falha. As demais suítes não foram repetidas depois dessa mudança. A linha `casa-pausa` da tabela é de 3ea83db5.
+
+O achado de contraste de `casa-pausa` (`Continuar`, 1,15) é limite da medição: o script compara o texto com o painel atrás do botão, não com o preenchimento dourado do próprio botão. Na captura o texto escuro sobre dourado está legível. A mesma limitação pode valer para outros botões com preenchimento próprio; não foi conferido.
+
+A captura `entrevista` muda entre execuções sem mudança de código nessa tela; não serve para comparação pixel a pixel.
 
 Continuam sem verificação em execução: D20, entregas, eventos, controlador de jornada, videochamada fora da daily e laboratórios.
 
