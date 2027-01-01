@@ -16,9 +16,9 @@ var FONTE_B: FontFile
 var tema: Theme
 ## Teste A/B de fonte (ARQ-67 B1.3): "a" = VT323, "b" = Atkinson Hyperlegible.
 ## Só o argumento de lançamento `-- --fonte=a|b` troca; não entra no save nem nas opções.
-## Padrão "a" até o proprietário escolher: a Atkinson ainda estoura medidas do HUD,
-## da home do celular e do Linkadão. As telas B1 recebem o tema parcial de `tema_fonte_ab()`.
-var fonte_ab := "a"
+## Padrão "b": o proprietário escolheu a Atkinson (ARQ-73). "a" segue só para comparação.
+## As telas B1 recebem o tema parcial de `tema_fonte_ab()`.
+var fonte_ab := "b"
 var _tema_ab: Theme
 
 
