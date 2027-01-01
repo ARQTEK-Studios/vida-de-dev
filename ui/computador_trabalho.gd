@@ -322,7 +322,7 @@ func _quadro() -> void:
 		var eventos_b := _botao(_conteudo, rotulo, Rect2(550, 75, 100, 44), _abrir_eventos)
 		eventos_b.name = "AbrirEventos"
 		eventos_b.tooltip_text = "Eventos e incidentes"
-		daily.size.x = 252
+		daily.size.x = 270
 		rect_daily = Rect2(290, 75, 252, 44)
 		if Piloto.habilitado():
 			# Four controls on one row only fit with the 14 px floor.
@@ -335,7 +335,6 @@ func _quadro() -> void:
 			eventos_b.size.x = 88
 			piloto_b.position.x = 418
 			piloto_b.size.x = 150
-			daily.size.x = 252
 			rect_daily = Rect2(290, 75, 120, 44)
 	if AgendaTrabalho.pode_entrar(s) and EnergiaAtividade.ativa():
 		var sem_energia := Trabalho.motivo_energia_daily(s)
