@@ -20,9 +20,10 @@ Base: inventário da B1.1 (`menus-b1-inventario.md`); selo de cadeado da B1.2 (`
 
 ## Teste de fonte A/B (ARQ-67 B1.3)
 
-- `autoload/ui_theme.gd` carrega `AtkinsonHyperlegible-Regular.ttf` (OFL, arquivo `assets/fonts/OFL_AtkinsonHyperlegible.txt`) e expõe as variações de tema `FonteA` (VT323 >= 18) e `FonteB` (Atkinson Hyperlegible, antialiased, >= 18) para `Label` e `Button`.
-- As variações são usadas somente pelas telas B1: HUD da casa (`theme_type_variation` aplicado em `casa.gd`) e home do celular (`app_inicio.gd`).
-- Chave única: argumento de lançamento `-- --fonte=a|b` (padrão `b`). Não entra no save nem nas opções.
+- `autoload/ui_theme.gd` carrega `AtkinsonHyperlegible-Regular.ttf` (OFL, arquivo `assets/fonts/OFL_AtkinsonHyperlegible.txt`) e expõe `tema_fonte_ab()`, um tema parcial só com a fonte escolhida: A = VT323, B = Atkinson Hyperlegible (antialiased). Tamanhos, cores e estilos são os mesmos nas duas; títulos em Press Start 2P não mudam.
+- O tema é atribuído somente à raiz das telas B1: HUD da casa (`casa.gd`) e home do celular (`app_inicio.gd`), além das telas da B1.4. Um tema chega aos filhos; a variação de tipo no contêiner, usada antes, não chegava (ARQ-73).
+- Chave única: argumento de lançamento `-- --fonte=a|b`. Não entra no save nem nas opções.
+- Padrão `a` (VT323, o visual que a B1 sempre mostrou) até o proprietário escolher. Com `b` (Atkinson) o relógio do HUD mede 214×76 (previsto 200×72), os indicadores 215×61 (215×56), o rótulo da bateria encosta na moldura do celular e o cabeçalho do Linkadão mede 24 px de altura (22); se `b` for a escolhida, essas medidas precisam de ajuste antes de virar padrão (ARQ-73).
 - Press Start 2P continua restrito a títulos de até 10 caracteres, a 16 ou 24 px.
 
 ## Verificação

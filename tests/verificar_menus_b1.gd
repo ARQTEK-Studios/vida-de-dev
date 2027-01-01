@@ -4,7 +4,7 @@ extends SceneTree
 ## reporta fonte abaixo do piso, alvo abaixo de 44x44, contraste, controle fora do
 ## painel e sobreposição. "rolagem" e "decorativo" são informativos.
 ## Argumentos, depois de `--`:
-##   --fonte=a|b   variação de fonte das telas B1 (lida pelo UiTheme; padrão b)
+##   --fonte=a|b   variação de fonte das telas B1 (lida pelo UiTheme; padrão a)
 ##   --res=WxH     roda só uma resolução
 ##   --capturas    grava PNGs (precisa de display)
 ##   --saida=DIR   pasta das capturas (padrão /tmp)
@@ -228,9 +228,12 @@ func telas_b1() -> void:
 	var casa := await abrir("res://scenes/casa/casa.tscn", "casa-hud")
 	for parte in ["ChipTempo", "ChipStatus", "Botoes"]:
 		verificar_fonte_ab(casa.get_node("Palco/" + parte), "casa-hud")
-	game.pausar("auditoria_b1", game.TIPO_MANUAL)
+	# O modal só abre pelo fluxo da casa; Game.pausar sozinho não o mostra.
+	casa._pausar()
+	verificar(casa.get_node("Palco/Pausa").visible, "modal de pausa aberto")
 	await registrar("casa-pausa", casa)
 	verificar_fonte_ab(casa.get_node("Palco/Pausa"), "casa-pausa")
+	casa._retomar_jogo()
 	await fechar(casa)
 
 	var celular := await abrir("res://scenes/celular/celular.tscn", "celular-home")
