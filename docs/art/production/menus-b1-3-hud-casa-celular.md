@@ -12,7 +12,7 @@ Base: inventário da B1.1 (`menus-b1-inventario.md`); selo de cadeado da B1.2 (`
 
 ## Início do celular (`scenes/celular/app_inicio.gd`)
 
-- Grade 3×3 com colunas de 50, 50 e 46 px por 56 px de altura (>= 44×44), ícone 36×36, nome do app no maior tamanho de [16, 15, 14] que cabe em 46 px (mínimo 14; os longos ocupam até 50 px).
+- Grade 3×3 com colunas de 50, 50 e 45 px por 56 px de altura (>= 44×44), ícone 36×36, nome do app no maior tamanho de [16, 15, 14] que cabe em 46 px (mínimo 14; os longos ocupam até 50 px).
 - Nome do app sempre em VT323, também no teste B. Em 14 px a Atkinson mede 70 px em "Mensagens" (60 em "Contratos"), medido no Godot 4.8; três colunas não cabem nos 148 px da tela. Usar Atkinson nos nomes exige duas colunas ou fonte abaixo de 14 px: decisão pendente.
 - Nome de app bloqueado em #858999 (era #818595, contraste 4,34).
 - Paginação e botão Fechar com alvo de 44 px de altura (setas 44×44, Fechar 100×44); selo de não lidas com fonte 14.

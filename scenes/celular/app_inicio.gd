@@ -12,11 +12,11 @@ const PASTA_ICONES := "res://assets/art/ui/celular_v4/icones/"
 const HORA := Rect2(28, 24, 58, 17)
 const BATERIA := Rect2(116, 24, 46, 17)
 const TITULO := Rect2(25, 42, 140, 15)
-const GRADE := Rect2(22, 58, 146, 178)
+const GRADE := Rect2(23, 58, 145, 178)
 ## Três colunas encostadas, 4 px entre linhas. As duas primeiras têm 50 px porque é onde
 ## caem os nomes longos (50 px em VT323 14); todas ficam acima do alvo de 44×44 (B1).
 const COLUNAS_X := [0.0, 50.0, 100.0]
-const LARGURAS_COLUNA := [50.0, 50.0, 46.0]
+const LARGURAS_COLUNA := [50.0, 50.0, 45.0]
 const PASSO_Y := 60.0
 const ALTURA_CELULA := 56.0
 const ICONE := 36.0
