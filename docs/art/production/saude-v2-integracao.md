@@ -35,7 +35,7 @@ Cinema, academia, passeio compartilhado, alimentar, dar água, brincar e dar pet
 
 ## Assets reutilizados
 
-Nenhum PNG foi criado ou alterado. Ícones de `assets/art/ui/novo_jogo_v2/icones/`, `assets/art/ui/evolucao_v1/icones/` e `assets/art/ui/expediente_v4/icones/codigo.png`; imagem `assets/art/ui/novo_jogo_v2/props/sem_pet.png`; recorte do calçado `assets/art/personagem/paper/calcados/m_medio_medio.png`; caneca `assets/art/moradias/v1/objetos/decoracao/caneca.png`; ícones e sprites de `CatalogoPets` e `CompositorPet`. Cinema usa o ícone de monitor e Academia usa o ícone de energia, porque não há ícones próprios integrados.
+Ícones próprios de Cinema e Academia integrados em `assets/art/ui/saude_v2/icones/cinema.png` e `academia.png` (branch de assets `ARQ-78-icones-saude-cinema-academia`, commit `4d884ab`, ARQ-78); `core/catalogo_autocuidado.gd` aponta `VISUAL["cinema"]` e `VISUAL["academia"]` para eles (ARQ-79). Demais ícones reutilizados: `assets/art/ui/novo_jogo_v2/icones/`, `assets/art/ui/expediente_v4/icones/codigo.png`; imagem `assets/art/ui/novo_jogo_v2/props/sem_pet.png`; recorte do calçado `assets/art/personagem/paper/calcados/m_medio_medio.png`; caneca `assets/art/moradias/v1/objetos/decoracao/caneca.png`; ícones e sprites de `CatalogoPets` e `CompositorPet`.
 
 ## Validação
 

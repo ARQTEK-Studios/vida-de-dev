@@ -103,6 +103,15 @@
   "Complexidade técnica",
   "Dívida técnica"
  ],
+ "andamento": {
+  "hoje": "Enviada hoje",
+  "um_dia": "Enviada há 1 dia",
+  "dias": "Enviada há %d dias",
+  "sem_data": "Enviada"
+ },
+ "card": {
+  "requisito": "Req: %s"
+ },
  "estados": {
   "candidatar": "Candidatar",
   "candidatar_de_novo": "Candidatar de novo",

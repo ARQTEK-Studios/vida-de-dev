@@ -729,6 +729,12 @@ func _card_vaga(o: Dictionary, e: Dictionary) -> CartaoV4:
 	var local := "%s · %s" % [str(o["empresa"]), Linkadao.nome_modalidade(str(o["modalidade"]))]
 	meio.add_child(_rotulo(local, 16, TemaCelularV4.AZUL, true))
 	meio.add_child(_rotulo("</> Stack: %s · %s" % [str(o["stack_nome"]), str(o["nivel_nome"])], 16, TemaCelularV4.CREME, true))
+	# Requisitos visíveis já no card do feed (ARQ-79 item 2): o texto vem do dado real da vaga.
+	var requisito := str(o.get("requisito", ""))
+	if requisito != "":
+		var req := _rotulo(CatalogoLinkadao.texto("card.requisito", "Req: %s") % requisito, 16, TemaCelularV4.OURO, true)
+		req.name = "Requisitos"
+		meio.add_child(req)
 	var direita := VBoxContainer.new()
 	direita.custom_minimum_size = Vector2(132, 0)
 	direita.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -794,6 +800,12 @@ func _card_candidatura(item: Dictionary, c: Dictionary) -> CartaoV4:
 		var f := _rotulo(frase, 16, TemaCelularV4.CREME, true)
 		f.name = "Frase"
 		meio.add_child(f)
+	# Andamento (ARQ-79 item 1): dias desde o envio no grupo "aguardando".
+	# Ghosting (sem_resposta) e enviada mostram o mesmo texto.
+	if StatusCandidaturaV4.grupo(str(item["etapa"])) == "aguardando":
+		var a := _rotulo(texto_andamento(Game.state, c), 16, TemaCelularV4.AZUL, true)
+		a.name = "Andamento"
+		meio.add_child(a)
 	var direita := VBoxContainer.new()
 	direita.custom_minimum_size = Vector2(160, 0)
 	direita.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -1007,6 +1019,20 @@ func _bloco_lista(titulo_bloco: String, glifo: String, itens: Array, cor: Color,
 
 
 # ---------- Candidaturas: detalhe ----------
+
+## Andamento da candidatura (ARQ-79 item 1): texto por dias desde o envio, lido do catálogo.
+## Save antigo sem dia_envio cai no rótulo neutro. Ghosting (sem_resposta) e enviada
+## chegarem aqui pelo mesmo grupo "aguardando" e geram o mesmo texto.
+static func texto_andamento(s: GameState, c: Dictionary) -> String:
+	if not c.has("dia_envio"):
+		return CatalogoLinkadao.texto("andamento.sem_data", "Enviada")
+	var n := int(s.dia) - int(c["dia_envio"])
+	if n <= 0:
+		return CatalogoLinkadao.texto("andamento.hoje", "Enviada hoje")
+	if n == 1:
+		return CatalogoLinkadao.texto("andamento.um_dia", "Enviada há 1 dia")
+	return CatalogoLinkadao.texto("andamento.dias", "Enviada há %d dias") % n
+
 
 func abrir_candidatura(id: String) -> void:
 	if _modo == "detalhe_candidatura" and _candidatura_aberta == id:

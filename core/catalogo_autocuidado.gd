@@ -8,9 +8,9 @@ const PASSEIO_PET := "passeio_pet"
 
 const VISUAL := {
 	"caminhada": {"nome": "Caminhada", "icone": "res://assets/art/personagem/paper/calcados/m_medio_medio.png", "regiao": [44, 221, 41, 24], "animacao": "caminhada"},
-	"cinema": {"nome": "Cinema", "icone": "res://assets/art/ui/novo_jogo_v2/icones/interrompe_trabalho.png", "animacao": "cinema"},
+	"cinema": {"nome": "Cinema", "icone": "res://assets/art/ui/saude_v2/icones/cinema.png", "animacao": "cinema"},
 	# "cutscene": a atividade abre uma cena decorativa antes de aplicar a regra (Academia V1).
-	"academia": {"nome": "Academia", "icone": "res://assets/art/ui/evolucao_v1/icones/energia.png", "animacao": "academia", "cutscene": "academia"},
+	"academia": {"nome": "Academia", "icone": "res://assets/art/ui/saude_v2/icones/academia.png", "animacao": "academia", "cutscene": "academia"},
 	"passeio_pet": {"nome": "Passear com pet", "icone": "res://assets/art/ui/novo_jogo_v2/icones/passeio.png", "animacao": "passeio_pet"},
 	"lanche": {"nome": "Café e lanche", "icone": "res://assets/art/moradias/v1/objetos/decoracao/caneca.png", "animacao": "lanche"},
 	"terapia": {"nome": "Terapia online", "icone": "res://assets/art/ui/novo_jogo_v2/icones/comunicacao.png", "animacao": "terapia"},
