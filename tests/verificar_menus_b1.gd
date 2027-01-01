@@ -48,9 +48,9 @@ func captura(nome: String) -> void:
 
 
 func _luminancia(c: Color) -> float:
-	func canal(v: float) -> float:
+	var canal := func(v: float) -> float:
 		return v / 12.92 if v <= 0.04045 else pow((v + 0.055) / 1.055, 2.4)
-	return 0.2126 * canal(c.r) + 0.7152 * canal(c.g) + 0.0722 * canal(c.b)
+	return 0.2126 * canal.call(c.r) + 0.7152 * canal.call(c.g) + 0.0722 * canal.call(c.b)
 
 
 func _contraste(a: Color, b: Color) -> float:
@@ -84,18 +84,19 @@ func _tamanho_fonte(controle: Control) -> int:
 		if t.has_font_size("font_size", controle.get_class()):
 			return t.get_font_size("font_size", controle.get_class())
 		t = null
-	return UiTheme.tema.default_font_size if UiTheme != null and UiTheme.tema != null else 20
+	var ut: Node = root.get_node_or_null("UiTheme")
+	return ut.get("tema").default_font_size if ut != null and ut.get("tema") != null else 20
 
 
 func _alvo_interativo(controle: Control) -> bool:
 	return controle is BaseButton or controle is LineEdit or controle is OptionButton or controle is HSlider or controle is VSlider
 
 
-func _painel_mais_proximo(controle: Control) -> Control:
+func _painel_mais_proximo(controle: Control) -> Node:
 	var no: Node = controle.get_parent()
 	while no != null:
-		if no is PanelContainer or no is Window:
-			return no as Control
+		if no is PanelContainer:
+			return no
 		no = no.get_parent()
 	return root
 
@@ -103,7 +104,7 @@ func _painel_mais_proximo(controle: Control) -> Control:
 func auditar_arvore(raiz: Control, rotulo: String) -> void:
 	var pilha: Array[Control] = [raiz]
 	while not pilha.is_empty():
-		var c := pilha.pop_back()
+		var c: Control = pilha.pop_back()
 		for filho in c.get_children():
 			if filho is Control:
 				pilha.push_back(filho)
@@ -117,23 +118,23 @@ func auditar_arvore(raiz: Control, rotulo: String) -> void:
 			reportar(tam >= piso, "%s fonte %d < %d" % [onde, tam, piso])
 			# Contraste do texto
 			if c.has_theme_color_override("font_color"):
-				var cor := c.get_theme_color("font_color")
+				var cor: Color = c.get_theme_color("font_color")
 				var razao := _contraste(cor, _fundo_do(c))
 				reportar(razao >= CONTRASTE_MIN, "%s contraste %.2f < %.1f" % [onde, razao, CONTRASTE_MIN])
 		# Alvo de toque
 		if _alvo_interativo(c) and c.visible:
-			var r := c.get_global_rect()
+			var r: Rect2 = c.get_global_rect()
 			reportar(r.size.x >= ALVO_MIN and r.size.y >= ALVO_MIN, "%s alvo %.0fx%.0f < 44x44" % [onde, r.size.x, r.size.y])
 		# Fora do painel
 		var painel := _painel_mais_proximo(c)
 		if painel != root:
-			var rp := painel.get_global_rect()
-			var rc := c.get_global_rect()
+			var rp: Rect2 = (painel as Control).get_global_rect()
+			var rc: Rect2 = c.get_global_rect()
 			reportar(rp.grow(-1).encloses(rc), "%s fora do painel (%.0f,%.0f %.0fx%.0f)" % [onde, rc.position.x, rc.position.y, rc.size.x, rc.size.y])
 		# Sobreposição com irmãos
 		for irmao in c.get_parent().get_children():
 			if irmao is Control and irmao != c and irmao.visible and c.get_index() < irmao.get_index():
-				var ri := c.get_global_rect().intersection(irmao.get_global_rect())
+				var ri: Rect2 = c.get_global_rect().intersection(irmao.get_global_rect())
 				if ri.size.x > 2 and ri.size.y > 2 and not (irmao is PanelContainer):
 					reportar(false, "%s sobrepoe %s (%.0fx%.0f)" % [onde, irmao.get_path(), ri.size.x, ri.size.y])
 
@@ -265,7 +266,7 @@ func rodar() -> void:
 		await acomodar(2)
 		await caso_borda("casos-de-borda")
 		# Popup sobre a tela
-		var popup := load("res://ui/popup_notificacao.gd").new()
+		var popup: Control = load("res://ui/popup_notificacao.gd").new()
 		root.add_child(popup)
 		await acomodar()
 		if popup.has_method("mostrar"):
