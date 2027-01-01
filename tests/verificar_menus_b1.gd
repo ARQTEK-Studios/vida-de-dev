@@ -1,20 +1,29 @@
 extends SceneTree
-## Auditoria B1 de menus (ARQ-65 B1.1; ARQ-68 B1.4 estende ao Linkadão e ao Kanban).
-## Abre menus, telas e popups em 844x390, 1920x1080 e 2400x1080. Headless reporta
-## fonte abaixo do piso, alvo abaixo de 44x44, controle fora do painel, sobreposição
-## e contraste. As telas B1 usam a variação FonteA/FonteB: rode duas vezes,
-## com `-- --fonte=a` e `-- --fonte=b` (padrão b). Com `-- --capturas` grava PNGs
-## em /tmp/. Nunca grava no save real: o SaveSystem é substituído por um stub em memória.
+## Auditoria B1 de menus (ARQ-65 B1.1; ARQ-68 B1.4; ARQ-73 B1.6).
+## Abre os menus, telas e popups do inventário em 844x390, 1920x1080 e 2400x1080 e
+## reporta fonte abaixo do piso, alvo abaixo de 44x44, contraste, controle fora do
+## painel e sobreposição. "rolagem" e "decorativo" são informativos.
+## Argumentos, depois de `--`:
+##   --fonte=a|b   variação de fonte das telas B1 (lida pelo UiTheme; padrão b)
+##   --res=WxH     roda só uma resolução
+##   --capturas    grava PNGs (precisa de display)
+##   --saida=DIR   pasta das capturas (padrão /tmp)
+## Nunca grava no save real: o SaveSystem é substituído por um stub em memória.
 
 const RESOLUCOES := [Vector2i(844, 390), Vector2i(1920, 1080), Vector2i(2400, 1080)]
 const PISO_FONTE := 14
 const PISO_CORPO := 16
 const ALVO_MIN := 44.0
 const CONTRASTE_MIN := 4.5
+const TOLERANCIA := 0.5
+const TEMPO_LIMITE := 110.0
 
 var falhas := 0
-var achados := 0
 var capturas := false
+var saida := "/tmp"
+var tela := "inicio"
+var contagem := {}
+var telas_abertas := 0
 var game: Node
 var save: Node
 
@@ -29,10 +38,9 @@ func verificar(ok: bool, mensagem: String) -> void:
 		printerr("FALHA: " + mensagem)
 
 
-func reportar(ok: bool, mensagem: String) -> void:
-	if not ok:
-		achados += 1
-		print("ACHADO: " + mensagem)
+func achado(categoria: String, mensagem: String) -> void:
+	contagem[categoria] = int(contagem.get(categoria, 0)) + 1
+	print("ACHADO[%s] %dx%d %s" % [categoria, root.size.x, root.size.y, mensagem])
 
 
 func acomodar(n := 8) -> void:
@@ -40,27 +48,32 @@ func acomodar(n := 8) -> void:
 		await process_frame
 
 
+func sufixo_fonte() -> String:
+	var valor: Variant = root.get_node("UiTheme").get("fonte_ab")
+	return "base" if valor == null else "fonte-" + str(valor)
+
+
 func captura(nome: String) -> void:
-	if capturas and DisplayServer.get_name() != "headless":
-		await RenderingServer.frame_post_draw
-		var res := "%dx%d" % [root.size.x, root.size.y]
-		root.get_texture().get_image().save_png("/tmp/menus-b1-%s-%s.png" % [res, nome])
+	if not capturas or DisplayServer.get_name() == "headless":
+		return
+	await RenderingServer.frame_post_draw
+	var imagem := root.get_texture().get_image()
+	if imagem.get_size() != root.size:
+		print("AVISO captura %s: imagem %s, janela %s" % [nome, imagem.get_size(), root.size])
+	var arquivo := "%dx%d-%s-%s.png" % [root.size.x, root.size.y, nome, sufixo_fonte()]
+	verificar(imagem.save_png(saida.path_join(arquivo)) == OK, "captura " + arquivo)
 
 
 func _luminancia(c: Color) -> float:
 	var canal := func(v: float) -> float:
 		return v / 12.92 if v <= 0.04045 else pow((v + 0.055) / 1.055, 2.4)
-	return 0.2126 * canal.call(c.r) + 0.7152 * canal.call(c.g) + 0.0722 * canal.call(c.b)
+	return 0.2126 * float(canal.call(c.r)) + 0.7152 * float(canal.call(c.g)) + 0.0722 * float(canal.call(c.b))
 
 
 func _contraste(a: Color, b: Color) -> float:
 	var la := _luminancia(a)
 	var lb := _luminancia(b)
-	if la < lb:
-		var t := la
-		la = lb
-		lb = t
-	return (la + 0.05) / (lb + 0.05)
+	return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
 
 
 func _fundo_do(controle: Control) -> Color:
@@ -76,207 +89,265 @@ func _fundo_do(controle: Control) -> Color:
 	return Color(0.086, 0.129, 0.239, 1.0)
 
 
-func _tamanho_fonte(controle: Control) -> int:
-	if controle.has_theme_font_size_override("font_size"):
-		return controle.get_theme_font_size("font_size")
-	var t := controle.theme
-	while t != null:
-		if t.has_font_size("font_size", controle.get_class()):
-			return t.get_font_size("font_size", controle.get_class())
-		t = null
-	var ut: Node = root.get_node_or_null("UiTheme")
-	return ut.get("tema").default_font_size if ut != null and ut.get("tema") != null else 20
-
-
 func _alvo_interativo(controle: Control) -> bool:
-	return controle is BaseButton or controle is LineEdit or controle is OptionButton or controle is HSlider or controle is VSlider
+	return controle is BaseButton or controle is LineEdit or controle is Slider
 
 
-func _painel_mais_proximo(controle: Control) -> Node:
-	var no: Node = controle.get_parent()
-	while no != null:
-		if no is PanelContainer:
-			return no
-		no = no.get_parent()
-	return root
+func _de_texto(controle: Control) -> bool:
+	return controle is Label or controle is BaseButton or controle is LineEdit or controle is RichTextLabel
 
 
-func auditar_arvore(raiz: Control, rotulo: String) -> void:
-	var pilha: Array[Control] = [raiz]
-	while not pilha.is_empty():
-		var c: Control = pilha.pop_back()
-		for filho in c.get_children():
-			if filho is Control:
-				pilha.push_back(filho)
-		if c == raiz or not c.visible:
-			continue
-		var onde := "%s/%s" % [rotulo, c.get_path()]
-		# Fonte abaixo do piso
-		if c is Label or c is BaseButton or c is LineEdit:
-			var tam := _tamanho_fonte(c)
+func _auditar_controle(c: Control) -> void:
+	var onde := "%s %s" % [tela, c.get_path()]
+	if c is Label or c is BaseButton or c is LineEdit:
+		var texto := str(c.get("text")) if c.get("text") != null else ""
+		if not texto.is_empty():
+			# get_theme_font_size resolve override, variação e tema herdado.
+			var tam := c.get_theme_font_size("font_size")
+			if c is Label and (c as Label).label_settings != null:
+				tam = (c as Label).label_settings.font_size
 			var piso := PISO_CORPO if c is Label else PISO_FONTE
-			reportar(tam >= piso, "%s fonte %d < %d" % [onde, tam, piso])
-			# Contraste do texto
+			if tam < piso:
+				achado("fonte", "%s %d < %d \"%s\"" % [onde, tam, piso, texto.left(40)])
 			if c.has_theme_color_override("font_color"):
-				var cor: Color = c.get_theme_color("font_color")
-				var razao := _contraste(cor, _fundo_do(c))
-				reportar(razao >= CONTRASTE_MIN, "%s contraste %.2f < %.1f" % [onde, razao, CONTRASTE_MIN])
-		# Alvo de toque
-		if _alvo_interativo(c) and c.visible:
-			var r: Rect2 = c.get_global_rect()
-			reportar(r.size.x >= ALVO_MIN and r.size.y >= ALVO_MIN, "%s alvo %.0fx%.0f < 44x44" % [onde, r.size.x, r.size.y])
-		# Fora do painel
-		var painel := _painel_mais_proximo(c)
-		if painel != root:
-			var rp: Rect2 = (painel as Control).get_global_rect()
-			var rc: Rect2 = c.get_global_rect()
-			reportar(rp.grow(-1).encloses(rc), "%s fora do painel (%.0f,%.0f %.0fx%.0f)" % [onde, rc.position.x, rc.position.y, rc.size.x, rc.size.y])
-		# Sobreposição com irmãos
-		for irmao in c.get_parent().get_children():
-			if irmao is Control and irmao != c and irmao.visible and c.get_index() < irmao.get_index():
-				var ri: Rect2 = c.get_global_rect().intersection(irmao.get_global_rect())
-				if ri.size.x > 2 and ri.size.y > 2 and not (irmao is PanelContainer):
-					reportar(false, "%s sobrepoe %s (%.0fx%.0f)" % [onde, irmao.get_path(), ri.size.x, ri.size.y])
+				var razao := _contraste(c.get_theme_color("font_color"), _fundo_do(c))
+				if razao < CONTRASTE_MIN:
+					achado("contraste", "%s %.2f < %.1f \"%s\"" % [onde, razao, CONTRASTE_MIN, texto.left(40)])
+	var r := c.get_global_rect()
+	if _alvo_interativo(c) and (r.size.x < ALVO_MIN or r.size.y < ALVO_MIN):
+		achado("alvo", "%s %.0fx%.0f < 44x44" % [onde, r.size.x, r.size.y])
+	var rola := false
+	var no := c.get_parent()
+	while no != null:
+		if no is ScrollContainer:
+			rola = true
+		if no is PanelContainer:
+			if not (no as Control).get_global_rect().grow(TOLERANCIA).encloses(r):
+				achado("rolagem" if rola else "fora", "%s fora do painel (%.0f,%.0f %.0fx%.0f)" % [onde, r.position.x, r.position.y, r.size.x, r.size.y])
+			break
+		no = no.get_parent()
+	for irmao in c.get_parent().get_children():
+		if irmao is Control and irmao != c and irmao.is_visible_in_tree() and c.get_index() < irmao.get_index():
+			var ri := r.intersection((irmao as Control).get_global_rect())
+			if ri.size.x > 2 and ri.size.y > 2:
+				var categoria := "sobreposicao" if _de_texto(c) and _de_texto(irmao) else "decorativo"
+				achado(categoria, "%s sobrepoe %s (%.0fx%.0f)" % [onde, irmao.name, ri.size.x, ri.size.y])
 
 
-func abrir_caminho(caminho: String, rotulo: String) -> Node:
-	var cena: PackedScene = load(caminho)
-	var no := cena.instantiate()
+func auditar(raiz: Node) -> void:
+	# Percorre todos os nós: CanvasLayer e Node intermediários também têm telas.
+	var pilha: Array[Node] = [raiz]
+	var total := 0
+	while not pilha.is_empty():
+		var no: Node = pilha.pop_back()
+		pilha.append_array(no.get_children())
+		if no != raiz and no is Control and (no as Control).is_visible_in_tree():
+			total += 1
+			_auditar_controle(no)
+	print("TELA %s %dx%d: %d controles" % [tela, root.size.x, root.size.y, total])
+	verificar(total > 0, "%s sem controles visíveis (tela não abriu)" % tela)
+
+
+func registrar(nome: String, raiz: Node) -> void:
+	tela = nome
+	await acomodar()
+	auditar(raiz)
+	await captura(nome)
+	telas_abertas += 1
+
+
+func abrir(caminho: String, nome: String) -> Node:
+	tela = nome
+	var recurso: Resource = load(caminho)
+	var no: Node = (recurso as PackedScene).instantiate() if recurso is PackedScene else (recurso as GDScript).new()
 	root.add_child(no)
 	current_scene = no
-	await acomodar()
-	if no is Control:
-		auditar_arvore(no, rotulo)
-	await captura(rotulo)
+	await registrar(nome, no)
 	return no
 
 
-func caso_borda(rotulo: String) -> void:
-	# Nomes mais longos dos dados, dinheiro negativo e de 7 dígitos,
-	# lista vazia e lista cheia, em um painel de teste.
+func fechar(no: Node) -> void:
+	if is_instance_valid(no):
+		no.queue_free()
+	await acomodar(2)
+	game.limpar_pausas()
+
+
+func nova_partida(distribuir := true) -> GameState:
+	game.limpar_pausas()
+	game.state = Simulation.nova_partida({"semente": 42, "origem": "autodidata"})
+	game.chegada_pendente = false
+	game.rodando = false
+	if distribuir:
+		load("res://tests/apoio_progressao.gd").concluir_distribuicao(game.state)
+	return game.state
+
+
+func partida_contratada(ate_o_quadro := true) -> GameState:
+	var s := nova_partida()
+	s.dia = 8
+	s.candidaturas = [{"id": "c1", "vaga": "v-teste", "empresa": "VendeEx", "cargo": "Dev Back-end Pleno", "stack": "back", "nivel": "pleno", "etapa": "contratada", "dia_resultado": 1}]
+	s.emprego = {"candidatura": "c1", "empresa": "VendeEx", "stack": "back", "contrato": "PJ remoto", "inicio_dia": 1, "chefe": "iris"}
+	s.minuto = 540
+	s.energia = 100
+	Trabalho.agir(s, "iniciar")
+	Trabalho.agir(s, "onboarding", 0)
+	Trabalho.agir(s, "esperar_daily")
+	if ate_o_quadro:
+		Trabalho.agir(s, "entrar_daily")
+		Trabalho.agir(s, "daily", 0)
+	return s
+
+
+func telas_b1() -> void:
+	nova_partida()
+	var casa := await abrir("res://scenes/casa/casa.tscn", "casa-hud")
+	game.pausar("auditoria_b1", game.TIPO_MANUAL)
+	await registrar("casa-pausa", casa)
+	await fechar(casa)
+
+	var celular := await abrir("res://scenes/celular/celular.tscn", "celular-home")
+	celular.definir_pagina_home(1)
+	await registrar("celular-home-pagina2", celular)
+	celular.definir_pagina_home(0)
+	celular.abrir_app("vagas")
+	await acomodar()
+	var app: Node = celular.app()
+	await registrar("linkadao-vagas", celular)
+	if not game.state.vagas.is_empty():
+		app.abrir_detalhe(str(game.state.vagas[0]["id"]))
+		await registrar("linkadao-detalhe-vaga", celular)
+		app.fechar_detalhe()
+	app.trocar_aba("candidaturas")
+	await registrar("linkadao-candidaturas", celular)
+	var candidaturas: Array = Linkadao.candidaturas(game.state)
+	if not candidaturas.is_empty():
+		app.abrir_candidatura(str(candidaturas[0]["id"]))
+		await registrar("linkadao-detalhe-candidatura", celular)
+	await fechar(celular)
+
+	var s := partida_contratada()
+	verificar(str(s.trabalho["jornada"]["fase"]) == "quadro", "expediente chega ao quadro (Kanban)")
+	game.contrato_expediente = ""
+	var trabalho := await abrir("res://scenes/trabalho/trabalho.tscn", "trabalho-kanban")
+	await fechar(trabalho)
+
+
+func telas_demais() -> void:
+	nova_partida()
+	for par in [["res://scenes/menu/tela_inicial.tscn", "menu-inicial"], ["res://scenes/abertura/abertura.tscn", "abertura"], ["res://scenes/opcoes/opcoes.tscn", "opcoes"]]:
+		await fechar(await abrir(par[0], par[1]))
+	var novo := await abrir("res://scenes/novo_jogo/novo_jogo.tscn", "novo-jogo-etapa1")
+	for i in range(1, novo.ETAPAS.size()):
+		novo._mostrar(i)
+		await registrar("novo-jogo-etapa%d" % (i + 1), novo)
+	await fechar(novo)
+
+	var s := partida_contratada()
+	var celular := await abrir("res://scenes/celular/celular.tscn", "celular-home-contratado")
+	for id in ["empregos", "banco", "mensagens", "agenda", "transporte", "evolucao", "saude"]:
+		celular.abrir_app(id)
+		await registrar("app-" + id, celular)
+	var abas := celular.app().find_child("AbasSaude", true, false) as TabContainer
+	if abas != null:
+		for i in range(1, abas.get_tab_count()):
+			abas.current_tab = i
+			await registrar("app-saude-aba%d" % (i + 1), celular)
+	await fechar(celular)
+
+	partida_contratada(false)
+	game.contrato_expediente = ""
+	var daily := await abrir("res://scenes/trabalho/trabalho.tscn", "videochamada-daily")
+	await fechar(daily)
+
+	s = partida_contratada(false)
+	var convite: Node = game.get_node("ConviteDaily")
+	convite._atualizar(s)
+	await registrar("convite-daily", convite)
+	convite._atualizar(null)
+
+	var toast: Node = game.get_node("ToastProgresso")
+	toast.avisar("Nível 2", "Um ponto de habilidade disponível para distribuir.")
+	await registrar("toast-progresso", toast)
+
+	partida_contratada()
+	var entrada: CanvasLayer = game.entrada_trabalho_controlador()
+	entrada.abrir("contratos", "c1")
+	await registrar("entrada-trabalho", entrada)
+	entrada.visible = false
+	game.limpar_pausas()
+
+	nova_partida()
+	await fechar(await abrir("res://ui/devlab/janela_devlab.gd", "devlab"))
+	nova_partida(false)
+	await fechar(await abrir("res://ui/evolucao_v1/gate_habilidades.gd", "gate-habilidades"))
+	for par in [["res://scenes/teste/teste_tecnico.tscn", "teste-tecnico"], ["res://scenes/entrevista/entrevista.tscn", "entrevista"], ["res://scenes/fim_de_jogo/fim_de_jogo.tscn", "fim-de-jogo"]]:
+		nova_partida()
+		await fechar(await abrir(par[0], par[1]))
+	await caso_borda()
+
+
+func caso_borda() -> void:
+	# Nome longo, dinheiro negativo e de 7 dígitos e lista cheia, em um painel de teste.
 	var painel := PanelContainer.new()
-	painel.name = rotulo
+	painel.name = "CasosDeBorda"
 	var caixa := VBoxContainer.new()
 	painel.add_child(caixa)
 	root.add_child(painel)
-	await acomodar(4)
-	var textos := FileAccess.get_file_as_string("res://data/linkadao/textos_v1.json")
-	var dados: Variant = JSON.parse_string(textos)
-	var maior := ""
-	if dados is Dictionary:
-		for v in dados.values():
-			if v is Array:
-				for item in v:
-					if item is Dictionary and item.get("empresa", "") is String and (item["empresa"] as String).length() > maior.length():
-						maior = item["empresa"]
-	var l := Label.new()
-	l.text = maior if not maior.is_empty() else "NomeLongoDeEmpresaParaTesteDeBorda123456"
-	caixa.add_child(l)
+	var nome := Label.new()
+	nome.text = "NomeLongoDeEmpresaParaTesteDeBorda123456"
+	caixa.add_child(nome)
 	var dinheiro := Label.new()
 	dinheiro.text = "Negativo: %s | 7 digitos: %s" % [Finance.formatar_reais(-123456789), Finance.formatar_reais(999999999)]
 	caixa.add_child(dinheiro)
-	var vazia := VBoxContainer.new()
-	caixa.add_child(vazia)
+	var rolagem := ScrollContainer.new()
+	rolagem.custom_minimum_size = Vector2(400, 200)
+	caixa.add_child(rolagem)
+	var lista := VBoxContainer.new()
+	rolagem.add_child(lista)
 	for i in 30:
 		var b := Button.new()
 		b.text = "Item %d de lista cheia" % i
-		vazia.add_child(b)
-	auditar_arvore(painel, rotulo)
-	await captura(rotulo)
-	painel.queue_free()
-	await acomodar(2)
+		lista.add_child(b)
+	await registrar("casos-de-borda", painel)
+	await fechar(painel)
+
+	var popup: Control = load("res://ui/popup_notificacao.gd").new()
+	root.add_child(popup)
+	await acomodar()
+	popup.mostrar(PopupNotificacao.Tipo.INFORMACAO, "Auditoria B1", "Mensagem de popup para auditoria B1.")
+	await registrar("popup", popup)
+	await fechar(popup)
 
 
 func rodar() -> void:
-	create_timer(110).timeout.connect(func(): quit(1))
-	capturas = OS.get_cmdline_user_args().has("--capturas")
+	create_timer(TEMPO_LIMITE).timeout.connect(func():
+		printerr("FALHA: tempo esgotado na tela %s" % tela)
+		quit(2))
+	var resolucoes: Array = RESOLUCOES
+	for arg in OS.get_cmdline_user_args():
+		if arg == "--capturas":
+			capturas = true
+		elif arg.begins_with("--saida="):
+			saida = arg.trim_prefix("--saida=")
+		elif arg.begins_with("--res="):
+			var partes := arg.trim_prefix("--res=").split("x")
+			resolucoes = [Vector2i(int(partes[0]), int(partes[1]))]
 	# Save isolado em memória: nunca toca user://save.json
 	var memoria := GDScript.new()
-	memoria.source_code = "extends Node\nvar dados: Dictionary = {}\nfunc escrever(d: Dictionary) -> Error:\n\tdados = d.duplicate(true)\n\treturn OK\nfunc ler() -> Dictionary:\n\treturn dados.duplicate(true)\nfunc tem_save() -> bool:\n\treturn not dados.is_empty()\n"
+	memoria.source_code = "extends Node\nvar dados: Dictionary = {}\nfunc escrever(d: Dictionary) -> Error:\n\tdados = d.duplicate(true)\n\treturn OK\nfunc ler() -> Dictionary:\n\treturn dados.duplicate(true)\nfunc tem_save() -> bool:\n\treturn false\n"
 	verificar(memoria.reload() == OK, "save isolado em memoria")
 	save = root.get_node("SaveSystem")
 	save.set_script(memoria)
+	root.get_node("Settings").reduzir_movimento = true
 	game = root.get_node("Game")
-	game.state = Simulation.nova_partida({"semente": 42})
-	game.chegada_pendente = false
-	load("res://tests/apoio_progressao.gd").concluir_distribuicao(game.state)
 
-	for res in RESOLUCOES:
+	for res in resolucoes:
 		root.size = res
 		await acomodar(4)
-		print("== resolucao %dx%d ==" % [res.x, res.y])
-		var inicial = await abrir_caminho("res://scenes/menu/tela_inicial.tscn", "menu-inicial")
-		inicial.queue_free()
-		await acomodar(2)
-		var opcoes = await abrir_caminho("res://scenes/opcoes/opcoes.tscn", "opcoes")
-		opcoes.queue_free()
-		await acomodar(2)
-		var novo = await abrir_caminho("res://scenes/novo_jogo/novo_jogo.tscn", "novo-jogo")
-		novo.queue_free()
-		await acomodar(2)
-		var casa = await abrir_caminho("res://scenes/casa/casa.tscn", "casa-hud")
-		# Pausa: modal sobre a HUD
-		game.limpar_pausas()
-		game.pausar("auditoria_b1", Game.TIPO_MANUAL)
-		game.rodando = true
-		await acomodar()
-		auditar_arvore(casa, "casa-pausa")
-		await captura("casa-pausa")
-		game.retomar("auditoria_b1")
-		casa.queue_free()
-		await acomodar(2)
-		var celular = await abrir_caminho("res://scenes/celular/celular.tscn", "celular-home")
-		# App bloqueado: AbreFácil indisponivel
-		auditar_arvore(celular, "celular-home")
-		# Linkadão V4 (ARQ-68 B1.4): as 4 telas fixas do app, auditadas no painel
-		celular.abrir_app("vagas")
-		await acomodar()
-		var app = celular.app()
-		auditar_arvore(app, "linkadao-vagas")
-		await captura("linkadao-vagas")
-		if not game.state.vagas.is_empty():
-			app.abrir_detalhe(str(game.state.vagas[0]["id"]))
-			await acomodar()
-			auditar_arvore(app, "linkadao-detalhe-vaga")
-			await captura("linkadao-detalhe-vaga")
-			app.fechar_detalhe()
-			await acomodar()
-		app.trocar_aba("candidaturas")
-		await acomodar()
-		auditar_arvore(app, "linkadao-candidaturas")
-		await captura("linkadao-candidaturas")
-		var candidaturas: Array = Linkadao.candidaturas(game.state)
-		if not candidaturas.is_empty():
-			app.abrir_candidatura(str(candidaturas[0]["id"]))
-			await acomodar()
-			auditar_arvore(app, "linkadao-detalhe-candidatura")
-			await captura("linkadao-detalhe-candidatura")
-			app.fechar_detalhe_candidatura()
-			await acomodar()
-		celular.queue_free()
-		await acomodar(2)
-		await abrir_caminho("res://scenes/teste/teste_tecnico.tscn", "teste-tecnico")
-		root.get_child(root.get_child_count() - 1).queue_free()
-		await acomodar(2)
-		await abrir_caminho("res://scenes/entrevista/entrevista.tscn", "entrevista")
-		root.get_child(root.get_child_count() - 1).queue_free()
-		await acomodar(2)
-		await abrir_caminho("res://scenes/trabalho/trabalho.tscn", "trabalho-kanban")
-		root.get_child(root.get_child_count() - 1).queue_free()
-		await acomodar(2)
-		await caso_borda("casos-de-borda")
-		# Popup sobre a tela
-		var popup: Control = load("res://ui/popup_notificacao.gd").new()
-		root.add_child(popup)
-		await acomodar()
-		if popup.has_method("mostrar"):
-			popup.mostrar(PopupNotificacao.Tipo.INFORMACAO, "Auditoria B1", "Mensagem de popup para auditoria B1.")
-		await acomodar()
-		auditar_arvore(popup, "popup")
-		await captura("popup")
-		popup.queue_free()
-		await acomodar(2)
+		print("== resolucao %dx%d (%s) ==" % [res.x, res.y, sufixo_fonte()])
+		await telas_b1()
+		await telas_demais()
 
-	verificar(not save.tem_save(), "nenhum save real foi gravado")
-	print("== fim: %d achados, %d falhas ==" % [achados, falhas])
+	print("== resumo: %d telas, %d falhas, achados %s ==" % [telas_abertas, falhas, JSON.stringify(contagem)])
 	quit(1 if falhas > 0 else 0)

@@ -96,4 +96,8 @@ Suítes Godot (`godot --headless -s tests/...`): NÃO RODADAS — não há biná
 
 ## 4. Script de auditoria
 
-`tests/verificar_menus_b1.gd` abre menus e popups em 844x390, 1920x1080 e 2400x1080; no modo headless reporta fonte, alvo, fora do painel, sobreposição e contraste; com `-- --capturas` grava PNGs em `/tmp/`. Casos de borda do plano: nomes mais longos, dinheiro negativo e de 7 dígitos, listas vazias e cheias, pausa, popup e app bloqueado. Não grava no save real. Execução: NÃO RODADA neste ambiente (sem binário Godot).
+`tests/verificar_menus_b1.gd` abre os menus, telas e popups em 844x390, 1920x1080 e 2400x1080 e reporta fonte, alvo, contraste, controle fora do painel e sobreposição; `rolagem` e `decorativo` são informativos. Os pisos não mudaram (14 px, corpo 16 px, 44x44, contraste 4,5).
+
+Argumentos depois de `--`: `--fonte=a|b`, `--res=WxH`, `--capturas` e `--saida=DIR` (padrão `/tmp`). Não grava no save real.
+
+ARQ-73 (B1.6) corrigiu a medição: o Kanban agora abre com contrato ativo; nós dentro de `CanvasLayer` entram na auditoria; o tamanho de fonte vem do tema resolvido; controles ocultos pelo pai são ignorados; um controle encostado na borda do painel deixou de contar como fora. O contraste só é medido em textos com cor sobrescrita. Não cobre os painéis D20, entregas, eventos e o controlador de jornada.
