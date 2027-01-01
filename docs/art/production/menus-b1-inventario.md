@@ -108,6 +108,8 @@ PC do proprietário, Godot 4.8, dados de jogo isolados (`save.json` sem alteraç
 
 - Suítes: import e 15 suítes. Na B1 só `verificar_refinamento_visual` falha, com as mesmas 2 checagens da `main` (`teclado inicia o card`, `daily respondida volta ao quadro`). `verificar_celular_v4_interacao` falha na `main` e passa na B1.
 - Auditoria e capturas: 844×390, 1920×1080 e 2400×1080, fontes A e B. Os achados são iguais nas três resoluções e nas duas fontes.
+- **Defeito: o teste de fonte A/B não tem efeito.** As capturas 844×390 A e B são idênticas, pixel a pixel, em HUD da casa, home do celular, lista, detalhe e candidaturas do Linkadão e Kanban. Causa provável (lida no código, ainda não testada): `theme_type_variation` é aplicado só ao contêiner e não passa para os filhos. Correção pendente (ARQ-73).
+- Achados de fonte nas telas B1 (844×390, fonte B): 68 textos com 14 px e 55 com 15 px, abaixo do corpo de 16 px; nenhum abaixo de 14 px.
 
 Esta tabela substitui as marcações `precisa de verificação em runtime` para as telas que o script abre. Achados em 844×390, fonte B, na ordem fonte / alvo / contraste / fora / sobreposição:
 
