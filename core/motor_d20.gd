@@ -35,6 +35,11 @@ static func habilitado(flag: String) -> bool:
 	if bool(dados().get("feature_flags", {}).get(flag, false)):
 		return true
 	# Permite ligar o piloto só na sessão de revisão: godot ... -- --piloto-d20
+	if flag in ["equipe_v1", "responsabilidades_v1", "continuidade_v1", "entregas_v1"] \
+			and OS.get_cmdline_user_args().has("--equipe-v1"):
+		return true
+	if flag == "responsabilidades_v1":
+		return OS.get_cmdline_user_args().has("--responsabilidades-v1")
 	if flag == "entregas_v1":
 		return OS.get_cmdline_user_args().has("--entregas-v1") or OS.get_cmdline_user_args().has("--eventos-v1")
 	if flag == "eventos_v1":
@@ -211,6 +216,33 @@ static func previa(s: GameState, a: Dictionary, estrategia := "") -> Dictionary:
 		"bonus_contexto": contexto,
 		"modificadores": mods,
 	}
+	var sucessos := 0
+	for face in range(1, 21):
+		if str(calcular(p, face)["resultado"]) in ["sucesso", "sucesso_critico"]:
+			sucessos += 1
+	p["faces_sucesso"] = sucessos
+	p["probabilidade"] = sucessos * 5
+	return p
+
+
+## Prévia operacional de outro ator, como um integrante da equipe (ADR 0041).
+## Usa o mesmo modificador técnico e as mesmas penalidades de energia e estresse.
+static func previa_ator(habilidade: String, valor: int, energia: int, estresse: int, dificuldade: int, extras: Array = []) -> Dictionary:
+	var v := clampi(valor, Progressao.MIN_ATRIBUTO, Progressao.MAX_ATRIBUTO)
+	var tecnico := modificador_tecnico(v)
+	var mods: Array = [{"nome": texto("tecnico") % [str(Progressao.NOMES.get(habilidade, habilidade)), v], "valor": tecnico, "tipo": "tecnico"}]
+	if energia < ENERGIA_BAIXA:
+		mods.append({"nome": texto("energia"), "valor": PENALIDADE, "tipo": "contexto"})
+	if estresse >= ESTRESSE_ALTO:
+		mods.append({"nome": texto("estresse"), "valor": PENALIDADE, "tipo": "contexto"})
+	for m: Dictionary in extras:
+		if int(m.get("valor", 0)) != 0:
+			mods.append({"nome": str(m.get("nome", "")), "valor": int(m["valor"]), "tipo": "contexto"})
+	var contexto := 0
+	for i in range(1, mods.size()):
+		contexto += int(mods[i]["valor"])
+	var p := {"ok": true, "acao": "equipe", "habilidade": habilidade, "valor_habilidade": v,
+		"dificuldade": dificuldade, "bonus_tecnico": tecnico, "bonus_contexto": contexto, "modificadores": mods}
 	var sucessos := 0
 	for face in range(1, 21):
 		if str(calcular(p, face)["resultado"]) in ["sucesso", "sucesso_critico"]:

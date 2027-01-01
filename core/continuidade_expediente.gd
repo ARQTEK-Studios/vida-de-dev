@@ -127,6 +127,9 @@ static func dependencia_pendente(s: GameState, card: Dictionary) -> String:
 
 
 static func motivo_card(s: GameState, card: Dictionary) -> String:
+	var delegado := EquipeExpediente.motivo_card(s, card)
+	if not delegado.is_empty():
+		return delegado
 	var dep := dependencia_pendente(s, card)
 	if not dep.is_empty():
 		return texto("dependencia", {"codigo": dep})
@@ -340,6 +343,8 @@ static func _categorias(s: GameState) -> Array:
 		lista.append(k)
 	for k in ["funcionalidade", "melhoria", "divida", "refatoracao", "seguranca", "performance", "testes", "correcao", "manutencao"]:
 		lista.append(k)
+	if Responsabilidades.ativa():
+		lista = Responsabilidades.categorias(Responsabilidades.cargo_atual(s)) + lista
 	var unicas: Array = []
 	for k in lista:
 		if faixa in ["estagiario", "junior"] and str(k) in ["arquitetura", "refatoracao"]:
@@ -384,6 +389,8 @@ static func proposta(s: GameState) -> Dictionary:
 	var nivel := QuadroSprint.nivel_do_emprego(s)
 	if CatalogoCargos.eh_novo(nivel):
 		alvos = EnergiaAtividade.dados()["alvos_cargo"].get(nivel, alvos)
+	if Responsabilidades.ativa():
+		alvos = Responsabilidades.alvos(Responsabilidades.especialidade_atual(s))
 	var alvo := str(alvos[posmod(h >> 8, alvos.size())])
 	var alvo2 := str(alvos[posmod((h >> 8) + 1, alvos.size())])
 	var cap := capacidade_restante(s)
@@ -560,6 +567,8 @@ static func refinar(s: GameState, id: String, opcao_id: String, dado_teste := 0)
 			(d["backlog"] as Array).append(item)
 			(reg["backlog"] as Array).append({"codigo": str(c["codigo"]), "pontos": pts})
 
+	if not so_backlog and EquipeExpediente.ativa(s):
+		EquipeExpediente.refinar(s, reg)
 	if not (reg["quadro"] as Array).is_empty():
 		sprint["ciclo"] = ciclo(s) + 1
 		var nova := Releases.abrir_ciclo(s, int(sprint["ciclo"]))
@@ -596,6 +605,8 @@ static func _gerar(s: GameState, d: Dictionary, cat_id: String, alvo: String, po
 			c["depende"] = anterior
 		anterior = codigo
 		itens.append({"card": c, "feature": f.duplicate(true)})
+	if Responsabilidades.ativa():
+		Responsabilidades.aplicar_refinamento(s, itens, cat_id, alvo, seq)
 	return itens
 
 
@@ -638,7 +649,7 @@ static func concluir_card(s: GameState, card: Dictionary) -> void:
 ## Meta original da sprint: tickets refinados durante a sprint não derrubam a meta.
 static func meta_original(sprint: Dictionary) -> bool:
 	for c: Dictionary in sprint.get("tarefas", []):
-		if c.has("ciclo"):
+		if c.has("ciclo") or Equipe.fora_da_meta(c):
 			continue
 		if str(c.get("tipo", "atividade")) not in ["bug", QuadroSprint.TIPO_DEPLOY] and str(c.get("etapa", "")) != "concluida":
 			return false
@@ -666,6 +677,8 @@ static func encerrar_sprint(s: GameState, sprint: Dictionary, pend: Dictionary, 
 	var livre := int(plano["capacidade"])
 	var blocos := int(plano["blocos"])
 	for c: Dictionary in cards:
+		if bool(c.get("equipe", false)):
+			continue
 		livre -= int(c.get("pontos", 1))
 		blocos -= 1
 	var restante: Array = []

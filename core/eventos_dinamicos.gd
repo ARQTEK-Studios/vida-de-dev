@@ -18,6 +18,18 @@ static func dados() -> Dictionary:
 	return _dados
 
 
+static func definicao(tipo: String) -> Dictionary:
+	if EventosEquipe.eh(tipo):
+		return EventosEquipe.catalogo()[tipo]
+	return dados()["eventos"].get(tipo, {})
+
+
+static func canal(id: String) -> String:
+	if id == "equipe":
+		return str(Equipe.dados()["canal"])
+	return str(dados()["canais"].get(id, id))
+
+
 static func ativa(s: GameState) -> bool:
 	return s != null and MotorD20.habilitado(FLAG) and Releases.ativa(s)
 
@@ -142,6 +154,8 @@ static func _nao_iniciado(s: GameState) -> Dictionary:
 	var escolhido: Dictionary = {}
 	for c: Dictionary in tarefas:
 		if str(c.get("tipo", "atividade")) != "atividade" or str(c.get("etapa", "")) != "a_fazer" or int(c.get("tentativas", 0)) != 0:
+			continue
+		if bool(c.get("equipe", false)):
 			continue
 		var referenciado := false
 		for b: Dictionary in tarefas:
@@ -430,6 +444,10 @@ static func candidatos(s: GameState, canal_daily: bool = false) -> Array:
 		if tipo in ["ambiente", "integracao"] and int(c["divida"]) >= 2:
 			peso += 2
 		lista.append({"tipo": tipo, "peso": peso})
+	if not canal_daily and EquipeExpediente.ativa(s):
+		for tipo: String in EventosEquipe.catalogo():
+			if EventosEquipe.disponivel(s, tipo) and not _usado(s, tipo):
+				lista.append({"tipo": tipo, "peso": int(EventosEquipe.catalogo()[tipo]["peso"])})
 	return lista
 
 
@@ -527,12 +545,16 @@ static func criar_daily(s: GameState) -> void:
 
 ## Criação pelo domínio. Os testes também usam esta função para montar um cenário.
 static func criar(s: GameState, tipo: String) -> Dictionary:
-	if not ativa(s) or not (dados()["eventos"] as Dictionary).has(tipo):
+	if not ativa(s) or definicao(tipo).is_empty():
 		return {}
 	var d := _init_estado(s)
-	var cfg: Dictionary = dados()["eventos"][tipo]
+	var cfg: Dictionary = definicao(tipo)
 	var c := contexto(s)
-	if not _condicao(s, str(cfg["condicao"]), c):
+	if EventosEquipe.eh(tipo):
+		if not EventosEquipe.disponivel(s, tipo):
+			return {}
+		EventosEquipe.contexto(s, tipo, c)
+	elif not _condicao(s, str(cfg["condicao"]), c):
 		return {}
 	var seq := int(d["sequencia"]) + 1
 	var id := "evento:%s:%d" % [str(d["contrato_id"]), seq]
@@ -619,7 +641,7 @@ static func nome_feature(s: GameState, fid: String) -> String:
 
 
 static func descricao(s: GameState, ev: Dictionary) -> String:
-	var cfg: Dictionary = dados()["eventos"][str(ev["tipo"])]
+	var cfg: Dictionary = definicao(str(ev["tipo"]))
 	var c: Dictionary = (ev["contexto"] as Dictionary).duplicate(true)
 	if str(ev["tipo"]) == "incidente":
 		var b := _bug_producao(s, str(ev["bug"]))
@@ -636,7 +658,7 @@ static func descricao(s: GameState, ev: Dictionary) -> String:
 
 
 static func titulo(ev: Dictionary) -> String:
-	var t := str(dados()["eventos"][str(ev["tipo"])]["titulo"])
+	var t := str(definicao(str(ev["tipo"]))["titulo"])
 	if str(ev["tipo"]) == "incidente":
 		return "%s · %s" % [str(ev["severidade"]), t]
 	return t
@@ -711,6 +733,8 @@ static func _tentativas_hoje(s: GameState, ev: Dictionary) -> int:
 
 
 static func _motivo_opcao(s: GameState, ev: Dictionary, op: Dictionary) -> String:
+	if EventosEquipe.eh(str(ev["tipo"])):
+		return EventosEquipe.motivo(s, ev, op)
 	var efeito := str(op["efeito"])
 	var r := Releases.atual(s)
 	match efeito:
@@ -754,7 +778,7 @@ static func opcoes(s: GameState, ev: Dictionary) -> Array:
 		return lista
 	if str(ev["tipo"]) == "incidente":
 		return estrategias_incidente(s, ev)
-	for op: Dictionary in dados()["eventos"][str(ev["tipo"])]["opcoes"]:
+	for op: Dictionary in definicao(str(ev["tipo"]))["opcoes"]:
 		var motivo := _motivo_opcao(s, ev, op)
 		var nome := str(op["nome"])
 		if str(op["efeito"]) in ["po_negociar", "gestor_replanejar", "escopo_aceitar"] and motivo.is_empty():
@@ -765,7 +789,7 @@ static func opcoes(s: GameState, ev: Dictionary) -> Array:
 
 
 static func _opcao(tipo: String, id: String) -> Dictionary:
-	for op: Dictionary in dados()["eventos"][tipo]["opcoes"]:
+	for op: Dictionary in definicao(tipo).get("opcoes", []):
 		if str(op["id"]) == id:
 			return op
 	return {}
@@ -998,6 +1022,8 @@ static func _iniciar_acao(s: GameState, d: Dictionary, ev: Dictionary, p: Dictio
 		if not bool(reg.get("ok", false)):
 			return _erro(MotorD20.texto(str(reg.get("motivo", "invalida"))))
 	p["tentativa_id"] = id
+	if EventosEquipe.eh(str(ev["tipo"])):
+		EventosEquipe.rolar(s, ev, _opcao(str(ev["tipo"]), str(p.get("opcao", ""))), dado_teste)
 	d["pendente"] = _v(s, p)
 	d["revisao"] = int(d["revisao"]) + 1
 	ev["reconhecido"] = true
@@ -1124,24 +1150,31 @@ static func concluir_pendente(s: GameState) -> void:
 		"decidir":
 			var op := _opcao(str(ev["tipo"]), str(p["opcao"]))
 			var msg := ""
-			if sucesso:
+			if EventosEquipe.eh(str(ev["tipo"])):
+				var re := EventosEquipe.concluir(s, ev, op)
+				ev["decisao"] = str(op["id"])
+				_registrar_decisao(s, d, ev, op, bool(re["sucesso"]))
+				_encerrar(s, ev, "concluido", str(re["mensagem"]))
+				d["aviso"] = str(re["mensagem"])
+			elif sucesso:
 				msg = _aplicar_efeito(s, d, ev, op)
 			else:
 				msg = str(op["falha"])
 				if resultado == "falha_critica":
 					_divida(s, 1)
 					msg += " A dívida técnica aumentou."
-			ev["decisao"] = str(op["id"])
-			_registrar_decisao(s, d, ev, op, sucesso)
-			var canal := str(ev.get("canal", ""))
-			var interacao := "gestor" if canal == "gestor" else ("po" if canal == "po" else "conversa")
-			if str(op.get("efeito", "")) in ["po_negociar", "escopo_negociar", "gestor_replanejar"]:
-				interacao = "prazo" if str(op.get("efeito", "")) != "gestor_replanejar" else "gestor"
-			var social := RpgSocial.reagir(s, "evento:%s:%s" % [str(ev["id"]), str(op["id"])], interacao)
-			if not social.is_empty():
-				msg = "%s %s" % [msg, social]
-			_encerrar(s, ev, "concluido", msg)
-			d["aviso"] = msg
+			if not EventosEquipe.eh(str(ev["tipo"])):
+				ev["decisao"] = str(op["id"])
+				_registrar_decisao(s, d, ev, op, sucesso)
+				var canal_ev := str(ev.get("canal", ""))
+				var interacao := "gestor" if canal_ev == "gestor" else ("po" if canal_ev == "po" else "conversa")
+				if str(op.get("efeito", "")) in ["po_negociar", "escopo_negociar", "gestor_replanejar"]:
+					interacao = "prazo" if str(op.get("efeito", "")) != "gestor_replanejar" else "gestor"
+				var social := RpgSocial.reagir(s, "evento:%s:%s" % [str(ev["id"]), str(op["id"])], interacao)
+				if not social.is_empty():
+					msg = "%s %s" % [msg, social]
+				_encerrar(s, ev, "concluido", msg)
+				d["aviso"] = msg
 		"resolver":
 			_concluir_resolucao(s, d, ev, str(p["opcao"]), id, resultado)
 	d["revisao"] = int(d["revisao"]) + 1
@@ -1412,7 +1445,7 @@ static func responder_daily(s: GameState, valor: int) -> String:
 		return ""
 	var d := estado(s)
 	var escolhida: Dictionary = {}
-	for op: Dictionary in dados()["eventos"][str(ev["tipo"])]["opcoes"]:
+	for op: Dictionary in definicao(str(ev["tipo"]))["opcoes"]:
 		if int(op.get("daily", -1)) == valor:
 			escolhida = op
 	if escolhida.is_empty():
@@ -1432,7 +1465,7 @@ static func daily_permitida(s: GameState, valor: int) -> bool:
 	var ev := daily(s)
 	if ev.is_empty():
 		return true
-	for op: Dictionary in dados()["eventos"][str(ev["tipo"])]["opcoes"]:
+	for op: Dictionary in definicao(str(ev["tipo"]))["opcoes"]:
 		if int(op.get("daily", -1)) == valor:
 			return _motivo_opcao(s, ev, op).is_empty()
 	return false

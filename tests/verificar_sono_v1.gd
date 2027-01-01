@@ -85,6 +85,13 @@ func centro(c: Control) -> Vector2:
 	return c.get_global_transform_with_canvas() * (c.size * 0.5)
 
 
+func esperar_cutscene(limite_ms := 10000) -> CutsceneSono:
+	var inicio := Time.get_ticks_msec()
+	while cena() == null and Time.get_ticks_msec() - inicio < limite_ms:
+		await process_frame
+	return cena()
+
+
 func cena() -> CutsceneSono:
 	if not game.sono_em_andamento():
 		return null
@@ -244,6 +251,7 @@ func rodar() -> void:
 	var botao := casa.get_node("%Dormir") as Button
 	var pos_botao := centro(botao)
 	await clicar_em(pos_botao)
+	await esperar_cutscene()
 	var c := controlar()
 	verificar(c != null, "mouse abre a cutscene")
 	if c == null:
@@ -311,6 +319,7 @@ func rodar() -> void:
 	botao = casa.get_node("%Dormir") as Button
 	botao.grab_focus()
 	await tecla(KEY_ENTER)
+	await esperar_cutscene()
 	c = controlar()
 	verificar(c != null, "teclado abre a cutscene")
 	if c != null:
@@ -346,6 +355,7 @@ func rodar() -> void:
 		var layout_antes := quarto.layout.duplicate(true)
 		await acomodar(3)
 		await tocar_em(centro(botao))
+		await esperar_cutscene()
 		c = controlar()
 		verificar(c != null, "toque abre a cutscene: " + str(caso[0]))
 		if c != null:
@@ -362,6 +372,7 @@ func rodar() -> void:
 	s = game.state
 	verificar((casa.get_node("%FimDoDia") as Control).visible, "painel de fim do dia visível")
 	await clicar_em(centro(casa.get_node("%DormirAgora") as Button))
+	await esperar_cutscene()
 	c = controlar()
 	verificar(c != null, "Dormir do fim do dia abre a cutscene")
 	if c != null:
@@ -453,6 +464,7 @@ func rodar() -> void:
 		verificar(cena() == null and s.dia == 6, "celular fora de casa não abre cutscene")
 		s.trabalho["jornada"] = {}
 		cel.call("dormir")
+		await esperar_cutscene()
 		c = controlar()
 		verificar(c != null, "celular abre a mesma cutscene")
 		if c != null:
@@ -512,7 +524,7 @@ func rodar() -> void:
 		DirAccess.make_dir_recursive_absolute(pasta + "quadros/")
 	var inicio := Time.get_ticks_msec()
 	await clicar_em(centro(casa.get_node("%Dormir") as Button))
-	c = cena()
+	c = await esperar_cutscene()
 	verificar(c != null, "execução em tempo real abre a cutscene")
 	var quadro := 0
 	var proximo := 0.0

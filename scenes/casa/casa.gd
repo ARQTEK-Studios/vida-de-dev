@@ -34,6 +34,9 @@ var _tween_vibrar: Tween
 var _intro: CinematicaChegada
 var _gate: GateHabilidades # distribuição inicial de pontos (ADR 0015); bloqueia o jogo enquanto aberta
 var _aviso_depois_do_gate := false
+var _acao_casa := ""
+var _apos_caminhada: Callable = Callable()
+var _fim_visivel_sono := false
 
 
 func _ready() -> void:
@@ -59,12 +62,14 @@ func _ready() -> void:
 	else:
 		_moradores.canto_pet = CatalogoMoradiasV1.pe_pet("quitinete")
 	_moradores.mostrar(Game.state.personagem, Game.state.pet)
+	if not _moradores.acao_no_destino.is_connected(_ao_acao_destino):
+		_moradores.acao_no_destino.connect(_ao_acao_destino)
 	# A introdução de uma partida nova acontece aqui, na quitinete que segue no jogo.
 	# A flag é consumida já: nem recarregar a cena nem voltar do trabalho repete a chegada.
 	var introducao := Game.chegada_pendente
 	Game.chegada_pendente = false
 	if Settings.caminhada_casa:
-		_moradores.ativar_circulacao(CatalogoMoradiasV1.layout_inicial())
+		_moradores.ativar_circulacao(CatalogoMoradiasV1.layout_inicial(), "quitinete")
 		if introducao:
 			_moradores.iniciar_chegada()
 	var piso: Control = %PisoClique
@@ -341,13 +346,26 @@ func _mostrar_fim_do_dia() -> void:
 func _dormir() -> void:
 	if _gate != null or Game.pausa_manual() or Game.sono_em_andamento():
 		return
+	if _acao_casa == "dormir":
+		return
+	if _moradores.circulacao_casa and _moradores.pode_andar():
+		_acao_casa = "dormir"
+		_fim_visivel_sono = _fim_do_dia.visible
+		_fim_do_dia.hide()
+		if _moradores.ir_para_acao(_moradores.ponto_acao("dormir"), "dormir"):
+			return
+		_acao_casa = ""
+	_abrir_sono()
+
+
+func _abrir_sono() -> void:
 	if not Game.pode_iniciar_sono():
 		_moradores.cancelar_rotas()
 		_fim_do_dia.hide()
 		Game.dormir()
 		Game.rodando = not Consequencias.encerrado(Game.state)
 		return
-	var fim_visivel := _fim_do_dia.visible
+	var fim_visivel := _fim_visivel_sono or _fim_do_dia.visible
 	_fim_do_dia.hide()
 	var abriu := Game.iniciar_sono(self, func(sucesso: bool) -> void:
 		if sucesso:
@@ -359,6 +377,29 @@ func _dormir() -> void:
 		_moradores.cancelar_rotas()
 	elif fim_visivel:
 		_fim_do_dia.show()
+
+
+func _ao_acao_destino(acao: String) -> void:
+	if acao != _acao_casa:
+		return
+	_acao_casa = ""
+	if acao == "dormir":
+		_abrir_sono()
+	elif acao in ["mesa", "porta"] and _apos_caminhada.is_valid():
+		var cb := _apos_caminhada
+		_apos_caminhada = Callable()
+		cb.call()
+
+
+func preparar_caminhada_entrada(destino: String, continuar: Callable) -> void:
+	var acao := "mesa" if destino == "mesa" else "porta"
+	_acao_casa = acao
+	_apos_caminhada = continuar
+	if not _moradores.circulacao_casa or not _moradores.pode_andar():
+		_ao_acao_destino(acao)
+		return
+	if not _moradores.ir_para_acao(_moradores.ponto_acao(acao), acao):
+		_ao_acao_destino(acao)
 
 
 func mostrar_descanso_sono(d: Dictionary) -> void:
@@ -377,7 +418,7 @@ func _pausar() -> void:
 		return
 	if Game.pausa_automatica():
 		return
-	_moradores.cancelar_rotas()
+	# A pausa congela a rota; cancelar aqui faria o personagem voltar a idle.
 	_fechar_celular()
 	Game.pausar(Game.MOTIVO_MANUAL, Game.TIPO_MANUAL)
 	get_tree().paused = true
@@ -486,12 +527,15 @@ func _ao_piso(event: InputEvent) -> void:
 			_moradores.pular_chegada()
 			get_viewport().set_input_as_handled()
 		return
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		_moradores.clique_piso(event.position)
-		get_viewport().set_input_as_handled()
-	elif event is InputEventScreenTouch and event.pressed:
-		_moradores.clique_piso(event.position)
-		get_viewport().set_input_as_handled()
+	var clicou: bool = (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) or (event is InputEventScreenTouch and event.pressed)
+	if not clicou:
+		return
+	if _acao_casa != "":
+		_acao_casa = ""
+		_apos_caminhada = Callable()
+		_moradores.cancelar_rotas()
+	_moradores.clique_piso(event.position)
+	get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:

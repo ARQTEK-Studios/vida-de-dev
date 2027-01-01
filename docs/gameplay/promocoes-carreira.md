@@ -115,7 +115,7 @@ Notificações de convite, proposta, aceite, recusa e expiração chegam em Mens
 
 ### Expediente
 
-As novas responsabilidades são o texto do catálogo de cargos. **As atividades próprias por cargo ainda não mudam o expediente.** Com `expediente.manter_nivel_anterior`, `QuadroSprint.nivel_do_emprego` continua no nível anterior à primeira promoção. 6D, 6E e 6F não foram implementados. Cargos avançados não foram liberados no feed.
+As novas responsabilidades são o texto do catálogo de cargos. **Sem `responsabilidades_v1`, as atividades próprias por cargo não mudam o expediente.** Com `expediente.manter_nivel_anterior`, `QuadroSprint.nivel_do_emprego` continua no nível anterior à primeira promoção. Com `responsabilidades_v1` ligada, o expediente passa a usar o cargo promovido ([Responsabilidades e equipe](responsabilidades-equipe.md)). 6F não foi implementado. Cargos avançados não foram liberados no feed.
 
 ## Proposta de balanceamento salarial
 

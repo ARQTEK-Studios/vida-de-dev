@@ -88,7 +88,7 @@ func _process(_delta: float) -> void:
 	var computador: Variant = cena.get("_computador")
 	if computador is Control and is_instance_valid(computador) and bool((computador as Control).get("_resultado_aberto")):
 		return
-	for nome in ["PainelEntregas", "PainelD20"]:
+	for nome in ["PainelEntregas", "PainelD20", "PainelEquipe"]:
 		if cena.find_child(nome, true, false) != null:
 			return
 	var novo := abrir()

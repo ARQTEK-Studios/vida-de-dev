@@ -51,6 +51,8 @@ Com as flags do [ADR 0034](../decisions/v1/0034-rpg-social-jornada-banco.md), `t
 
 `trabalho.continuidade` é opcional ([ADR 0039](../decisions/v1/0039-continuidade-expediente-energia.md)) e guarda refinamentos, backlog, histórico de tickets e sequência. `Game.refinar` grava antes de mostrar a resposta e desfaz a mudança se a gravação falhar. O id do refinamento impede geração duplicada. Schema 17, sem migração.
 
+`trabalho.equipe` é opcional ([ADR 0041](../decisions/v1/0041-gestao-de-equipe.md)). As rolagens dos NPCs ficam salvas por tentativa e o contador `revisao` impede ações repetidas. `Game.executar_equipe` desfaz a mudança se a gravação falhar. Schema 17, sem migração.
+
 ## Negociação Salarial (2026-12-29)
 
 `emprego.negociacao_salarial` é opcional ([ADR 0035](../decisions/v1/0035-negociacao-salarial.md)). `GameState._normalizar_contrato` converte seus números em inteiros. `Game.negociar_salario` grava antes de mostrar a reação e desfaz a mudança se a gravação falhar. `faixas` em horas extras também é opcional. Schema 17, sem migração.

@@ -1,7 +1,7 @@
 class_name CatalogoCaminhada
 extends RefCounted
-## Resolvedor único da caminhada candidata. Tenta V3A e depois V3B.1.
-## Não troca a aparência do jogador por outro preset.
+## Resolvedor único da caminhada. Prefere o pacote modular V3C.2.
+## V3A e V3B.1 ficam no disco para rollback. Não troca a aparência do jogador.
 
 const DIRECOES: Array[String] = ["frente", "costas", "direita", "esquerda"]
 const QUADROS := 4
@@ -9,6 +9,8 @@ const CADENCIA := 0.21
 
 
 static func preset_de(aparencia: Dictionary) -> String:
+	if CatalogoCaminhadaV3C.pronto(aparencia):
+		return CatalogoCaminhadaV3C.look_id(aparencia)
 	var v3a := CatalogoCaminhadaV3A.preset_de(aparencia)
 	if v3a != "":
 		return v3a
@@ -16,10 +18,14 @@ static func preset_de(aparencia: Dictionary) -> String:
 
 
 static func familia(preset: String) -> String:
+	if preset == "":
+		return ""
 	if CatalogoCaminhadaV3A.PRESETS.has(preset):
 		return "v3a"
 	if CatalogoCaminhadaV3B.presets().has(preset):
 		return "v3b"
+	if preset.split("_").size() == 4:
+		return "v3c"
 	return ""
 
 
@@ -40,7 +46,7 @@ static func quadro_de_fase(fase: float, reduzir: bool) -> int:
 
 
 static func tem_repouso_direcional(preset: String) -> bool:
-	return familia(preset) == "v3b"
+	return familia(preset) in ["v3b", "v3c"]
 
 
 static func tem_alcance(preset: String) -> bool:
@@ -50,6 +56,9 @@ static func tem_alcance(preset: String) -> bool:
 static func limitacao(aparencia: Dictionary) -> String:
 	if preset_de(aparencia) != "":
 		return ""
+	var v3c := CatalogoCaminhadaV3C.diagnostico(aparencia)
+	if v3c != "":
+		return v3c
 	return "aparência sem pose de caminhada: %s/%s/%s/%s/%s. Diferente do preset V3B.1 em: %s" % [
 		str(aparencia.get("sexo", "")),
 		str(aparencia.get("corpo", "")),
@@ -60,8 +69,7 @@ static func limitacao(aparencia: Dictionary) -> String:
 	]
 
 
-## O que impede a aparência de usar a caminhada V3B.1 (barba longa e óculos).
-## Diagnóstico para decidir qual arte produzir; não muda nenhuma regra.
+## Diagnóstico histórico do preset V3B.1. A caminhada V3C.2 não usa esta lista.
 static func diferencas_v3b(aparencia: Dictionary) -> PackedStringArray:
 	var exigido := {"sexo": "m", "corpo": "medio", "altura": "medio", "peca": "camiseta", "cabelo": "curto", "barba_estilo": "longa"}
 	var faltas := PackedStringArray()

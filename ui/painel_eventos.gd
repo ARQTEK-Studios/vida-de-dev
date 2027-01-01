@@ -260,7 +260,7 @@ func _tela_lista(corpo: HBoxContainer, s: GameState) -> void:
 		if not EV.aberto(ev) or str(ev["canal"]) == "daily":
 			continue
 		n += 1
-		var b := _opcao(esq, "Evento%d" % i, "%s\n%s · %s" % [EV.titulo(ev), str(EV.dados()["canais"][str(ev["canal"])]), _situacao(ev)], _abrir_evento.bind(str(ev["id"])))
+		var b := _opcao(esq, "Evento%d" % i, "%s\n%s · %s" % [EV.titulo(ev), EV.canal(str(ev["canal"])), _situacao(ev)], _abrir_evento.bind(str(ev["id"])))
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if n == 0:
 		_add(esq, _e("vazio"), Paleta.CINZA_CLARO, 18, "Vazio")
@@ -363,7 +363,7 @@ func _tela_evento(corpo: HBoxContainer, s: GameState, ev: Dictionary) -> void:
 		var sev := str(ev["severidade"])
 		_add(esq, "%s · %s · %s" % [sev, str(EV.dados()["severidades"][sev]), _situacao(ev)], Paleta.ROSA if EV.aberto(ev) else Paleta.VERDE, 21, "Severidade")
 	else:
-		_secao(esq, str(EV.dados()["canais"][str(ev["canal"])]))
+		_secao(esq, EV.canal(str(ev["canal"])))
 	_add(esq, EV.descricao(s, ev), Paleta.PAPEL, 18, "Descricao")
 	if incidente:
 		for linha: String in EV.evidencias(s, ev):
@@ -385,6 +385,37 @@ func _tela_evento(corpo: HBoxContainer, s: GameState, ev: Dictionary) -> void:
 				var bi := _opcao(esq, "Investigar_" + fonte, rotulo, _agir_evento.bind("investigar", {"fonte": fonte}), false, motivo_inv)
 				if EnergiaAtividade.ativa():
 					bi.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	elif EventosEquipe.eh(str(ev["tipo"])):
+		var m := EventosEquipe.membro(s, ev)
+		if not m.is_empty():
+			var h := HBoxContainer.new()
+			h.name = "MembroEvento"
+			h.add_theme_constant_override("separation", 8)
+			esq.add_child(h)
+			var janela := Control.new()
+			janela.name = "Retrato"
+			janela.custom_minimum_size = Vector2(56, 64)
+			janela.clip_contents = true
+			janela.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			h.add_child(janela)
+			var figura := FiguraPersonagem.new()
+			figura.definir(Aparencia.normalizar(m["aparencia"]))
+			figura.definir_base(Expressoes.do_estado(int(m["energia"]), int(m["estresse"]), int(m["humor"])))
+			figura.position = figura.posicao_do_rosto(janela.custom_minimum_size).floor()
+			figura.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			janela.add_child(figura)
+			var info := _label("%s\n%s\n%s %d · %s %d" % [str(m["nome"]), CatalogoCargos.nome_cargo(str(m["cargo"])),
+				Equipe.ui("confianca"), int(m["confianca"]), Equipe.ui("satisfacao"), int(m["satisfacao"])], 16, Paleta.CINZA_CLARO)
+			info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			h.add_child(info)
+			if EV.aberto(ev) and not _escolha.is_empty() and bool(EV._opcao(str(ev["tipo"]), _escolha).get("social", false)):
+				_secao(esq, Equipe.ui("conversa"))
+				var pv := EventosEquipe.previa(s, ev)
+				var mods: Array[String] = []
+				for mod: Dictionary in pv["modificadores"]:
+					mods.append("%s %s" % [str(mod["nome"]), Apresentador.sinal(int(mod["valor"]))])
+				_add(esq, Equipe.ui("chance_social", {"n": int(pv["probabilidade"])}), Paleta.VERDE, 19, "Probabilidade")
+				_add(esq, "%s %d · %s" % [_u("dificuldade"), int(pv["dificuldade"]), " · ".join(mods)], Paleta.CINZA_CLARO, 16, "ModificadoresSociais")
 	else:
 		_add(esq, "%s · %s\nSprint %d · release %s\nInfraestrutura: %s" % [str(c["empresa"]), str(c["cargo"]), int(c["sprint"]), str(c["release"]), str(c["infra"])], Paleta.CINZA_CLARO, 17)
 

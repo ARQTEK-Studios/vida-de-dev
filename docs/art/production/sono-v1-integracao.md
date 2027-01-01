@@ -27,7 +27,7 @@ A casa usa `neutro_jardim`, com `neutro_bairro` e `neutro_rural` como reservas, 
 
 Período pelo relógio do jogo, em `CatalogoMoradiasV1.periodo_de`: manhã antes de 09:00, dia de 09:00 a 16:59 e tarde de 17:00 a 18:59 mostram **dia**; a partir de 19:00 mostra **noite**. O jogo não tem faixas separadas de amanhecer e anoitecer.
 
-O interior mantém a luz quente pintada. À noite fica com as cores originais; de dia recebe o ajuste leve `Paleta.SONO_INTERIOR_DIA` da demonstração. O tom noturno escuro da moradia comum não é aplicado, para preservar o abajur pintado. Não há interiores diferentes por período.
+O interior mantém a luz quente pintada. À noite fica com as cores originais; de dia recebe o ajuste leve `Paleta.SONO_INTERIOR_DIA` da demonstração. A quitinete jogável também preserva essa luz pintada à noite: a janela muda para a paisagem noturna e o interior não recebe tinta azul. Não há interiores diferentes por período na cutscene.
 
 A mobília e as camas existentes são vistas de frente e não têm versão em primeira pessoa. A cutscene usa a coberta do tipo de imóvel e não altera a mobília.
 
@@ -79,7 +79,7 @@ Pontos de entrada:
 
 Não há atalho de teclado dedicado; Enter ou Espaço acionam o botão com foco. A cama da moradia não é um ponto de entrada.
 
-Todos chamam `Game.iniciar_sono()`. A ação exige estar em casa, fora de trajeto, com a partida ativa e sem pausa manual ou modal de entrada. Não há confirmação nem horário mínimo. Ação inválida mantém o comportamento anterior e não abre a cutscene.
+Na casa, Dormir e o celular andam até a cama e só então chamam `Game.iniciar_sono()`. Fora da casa, o expediente continua chamando a cutscene direto. A ação exige estar em casa, fora de trajeto, com a partida ativa e sem pausa manual ou modal de entrada. Não há confirmação nem horário mínimo. Ação inválida mantém o comportamento anterior e não abre a cutscene.
 
 `ui/fluxo_sono.gd` trava a ação, oculta a cena, o celular e as camadas globais e adquire a pausa `cutscene` de `Game`, a mesma da Academia V1. `ui/cutscene_sono.gd` estende `CutsceneAutocuidado` e é somente visual.
 

@@ -115,7 +115,7 @@ static func _recuperar(s: GameState, d: Dictionary) -> void:
 			continue
 		for t: Dictionary in r.get("tickets", []):
 			var codigo := str(t.get("codigo", ""))
-			if vistos.has(codigo):
+			if vistos.has(codigo) or codigo.begins_with("Q-"):
 				continue
 			vistos[codigo] = true
 			var fid := str(t.get("feature", ""))
@@ -130,7 +130,7 @@ static func _recuperar(s: GameState, d: Dictionary) -> void:
 			sp["pontos"] = int(sp["pontos"]) + int(t.get("pontos", 0))
 	for c: Dictionary in sprint.get("tarefas", []):
 		var n := int(c.get("tentativas", 0))
-		if n <= 0 or QuadroSprint.eh_deploy(c):
+		if n <= 0 or QuadroSprint.eh_deploy(c) or c.has("executor"):
 			continue
 		var sp := _sprint(d, atual)
 		sp["recuperada"] = true
@@ -252,7 +252,7 @@ static func registrar_sprint(s: GameState, sprint: Dictionary, cumprida: bool) -
 	if bool(sp["fechada"]):
 		return
 	for c: Dictionary in sprint.get("tarefas", []):
-		if not _atividade(c):
+		if not _atividade(c) or Equipe.fora_da_meta(c):
 			continue
 		# Pendências contam como prazo perdido.
 		if str(c.get("etapa", "")) != "concluida" and QuadroSprint.feature(sprint, str(c.get("feature", ""))).has("prazo_dia"):
@@ -460,7 +460,7 @@ static func _equipe(s: GameState, d: Dictionary) -> Dictionary:
 	var oportunidades := 0
 	var soma_e := 0
 	for x: Dictionary in _decisoes(s):
-		var opcoes: Array = (EventosDinamicos.dados()["eventos"].get(str(x["tipo"]), {}) as Dictionary).get("opcoes", [])
+		var opcoes: Array = EventosDinamicos.definicao(str(x["tipo"])).get("opcoes", [])
 		var tem := false
 		for o: Dictionary in opcoes:
 			tem = tem or colab.has(str(o.get("id", "")))

@@ -1,0 +1,16 @@
+{
+  "counts": {
+    "looks": 72,
+    "atlases": 504,
+    "frentePreservada": 504,
+    "quadros": 1152,
+    "espelhos": 288,
+    "mascaras": 1152,
+    "sociaisComAntebraco": 288,
+    "moletom": 288,
+    "manchasAntigas": 18662,
+    "manchasNovas": 0,
+    "arquivosComPixelsAlterados": 348
+  },
+  "errors": []
+}

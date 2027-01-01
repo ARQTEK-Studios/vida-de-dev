@@ -1,0 +1,740 @@
+{
+  "stats": {
+    "looks": 72,
+    "frames": 864,
+    "social": 192,
+    "skin": 122205,
+    "cuffs": 8800,
+    "belt": 12372,
+    "hoodie": 192,
+    "spots": 19132,
+    "hood": 5080,
+    "anatomia": 432,
+    "changedFiles": 0,
+    "socialZero": [],
+    "hoodieZero": []
+  },
+  "records": [
+    {
+      "key": "m/magro/baixo/camiseta",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 0,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "m/magro/baixo/moletom",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 1287,
+      "hood": 212,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "m/magro/baixo/social",
+      "skin": 4762,
+      "cuffs": 298,
+      "spots": 0,
+      "hood": 0,
+      "belt": 409,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "m/magro/medio/camiseta",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 0,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "m/magro/medio/moletom",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 1364,
+      "hood": 212,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "m/magro/medio/social",
+      "skin": 5644,
+      "cuffs": 307,
+      "spots": 0,
+      "hood": 0,
+      "belt": 409,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "m/magro/alto/camiseta",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 0,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "m/magro/alto/moletom",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 1457,
+      "hood": 212,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "m/magro/alto/social",
+      "skin": 6059,
+      "cuffs": 302,
+      "spots": 0,
+      "hood": 0,
+      "belt": 397,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "m/medio/baixo/camiseta",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 0,
+      "belt": 0,
+      "anatomia": 0,
+      "frames": 12
+    },
+    {
+      "key": "m/medio/baixo/moletom",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 1417,
+      "hood": 212,
+      "belt": 0,
+      "anatomia": 0,
+      "frames": 12
+    },
+    {
+      "key": "m/medio/baixo/social",
+      "skin": 4928,
+      "cuffs": 385,
+      "spots": 0,
+      "hood": 0,
+      "belt": 475,
+      "anatomia": 0,
+      "frames": 12
+    },
+    {
+      "key": "m/medio/medio/camiseta",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 0,
+      "belt": 0,
+      "anatomia": 0,
+      "frames": 12
+    },
+    {
+      "key": "m/medio/medio/moletom",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 1498,
+      "hood": 212,
+      "belt": 0,
+      "anatomia": 0,
+      "frames": 12
+    },
+    {
+      "key": "m/medio/medio/social",
+      "skin": 5879,
+      "cuffs": 395,
+      "spots": 0,
+      "hood": 0,
+      "belt": 475,
+      "anatomia": 0,
+      "frames": 12
+    },
+    {
+      "key": "m/medio/alto/camiseta",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 0,
+      "belt": 0,
+      "anatomia": 0,
+      "frames": 12
+    },
+    {
+      "key": "m/medio/alto/moletom",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 1599,
+      "hood": 212,
+      "belt": 0,
+      "anatomia": 0,
+      "frames": 12
+    },
+    {
+      "key": "m/medio/alto/social",
+      "skin": 6333,
+      "cuffs": 387,
+      "spots": 0,
+      "hood": 0,
+      "belt": 461,
+      "anatomia": 0,
+      "frames": 12
+    },
+    {
+      "key": "m/musculoso/baixo/camiseta",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 0,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "m/musculoso/baixo/moletom",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 1546,
+      "hood": 212,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "m/musculoso/baixo/social",
+      "skin": 5008,
+      "cuffs": 418,
+      "spots": 0,
+      "hood": 0,
+      "belt": 557,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "m/musculoso/medio/camiseta",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 0,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "m/musculoso/medio/moletom",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 1635,
+      "hood": 212,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "m/musculoso/medio/social",
+      "skin": 6002,
+      "cuffs": 438,
+      "spots": 0,
+      "hood": 0,
+      "belt": 557,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "m/musculoso/alto/camiseta",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 0,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "m/musculoso/alto/moletom",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 1745,
+      "hood": 212,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "m/musculoso/alto/social",
+      "skin": 6478,
+      "cuffs": 435,
+      "spots": 0,
+      "hood": 0,
+      "belt": 541,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "m/gordo/baixo/camiseta",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 0,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "m/gordo/baixo/moletom",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 1754,
+      "hood": 212,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "m/gordo/baixo/social",
+      "skin": 5208,
+      "cuffs": 448,
+      "spots": 0,
+      "hood": 0,
+      "belt": 666,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "m/gordo/medio/camiseta",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 0,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "m/gordo/medio/moletom",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 1862,
+      "hood": 212,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "m/gordo/medio/social",
+      "skin": 6230,
+      "cuffs": 469,
+      "spots": 0,
+      "hood": 0,
+      "belt": 666,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "m/gordo/alto/camiseta",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 0,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "m/gordo/alto/moletom",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 1968,
+      "hood": 212,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "m/gordo/alto/social",
+      "skin": 6691,
+      "cuffs": 475,
+      "spots": 0,
+      "hood": 0,
+      "belt": 642,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "f/magro/baixo/camiseta",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 0,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "f/magro/baixo/moletom",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 212,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "f/magro/baixo/social",
+      "skin": 3927,
+      "cuffs": 315,
+      "spots": 0,
+      "hood": 0,
+      "belt": 407,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "f/magro/medio/camiseta",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 0,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "f/magro/medio/moletom",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 211,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "f/magro/medio/social",
+      "skin": 4288,
+      "cuffs": 326,
+      "spots": 0,
+      "hood": 0,
+      "belt": 400,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "f/magro/alto/camiseta",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 0,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "f/magro/alto/moletom",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 211,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "f/magro/alto/social",
+      "skin": 4640,
+      "cuffs": 323,
+      "spots": 0,
+      "hood": 0,
+      "belt": 382,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "f/medio/baixo/camiseta",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 0,
+      "belt": 0,
+      "anatomia": 0,
+      "frames": 12
+    },
+    {
+      "key": "f/medio/baixo/moletom",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 212,
+      "belt": 0,
+      "anatomia": 0,
+      "frames": 12
+    },
+    {
+      "key": "f/medio/baixo/social",
+      "skin": 4026,
+      "cuffs": 314,
+      "spots": 0,
+      "hood": 0,
+      "belt": 472,
+      "anatomia": 0,
+      "frames": 12
+    },
+    {
+      "key": "f/medio/medio/camiseta",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 0,
+      "belt": 0,
+      "anatomia": 0,
+      "frames": 12
+    },
+    {
+      "key": "f/medio/medio/moletom",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 211,
+      "belt": 0,
+      "anatomia": 0,
+      "frames": 12
+    },
+    {
+      "key": "f/medio/medio/social",
+      "skin": 4412,
+      "cuffs": 320,
+      "spots": 0,
+      "hood": 0,
+      "belt": 460,
+      "anatomia": 0,
+      "frames": 12
+    },
+    {
+      "key": "f/medio/alto/camiseta",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 0,
+      "belt": 0,
+      "anatomia": 0,
+      "frames": 12
+    },
+    {
+      "key": "f/medio/alto/moletom",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 211,
+      "belt": 0,
+      "anatomia": 0,
+      "frames": 12
+    },
+    {
+      "key": "f/medio/alto/social",
+      "skin": 4794,
+      "cuffs": 322,
+      "spots": 0,
+      "hood": 0,
+      "belt": 447,
+      "anatomia": 0,
+      "frames": 12
+    },
+    {
+      "key": "f/musculoso/baixo/camiseta",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 0,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "f/musculoso/baixo/moletom",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 212,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "f/musculoso/baixo/social",
+      "skin": 3957,
+      "cuffs": 327,
+      "spots": 0,
+      "hood": 0,
+      "belt": 532,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "f/musculoso/medio/camiseta",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 0,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "f/musculoso/medio/moletom",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 211,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "f/musculoso/medio/social",
+      "skin": 4265,
+      "cuffs": 326,
+      "spots": 0,
+      "hood": 0,
+      "belt": 524,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "f/musculoso/alto/camiseta",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 0,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "f/musculoso/alto/moletom",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 211,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "f/musculoso/alto/social",
+      "skin": 4639,
+      "cuffs": 326,
+      "spots": 0,
+      "hood": 0,
+      "belt": 511,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "f/gordo/baixo/camiseta",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 0,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "f/gordo/baixo/moletom",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 212,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "f/gordo/baixo/social",
+      "skin": 4226,
+      "cuffs": 402,
+      "spots": 0,
+      "hood": 0,
+      "belt": 682,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "f/gordo/medio/camiseta",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 0,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "f/gordo/medio/moletom",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 211,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "f/gordo/medio/social",
+      "skin": 4652,
+      "cuffs": 381,
+      "spots": 0,
+      "hood": 0,
+      "belt": 661,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "f/gordo/alto/camiseta",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 0,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "f/gordo/alto/moletom",
+      "skin": 0,
+      "cuffs": 0,
+      "spots": 0,
+      "hood": 211,
+      "belt": 0,
+      "anatomia": 8,
+      "frames": 12
+    },
+    {
+      "key": "f/gordo/alto/social",
+      "skin": 5157,
+      "cuffs": 361,
+      "spots": 0,
+      "hood": 0,
+      "belt": 639,
+      "anatomia": 8,
+      "frames": 12
+    }
+  ],
+  "arquivosComPixelsAlterados": 348
+}

@@ -30,7 +30,7 @@ Períodos, pelo `Game.state.minuto`:
 - Tarde: 17:00–18:59
 - Noite: 19:00–23:00
 
-A paisagem usa a arte do período. Estrutura, móveis, personagem e pet recebem o mesmo tom. Não há segundo relógio.
+A paisagem usa a arte do período. Manhã e tarde tingem estrutura, móveis, personagem e pet. À noite o interior mantém a luz quente pintada: estrutura, móveis, personagem e pet ficam nas cores originais, e só a janela mostra a paisagem noturna. Não há segundo relógio.
 
 A casa jogável mostra a quitinete inicial. No candidato V1.2, a cama é horizontal com cabeceira à esquerda, e a estação usa mesa, cadeira, notebook e caneca em 3/4. Os IDs continuam `cama/01_colchao`, `mesa/01_simples`, `cadeira/01_madeira`, `computador/01_notebook` e `decoracao/caneca`. Notebook e caneca são filhos do tampo. Upgrade, apartamento e casa seguem a arte V1. Troca de nível existe no laboratório. Não há compra, preço nem campo novo no save.
 
@@ -85,10 +85,8 @@ Teste: `godot --headless -s tests/verificar_introducao.gd`. Quadros: `godot -s t
 
 | Aparência | Caminhada | Porta | Como entra na introdução |
 |---|---|---|---|
-| V3A masculino médio/médio, camiseta, curto, sem óculos e barba | sim | passa | anda pela porta |
-| V3A feminino médio/médio, camiseta, curto, sem óculos e barba | sim | passa | anda pela porta |
-| V3B.1 masculino médio/médio, camiseta, curto, barba longa, óculos, Pintada | sim | passa | anda pela porta |
-| V3B.1 masculino gordo/alto, mesma roupa e acessórios | sim (aprovada) | não passa (241 px > folha de ~234 px) | corte curto |
-| Todas as outras combinações (70 geometrias e variações de cabelo, roupa, acessório, cor) | não | não se aplica | corte curto |
+| Qualquer geometria V3C.2 com cabelo do catálogo e altura baixa ou média | sim | passa | anda pela porta |
+| Altura alta, qualquer geometria | sim | não passa (cerca de 241 px > folha de ~234 px) | corte curto |
+| Cabelo `baguncado` ou `cavanhaque` | não | não se aplica | corte curto |
 
-O corte preserva a aparência escolhida e não conta como cobertura de animação. Depois da chegada, aparência sem caminhada fica parada: `Moradores.pode_andar()` bloqueia rotina, clique no piso e rota, para a figura nunca deslizar de frente (correção de 2026-12-21, captura do proprietário com barba longa e sem óculos). Pendências de produção: caminhada para as outras geometrias, recoloração na caminhada, passagem de altura alta pela porta e pose de carregar o aquário.
+O corte preserva a aparência escolhida e não conta como cobertura de animação. Depois da chegada, aparência sem arte de caminhada fica parada: `Moradores.pode_andar()` bloqueia rotina, clique no piso e rota, para a figura nunca deslizar de frente. A caminhada V3C.2 cobre as 72 geometrias, inclusive o caso gordo sem óculos. Pendências: passagem de altura alta pela porta e pose de carregar o aquário.

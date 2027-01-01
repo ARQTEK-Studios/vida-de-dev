@@ -29,3 +29,5 @@ Com as flags do ADR 0034, `trabalho.rpg_social`, `trabalho.jornada_flexivel` e `
 `emprego.desempenho` (ADR 0036) e `emprego.promocoes` (ADR 0038) são opcionais. O campo antigo `emprego.desempenho.extra` é ignorado. Candidaturas encerradas podem ter `desempenho_final` e `promocoes`.
 
 `trabalho.continuidade` (ADR 0039) é opcional. Campos opcionais do mesmo lote: `sprint.ciclo`, `ciclo`, `categoria`, `depende` e `origem_refinamento` nos cards, `energia_total`, `etapa_anterior`, `etapas_pagas` e `energia_paga` no desafio, `sem_energia` na agenda da daily, `reuniao_sem_energia` na jornada e `ciclo` na release.
+
+`trabalho.equipe` (ADR 0041) é opcional e guarda integrantes, saídas, relógio, rolagens, histórico, sprints e liderança. Cards podem ter `cargo`, `especialidade`, `responsabilidade`, `habilidade`, `gestao`, `equipe`, `proprio`, `responsavel`, `esforco`, `progresso`, `progresso_equipe`, `executor` e `resultado_equipe`. A sprint pode ter `cargo` e `equipe`.

@@ -808,6 +808,35 @@ func executar_evento_dinamico(operacao: String, parametros: Dictionary, revisao:
 	return r
 
 
+## Gestão de equipe (ADR 0041). Grava a ação inteira ou desfaz.
+func executar_equipe(operacao: String, parametros: Dictionary, revisao: int) -> Dictionary:
+	if state == null:
+		return {"ok": false, "motivo": "Nenhuma partida aberta."}
+	if acao_bloqueada_pela_pausa():
+		return {"ok": false, "motivo": "O jogo está pausado."}
+	var antes: Dictionary = {}
+	for p in state.get_property_list():
+		if int(p["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			var valor: Variant = state.get(p["name"])
+			if valor is Dictionary or valor is Array:
+				valor = valor.duplicate(true)
+			antes[p["name"]] = valor
+	var regras: GDScript = load("res://core/equipe_expediente.gd")
+	var r: Dictionary = regras.executar(state, operacao, parametros, revisao)
+	if not bool(r.get("ok", false)):
+		return r
+	if not salvar_ok():
+		for nome in antes:
+			state.set(nome, antes[nome])
+		return {"ok": false, "motivo": "Não foi possível gravar. Tente de novo."}
+	var eventos: Array[String] = []
+	eventos.assign(r.get("eventos", []))
+	_sincronizar_pausas_automaticas()
+	_emitir(eventos)
+	tempo_mudou.emit(state)
+	return r
+
+
 func viajar(modo: String, volta: bool = false) -> bool:
 	if acao_bloqueada_pela_pausa() or (state != null and Progressao.gate_pendente(state)):
 		return false

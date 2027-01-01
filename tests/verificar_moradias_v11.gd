@@ -79,6 +79,9 @@ func rodar() -> void:
 		game.tempo_mudou.emit(game.state)
 		await acomodar()
 		verificar(quarto.periodo_atual() == str(par[0]), "período " + str(par[0]))
+		if str(par[0]) == "noite":
+			verificar(quarto.cor_atual() == Color.WHITE, "noite preserva a luz pintada")
+			verificar(moradores.modulate == Color.WHITE, "moradores sem tinta azul à noite")
 		await captura("casa-" + str(par[0]))
 
 	game.state.minuto = 12 * 60

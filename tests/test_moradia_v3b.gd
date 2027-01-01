@@ -5,17 +5,21 @@ extends "res://tests/caso_de_teste.gd"
 func test_presets_v3a_e_v3b_nao_se_misturam() -> void:
 	CatalogoCaminhadaV3A.recarregar()
 	CatalogoCaminhadaV3B.recarregar()
-	igual(CatalogoCaminhada.preset_de(CatalogoCaminhadaV3A.aparencia_piloto("m")), "m_medio_medio_camiseta_curto", "v3a masculino")
-	igual(CatalogoCaminhada.preset_de(CatalogoCaminhadaV3A.aparencia_piloto("f")), "f_medio_medio_camiseta_curto", "v3a feminino")
-	igual(CatalogoCaminhada.preset_de(CatalogoCaminhadaV3B.aparencia_piloto()), CatalogoCaminhadaV3B.PRESET, "v3b barba e óculos")
+	igual(CatalogoCaminhadaV3A.preset_de(CatalogoCaminhadaV3A.aparencia_piloto("m")), "m_medio_medio_camiseta_curto", "v3a masculino intacto")
+	igual(CatalogoCaminhadaV3A.preset_de(CatalogoCaminhadaV3A.aparencia_piloto("f")), "f_medio_medio_camiseta_curto", "v3a feminino intacto")
+	igual(CatalogoCaminhadaV3B.preset_de(CatalogoCaminhadaV3B.aparencia_piloto()), CatalogoCaminhadaV3B.PRESET, "v3b barba e óculos intacto")
+	igual(CatalogoCaminhada.preset_de(CatalogoCaminhadaV3A.aparencia_piloto("m")), "m_medio_medio_camiseta", "v3c masculino")
+	igual(CatalogoCaminhada.preset_de(CatalogoCaminhadaV3A.aparencia_piloto("f")), "f_medio_medio_camiseta", "v3c feminino")
+	igual(CatalogoCaminhada.preset_de(CatalogoCaminhadaV3B.aparencia_piloto()), "m_medio_medio_camiseta", "v3c cobre o antigo v3b")
 	var v3a_oculos := CatalogoCaminhadaV3A.aparencia_piloto("m")
 	v3a_oculos["oculos"] = true
 	igual(CatalogoCaminhadaV3A.preset_de(v3a_oculos), "", "v3a recusa óculos")
 	igual(CatalogoCaminhadaV3B.preset_de(v3a_oculos), "", "v3b exige barba longa")
+	verdadeiro(CatalogoCaminhada.preset_de(v3a_oculos) != "", "v3c aceita óculos")
 	var moletom := CatalogoCaminhadaV3A.aparencia_piloto("m")
 	moletom["peca"] = "moletom"
-	igual(CatalogoCaminhada.preset_de(moletom), "", "moletom sem pose")
-	verdadeiro(CatalogoCaminhada.limitacao(moletom) != "", "limitação explícita")
+	igual(CatalogoCaminhada.preset_de(moletom), "m_medio_medio_moletom", "moletom anda no v3c")
+	igual(CatalogoCaminhada.limitacao(moletom), "", "moletom sem limitação")
 	igual(CatalogoCaminhadaV3B.ausentes().size(), 0, "arquivos v3b")
 
 
@@ -24,17 +28,23 @@ func test_variante_gordo_alto_usa_caminhada_propria() -> void:
 	var aparencia := CatalogoCaminhadaV3B.aparencia_piloto()
 	aparencia["corpo"] = "gordo"
 	aparencia["altura"] = "alto"
-	var preset := CatalogoCaminhada.preset_de(aparencia)
-	igual(preset, "m_gordo_alto_camiseta_curto_barba_longa_oculos_pintada", "gordo alto com barba e óculos anda")
-	igual(CatalogoCaminhada.familia(preset), "v3b")
-	igual(CatalogoCaminhada.limitacao(aparencia), "", "sem aviso de limitação")
-	igual(CatalogoCaminhadaV3B.ausentes(preset).size(), 0, "23 quadros da variante")
-	verdadeiro(CatalogoCaminhadaV3B.relativo_direcao("direita", 2, preset).begins_with("caminhada_v3b_gordo_alto/"), "pasta da variante")
+	var preset_v3b := CatalogoCaminhadaV3B.preset_de(aparencia)
+	igual(preset_v3b, "m_gordo_alto_camiseta_curto_barba_longa_oculos_pintada", "v3b gordo alto permanece no catálogo antigo")
+	igual(CatalogoCaminhadaV3B.ausentes(preset_v3b).size(), 0, "23 quadros da variante")
+	verdadeiro(CatalogoCaminhadaV3B.relativo_direcao("direita", 2, preset_v3b).begins_with("caminhada_v3b_gordo_alto/"), "pasta da variante")
 	igual(CatalogoCaminhadaV3B.relativo_direcao("direita", 2), "caminhada_v3b/direita/02.png", "preset original intacto")
+	var preset := CatalogoCaminhada.preset_de(aparencia)
+	igual(preset, "m_gordo_alto_camiseta", "gordo alto anda no v3c")
+	igual(CatalogoCaminhada.familia(preset), "v3c")
+	igual(CatalogoCaminhada.limitacao(aparencia), "", "sem aviso de limitação")
 	var magro := aparencia.duplicate()
 	magro["corpo"] = "magro"
-	igual(CatalogoCaminhada.preset_de(magro), "", "outras combinações continuam sem pose")
-	verdadeiro(CatalogoCaminhada.limitacao(magro).contains("corpo=magro"), "diagnóstico diz o que falta")
+	igual(CatalogoCaminhada.preset_de(magro), "m_magro_alto_camiseta", "magro também anda no v3c")
+	igual(CatalogoCaminhada.limitacao(magro), "", "magro sem limitação")
+	var sem_arte := aparencia.duplicate()
+	sem_arte["cabelo"] = "baguncado"
+	igual(CatalogoCaminhada.preset_de(sem_arte), "", "cabelo sem arte continua sem pose")
+	verdadeiro(CatalogoCaminhada.limitacao(sem_arte).contains("baguncado"), "diagnóstico diz o cabelo")
 
 
 func test_porta_tem_sete_quadros_e_folha_afina() -> void:

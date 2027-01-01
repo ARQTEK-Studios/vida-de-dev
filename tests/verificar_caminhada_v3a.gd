@@ -109,7 +109,7 @@ func rodar() -> void:
 	lab.ativar_caminhada(true)
 	lab.andar_caminhada("direita")
 	await acomodar()
-	verificar(not lab._figura_caminhada.em_caminhada(), "moletom não ganha pose de caminhada")
+	verificar(lab._figura_caminhada.em_caminhada() or lab.caminhada_andando(), "moletom anda no V3C.2")
 	verificar(str(lab._aparencia["peca"]) == "moletom", "não troca a roupa")
 	await captura("fallback-moletom")
 

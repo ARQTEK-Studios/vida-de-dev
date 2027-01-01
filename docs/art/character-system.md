@@ -15,4 +15,4 @@ A aparência permanente entra no save. Expressão temporária, quadro de piscar 
 
 `Aparencia.CAMADAS` e `Aparencia.ANCORA_PE` descrevem o contrato antigo do boneco. O paper doll obedece `prova.json`, não essa lista.
 
-A caminhada é candidata a aceite visual. `CatalogoCaminhada` aceita os pilotos V3A e o preset V3B.1 `m_medio_medio_camiseta_curto_barba_longa_oculos_pintada`. Frente V3A reusa a cabeça e o cabelo curto aprovados. Costas e perfil são sprites candidatos. Parado volta ao Paper Doll frontal. Aparência divergente não ganha pose e não é trocada. A casa jogável chama essa caminhada quando o preset existe. Detalhe em [caminhada.md](caminhada.md).
+A caminhada é candidata a aceite visual. `CatalogoCaminhada` prefere o pacote modular V3C.2: as 72 geometrias andam com o cabelo, a barba, os óculos e as cores da aparência. Frente reusa a cabeça aprovada. Costas e perfil usam cabeças direcionais. Parado volta ao Paper Doll frontal. Cabelo sem arte não ganha pose e não é trocado. A casa jogável chama essa caminhada quando o atlas existe. Detalhe em [caminhada.md](caminhada.md).

@@ -27,6 +27,8 @@
 
 6D responsabilidades por cargo, 6E gestão de equipe e 6F minigames. As novas responsabilidades da proposta são a descrição do catálogo. As atividades próprias de cada cargo ainda não mudam o expediente: `QuadroSprint.nivel_do_emprego` mantém o nível anterior à primeira promoção.
 
+Atualização de 2026-12-29: 6D e 6E estão nos [ADR 0040](0040-responsabilidades-por-cargo.md) e [ADR 0041](0041-gestao-de-equipe.md). Com `responsabilidades_v1` ligada, o expediente usa o cargo promovido.
+
 ## Detalhe
 
 [Promoções e carreira](../../gameplay/promocoes-carreira.md).

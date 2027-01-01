@@ -556,6 +556,11 @@ func dormir() -> void:
 		Game.rodando = not Consequencias.encerrado(Game.state)
 		fechar()
 		return
+	var casa := get_tree().current_scene if get_tree() != null else null
+	if casa != null and casa.has_method("_dormir") and casa.scene_file_path == "res://scenes/casa/casa.tscn":
+		fechar()
+		casa.call("_dormir")
+		return
 	Game.iniciar_sono(self, func(sucesso: bool) -> void:
 		if not sucesso:
 			return

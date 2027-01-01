@@ -90,6 +90,8 @@ static func chave_card(card: Dictionary) -> String:
 ## Custo base do ticket inteiro, com a redução proporcional que já existia.
 static func base_card(s: GameState, card: Dictionary) -> int:
 	var base := custo(chave_card(card))
+	if bool(card.get("gestao", false)) and Responsabilidades.ativa():
+		base = EquipeExpediente.custo("gestao")
 	if not bool(cfg().get("preservar_reducao", false)):
 		return base
 	var j: Dictionary = s.trabalho.get("jornada", {})
@@ -174,6 +176,8 @@ static func base_sustentacao(id: String) -> int:
 
 static func base_evento(ev: Dictionary, tipo: String, escolha: String) -> int:
 	var canal := str(ev.get("canal", ""))
+	if canal == "equipe":
+		return EventosEquipe.custo(ev, escolha)
 	if canal in ["po", "gestor", "daily"]:
 		return 0
 	var inc: Dictionary = cfg()["incidente"]

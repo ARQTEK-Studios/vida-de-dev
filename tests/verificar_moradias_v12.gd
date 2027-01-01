@@ -84,6 +84,21 @@ func rodar() -> void:
 	verificar(chegada.controle_liberado, "controle liberado depois da chegada")
 	casa_chegada.queue_free()
 	await acomodar()
+
+	game.state.minuto = 21 * 60
+	game.chegada_pendente = false
+	game.rodando = false
+	load("res://tests/apoio_progressao.gd").concluir_distribuicao(root.get_node("Game").state)
+	var casa_noite: Control = load("res://scenes/casa/casa.tscn").instantiate()
+	root.add_child(casa_noite)
+	await acomodar()
+	var quarto_noite = casa_noite.get_node("%Quarto")
+	var moradores_noite = casa_noite.get_node("%Moradores")
+	verificar(quarto_noite.periodo_atual() == "noite", "21:00 é noite")
+	verificar(quarto_noite.cor_atual() == Color.WHITE, "noite preserva a luz pintada do interior")
+	verificar(moradores_noite.modulate == Color.WHITE, "personagem e pet acompanham a luz do interior")
+	casa_noite.queue_free()
+	await acomodar()
 	if falhas == 0:
 		print("verificar_moradias_v12: 0 falhas")
 	else:

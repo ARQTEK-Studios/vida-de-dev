@@ -62,6 +62,27 @@ func _abrir_entregas() -> void:
 	pai.add_child(painel)
 
 
+func _abrir_equipe(tela := "equipe", membro := "") -> void:
+	var s := Game.state
+	if s == null or not Responsabilidades.ativa() or Game.pausa_manual():
+		return
+	var pai := get_parent()
+	if pai == null:
+		return
+	for nome in ["PainelD20", "PainelEntregas", "PainelEquipe"]:
+		if pai.get_node_or_null(nome) != null:
+			return
+	var painel: Control = load("res://ui/painel_equipe.gd").new()
+	painel.name = "PainelEquipe"
+	painel.call("abrir_em", tela, membro)
+	painel.connect("fechou", func():
+		atualizar()
+		var b := _conteudo.get_node_or_null("AbrirEquipe") as Button
+		if b != null:
+			b.grab_focus())
+	pai.add_child(painel)
+
+
 func _abrir_eventos() -> void:
 	var controlador := Game.get_node_or_null("ControladorEventos")
 	if controlador != null:
@@ -104,6 +125,12 @@ func _evento(nome: String) -> void:
 func _tick(s: GameState) -> void:
 	if is_instance_valid(_relogio) and _fase == "quadro":
 		_relogio.text = GameClock.formatar_hora(s.minuto)
+		if s.trabalho.has(EquipeExpediente.CHAVE) and s.minuto % 15 == 0:
+			for t: Dictionary in s.trabalho["sprint"]["tarefas"]:
+				if t.has("responsavel"):
+					var b := _conteudo.find_child(str(t["codigo"]).replace(".", "_"), true, false) as Button
+					if b != null:
+						b.text = _texto_card_equipe(t)
 	if is_instance_valid(_tempo):
 		var d: Dictionary = s.trabalho.get("jornada", {}).get("desafio", {})
 		_tempo.text = ("%d min de jogo" % maxi(0, int(d["prazo"]) - s.minuto)) if d.has("prazo") else "Sem cronômetro"
@@ -175,6 +202,8 @@ func atualizar() -> void:
 	var painel := get_parent().get_node_or_null("PainelD20") if get_parent() != null else null
 	if painel == null and get_parent() != null:
 		painel = get_parent().get_node_or_null("PainelEntregas")
+	if painel == null and get_parent() != null:
+		painel = get_parent().get_node_or_null("PainelEquipe")
 	if painel != null:
 		painel.call_deferred("_isolar_fundo")
 	for c in _conteudo.get_children():
@@ -234,14 +263,25 @@ func _quadro() -> void:
 	_label(_conteudo, str(s.energia), Rect2(404, 10, 28, 20), 14, Paleta.PAPEL)
 	_icone(_conteudo, "estresse", Vector2(432, 12), Paleta.ROSA)
 	_label(_conteudo, str(s.estresse), Rect2(450, 10, 28, 20), 14, Paleta.PAPEL)
+	var com_cargo := Responsabilidades.ativa()
 	if Progressao.ativa(s):
-		var nivel := _label(_conteudo, "Nv %d · %d/%d XP" % [Progressao.level(s), Progressao.xp_da_faixa(s), Progressao.xp_da_proxima(s)], Rect2(482, 10, 210, 20), 14, Paleta.AMARELO)
+		var largura_xp := 124 if com_cargo else 200
+		var nivel := _label(_conteudo, "Nv %d · %d/%d XP" % [Progressao.level(s), Progressao.xp_da_faixa(s), Progressao.xp_da_proxima(s)], Rect2(482, 10, largura_xp + 4 if com_cargo else 210, 20), 12 if com_cargo else 14, Paleta.AMARELO)
 		nivel.clip_text = true
-		var trilho := _caixa(_conteudo, Rect2(482, 32, 200, 8), Paleta.AZUL_NOITE)
+		var trilho := _caixa(_conteudo, Rect2(482, 32, largura_xp, 8), Paleta.AZUL_NOITE)
 		trilho.name = "TrilhoXp"
 		var faixa := maxi(1, Progressao.xp_da_proxima(s))
-		var w := int(200.0 * float(Progressao.xp_da_faixa(s)) / float(faixa))
-		_caixa(_conteudo, Rect2(482, 32, clampi(w, 0, 200), 8), Paleta.AMARELO)
+		var w := int(float(largura_xp) * float(Progressao.xp_da_faixa(s)) / float(faixa))
+		_caixa(_conteudo, Rect2(482, 32, clampi(w, 0, largura_xp), 8), Paleta.AMARELO)
+	if com_cargo:
+		var equipe := EquipeExpediente.ativa(s)
+		var rotulo_eq := Equipe.ui("abrir") if equipe else Equipe.ui("abrir_cargo")
+		if equipe:
+			var pend := EquipeExpediente.impedimentos(s).size() + EquipeExpediente.revisoes(s).size()
+			if pend > 0:
+				rotulo_eq += " (%d)" % pend
+		var be := _botao(_conteudo, rotulo_eq, Rect2(612, 8, 84, 42), _abrir_equipe.bind("equipe" if equipe else "cargo", ""))
+		be.name = "AbrirEquipe"
 	var zlack := _botao(_conteudo, "Zlack", Rect2(700, 8, 128, 42), func():
 		_chat = not _chat
 		atualizar())
@@ -475,7 +515,34 @@ func _acao_rodape(i: int) -> void:
 			navegar.emit("menu")
 
 
+func _linha_equipe(t: Dictionary) -> String:
+	var s := Game.state
+	var f := QuadroSprint.feature(s.trabalho["sprint"], str(t.get("feature", "")))
+	var prazo := GameClock.formatar_data_compacta(int(f.get("prazo_dia", s.trabalho["sprint"].get("fim_dia", s.dia))))
+	return "%s · %s · %s" % [EquipeExpediente.responsavel(s, t), EquipeExpediente.situacao_card(s, t), prazo]
+
+
+func _texto_card_equipe(t: Dictionary) -> String:
+	var tipo := "bug" if str(t.get("tipo", "")) == "bug" else "atividade"
+	var r := "%s\n%s · %d pts · %s" % [str(t.get("titulo", "")), str(t.get("codigo", "")), int(t.get("pontos", 1)), tipo]
+	if int(t.get("bugs", 0)) > 0:
+		r += " · %d bugs" % int(t["bugs"])
+	return r + "\n" + _linha_equipe(t)
+
+
 func _card(t: Dictionary, col: int, bloqueado: bool, motivo: String, destaque: bool) -> Button:
+	var com_equipe := EquipeExpediente.ativa(Game.state)
+	if com_equipe and t.has("responsavel") and col != 2:
+		var be := Button.new()
+		be.name = str(t["codigo"]).replace(".", "_")
+		be.text = _texto_card_equipe(t)
+		var alerta := t.has("impedimento") or t.has("revisao_pendente")
+		Tema.pintar_card(be, Paleta.ROSA if alerta else Paleta.AZUL_FOCO, Paleta.PAPEL, false)
+		be.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		be.tooltip_text = EquipeExpediente.motivo_card(Game.state, t)
+		var tela := "impedimentos" if t.has("impedimento") else ("revisoes" if t.has("revisao_pendente") else "perfil")
+		be.pressed.connect(_abrir_equipe.bind(tela, str(t["responsavel"])))
+		return be
 	var custo := 0
 	var motivo_energia := ""
 	if col != 2 and EnergiaAtividade.ativa():
@@ -506,6 +573,8 @@ func _card(t: Dictionary, col: int, bloqueado: bool, motivo: String, destaque: b
 		b.text += "\n" + EnergiaAtividade.texto("custo", {"custo": custo})
 		if not motivo_energia.is_empty() and not sem_energia:
 			b.text += " · " + motivo_energia
+	if com_equipe and not deploy:
+		b.text += "\n" + _linha_equipe(t)
 	var faixa: Color = Paleta.VERMELHO if bug else (Paleta.AMARELO if (destaque or deploy) and col != 2 else Paleta.LILAS)
 	var texto: Color = Paleta.ROSA if bug else (Paleta.AMARELO if (destaque or deploy) and col != 2 else Paleta.PAPEL)
 	if col == 2:
