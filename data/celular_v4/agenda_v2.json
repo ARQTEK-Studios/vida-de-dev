@@ -3,6 +3,7 @@
   "subtitulo": "A call que podia ser mensagem.",
   "hoje": "Hoje",
   "anterior": "Mês anterior",
+  "anterior_primeiro_mes": "Primeiro mês jogável",
   "proximo": "Próximo mês",
   "voltar": "Voltar",
   "fechar": "Fechar painel",

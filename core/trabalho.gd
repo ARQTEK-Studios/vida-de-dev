@@ -735,6 +735,9 @@ static func agir(s: GameState, acao: String, valor: int = 0) -> Array[String]:
 		var acertou := valor == int(d["correta"])
 		var parcial := valor >= 0 and valor == int(d.get("parcial", -2))
 		d["aplicado"] = true
+		# F7: todo resultado de ticket limpa o crédito anterior, inclusive bug, deploy,
+		# errada e tempo esgotado — _pagar_xp só grava quando há XP novo.
+		s.trabalho.erase("ultimo_xp")
 		if QuadroSprint.eh_v2(t["sprint"]):
 			# Expediente V2: um desafio decide o card. Correta conclui; parcial conclui com 2 bugs;
 			# errada (ou tempo esgotado) não conclui e abre 10 bugs. Bugs viram card de retrabalho.

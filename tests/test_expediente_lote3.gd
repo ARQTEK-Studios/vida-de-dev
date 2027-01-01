@@ -69,6 +69,34 @@ func test_parcial_paga_atividade_e_bug_nao_paga() -> void:
 	igual(s.trabalho["sprint"]["tarefas"][bug]["etapa"], "concluida")
 	igual(int(s.progressao["xp"]), antes, "retrabalho de bug não dá XP")
 
+func test_bug_limpa_ultimo_xp_do_ticket_anterior() -> void:
+	var s := partida()
+	iniciar(s)
+	# Parcial cria cards de bug reais e paga XP da atividade.
+	responder(s, 1, "parcial")
+	verdadeiro(s.trabalho.has("ultimo_xp"), "ticket pago grava ultimo_xp")
+	var bug := -1
+	for i in s.trabalho["sprint"]["tarefas"].size():
+		if str(s.trabalho["sprint"]["tarefas"][i].get("tipo", "")) == "bug":
+			bug = i
+			break
+	verdadeiro(bug >= 0, "parcial criou card de bug")
+	# Outro ticket pago depois: ultimo_xp fica com o crédito desse ticket.
+	responder(s, 2, "correta")
+	verdadeiro(s.trabalho.has("ultimo_xp"), "segundo ticket pago grava ultimo_xp")
+	# Resolver o bug não pode deixar o crédito do ticket anterior na tela de resultado.
+	responder(s, bug, "correta")
+	igual(s.trabalho["sprint"]["tarefas"][bug]["etapa"], "concluida")
+	verdadeiro(not s.trabalho.has("ultimo_xp"), "bug não deixa crédito de ticket anterior na tela de resultado")
+
+func test_errada_limpa_ultimo_xp_do_ticket_anterior() -> void:
+	var s := partida()
+	iniciar(s)
+	responder(s, 1, "correta")
+	verdadeiro(s.trabalho.has("ultimo_xp"), "ticket pago grava ultimo_xp")
+	responder(s, 2, "errada")
+	verdadeiro(not s.trabalho.has("ultimo_xp"), "resposta errada não deixa crédito de ticket anterior na tela de resultado")
+
 func test_errada_nao_paga_e_depois_a_correta_paga() -> void:
 	var s := partida()
 	iniciar(s)

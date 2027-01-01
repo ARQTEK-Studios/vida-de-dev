@@ -14,7 +14,7 @@ O feed nasce com 6 vagas no dia 1. Nos dias seguintes entram de 1 a 3 vagas, e m
 
 Candidatura congela as condições. A empresa responde num intervalo próprio. Ghosting vira "sem resposta" após 10 dias, e a vaga pode ser tentada de novo na hora.
 
-Teste: júnior 5 perguntas e 60%, pleno 8 e 75%, sênior 10 e 90%. O prazo acaba às 23:00 do terceiro dia. Reprovar ou perder o prazo bloqueia a mesma vaga por 30 dias. Energia abaixo de 30 reduz o tempo. Stack aumenta o tempo em 3 segundos por ponto, a partir de 25 segundos.
+Teste: júnior 5 perguntas e 60%, pleno 8 e 75%, sênior 10 e 90% (nota mínima base). A dificuldade da candidatura soma `nota_extra` à nota mínima (`nota_minima_da`, ADR 0028): moderada +5, alta +10, muito alta +15, teto 100. O prazo acaba às 23:00 do terceiro dia. Reprovar ou perder o prazo bloqueia a mesma vaga por 30 dias. Energia abaixo de 30 reduz o tempo. Stack aumenta o tempo em 3 segundos por ponto, a partir de 25 segundos.
 
 Aprovado: convite às 8h do dia seguinte. A entrevista em si está em [interviews.md](interviews.md).
 
