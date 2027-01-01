@@ -1,0 +1,10 @@
+res://autoload/game.gd
+res://core/continuidade_expediente.gd
+res://core/desempenho.gd
+res://core/energia_atividade.gd
+res://core/eventos_dinamicos.gd
+res://core/motor_d20.gd
+res://core/negociacao_salarial.gd
+res://core/quadro_sprint.gd
+res://core/trabalho.gd
+res://ui/computador_trabalho.gd
