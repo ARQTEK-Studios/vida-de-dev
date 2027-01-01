@@ -24,6 +24,8 @@ var saida := "/tmp"
 var tela := "inicio"
 var contagem := {}
 var telas_abertas := 0
+# Um erro de script interrompe o bloco sem derrubar o processo: conta os blocos completos.
+var completas := 0
 var game: Node
 var save: Node
 
@@ -231,6 +233,7 @@ func telas_b1() -> void:
 	game.contrato_expediente = ""
 	var trabalho := await abrir("res://scenes/trabalho/trabalho.tscn", "trabalho-kanban")
 	await fechar(trabalho)
+	completas += 1
 
 
 func telas_demais() -> void:
@@ -285,6 +288,7 @@ func telas_demais() -> void:
 		nova_partida()
 		await fechar(await abrir(par[0], par[1]))
 	await caso_borda()
+	completas += 1
 
 
 func caso_borda() -> void:
@@ -349,5 +353,6 @@ func rodar() -> void:
 		await telas_b1()
 		await telas_demais()
 
+	verificar(completas == 2 * resolucoes.size(), "auditoria interrompida antes do fim")
 	print("== resumo: %d telas, %d falhas, achados %s ==" % [telas_abertas, falhas, JSON.stringify(contagem)])
 	quit(1 if falhas > 0 else 0)
