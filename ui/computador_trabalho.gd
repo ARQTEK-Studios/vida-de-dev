@@ -165,6 +165,12 @@ func _label(pai: Control, texto: String, rect: Rect2, tamanho: int = 16, cor: Co
 	return l
 
 
+## B1 body text is 16 px. A one-line label that would cut its text at 16 px uses 14 px.
+func _reduzir_se_cortar(l: Label) -> void:
+	if _largura_texto(l, l.text) > l.size.x:
+		l.add_theme_font_size_override("font_size", 14)
+
+
 func _largura_texto(l: Label, texto: String) -> float:
 	return l.get_theme_font("font").get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
 
@@ -250,8 +256,9 @@ func _cabecalho_base() -> void:
 
 func _medidor_cabecalho(icone: String, nome: String, valor: int, x: float, largura: float, cor: Color) -> void:
 	_icone(_conteudo, icone, Vector2(x, 12), cor)
-	_label(_conteudo, str(valor), Rect2(x + 18, 10, 28, 20), 16, Paleta.PAPEL)
-	var rotulo := _label(_conteudo, nome, Rect2(x, 29, largura, 18), 16, cor)
+	# Two 21 px rows at 16 px: values on y 8..29, labels on y 29..50.
+	_label(_conteudo, str(valor), Rect2(x + 18, 8, 28, 21), 16, Paleta.PAPEL)
+	var rotulo := _label(_conteudo, nome, Rect2(x - 2, 29, largura, 21), 16, cor)
 	rotulo.name = "Rotulo" + nome
 	rotulo.autowrap_mode = TextServer.AUTOWRAP_OFF
 	rotulo.tooltip_text = nome
@@ -264,27 +271,32 @@ func _quadro() -> void:
 	var sprint: Dictionary = s.trabalho["sprint"]
 	var numero := int(s.trabalho.get("sprint_numero", 1))
 	_cabecalho_base()
-	_label(_conteudo, "%s / Sprint %d" % [str(s.emprego.get("empresa", "Expediente")), numero], Rect2(16, 10, 200, 20), 16, Paleta.AMARELO).clip_text = true
+	var titulo_sprint := _label(_conteudo, "%s / Sprint %d" % [str(s.emprego.get("empresa", "Expediente")), numero], Rect2(16, 8, 204, 21), 16, Paleta.AMARELO)
+	titulo_sprint.clip_text = true
+	_reduzir_se_cortar(titulo_sprint)
 	var atual_cab := QuadroSprint.feature_atual(sprint)
-	_label(_conteudo, str(atual_cab.get("nome", atual_cab.get("id", "Sem feature"))), Rect2(16, 28, 200, 18), 16, Paleta.CINZA_CLARO).clip_text = true
-	_label(_conteudo, GameClock.formatar_data_compacta(s.dia), Rect2(220, 10, 88, 20), 16, Paleta.PAPEL)
+	# The second row is empty under the date and clock, so the feature name can use it.
+	_label(_conteudo, str(atual_cab.get("nome", atual_cab.get("id", "Sem feature"))), Rect2(16, 29, 280, 21), 16, Paleta.CINZA_CLARO).clip_text = true
+	# 14 px: "Qua 30/10/24" needs 100 px at 16 px and only 88 fit before the clock (B1 inventory).
+	_label(_conteudo, GameClock.formatar_data_compacta(s.dia), Rect2(220, 10, 88, 19), 14, Paleta.PAPEL)
 	_icone(_conteudo, "relogio", Vector2(308, 12), Paleta.AMARELO)
-	_relogio = _label(_conteudo, GameClock.formatar_hora(s.minuto), Rect2(326, 10, 44, 20), 16, Paleta.AMARELO)
+	_relogio = _label(_conteudo, GameClock.formatar_hora(s.minuto), Rect2(326, 8, 44, 21), 16, Paleta.AMARELO)
 	_relogio.name = "Relogio"
 	_relogio.autowrap_mode = TextServer.AUTOWRAP_OFF
-	# Each label sits under its own icon; both groups must end before the XP block (x=482).
+	# Each label sits under its own icon; both groups must end before the XP block (x=486).
 	_medidor_cabecalho("energia", "Energia", s.energia, 372, 48, Paleta.VERDE)
 	_medidor_cabecalho("estresse", "Estresse", s.estresse, 426, 55, Paleta.ROSA)
 	var com_cargo := Responsabilidades.ativa()
 	if Progressao.ativa(s):
-		var largura_xp := 124 if com_cargo else 200
-		var nivel := _label(_conteudo, "Nv %d · %d/%d XP" % [Progressao.level(s), Progressao.xp_da_faixa(s), Progressao.xp_da_proxima(s)], Rect2(482, 10, largura_xp + 4 if com_cargo else 210, 20), 12 if com_cargo else 14, Paleta.AMARELO)
+		var largura_xp := 120 if com_cargo else 200
+		# With the team button (responsabilidades_v1) 16 px does not fit: it stays at 12 px.
+		var nivel := _label(_conteudo, "Nv %d · %d/%d XP" % [Progressao.level(s), Progressao.xp_da_faixa(s), Progressao.xp_da_proxima(s)], Rect2(486, 8, largura_xp + 4 if com_cargo else 210, 21), 12 if com_cargo else 16, Paleta.AMARELO)
 		nivel.clip_text = true
-		var trilho := _caixa(_conteudo, Rect2(482, 32, largura_xp, 8), Paleta.AZUL_NOITE)
+		var trilho := _caixa(_conteudo, Rect2(486, 32, largura_xp, 8), Paleta.AZUL_NOITE)
 		trilho.name = "TrilhoXp"
 		var faixa := maxi(1, Progressao.xp_da_proxima(s))
 		var w := int(float(largura_xp) * float(Progressao.xp_da_faixa(s)) / float(faixa))
-		_caixa(_conteudo, Rect2(482, 32, clampi(w, 0, largura_xp), 8), Paleta.AMARELO)
+		_caixa(_conteudo, Rect2(486, 32, clampi(w, 0, largura_xp), 8), Paleta.AMARELO)
 	if com_cargo:
 		var equipe := EquipeExpediente.ativa(s)
 		var rotulo_eq := Equipe.ui("abrir") if equipe else Equipe.ui("abrir_cargo")
@@ -386,6 +398,8 @@ func _quadro() -> void:
 			piloto_b.position.x = 418
 			piloto_b.size.x = 150
 			rect_daily = Rect2(290, 75, 120, 44)
+	# The daily line narrows when the row has buttons; check after its final width is set.
+	_reduzir_se_cortar(daily)
 	if AgendaTrabalho.pode_entrar(s) and EnergiaAtividade.ativa():
 		var sem_energia := Trabalho.motivo_energia_daily(s)
 		if sem_energia.is_empty():
@@ -481,7 +495,7 @@ func _quadro() -> void:
 			var vazio := Label.new()
 			vazio.text = vazios[col]
 			vazio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			vazio.add_theme_font_size_override("font_size", 14)
+			vazio.add_theme_font_size_override("font_size", 16)
 			vazio.add_theme_color_override("font_color", Paleta.CINZA_CLARO)
 			lista.add_child(vazio)
 	_rodape_quadro(j, y_acao, h_rodape)

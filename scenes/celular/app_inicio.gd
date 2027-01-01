@@ -8,10 +8,11 @@ extends AppCelular
 
 const PASTA_ICONES := "res://assets/art/ui/celular_v4/icones/"
 ## Hora à esquerda e bateria à direita da câmera, como num celular de verdade. Medida pela
-## Atkinson 14: o rótulo da bateria pede 49×19 (o "▮" vem da fonte reserva).
-const HORA := Rect2(28, 22, 58, 20)
-const BATERIA := Rect2(111, 22, 56, 20)
-const TITULO := Rect2(21, 42, 148, 19)
+## Atkinson 16: o rótulo da bateria pede 55×21 (o "▮" vem da fonte reserva) e a marca 141 px.
+## Topo em y 24: acima disso o texto entra na área do notch da carcaça.
+const HORA := Rect2(28, 24, 58, 21)
+const BATERIA := Rect2(110, 24, 56, 21)
+const TITULO := Rect2(23, 42, 144, 19)
 const GRADE := Rect2(23, 58, 145, 178)
 ## Três colunas encostadas, 4 px entre linhas. As duas primeiras têm 50 px porque é onde
 ## caem os nomes longos (50 px em VT323 14); todas ficam acima do alvo de 44×44 (B1).
@@ -197,6 +198,12 @@ func atualizar_badges() -> void:
 
 func avisar_home(texto: String) -> void:
 	_aviso_home.text = texto
+	# 16 px (B1). Um aviso que seria cortado em 16 px fica em 14 px: não perde texto.
+	_aviso_home.add_theme_font_size_override("font_size", 16)
+	var margens := _aviso_home.get_theme_stylebox("normal").get_minimum_size().x
+	var largura := _aviso_home.get_theme_font("font").get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+	if largura > TITULO.size.x - margens:
+		_aviso_home.add_theme_font_size_override("font_size", 14)
 	_aviso_home.visible = true
 	if _tween_aviso:
 		_tween_aviso.kill()
