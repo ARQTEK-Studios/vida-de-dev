@@ -19,4 +19,4 @@ Base: B1.3 (`menus-b1-3-hud-casa-celular.md`), que criou as variações de tema 
 ## Verificação
 
 - `tests/verificar_menus_b1.gd` estendido para cobrir as 4 telas fixas do Linkadão no painel do celular; rode duas vezes, com `-- --fonte=a` e `-- --fonte=b`.
-- Suíte Godot NÃO RODADA neste ambiente (sem binário Godot no servidor do agente); nada foi marcado como aprovado em runtime.
+- ARQ-73 (2027-01-01, commit 5baccf5a): suítes rodadas no PC do proprietário; resultado na seção 5 de `menus-b1-inventario.md`. Não há aceite visual.

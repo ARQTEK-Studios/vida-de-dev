@@ -28,4 +28,5 @@ Base: inventário da B1.1 (`menus-b1-inventario.md`); selo de cadeado da B1.2 (`
 ## Verificação
 
 - `tests/verificar_hud_v11.gd` e `tests/verificar_celular_v4_interacao.gd` atualizados para os novos números (44×44, chips 200×72/215×56, Fechar 100×44, grade 178, ícone 36).
-- Suítes Godot NÃO RODADAS neste ambiente (sem binário Godot no servidor do agente); nada foi marcado como aprovado em runtime.
+- ARQ-73 (2027-01-01, commit 5baccf5a): suítes rodadas no PC do proprietário, Godot 4.8, com dados isolados; resultado na seção 5 de `menus-b1-inventario.md`. Não há aceite visual.
+- `tools/validar_celular_v4.py` trata `selo_cadeado.png` (16×16) à parte dos 29 PNGs do pacote V4.

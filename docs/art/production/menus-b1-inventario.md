@@ -101,3 +101,56 @@ Suítes Godot (`godot --headless -s tests/...`): NÃO RODADAS — não há biná
 Argumentos depois de `--`: `--fonte=a|b`, `--res=WxH`, `--capturas` e `--saida=DIR` (padrão `/tmp`). Não grava no save real.
 
 ARQ-73 (B1.6) corrigiu a medição: o Kanban agora abre com contrato ativo; nós dentro de `CanvasLayer` entram na auditoria; o tamanho de fonte vem do tema resolvido; controles ocultos pelo pai são ignorados; um controle encostado na borda do painel deixou de contar como fora. O contraste só é medido em textos com cor sobrescrita. Não cobre os painéis D20, entregas, eventos e o controlador de jornada.
+
+## 5. Verificação em execução (ARQ-73, 2027-01-01)
+
+PC do proprietário, Godot 4.8, dados de jogo isolados (`save.json` sem alteração). `main` 0aaf3eb0 contra B1 5baccf5a.
+
+- Suítes: import e 15 suítes. Na B1 só `verificar_refinamento_visual` falha, com as mesmas 2 checagens da `main` (`teclado inicia o card`, `daily respondida volta ao quadro`). `verificar_celular_v4_interacao` falha na `main` e passa na B1.
+- Auditoria e capturas: 844×390, 1920×1080 e 2400×1080, fontes A e B. Os achados são iguais nas três resoluções e nas duas fontes.
+
+Esta tabela substitui as marcações `precisa de verificação em runtime` para as telas que o script abre. Achados em 844×390, fonte B, na ordem fonte / alvo / contraste / fora / sobreposição:
+
+| Tela | main | B1 |
+|---|---|---|
+| abertura | 0 / 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 / 0 |
+| app-agenda | 30 / 40 / 2 / 0 / 0 | 25 / 37 / 0 / 0 / 0 |
+| app-banco | 16 / 10 / 3 / 0 / 1 | 11 / 7 / 1 / 0 / 1 |
+| app-empregos | 19 / 8 / 4 / 0 / 1 | 14 / 5 / 2 / 0 / 1 |
+| app-evolucao | 14 / 15 / 3 / 0 / 0 | 9 / 12 / 1 / 0 / 0 |
+| app-mensagens | 14 / 7 / 2 / 0 / 0 | 9 / 4 / 0 / 0 / 0 |
+| app-saude | 18 / 5 / 2 / 0 / 0 | 13 / 2 / 0 / 0 / 0 |
+| app-saude-aba2 | 50 / 13 / 2 / 0 / 0 | 45 / 10 / 0 / 0 / 0 |
+| app-saude-aba3 | 16 / 5 / 2 / 0 / 0 | 11 / 2 / 0 / 0 / 0 |
+| app-transporte | 14 / 8 / 2 / 0 / 0 | 9 / 5 / 0 / 0 / 0 |
+| casa-hud | 4 / 7 / 0 / 0 / 0 | 0 / 0 / 0 / 0 / 0 |
+| casa-pausa | 4 / 7 / 0 / 0 / 0 | 0 / 0 / 0 / 0 / 0 |
+| casos-de-borda | 0 / 30 / 0 / 0 / 0 | 0 / 30 / 0 / 0 / 0 |
+| celular-home | 14 / 3 / 3 / 0 / 0 | 9 / 0 / 1 / 0 / 0 |
+| celular-home-contratado | 13 / 3 / 2 / 0 / 0 | 8 / 0 / 0 / 0 / 0 |
+| celular-home-pagina2 | 14 / 3 / 3 / 0 / 0 | 9 / 0 / 1 / 0 / 0 |
+| convite-daily | 0 / 3 / 0 / 0 / 0 | 0 / 3 / 0 / 0 / 0 |
+| devlab | 8 / 2 / 1 / 0 / 0 | 8 / 2 / 1 / 0 / 0 |
+| entrada-trabalho | 6 / 2 / 0 / 0 / 0 | 6 / 2 / 0 / 0 / 0 |
+| entrevista | 7 / 4 / 0 / 0 / 0 | 7 / 4 / 0 / 0 / 0 |
+| fim-de-jogo | 0 / 2 / 0 / 0 / 0 | 0 / 2 / 0 / 0 / 0 |
+| gate-habilidades | 0 / 9 / 2 / 0 / 0 | 0 / 9 / 2 / 0 / 0 |
+| linkadao-candidaturas | 14 / 10 / 5 / 0 / 0 | 9 / 0 / 3 / 0 / 0 |
+| linkadao-detalhe-vaga | 52 / 5 / 5 / 0 / 0 | 47 / 0 / 3 / 0 / 0 |
+| linkadao-vagas | 32 / 15 / 10 / 0 / 0 | 27 / 0 / 8 / 0 / 0 |
+| menu-inicial | 0 / 3 / 1 / 0 / 0 | 0 / 3 / 1 / 0 / 0 |
+| novo-jogo-etapa1 | 1 / 22 / 0 / 1 / 0 | 1 / 22 / 0 / 1 / 0 |
+| novo-jogo-etapa2 | 10 / 12 / 5 / 1 / 0 | 10 / 12 / 5 / 1 / 0 |
+| novo-jogo-etapa3 | 4 / 7 / 3 / 0 / 0 | 4 / 7 / 3 / 0 / 0 |
+| novo-jogo-etapa4 | 3 / 23 / 0 / 0 / 0 | 3 / 23 / 0 / 0 / 0 |
+| novo-jogo-etapa5 | 2 / 7 / 0 / 1 / 0 | 2 / 7 / 0 / 1 / 0 |
+| opcoes | 1 / 7 / 0 / 0 / 0 | 1 / 7 / 0 / 0 / 0 |
+| popup | 1 / 1 / 0 / 0 / 0 | 1 / 1 / 0 / 0 / 0 |
+| teste-tecnico | 1 / 1 / 0 / 0 / 0 | 1 / 1 / 0 / 0 / 0 |
+| toast-progresso | 1 / 0 / 0 / 0 / 0 | 1 / 0 / 0 / 0 / 0 |
+| trabalho-kanban | 14 / 1 / 0 / 0 / 0 | 14 / 0 / 0 / 0 / 0 |
+| videochamada-daily | 14 / 1 / 0 / 0 / 0 | 14 / 0 / 0 / 0 / 0 |
+
+Continuam sem verificação em execução: D20, entregas, eventos, controlador de jornada, videochamada fora da daily e laboratórios.
+
+Abaixo do plano B1 (não relaxado): as telas B1 do celular, do Linkadão e do Kanban ainda têm achados de fonte, e o celular e o Linkadão ainda têm achados de contraste. Os de `fora` (Novo Jogo) e `sobreposição` (Banco e Contratos) já existiam na `main` e estão fora do escopo B1.
