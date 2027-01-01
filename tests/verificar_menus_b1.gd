@@ -4,7 +4,7 @@ extends SceneTree
 ## reporta fonte abaixo do piso, alvo abaixo de 44x44, contraste, controle fora do
 ## painel e sobreposição. "rolagem" e "decorativo" são informativos.
 ## Argumentos, depois de `--`:
-##   --fonte=a|b   variação de fonte das telas B1 (lida pelo UiTheme; padrão a)
+##   --fonte=a|b   variação de fonte das telas B1 (lida pelo UiTheme; padrão b)
 ##   --res=WxH     roda só uma resolução
 ##   --capturas    grava PNGs (precisa de display)
 ##   --saida=DIR   pasta das capturas (padrão /tmp)

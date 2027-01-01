@@ -1,7 +1,7 @@
 # Menus B1.4 — Linkadão e Kanban do expediente (fontes A/B)
 
 Escopo: itens 2 e 3 (parte 2) da entrega B1 (ARQ-64), implementados na branch do ARQ-68.
-Base: B1.3 (`menus-b1-3-hud-casa-celular.md`), que criou o teste de fonte A/B (`UiTheme.tema_fonte_ab()`) e o argumento `-- --fonte=a|b` (padrão `a`).
+Base: B1.3 (`menus-b1-3-hud-casa-celular.md`), que criou o teste de fonte A/B (`UiTheme.tema_fonte_ab()`) e o argumento `-- --fonte=a|b` (padrão `b`, Atkinson, desde 2027-01-01).
 
 ## Linkadão V4 (`scenes/celular/app_vagas.gd`, `ui/linkadao/`)
 
