@@ -10,8 +10,10 @@ extends SceneTree
 const PASTA := "res://_arquivo_local/relatorios_validacao/celular_v4/"
 const TELEFONE := Rect2(624, 18, 190, 354)
 const PAINEL := Rect2(20, 18, 584, 354)
-const LISTA := TemaCelularV4.PAINEL_LISTA
-const RODAPE := TemaCelularV4.PAINEL_RODAPE
+# Faixas B1 do Linkadão (controles de 44 px), repetidas aqui de propósito.
+const LISTA := Rect2(24, 142, 536, 140)
+const DETALHE := Rect2(24, 46, 536, 236)
+const RODAPE := Rect2(32, 286, 520, 44)
 
 var _falhas: Array[String] = []
 var _game: Node
@@ -209,7 +211,7 @@ func _rodar() -> void:
 	app.abrir_detalhe(vaga_br["id"])
 	await _assentar()
 	var det: ScrollContainer = app.detalhe_rolagem()
-	_verificar(_palco_rect(det) == Rect2(PAINEL.position + TemaCelularV4.PAINEL_DETALHE.position, TemaCelularV4.PAINEL_DETALHE.size), "detalhe na área rolável do manifesto (obtido %s, mínimo do corpo %s)" % [_palco_rect(det), det.get_child(0).get_combined_minimum_size() if det.get_child_count() > 0 else Vector2.ZERO])
+	_verificar(_palco_rect(det) == Rect2(PAINEL.position + DETALHE.position, DETALHE.size), "detalhe na área rolável do manifesto (obtido %s, mínimo do corpo %s)" % [_palco_rect(det), det.get_child(0).get_combined_minimum_size() if det.get_child_count() > 0 else Vector2.ZERO])
 	# Abrir, voltar e abrir de novo no meio da animação não deixa o detalhe deslocado.
 	app.fechar_detalhe()
 	app.abrir_detalhe(vaga_br["id"])
@@ -217,7 +219,7 @@ func _rodar() -> void:
 	app.abrir_detalhe(vaga_br["id"])
 	await _acomodar(2)
 	await create_timer(0.4).timeout
-	_verificar(_palco_rect(det) == Rect2(PAINEL.position + TemaCelularV4.PAINEL_DETALHE.position, TemaCelularV4.PAINEL_DETALHE.size), "reabrir rápido não acumula deslocamento (obtido %s)" % _palco_rect(det))
+	_verificar(_palco_rect(det) == Rect2(PAINEL.position + DETALHE.position, DETALHE.size), "reabrir rápido não acumula deslocamento (obtido %s)" % _palco_rect(det))
 	var textos: Array = det.find_children("*", "Label", true, false).map(func(r): return str(r.text))
 	var empresa := CatalogoLinkadao.empresa(str(vaga_br.get("empresa_id", "")))
 	if not empresa.is_empty():

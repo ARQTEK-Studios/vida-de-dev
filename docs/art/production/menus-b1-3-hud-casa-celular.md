@@ -6,12 +6,15 @@ Base: inventário da B1.1 (`menus-b1-inventario.md`); selo de cadeado da B1.2 (`
 ## HUD da casa (`scenes/casa/casa.tscn`, `casa.gd`, `ui/hud_v1/tema_hud_v1.gd`)
 
 - Alvos do rodapé (Celular, Dormir, Trabalhar) e dos controles de tempo com mínimo de 44×44; chips a 10 px da borda (área segura >= 10 px).
+- Com os controles de tempo em 44 px, o chip do relógio mede 200×72 (era 200×58); o de indicadores fica em 215×56.
 - Fontes do HUD >= 14 px (hora 16, valores 16, selo do celular 14, título do modal de pausa 24 sem Press Start 2P — "JOGO PAUSADO" tem 12 caracteres, fora da regra de títulos <= 10).
 - A barra de botões (y 336–380) começa em x 500: o personagem nasce com os pés em ~(422, 350) e a barra não pode cobrir a posição inicial nem interativos da casa.
 
 ## Início do celular (`scenes/celular/app_inicio.gd`)
 
-- Grade 3×3 com célula 46×56 (>= 44×44), ícone 36×36, nome do app na fonte do teste A/B com o maior tamanho de [16, 15, 14] que cabe em 46 px (mínimo 14).
+- Grade 3×3 com colunas de 50, 50 e 46 px por 56 px de altura (>= 44×44), ícone 36×36, nome do app no maior tamanho de [16, 15, 14] que cabe em 46 px (mínimo 14; os longos ocupam até 50 px).
+- Nome do app sempre em VT323, também no teste B. Em 14 px a Atkinson mede 70 px em "Mensagens" (60 em "Contratos"), medido no Godot 4.8; três colunas não cabem nos 148 px da tela. Usar Atkinson nos nomes exige duas colunas ou fonte abaixo de 14 px: decisão pendente.
+- Nome de app bloqueado em #858999 (era #818595, contraste 4,34).
 - Paginação e botão Fechar com alvo de 44 px de altura (setas 44×44, Fechar 100×44); selo de não lidas com fonte 14.
 - Selo de cadeado (`selo_cadeado.png`, 16×16) no canto inferior direito do ícone dos quatro apps bloqueados (AbreFácil, Imóveis, Casa, Mochila); o aviso ao tocar ("indisponível") não mudou.
 
@@ -24,5 +27,5 @@ Base: inventário da B1.1 (`menus-b1-inventario.md`); selo de cadeado da B1.2 (`
 
 ## Verificação
 
-- `tests/verificar_hud_v11.gd` e `tests/verificar_celular_v4_interacao.gd` atualizados para os novos números (44×44, chips 200×56/215×56, Fechar 100×44, grade 178, ícone 36).
+- `tests/verificar_hud_v11.gd` e `tests/verificar_celular_v4_interacao.gd` atualizados para os novos números (44×44, chips 200×72/215×56, Fechar 100×44, grade 178, ícone 36).
 - Suítes Godot NÃO RODADAS neste ambiente (sem binário Godot no servidor do agente); nada foi marcado como aprovado em runtime.

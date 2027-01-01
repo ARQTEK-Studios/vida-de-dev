@@ -469,13 +469,14 @@ func _verificar_telefone(contexto: String) -> void:
 
 ## As faixas fixas do Linkadão têm a altura e a posição definidas (nenhuma cresceu).
 func _verificar_faixas_linkadao(app: Control, contexto: String) -> void:
-	var faixas := {"Cabecalho": _tema.PAINEL_CABECALHO, "Rodape": _tema.PAINEL_RODAPE}
+	# Cabeçalho do tema; as demais faixas são as B1 do Linkadão (controles de 44 px).
+	var faixas := {"Cabecalho": _tema.PAINEL_CABECALHO, "Rodape": Rect2(32, 286, 520, 44)}
 	if app.modo() in ["vagas", "candidaturas"]:
-		faixas["Abas"] = _tema.PAINEL_ABAS
-		faixas["BuscaFiltro"] = _tema.PAINEL_BUSCA
-		faixas["Lista"] = _tema.PAINEL_LISTA
+		faixas["Abas"] = Rect2(24, 46, 536, 44)
+		faixas["BuscaFiltro"] = Rect2(24, 94, 536, 44)
+		faixas["Lista"] = Rect2(24, 142, 536, 140)
 	else:
-		faixas["Detalhe"] = _tema.PAINEL_DETALHE
+		faixas["Detalhe"] = Rect2(24, 46, 536, 236)
 	var rects := {}
 	for n in faixas:
 		var no: Control = app.get_node(n)

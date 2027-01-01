@@ -12,19 +12,22 @@ const PASTA_ICONES := "res://assets/art/ui/celular_v4/icones/"
 const HORA := Rect2(28, 24, 58, 17)
 const BATERIA := Rect2(116, 24, 46, 17)
 const TITULO := Rect2(25, 42, 140, 15)
-const GRADE := Rect2(23, 58, 144, 178)
-## Passo da grade (49×60) maior que o botão (46×56): 3 px entre colunas, 4 px entre linhas.
-## Célula 46×56 fica acima do alvo mínimo de 44×44 (B1).
-const PASSO := Vector2(49, 60)
-const CELULA := Vector2(46, 56)
+const GRADE := Rect2(22, 58, 146, 178)
+## Três colunas encostadas, 4 px entre linhas. As duas primeiras têm 50 px porque é onde
+## caem os nomes longos (50 px em VT323 14); todas ficam acima do alvo de 44×44 (B1).
+const COLUNAS_X := [0.0, 50.0, 100.0]
+const LARGURAS_COLUNA := [50.0, 50.0, 46.0]
+const PASSO_Y := 60.0
+const ALTURA_CELULA := 56.0
 const ICONE := 36.0
 const ICONE_Y := 2.0
-const NOME_Y := 40.0
+const NOME_Y := 39.0
 const PAGINACAO := Rect2(25, 240, 140, 44)
 const SETA := Vector2(44, 44)
 const FECHAR := Rect2(45, 288, 100, 44)
-## Nome do app: o maior tamanho entre 16 e 14 px que cabe na largura da célula (medido na
-## fonte do teste A/B). Os nomes longos ("Contratos", "Mensagens") descem para 14 (B1: fonte >= 14).
+## Nome do app: o maior tamanho entre 16 e 14 px que cabe em LARGURA_NOME; os longos
+## ("Contratos", "Mensagens") ficam em 14 (B1: fonte >= 14). Sempre em VT323, também no
+## teste B: a Atkinson 14 leva "Mensagens" a 70 px e três colunas não cabem na tela.
 const TAMANHOS_NOME := [16, 15, 14]
 const LARGURA_NOME := 46.0
 ## Selo de cadeado (ARQ-66) sobre o ícone dos apps bloqueados; o aviso ao tocar continua igual.
@@ -247,14 +250,16 @@ func _bloco(app: Array, indice: int) -> Button:
 	b.set_meta("app_id", str(app[0]))
 	b.set_meta("estado", str(app[4]))
 	b.set_meta("rotulo", str(app[1]))
-	_encaixar(b, Rect2(Vector2(coluna * PASSO.x, linha * PASSO.y), CELULA))
+	var largura_celula: float = LARGURAS_COLUNA[coluna]
+	_encaixar(b, Rect2(COLUNAS_X[coluna], linha * PASSO_Y, largura_celula, ALTURA_CELULA))
+	var icone_x := roundf((largura_celula - ICONE) / 2.0)
 	var icone := TextureRect.new()
 	icone.name = "Icone"
 	icone.texture = load(PASTA_ICONES + str(app[2]))
 	icone.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	icone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icone.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_encaixar(icone, Rect2(roundf((CELULA.x - ICONE) / 2.0), ICONE_Y, ICONE, ICONE))
+	_encaixar(icone, Rect2(icone_x, ICONE_Y, ICONE, ICONE))
 	icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(icone)
 	var nome := Label.new()
@@ -265,8 +270,7 @@ func _bloco(app: Array, indice: int) -> Button:
 	nome.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Fonte e posição explícitas: o nome é centralizado pela medida real do texto,
 	# sem depender do alinhamento nem do recorte do Label (que deslocavam o texto).
-	# A home é tela B1: o nome do app usa a fonte do teste A/B ativa (ARQ-67 B1.3).
-	var fonte_nome: Font = UiTheme.fonte_teste_ab() if UiTheme.fonte_teste_ab() else ThemeDB.fallback_font
+	var fonte_nome: Font = UiTheme.FONTE_TEXTO if UiTheme.FONTE_TEXTO else ThemeDB.fallback_font
 	nome.add_theme_font_override("font", fonte_nome)
 	var tamanho: int = TAMANHOS_NOME[-1]
 	for t in TAMANHOS_NOME:
@@ -275,7 +279,7 @@ func _bloco(app: Array, indice: int) -> Button:
 			break
 	nome.add_theme_font_size_override("font_size", tamanho)
 	var largura := ceilf(fonte_nome.get_string_size(nome.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho).x)
-	_encaixar(nome, Rect2(roundf((CELULA.x - largura) / 2.0), NOME_Y, largura, 14))
+	_encaixar(nome, Rect2(roundf((largura_celula - largura) / 2.0), NOME_Y, largura, 14))
 	nome.set_meta("largura_texto", largura)
 	nome.set_meta("tamanho_fonte", tamanho)
 	b.add_child(nome)
@@ -297,11 +301,11 @@ func _bloco(app: Array, indice: int) -> Button:
 			fundo.set_content_margin_all(0)
 			selo.add_theme_stylebox_override("normal", fundo)
 			selo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			_encaixar(selo, Rect2(CELULA.x - 19, 0, 18, 16))
+			_encaixar(selo, Rect2(icone_x + 22.0, 0, 18, 16))
 			b.add_child(selo)
 	else:
 		icone.modulate = Color(0.5, 0.5, 0.55, 1)
-		nome.add_theme_color_override("font_color", Color("#818595"))
+		nome.add_theme_color_override("font_color", Color("#858999"))
 		# Selo de cadeado (ARQ-66) no canto inferior direito do ícone: marca o app bloqueado.
 		var cadeado := TextureRect.new()
 		cadeado.name = "Cadeado"
@@ -310,7 +314,7 @@ func _bloco(app: Array, indice: int) -> Button:
 		cadeado.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		cadeado.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		cadeado.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_encaixar(cadeado, Rect2(CELULA.x - TAMANHO_CADEADO - 2.0, ICONE_Y + ICONE - TAMANHO_CADEADO - 1.0, TAMANHO_CADEADO, TAMANHO_CADEADO))
+		_encaixar(cadeado, Rect2(icone_x + ICONE - TAMANHO_CADEADO + 3.0, ICONE_Y + ICONE - TAMANHO_CADEADO - 1.0, TAMANHO_CADEADO, TAMANHO_CADEADO))
 		b.add_child(cadeado)
 		b.pressed.connect(_indisponivel.bind(str(app[1]), estado))
 	b.focus_entered.connect(_pintar.bind(b))

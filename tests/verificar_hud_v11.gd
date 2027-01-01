@@ -85,7 +85,7 @@ func _geometria(contexto: String) -> void:
 	var tempo := _r("Palco/ChipTempo")
 	var status := _r("Palco/ChipStatus")
 	var botoes := _r("Palco/Botoes")
-	verificar(absf(tempo.size.x - 200.0) <= 1.0 and absf(tempo.size.y - 56.0) <= 1.0, "%s: relógio 200×56 (%s)" % [contexto, tempo.size])
+	verificar(absf(tempo.size.x - 200.0) <= 1.0 and absf(tempo.size.y - 72.0) <= 1.0, "%s: relógio 200×72 (%s)" % [contexto, tempo.size])
 	verificar(absf(status.size.x - 215.0) <= 1.0 and absf(status.size.y - 56.0) <= 1.0, "%s: indicadores 215×56 (%s)" % [contexto, status.size])
 	var esq := tempo.position.x - TELA.position.x
 	var topo := tempo.position.y - TELA.position.y

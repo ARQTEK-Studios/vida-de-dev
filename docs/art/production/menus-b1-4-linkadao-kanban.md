@@ -6,7 +6,7 @@ Base: B1.3 (`menus-b1-3-hud-casa-celular.md`), que criou as variações de tema 
 ## Linkadão V4 (`scenes/celular/app_vagas.gd`, `ui/linkadao/`)
 
 - As quatro telas fixas do app (lista de vagas, detalhe da vaga, candidaturas e detalhe da candidatura) usam `theme_type_variation = UiTheme.variacao_fonte_ab()`, igual às telas B1.3.
-- Faixas locais com controles de 44 px de altura (abas, busca, rodapé), sem tocar nas constantes compartilhadas de `TemaCelularV4` usadas pelo celular e pela Agenda com 24 px.
+- Faixas locais com controles de 44 px de altura: abas (24,46), busca (24,94), lista (24,142,536,140), detalhe (24,46,536,236) e rodapé (32,286,520,44), dentro do interior de `painel.png`, sem tocar nas constantes compartilhadas de `TemaCelularV4` usadas pelo celular e pela Agenda com 24 px.
 - Cartões, chips, linhas de candidatura e detalhes com fontes >= 14 px (antes 13 em vários pontos).
 - `autoload/ui_theme.gd` estende as variações `FonteA`/`FonteB` para `LineEdit` e `OptionButton` (busca e filtros do Linkadão), sem mudar os tipos fora das telas B1.
 

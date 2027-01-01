@@ -14,11 +14,12 @@ const CABECALHO := TemaCelularV4.PAINEL_CABECALHO
 # Faixas locais (ARQ-68 B1.4): controles com alvo de toque >= 44 px. As constantes
 # compartilhadas de TemaCelularV4 (PAINEL_ABAS/BUSCA/LISTA/RODAPE) ficam como estão,
 # porque o celular e a Agenda as usam com 24 px.
-const ABAS := Rect2(24, 48, 536, 44)
-const BUSCA := Rect2(24, 98, 536, 44)
-const LISTA := Rect2(24, 148, 536, 154)
-const DETALHE := Rect2(24, 48, 536, 256)
-const RODAPE := Rect2(24, 308, 536, 44)
+# O interior de painel.png termina em y 337, com chanfros: o rodapé acaba em 330 e recua 8 px.
+const ABAS := Rect2(24, 46, 536, 44)
+const BUSCA := Rect2(24, 94, 536, 44)
+const LISTA := Rect2(24, 142, 536, 140)
+const DETALHE := Rect2(24, 46, 536, 236)
+const RODAPE := Rect2(32, 286, 520, 44)
 const ALTURA_CARD_VAGA := 58.0
 const ALTURA_CARD_CANDIDATURA := 54.0
 const ALTURA_CONTROLE := 44.0
