@@ -9,7 +9,7 @@ O desenho jogável é `FiguraPersonagem` (`ui/figura_personagem.gd`). Ele escolh
 
 O mesmo `FiguraPersonagem` está na criação, na casa, no escritório, no expediente, na entrevista, nas conversas, em Empregos, nos NPCs e no fim de jogo. O desktop do desafio mostra só um recorte do rosto.
 
-NPCs saem de listas com aparência, jeito de falar e efeito. `Aparencia.gerar_npc` sorteia corpo, altura, cabelo da coleção (`careca`, `curto`, `longo`, `cacheado`), roupa e acessório. `careca` vira `raspado` na normalização. Recrutadores, chefes e colegas não são um único modelo repetido.
+NPCs saem de listas com aparência, jeito de falar e efeito. `Aparencia.gerar_npc` sorteia corpo, altura, cabelo da coleção (`careca`, `curto`, `longo`, `cacheado`), roupa e acessório. `careca` vira `raspado` na normalização. Se o sorteio da barba cai em `cavanhaque`, o NPC recebe `curta` (estilo com arte aprovada); `cavanhaque` continua na lista de sorteio e a sequência da semente não muda. Recrutadores, chefes e colegas não são um único modelo repetido.
 
 A aparência permanente entra no save. Expressão temporária, quadro de piscar ou fala e o quadro da respiração não entram. `Aparencia.normalizar` preenche ids que faltam e remove olho, sobrancelha e boca soltos, porque esses traços já estão na cabeça pintada.
 

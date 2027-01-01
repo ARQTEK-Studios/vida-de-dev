@@ -234,8 +234,20 @@ func _quadro() -> void:
 	_relogio.name = "Relogio"
 	_icone(_conteudo, "energia", Vector2(386, 12), Paleta.VERDE)
 	_label(_conteudo, str(s.energia), Rect2(404, 10, 28, 20), 14, Paleta.PAPEL)
+	var rotulo_energia := _label(_conteudo, "Energia", Rect2(326, 28, 58, 18), 14, Paleta.VERDE)
+	rotulo_energia.name = "RotuloEnergia"
+	rotulo_energia.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	rotulo_energia.autowrap_mode = TextServer.AUTOWRAP_OFF
+	rotulo_energia.tooltip_text = "Energia"
+	rotulo_energia.accessibility_name = "Energia"
 	_icone(_conteudo, "estresse", Vector2(432, 12), Paleta.ROSA)
 	_label(_conteudo, str(s.estresse), Rect2(450, 10, 28, 20), 14, Paleta.PAPEL)
+	var rotulo_estresse := _label(_conteudo, "Estresse", Rect2(364, 28, 66, 18), 14, Paleta.ROSA)
+	rotulo_estresse.name = "RotuloEstresse"
+	rotulo_estresse.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	rotulo_estresse.autowrap_mode = TextServer.AUTOWRAP_OFF
+	rotulo_estresse.tooltip_text = "Estresse"
+	rotulo_estresse.accessibility_name = "Estresse"
 	if Progressao.ativa(s):
 		var nivel := _label(_conteudo, "Nv %d · %d/%d XP" % [Progressao.level(s), Progressao.xp_da_faixa(s), Progressao.xp_da_proxima(s)], Rect2(482, 10, 210, 20), 14, Paleta.AMARELO)
 		nivel.clip_text = true
