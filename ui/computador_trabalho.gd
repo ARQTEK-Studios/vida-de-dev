@@ -221,7 +221,7 @@ func _cabecalho_base() -> void:
 
 func _medidor_cabecalho(icone: String, nome: String, valor: int, x: float, largura: float, cor: Color) -> void:
 	_icone(_conteudo, icone, Vector2(x, 12), cor)
-	_label(_conteudo, str(valor), Rect2(x + 18, 10, 28, 20), 14, Paleta.PAPEL)
+	_label(_conteudo, str(valor), Rect2(x + 18, 10, 28, 19), 14, Paleta.PAPEL)
 	var rotulo := _label(_conteudo, nome, Rect2(x, 29, largura, 18), 14, cor)
 	rotulo.name = "Rotulo" + nome
 	rotulo.autowrap_mode = TextServer.AUTOWRAP_OFF
