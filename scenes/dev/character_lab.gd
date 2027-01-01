@@ -678,7 +678,7 @@ func _aplicar_preset_caminhada(sexo: String) -> void:
 func _andar_caminhada(direcao: String) -> void:
 	if not _caminhada_modo:
 		ativar_caminhada(true)
-	if CatalogoCaminhadaV3A.preset_de(_aparencia) == "":
+	if CatalogoCaminhada.preset_de(_aparencia) == "":
 		_atualizar()
 		return
 	_caminhada_direcao = direcao
@@ -686,7 +686,7 @@ func _andar_caminhada(direcao: String) -> void:
 	_caminhada_fase = 0.0
 	_caminhada_quadro = 0
 	_caminhada_token += 1
-	_rota_caminhada.iniciar(_caminhada_token, PackedVector2Array([alvo]), CatalogoCaminhadaV3A.velocidade(direcao))
+	_rota_caminhada.iniciar(_caminhada_token, PackedVector2Array([alvo]), CatalogoCaminhada.velocidade(direcao))
 	_caminhada_andando = not _caminhada_pe.is_equal_approx(alvo)
 	_atualizar_figura_caminhada()
 
@@ -743,9 +743,9 @@ func _passo_caminhada(delta: float) -> void:
 		_caminhada_pe = _rota_caminhada.avancar(_caminhada_pe, delta, false)
 		var distancia := _caminhada_pe.distance_to(anterior)
 		if distancia > 0.0:
-			var vel := CatalogoCaminhadaV3A.velocidade(_caminhada_direcao)
-			_caminhada_fase = CatalogoCaminhadaV3A.avancar_fase(_caminhada_fase, distancia, vel)
-			_caminhada_quadro = CatalogoCaminhadaV3A.quadro_de_fase(_caminhada_fase, reduzir)
+			var vel := CatalogoCaminhada.velocidade(_caminhada_direcao)
+			_caminhada_fase = CatalogoCaminhada.avancar_fase(_caminhada_fase, distancia, vel)
+			_caminhada_quadro = CatalogoCaminhada.quadro_de_fase(_caminhada_fase, reduzir)
 			_caminhada_andando = true
 		if not _rota_caminhada.em_rota():
 			_caminhada_andando = false
@@ -768,8 +768,8 @@ func _atualizar_caminhada() -> void:
 	_palco_caminhada.visible = true
 	_quarto_caminhada.definir_ancoras(_ancoras)
 	_atualizar_figura_caminhada()
-	var preset := CatalogoCaminhadaV3A.preset_de(_aparencia)
-	_caminhada_nota.text = "Caminhada V3A candidata. Preset %s. Direção %s. Quadro %s. %s. A casa jogável continua sem caminhada." % [
+	var preset := CatalogoCaminhada.preset_de(_aparencia)
+	_caminhada_nota.text = "Caminhada V3C.2 candidata. Look %s. Direção %s. Quadro %s. %s. Independente de óculos e cabelo." % [
 		preset if preset != "" else "sem pose",
 		_caminhada_direcao,
 		str(_caminhada_quadro) if _caminhada_andando else "repouso",
@@ -787,7 +787,7 @@ func _atualizar_caminhada() -> void:
 	]
 	_faltas.text = ""
 	if preset != "":
-		for item in CatalogoCaminhadaV3A.ausentes(preset):
+		for item in CatalogoCaminhadaV3C.ausentes(_aparencia):
 			_faltas.text += "ausente  %s\n" % item
 
 
@@ -805,7 +805,7 @@ func _atualizar_figura_caminhada() -> void:
 	_marca_caminhada.position = pe_visual
 	if _caminhada_modo and _status != null:
 		_status.text = "Caminhada · %s · pé %s · reduzir %s · pausa %s" % [
-			CatalogoCaminhadaV3A.preset_de(_aparencia) if CatalogoCaminhadaV3A.preset_de(_aparencia) != "" else "fallback frontal",
+			CatalogoCaminhada.preset_de(_aparencia) if CatalogoCaminhada.preset_de(_aparencia) != "" else "fallback frontal",
 			str(Vector2i(pe_visual)),
 			"sim" if reduzir else "não",
 			"sim" if _caminhada_pausado else "não",
@@ -816,7 +816,7 @@ func _clique_caminhada(evento: InputEvent) -> void:
 	if not _caminhada_modo:
 		return
 	if evento is InputEventMouseButton and evento.pressed and evento.button_index == MOUSE_BUTTON_LEFT:
-		if CatalogoCaminhadaV3A.preset_de(_aparencia) == "":
+		if CatalogoCaminhada.preset_de(_aparencia) == "":
 			return
 		var destino := _palco_caminhada.get_local_mouse_position()
 		destino.x = clampf(destino.x, _FAIXA_CAMINHADA.position.x, _FAIXA_CAMINHADA.end.x)
@@ -824,14 +824,14 @@ func _clique_caminhada(evento: InputEvent) -> void:
 		var vetor := destino - _caminhada_pe
 		if vetor.length() < 1.0:
 			return
-		_caminhada_direcao = CatalogoCaminhadaV3A.direcao_do_vetor(vetor)
+		_caminhada_direcao = CatalogoCaminhada.direcao_do_vetor(vetor)
 		_caminhada_fase = 0.0
 		_caminhada_quadro = 0
 		_caminhada_token += 1
 		_rota_caminhada.iniciar(
 			_caminhada_token,
 			PackedVector2Array([destino]),
-			CatalogoCaminhadaV3A.velocidade(_caminhada_direcao),
+			CatalogoCaminhada.velocidade(_caminhada_direcao),
 		)
 		_caminhada_andando = true
 

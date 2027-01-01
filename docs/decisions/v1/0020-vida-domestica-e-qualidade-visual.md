@@ -17,7 +17,7 @@ Conferido em 2026-12-21:
 
 - `CatalogoMoradiasV1` define `quitinete`, `apartamento` e `casa`, com níveis visuais de cama, computador, geladeira, cadeira, mesa e sofá. O jogo usa só a quitinete. Os outros níveis e moradias estão no laboratório.
 - A iluminação segue manhã, dia, tarde e noite pelo relógio. A janela mostra a paisagem da região quando há arte e vista neutra quando não há.
-- Caminhada V3B.1 na casa: presets V3A, masculino médio/médio e gordo/alto com barba longa e óculos. A porta recusa altura alta.
+- Caminhada V3C.2 na casa (candidata, 2027-01-01): as 72 geometrias andam com a aparência real. V3A e V3B.1 ficam para rollback. A porta recusa altura alta.
 - Pets V2 integrados como candidato. `NecessidadesPet`, `ComportamentoPetV2` e `CompositorPet` são as fontes. O ADR [0011](../0011-cuidados-pets-v2.md) registra o sistema RPG de pets como PROPOSTO.
 - Os apps Imóveis e Casa estão desligados.
 

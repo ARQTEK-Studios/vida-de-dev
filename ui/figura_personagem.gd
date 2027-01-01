@@ -4,7 +4,7 @@ extends Control
 ## Combinação completa usa o PaperDoll. Sem arquivo, fica o desenho provisório.
 ## A pose padrão é a frontal em pé. A respiração só troca corpo, roupa e um pixel da cabeça.
 ## O posto troca o desenho inteiro pela pose de costas. Sem rosto frontal em cima.
-## A caminhada candidata só entra quando a aparência fecha um preset exato V3A ou V3B.1.
+## A caminhada V3C.2 entra para qualquer geometria com atlas. Não depende de preset, óculos ou cabelo.
 
 var _provisorio: BonecoDev
 var _paper: PaperDoll
@@ -36,15 +36,22 @@ func _init() -> void:
 
 
 func _process(delta: float) -> void:
-	if _posto_quadro != "" or _caminhada_andando or _alcance or _repouso_direcao != "frente":
+	if _posto_quadro != "" or _alcance or _repouso_direcao != "frente":
+		return
+	if _caminhada_andando and _caminhada_direcao != "frente":
 		return
 	var mudou_emocao := _rosto.avancar(delta)
 	if not _paper.visible and not CatalogoPaper.combinacao_pronta(aparencia):
 		return
 	_rosto.avancar_rosto(delta)
-	_rosto.avancar_respiracao(delta)
+	if not _caminhada_andando:
+		_rosto.avancar_respiracao(delta)
 	var quadro := _quadro_visivel()
 	var ar := _ar_visivel()
+	if _caminhada_andando:
+		if mudou_emocao or quadro != _quadro_mostrado:
+			_aplicar_caminhada(CatalogoCaminhada.preset_de(aparencia))
+		return
 	if mudou_emocao or quadro != _quadro_mostrado or ar != _ar_mostrado:
 		_aplicar(quadro)
 
@@ -87,8 +94,8 @@ func em_posto() -> bool:
 	return _posto_quadro != ""
 
 
-## Pose de caminhada do piloto. Recusa aparência sem preset. Não troca a figura.
-## Parado frontal volta ao Paper Doll. Frente V3A reusa cabeça e cabelo aprovados.
+## Pose de caminhada. Recusa geometria sem atlas. Não troca a figura.
+## Parado frontal volta ao Paper Doll. Frente V3C reusa cabeça, expressão e cabelo aprovados.
 func definir_caminhada(dados: Dictionary, direcao: String, quadro: int, andando: bool, direcao_repouso: String = "frente") -> bool:
 	aparencia = dados
 	_posto_quadro = ""
@@ -107,8 +114,9 @@ func definir_caminhada(dados: Dictionary, direcao: String, quadro: int, andando:
 	_caminhada_andando = true
 	_caminhada_direcao = direcao
 	_caminhada_quadro = clampi(quadro, 0, CatalogoCaminhada.QUADROS - 1)
-	_rosto.parar_animacao()
 	_rosto.parar_respiracao()
+	if direcao != "frente":
+		_rosto.parar_animacao()
 	return _aplicar_caminhada(preset)
 
 
@@ -288,7 +296,11 @@ func _aplicar_caminhada(preset: String) -> bool:
 
 
 func _aplicar_repouso(preset: String) -> bool:
-	var img := _imagem_arquivo(CatalogoCaminhadaV3B.relativo_repouso(_repouso_direcao, preset), "%s_repouso_%s" % [preset, _repouso_direcao])
+	var img := Image.new()
+	if CatalogoCaminhada.familia(preset) == "v3c":
+		img = CompositorCaminhadaV3C.compor(aparencia, _repouso_direcao, 0)
+	else:
+		img = _imagem_arquivo(CatalogoCaminhadaV3B.relativo_repouso(_repouso_direcao, preset), "%s_repouso_%s" % [preset, _repouso_direcao])
 	if img.get_width() != ContratoPersonagem.largura() or img.get_height() != ContratoPersonagem.altura():
 		return false
 	_paper.visible = true
@@ -319,6 +331,11 @@ func _aplicar_alcance() -> bool:
 
 
 func _imagem_caminhada(preset: String, direcao: String, quadro: int) -> Image:
+	if CatalogoCaminhada.familia(preset) == "v3c":
+		var visual := aparencia.duplicate()
+		visual["expressao"] = _rosto.expressao_atual()
+		visual["quadro_rosto"] = _quadro_visivel()
+		return CompositorCaminhadaV3C.compor(visual, direcao, quadro)
 	var chave := "%s_%s_%d" % [preset, direcao, quadro]
 	if _texturas_caminhada.has(chave):
 		var guardada: Image = _texturas_caminhada[chave]

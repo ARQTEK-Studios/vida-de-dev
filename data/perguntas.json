@@ -8,9 +8,9 @@
    "enunciado": "O que o git commit faz?",
    "opcoes": [
     "Grava as mudanças preparadas no histórico local",
-    "Envia o código direto pra produção",
-    "Pede desculpas formais ao time",
-    "Apaga a branch de outra pessoa"
+    "Envia as mudanças preparadas para o repositório remoto",
+    "Cria uma branch nova a partir do histórico atual",
+    "Junta a branch atual com as mudanças já baixadas"
    ],
    "explicacao": "O commit grava no repositório local. Para mandar ao servidor é o push.",
    "id": "geral_junior_00"
@@ -22,9 +22,9 @@
    "enunciado": "Qual a diferença entre git pull e git fetch?",
    "opcoes": [
     "O fetch só baixa as mudanças; o pull baixa e junta na sua branch",
-    "Nenhuma, é sinônimo de marketing",
-    "O fetch busca café, o pull busca problemas",
-    "O pull só funciona às sextas"
+    "O pull só baixa as mudanças; o fetch baixa e junta na sua branch",
+    "Os dois só baixam; a junção na branch acontece depois, no push",
+    "O fetch junta na branch; o pull só atualiza as referências remotas"
    ],
    "explicacao": "fetch atualiza as referências remotas; pull faz fetch e depois merge ou rebase.",
    "id": "geral_junior_01"
@@ -36,9 +36,9 @@
    "enunciado": "Primeiro dia na empresa e o projeto não roda na sua máquina. O que você faz?",
    "opcoes": [
     "Lê o README, tenta o passo a passo e pergunta ao time mostrando o erro",
-    "Formata o notebook",
-    "Diz na daily que roda, sim",
-    "Reescreve o projeto em outra linguagem"
+    "Reinstala o runtime e as dependências, assumindo que o ambiente local está corrompido",
+    "Espera o onboarding formal e evita mexer no repositório até a sessão marcada",
+    "Copia a pasta do projeto de um colega e segue sem anotar o que falhou"
    ],
    "explicacao": "Pedir ajuda com o erro em mãos e o que você já tentou economiza tempo de todo mundo.",
    "id": "geral_junior_02"
@@ -50,9 +50,9 @@
    "enunciado": "Numa sprint, o que é a daily?",
    "opcoes": [
     "Uma reunião curta para alinhar o que foi feito, o que vem e os bloqueios",
-    "Uma reunião de 2 horas sobre o fim de semana",
-    "O dia em que o deploy é proibido",
-    "Um café obrigatório com o chefe"
+    "Uma reunião de status em que o time estima de novo as tarefas da sprint",
+    "Um encontro para revisar o código entregue no dia anterior",
+    "Uma cerimônia para o PO apresentar o andamento do roadmap"
    ],
    "explicacao": "A daily deve ser curta e focada em bloqueios. Ao menos na teoria.",
    "id": "geral_junior_03"
@@ -64,9 +64,9 @@
    "enunciado": "O que é um code review?",
    "opcoes": [
     "Outra pessoa revisa seu código antes de entrar na branch principal",
-    "Uma avaliação do seu salário",
-    "Um review do restaurante do almoço",
-    "Quando o código revisa você"
+    "O autor revisa o próprio código depois do merge na branch principal",
+    "Uma checagem automática do pipeline que libera o código sem leitura humana",
+    "Um pareamento em que se explica o código, sem pedir ajuste antes do merge"
    ],
    "explicacao": "Revisão de código pega bugs cedo e espalha conhecimento no time.",
    "id": "geral_junior_04"
@@ -78,9 +78,9 @@
    "enunciado": "Você achou um bug grave no código de um colega na véspera da entrega. O que faz?",
    "opcoes": [
     "Avisa o colega e o time com o passo a passo para reproduzir",
-    "Corrige escondido e leva o crédito",
-    "Posta no grupo da empresa com print",
-    "Ignora, a culpa não é sua"
+    "Corrige em silêncio no próprio ramo e só comenta o bug ao colega depois da entrega",
+    "Abre o chamado no quadro e espera o colega dono do código aparecer para tratar",
+    "Pede para adiar a entrega sem mostrar ainda como o bug acontece"
    ],
    "explicacao": "Bug compartilhado cedo e sem caça às bruxas é o mais barato de corrigir.",
    "id": "geral_pleno_05"
@@ -92,9 +92,9 @@
    "enunciado": "Para que serve um merge request (pull request)?",
    "opcoes": [
     "Propor mudanças numa branch e discutir antes de juntar",
-    "Pedir aumento por escrito",
-    "Juntar duas empresas",
-    "Fazer merge sem ninguém ver"
+    "Enviar a branch ao remoto para o CI publicar direto em produção",
+    "Juntar duas branches locais sem passar pelo repositório compartilhado",
+    "Registrar o commit na branch principal sem abrir discussão"
    ],
    "explicacao": "É o lugar do review, dos testes automáticos e da conversa sobre a mudança.",
    "id": "geral_pleno_06"
@@ -106,9 +106,9 @@
    "enunciado": "O PO pediu \"só um botãozinho\" no meio da sprint. O que você faz?",
    "opcoes": [
     "Estima, mostra o impacto na sprint e decide com o time e o PO",
-    "Faz no fim de semana sem contar",
-    "Aceita e corta os testes",
-    "Finge que não leu a mensagem"
+    "Aceita o pedido e inclui na sprint, compensando o tempo depois",
+    "Recusa o pedido de imediato, porque a sprint já foi planejada",
+    "Implementa o botão e deixa o impacto para a retrospectiva"
    ],
    "explicacao": "Escopo novo tem custo. Deixar visível evita sprint estourada e hora extra escondida.",
    "id": "geral_pleno_07"
@@ -120,9 +120,9 @@
    "enunciado": "O que é débito técnico?",
    "opcoes": [
     "Atalhos no código que deixam mudanças futuras mais caras",
-    "Dívida do cartão corporativo",
-    "O valor do notebook descontado do salário",
-    "Um tipo de cartão de crédito para devs"
+    "Falhas conhecidas em produção que o time ainda não corrigiu",
+    "Código legado estável, que por isso não deve ser alterado",
+    "Horas extras combinadas para recuperar o atraso da sprint"
    ],
    "explicacao": "Débito técnico tem juros: quanto mais tempo, mais caro mexer.",
    "id": "geral_pleno_08"
@@ -134,9 +134,9 @@
    "enunciado": "O time vive apagando incêndio e não entrega o planejado. Como sênior, o que você propõe?",
    "opcoes": [
     "Medir de onde vêm os incidentes e reservar tempo da sprint para atacar as causas",
-    "Mais horas extras até melhorar",
-    "Trocar todo o framework",
-    "Proibir deploy para sempre"
+    "Aumentar o plantão e o tempo de resposta, mantendo o mesmo volume de entregas",
+    "Publicar só depois de um ciclo longo de testes manuais em homologação",
+    "Redistribuir os incidentes entre as pessoas, sem mexer no planejamento"
    ],
    "explicacao": "Dado na mão (origem dos incidentes) transforma reclamação em prioridade de backlog.",
    "id": "geral_senior_09"
@@ -148,9 +148,9 @@
    "enunciado": "Num pós-mortem de incidente, o objetivo principal é:",
    "opcoes": [
     "Entender as causas e evitar que se repita, sem procurar culpado",
-    "Descobrir quem errou e demitir",
-    "Escrever um texto bonito para o cliente",
-    "Provar que o front-end quebrou tudo"
+    "Identificar o responsável técnico e registrar a falha no desempenho",
+    "Documentar a linha do tempo para o cliente, sem mudar o processo",
+    "Confirmar que o monitoramento avisou a tempo e encerrar o incidente"
    ],
    "explicacao": "Pós-mortem sem culpa incentiva as pessoas a contarem o que realmente aconteceu.",
    "id": "geral_senior_10"
@@ -162,9 +162,9 @@
    "enunciado": "Um júnior está travado há dois dias e não pediu ajuda. O que você faz?",
    "opcoes": [
     "Chama para parear, entende o bloqueio e combina de ele pedir ajuda mais cedo",
-    "Reclama na daily",
-    "Faz a tarefa por ele em silêncio",
-    "Espera ele pedir demissão"
+    "Espera o fim da sprint para ver se a tarefa anda com o material que ele já tem",
+    "Reatribui a tarefa a outra pessoa e deixa o júnior numa atividade menor",
+    "Envia a documentação do módulo e pede um relatório no fim do dia"
    ],
    "explicacao": "Mentorar é parte do trabalho do sênior. Parear resolve o problema e ensina o caminho.",
    "id": "geral_senior_11"
@@ -176,9 +176,9 @@
    "enunciado": "O que é uma ADR (Architecture Decision Record)?",
    "opcoes": [
     "Um registro curto de uma decisão de arquitetura, com contexto e consequências",
-    "Um app de delivery para arquitetos",
-    "Um alarme de deploy remoto",
-    "Uma reunião anual de diretoria"
+    "Um diagrama atualizado da arquitetura, sem registrar o motivo da escolha",
+    "Uma ata de reunião técnica com a lista de quem participou da conversa",
+    "Um ticket de refatoração aberto depois que o código da decisão já mudou"
    ],
    "explicacao": "ADR responde \"por que fizemos assim?\" anos depois, quando ninguém lembra.",
    "id": "geral_senior_12"
@@ -190,9 +190,9 @@
    "enunciado": "O chefe quer reescrever o sistema inteiro do zero. Qual sua recomendação?",
    "opcoes": [
     "Migrar por partes, substituindo módulos aos poucos com o sistema no ar",
-    "Reescrever tudo em 2 semanas",
-    "Parar a empresa por 6 meses",
-    "Usar a linguagem da moda do momento"
+    "Reescrever o núcleo primeiro e só então religar o restante do sistema",
+    "Congelar funcionalidades novas até a reescrita completa ficar pronta",
+    "Trocar a linguagem e o framework, mantendo o mesmo desenho de módulos"
    ],
    "explicacao": "Reescrita total é arriscada. Estrangular o legado aos poucos entrega valor no caminho.",
    "id": "geral_senior_13"
@@ -205,8 +205,8 @@
    "opcoes": [
     "<a>",
     "<link>",
-    "<href>",
-    "<clique-aqui>"
+    "<button>",
+    "<nav>"
    ],
    "explicacao": "A tag <a> com o atributo href cria links. A <link> é para CSS e afins.",
    "id": "front_junior_14"
@@ -218,9 +218,9 @@
    "enunciado": "No CSS, o que o display: flex faz?",
    "opcoes": [
     "Organiza os filhos em linha ou coluna com alinhamento flexível",
-    "Deixa o site mais rápido",
-    "Faz o texto piscar",
-    "Contrata um designer"
+    "Empilha os filhos em bloco e ignora o alinhamento entre irmãos",
+    "Cria uma grade de linhas e colunas com áreas nomeadas",
+    "Posiciona o elemento em relação à janela, fora do fluxo"
    ],
    "explicacao": "Flexbox distribui e alinha elementos em uma direção.",
    "id": "front_junior_15"
@@ -232,9 +232,9 @@
    "enunciado": "Em JavaScript, qual a diferença entre == e ===?",
    "opcoes": [
     "O === compara valor e tipo; o == converte os tipos antes",
-    "Nenhuma, o terceiro igual é enfeite",
-    "O === é mais lento por ter mais caractere",
-    "O == só funciona em segunda-feira"
+    "O == compara valor e tipo; o === converte os tipos antes",
+    "Os dois comparam o tipo; só o === ignora diferença de caixa",
+    "O === compara a referência; o == compara só o conteúdo"
    ],
    "explicacao": "Por isso 0 == \"0\" é true e 0 === \"0\" é false.",
    "id": "front_junior_16"
@@ -246,9 +246,9 @@
    "enunciado": "O botão funciona no seu navegador mas não no do cliente. Primeiro passo?",
    "opcoes": [
     "Perguntar navegador e versão e reproduzir com o console aberto",
-    "Dizer que na sua máquina funciona",
-    "Pedir para o cliente trocar de computador",
-    "Remover o botão"
+    "Atualizar a biblioteca do botão e pedir para o cliente limpar o cache do navegador",
+    "Republicar o front e tratar o relato como um caso isolado daquele navegador",
+    "Trocar o botão por um link, que costuma se comportar igual em mais navegadores"
    ],
    "explicacao": "Reproduzir o ambiente do usuário e olhar o console mostra o erro real.",
    "id": "front_junior_17"
@@ -260,9 +260,9 @@
    "enunciado": "No React, o que é uma prop?",
    "opcoes": [
     "Um valor que o componente pai passa para o filho",
-    "Uma propina para o code review",
-    "Um tipo de CSS",
-    "Um bug que propaga"
+    "Um estado interno que o componente filho altera por conta própria",
+    "Um evento que o filho dispara só quando o componente pai é montado",
+    "Um estilo local aplicado pelo componente na primeira renderização"
    ],
    "explicacao": "Props descem do pai para o filho e são só leitura no filho.",
    "id": "front_junior_18"
@@ -274,9 +274,9 @@
    "enunciado": "No React, quando o useEffect com array de dependências vazio roda?",
    "opcoes": [
     "Uma vez, depois que o componente aparece na tela",
-    "A cada tecla digitada",
-    "Nunca, array vazio desliga o efeito",
-    "Só em produção"
+    "A cada renderização, porque o array vazio não limita o efeito",
+    "Só quando alguma prop muda, mesmo com o array de dependências vazio",
+    "Antes da primeira pintura, para buscar os dados a tempo da tela"
    ],
    "explicacao": "Com [] ele roda após a montagem (e a limpeza na desmontagem).",
    "id": "front_pleno_19"
@@ -288,9 +288,9 @@
    "enunciado": "O que é CORS?",
    "opcoes": [
     "Uma regra do navegador que controla requisições entre origens diferentes",
-    "Um framework de CSS",
-    "Um tipo de cookie",
-    "Um erro que o back-end inventa para culpar o front"
+    "Uma regra do servidor que criptografa o corpo das requisições HTTP",
+    "Um cache do navegador que guarda respostas vindas de outras origens",
+    "Um cabeçalho que autentica o usuário entre dois domínios distintos"
    ],
    "explicacao": "O servidor precisa autorizar a origem com os cabeçalhos Access-Control-Allow-*.",
    "id": "front_pleno_20"
@@ -302,9 +302,9 @@
    "enunciado": "A tela de listagem trava com 10 mil itens. O que você tenta primeiro?",
    "opcoes": [
     "Paginar ou virtualizar a lista para renderizar só o que aparece",
-    "Pedir um computador mais forte ao usuário",
-    "Colocar um spinner eterno",
-    "Apagar 9 mil itens"
+    "Aumentar o tamanho da página e carregar os 10 mil itens de uma vez",
+    "Guardar a lista inteira no estado e filtrar só depois de cada clique",
+    "Trocar a lista por uma tabela, que o navegador costuma desenhar mais rápido"
    ],
    "explicacao": "Virtualização desenha só os itens visíveis e resolve a maioria dos casos.",
    "id": "front_pleno_21"
@@ -316,9 +316,9 @@
    "enunciado": "Por que usar a tag <button> em vez de uma <div> clicável?",
    "opcoes": [
     "O botão já vem com foco, teclado e leitor de tela funcionando",
-    "A div é mais bonita",
-    "Não tem diferença",
-    "O botão gasta menos bateria"
+    "A div clicável já recebe foco assim que ganha um evento de clique",
+    "Não há diferença de acessibilidade se o visual dos dois for o mesmo",
+    "O botão só é necessário quando o formulário precisa enviar os dados"
    ],
    "explicacao": "Acessibilidade de graça: Tab, Enter, Espaço e o papel certo para leitores de tela.",
    "id": "front_pleno_22"
@@ -330,9 +330,9 @@
    "enunciado": "O que mede a métrica LCP (Largest Contentful Paint)?",
    "opcoes": [
     "Quanto tempo o maior elemento visível leva para aparecer",
-    "O tamanho do maior arquivo CSS",
-    "Quantas pessoas viram o site",
-    "O tempo do maior deploy"
+    "Quanto tempo o primeiro byte da página leva para chegar ao navegador",
+    "O tempo até a página responder ao primeiro clique ou toque do usuário",
+    "O tamanho, em pixels, do maior arquivo carregado durante a página"
    ],
    "explicacao": "LCP é uma das Core Web Vitals e mede a sensação de carregamento.",
    "id": "front_senior_23"
@@ -344,9 +344,9 @@
    "enunciado": "Três times mexem no mesmo front gigante e vivem quebrando o código uns dos outros. Proposta?",
    "opcoes": [
     "Definir fronteiras claras: módulos com donos, contratos e testes, ou micro-frontends se fizer sentido",
-    "Um único dev pode commitar",
-    "Congelar o front por um ano",
-    "Cada time cria seu próprio site"
+    "Exigir que uma única pessoa do time aprove todos os commits do front antes de cada merge",
+    "Separar o repositório em três cópias independentes, uma para cada time, sem contrato comum",
+    "Adotar uma biblioteca nova de componentes e congelar o código atual durante um ciclo inteiro"
    ],
    "explicacao": "Fronteira e dono diminuem conflito. Micro-frontend é ferramenta, não obrigação.",
    "id": "front_senior_24"
@@ -358,9 +358,9 @@
    "enunciado": "Qual a principal vantagem de renderizar no servidor (SSR)?",
    "opcoes": [
     "Conteúdo chega pronto no primeiro carregamento, bom para SEO e telas lentas",
-    "O servidor fica mais feliz",
-    "Dispensa JavaScript para sempre",
-    "Deixa o CSS opcional"
+    "O servidor envia só o JavaScript, e o navegador monta a página depois",
+    "Dispensa cache e CDN, porque cada resposta já sai personalizada",
+    "Reduz o trabalho do servidor, que deixa de montar o HTML da página"
    ],
    "explicacao": "SSR melhora o primeiro conteúdo visível e a indexação, com custo no servidor.",
    "id": "front_senior_25"
@@ -373,8 +373,8 @@
    "opcoes": [
     "POST",
     "GET",
-    "DELETE",
-    "YEET"
+    "PUT",
+    "PATCH"
    ],
    "explicacao": "POST cria, GET lê, PUT/PATCH atualiza e DELETE remove.",
    "id": "back_junior_26"
@@ -386,9 +386,9 @@
    "enunciado": "O que significa o status HTTP 404?",
    "opcoes": [
     "O recurso não foi encontrado",
-    "O servidor explodiu",
-    "Deu tudo certo",
-    "O dev está de férias"
+    "O servidor falhou ao processar o pedido",
+    "O pedido foi aceito e ainda está em processamento",
+    "O cliente não tem permissão para ver o recurso"
    ],
    "explicacao": "4xx é erro de quem pediu. 5xx é erro do servidor.",
    "id": "back_junior_27"
@@ -400,9 +400,9 @@
    "enunciado": "Em SQL, o que faz SELECT * FROM clientes WHERE ativo = true?",
    "opcoes": [
     "Busca todas as colunas dos clientes ativos",
-    "Apaga os clientes inativos",
-    "Ativa todos os clientes",
-    "Manda e-mail para os clientes"
+    "Atualiza a coluna ativo de todos os clientes da tabela",
+    "Apaga os clientes cuja coluna ativo está verdadeira",
+    "Conta os clientes ativos, sem devolver as colunas"
    ],
    "explicacao": "SELECT lê, WHERE filtra. Ninguém foi apagado. Desta vez.",
    "id": "back_junior_28"
@@ -414,9 +414,9 @@
    "enunciado": "Você rodou um UPDATE sem WHERE em produção. O que faz primeiro?",
    "opcoes": [
     "Avisa o time na hora e ajuda a restaurar pelo backup",
-    "Desliga o notebook e vai almoçar",
-    "Culpa o estagiário",
-    "Pede demissão por e-mail"
+    "Roda o mesmo UPDATE de novo, agora com WHERE, para tentar corrigir as linhas",
+    "Espera o próximo backup automático e só então avisa o restante do time",
+    "Reinicia o banco, na expectativa de desfazer a transação já confirmada"
    ],
    "explicacao": "Quanto antes o time souber, menor o estrago. Lição: transação e revisão antes de mexer em produção.",
    "id": "back_junior_29"
@@ -428,9 +428,9 @@
    "enunciado": "Em Java, o que é uma NullPointerException?",
    "opcoes": [
     "Tentar usar um objeto que é null",
-    "Um ponteiro muito animado",
-    "Um erro de internet",
-    "Quando o Java cansa"
+    "Tentar acessar um índice fora do tamanho da lista",
+    "Uma falha de rede ao buscar um objeto remoto",
+    "Estourar a pilha numa chamada recursiva sem fim"
    ],
    "explicacao": "Clássico do Java. Optional e checagens ajudam a evitar.",
    "id": "back_junior_30"
@@ -442,9 +442,9 @@
    "enunciado": "O que é um índice num banco de dados?",
    "opcoes": [
     "Uma estrutura que acelera buscas em uma ou mais colunas",
-    "A primeira página do banco",
-    "O sumário da documentação",
-    "Um imposto sobre consultas"
+    "Uma cópia da tabela usada só para backup e restauração",
+    "Uma restrição que impede valores repetidos em qualquer coluna",
+    "Um cache de consultas guardado na memória da aplicação"
    ],
    "explicacao": "Índice acelera leitura e deixa escrita um pouco mais cara.",
    "id": "back_pleno_31"
@@ -456,9 +456,9 @@
    "enunciado": "O que significa uma operação ser idempotente?",
    "opcoes": [
     "Repetir a mesma chamada dá o mesmo resultado que fazer uma vez",
-    "Ela só funciona uma vez na vida",
-    "Ela é muito rápida",
-    "Ela não tem testes"
+    "A chamada só pode ser feita uma vez e depois passa a falhar",
+    "A operação sempre cria um recurso novo a cada repetição",
+    "O resultado muda a cada chamada, mesmo com os mesmos dados"
    ],
    "explicacao": "Essencial com filas e retentativas: cobrar duas vezes o mesmo boleto não pode acontecer.",
    "id": "back_pleno_32"
@@ -470,9 +470,9 @@
    "enunciado": "A API está lenta e a tela mostra 20 consultas ao banco por requisição. O que você suspeita?",
    "opcoes": [
     "Problema de N+1: uma consulta por item em vez de buscar tudo junto",
-    "O banco está de mau humor",
-    "Falta de RAM no notebook do PO",
-    "O front-end está clicando demais"
+    "Falta de índice na chave primária da tabela principal da listagem",
+    "O pool de conexões está pequeno demais para vinte consultas",
+    "A API serializa o JSON de forma síncrona e isso multiplica as idas"
    ],
    "explicacao": "Buscar os relacionamentos de uma vez (join ou batch) resolve o N+1.",
    "id": "back_pleno_33"
@@ -484,9 +484,9 @@
    "enunciado": "Para que serve uma fila de mensagens (SQS, RabbitMQ, Kafka)?",
    "opcoes": [
     "Desacoplar sistemas e processar trabalho de forma assíncrona",
-    "Organizar a fila do almoço",
-    "Guardar senhas",
-    "Substituir o banco de dados"
+    "Guardar o estado permanente da aplicação no lugar do banco",
+    "Garantir que toda mensagem seja processada na hora, em ordem",
+    "Substituir a API síncrona quando o cliente precisa da resposta já"
    ],
    "explicacao": "Quem produz não precisa esperar quem consome. Picos viram fila em vez de erro.",
    "id": "back_pleno_34"
@@ -498,9 +498,9 @@
    "enunciado": "O que é uma DLQ (dead letter queue)?",
    "opcoes": [
     "Uma fila para onde vão as mensagens que falharam várias vezes",
-    "A fila do RH para demissões",
-    "Uma fila que nunca é lida",
-    "Um erro de digitação de DQL"
+    "A fila principal, lida antes de qualquer outra mensagem pendente",
+    "Uma fila que descarta mensagens antigas sem registrar a falha",
+    "O registro das mensagens entregues com sucesso ao consumidor"
    ],
    "explicacao": "Ela evita que uma mensagem com problema trave a fila e permite investigar depois.",
    "id": "back_senior_35"
@@ -512,9 +512,9 @@
    "enunciado": "O pagamento chama um serviço externo que às vezes demora 30 segundos. Como proteger o sistema?",
    "opcoes": [
     "Timeout, retentativa com espera crescente e circuit breaker",
-    "Esperar o tempo que for preciso",
-    "Tentar de novo infinitamente na hora",
-    "Desligar o serviço externo"
+    "Esperar a resposta o tempo que o serviço externo precisar para concluir",
+    "Tentar de novo na hora, sem limite, até o serviço externo responder",
+    "Aumentar o pool de threads para absorver as esperas longas do pagamento"
    ],
    "explicacao": "Sem timeout, threads presas derrubam o sistema inteiro em efeito cascata.",
    "id": "back_senior_36"
@@ -526,9 +526,9 @@
    "enunciado": "No teorema CAP, durante uma partição de rede o sistema precisa escolher entre:",
    "opcoes": [
     "Consistência e disponibilidade",
-    "Café e pão de queijo",
-    "Java e Kotlin",
-    "Deploy e rollback"
+    "Consistência e tolerância a partição",
+    "Disponibilidade e baixa latência",
+    "Atomicidade e isolamento"
    ],
    "explicacao": "Com a rede partida, ou responde (pode estar desatualizado) ou espera (fica indisponível).",
    "id": "back_senior_37"
@@ -540,9 +540,9 @@
    "enunciado": "Um job de madrugada processa o mesmo pedido duas vezes de vez em quando. Qual correção?",
    "opcoes": [
     "Tornar o processamento idempotente com uma chave única por pedido",
-    "Rodar o job só uma vez por ano",
-    "Pedir para o cliente não comprar à noite",
-    "Colocar um sleep de 10 segundos"
+    "Rodar o job só quando não houver outros processos ativos no servidor",
+    "Aumentar o intervalo do job para reduzir a chance de repetir o mesmo pedido",
+    "Gravar um lock em memória por pedido, que se perde se o processo reiniciar"
    ],
    "explicacao": "Chave de idempotência transforma a segunda execução em nada.",
    "id": "back_senior_38"
@@ -554,9 +554,9 @@
    "enunciado": "No React Native, qual componente mostra texto na tela?",
    "opcoes": [
     "<Text>",
-    "<p>",
-    "<span>",
-    "<Escreve>"
+    "<View>",
+    "<TextInput>",
+    "<p>"
    ],
    "explicacao": "No React Native não existe HTML. Texto fica sempre dentro de <Text>.",
    "id": "mobile_junior_39"
@@ -568,9 +568,9 @@
    "enunciado": "O app funciona no emulador mas fecha no celular do QA. Primeiro passo?",
    "opcoes": [
     "Ver o log do aparelho (Logcat ou console do Xcode) na hora do erro",
-    "Pedir para o QA comprar outro celular",
-    "Publicar mesmo assim",
-    "Desinstalar o emulador"
+    "Publicar a mesma build de novo, porque o emulador já passou no fluxo",
+    "Pedir ao QA o modelo do aparelho e só então começar a olhar o código",
+    "Desligar as animações do app para o aparelho parar de fechar a tela"
    ],
    "explicacao": "O log do aparelho mostra a exceção real. Emulador não é celular de verdade.",
    "id": "mobile_junior_40"
@@ -582,9 +582,9 @@
    "enunciado": "Por que não guardar senha em texto puro no armazenamento do app?",
    "opcoes": [
     "Qualquer um com acesso ao aparelho ou backup consegue ler",
-    "Ocupa muito espaço",
-    "A senha esquece",
-    "O app fica mais lento"
+    "O sistema apaga o arquivo local sempre que o aplicativo é atualizado",
+    "A senha em texto puro ocupa mais espaço do que o mesmo valor em hash",
+    "O armazenamento local recusa texto com caracteres especiais na senha"
    ],
    "explicacao": "Use o armazenamento seguro do sistema (Keychain, Keystore) para dados sensíveis.",
    "id": "mobile_junior_41"
@@ -596,9 +596,9 @@
    "enunciado": "O que é deep link?",
    "opcoes": [
     "Um link que abre uma tela específica dentro do app",
-    "Um link muito longo",
-    "Um link para a deep web",
-    "Um link que só funciona embaixo d'água"
+    "Um link que abre só o site, mesmo com o aplicativo já instalado",
+    "Um atalho na tela inicial que sempre abre a home do aplicativo",
+    "Um endereço interno que navega só entre telas que já estão abertas"
    ],
    "explicacao": "Deep links levam o usuário direto ao conteúdo, como um produto ou um pedido.",
    "id": "mobile_pleno_42"
@@ -610,9 +610,9 @@
    "enunciado": "A lista do app fica travando ao rolar. O que você verifica primeiro?",
    "opcoes": [
     "Se está usando lista virtualizada (FlatList) e imagens otimizadas",
-    "Se o usuário está rolando rápido demais",
-    "Se o celular está carregando",
-    "Nada, celular é assim mesmo"
+    "Se o aparelho está no modo de economia de bateria durante a rolagem",
+    "Se a lista precisa ser recarregada por completo a cada gesto de rolagem",
+    "Se o tema escuro deixa o redesenho dos itens da lista mais lento"
    ],
    "explicacao": "Renderizar tudo de uma vez e imagens gigantes são as causas mais comuns.",
    "id": "mobile_pleno_43"
@@ -624,9 +624,9 @@
    "enunciado": "Por que apps pedem permissão (câmera, localização) na hora do uso?",
    "opcoes": [
     "O usuário entende o motivo e aceita mais, e as lojas exigem justificativa",
-    "Para irritar o usuário",
-    "Porque é mais barato",
-    "Para gastar menos bateria"
+    "Pedir todas as permissões na instalação evita interromper o fluxo depois",
+    "A permissão pedida na hora do uso reduz o consumo de bateria do aparelho",
+    "As lojas recusam aplicativos que pedem permissão depois da tela de login"
    ],
    "explicacao": "Contexto aumenta a aceitação. Pedir tudo no primeiro segundo é recusa garantida.",
    "id": "mobile_pleno_44"
@@ -638,9 +638,9 @@
    "enunciado": "O que é uma estratégia offline-first?",
    "opcoes": [
     "O app funciona com dados locais e sincroniza quando a internet volta",
-    "O app só funciona sem internet",
-    "Desligar o Wi-Fi para testar",
-    "Lançar primeiro na loja offline"
+    "O app só abre quando não há rede, para forçar o uso do cache local",
+    "O app desliga a sincronização e trata o aparelho como fonte única",
+    "O app guarda só a tela inicial e busca o restante sempre na rede"
    ],
    "explicacao": "Bom para totens e lugares com sinal ruim. A parte difícil é resolver conflitos na sincronização.",
    "id": "mobile_senior_45"
@@ -652,9 +652,9 @@
    "enunciado": "Uma versão nova do app quebrou o login e metade dos usuários já atualizou. O que fazer?",
    "opcoes": [
     "Desligar o recurso por feature flag ou corrigir pelo back-end enquanto sai a versão nova",
-    "Pedir para os usuários desinstalarem",
-    "Esperar a revisão da loja sem fazer nada",
-    "Apagar o app da loja"
+    "Esperar a revisão da loja e não alterar o servidor até a versão nova da build sair",
+    "Pedir que todos atualizem e manter o login quebrado nas versões anteriores do app",
+    "Tirar o aplicativo da loja até a versão corrigida passar de novo pela revisão"
    ],
    "explicacao": "App não tem rollback instantâneo. Feature flag e controle pelo servidor são a rede de segurança.",
    "id": "mobile_senior_46"
@@ -666,9 +666,9 @@
    "enunciado": "Para detectar celular com root ou jailbreak, a ideia é:",
    "opcoes": [
     "Proteger dados sensíveis em apps críticos, como os de banco",
-    "Bloquear quem tem celular antigo",
-    "Aumentar as vendas",
-    "Deixar o app mais bonito"
+    "Impedir que o app rode em aparelhos com o sistema desatualizado",
+    "Melhorar o desempenho, porque o aparelho modificado costuma ser mais lento",
+    "Cumprir um requisito visual das lojas sobre a barra de status do sistema"
    ],
    "explicacao": "Aparelho comprometido facilita interceptar dados. Apps financeiros costumam checar.",
    "id": "mobile_senior_47"
@@ -680,9 +680,9 @@
    "enunciado": "O app de banco precisa de login rápido sem perder segurança. Qual combinação?",
    "opcoes": [
     "Biometria do sistema liberando um token guardado no armazenamento seguro",
-    "Senha 1234 para todos",
-    "Login salvo em texto no app",
-    "Pular o login às sextas"
+    "Guardar a senha no armazenamento comum do app e pedir só a digital",
+    "Usar um PIN curto gravado no aplicativo, sem o cofre do sistema",
+    "Manter a sessão aberta sem prazo, para não pedir o login de novo"
    ],
    "explicacao": "A biometria não envia dado biométrico ao servidor: ela só libera a chave local.",
    "id": "mobile_senior_48"
@@ -694,9 +694,9 @@
    "enunciado": "O que é um container (Docker)?",
    "opcoes": [
     "Um pacote com a aplicação e tudo o que ela precisa para rodar igual em qualquer lugar",
-    "Uma caixa de mudança",
-    "Uma máquina física",
-    "Um tipo de banco de dados"
+    "Uma máquina virtual completa, com sistema operacional próprio, kernel isolado e disco dedicado",
+    "Um servidor físico reservado para executar uma única aplicação, sem compartilhar o hardware",
+    "Uma imagem de disco da aplicação que só inicia no mesmo provedor de nuvem em que foi gerada"
    ],
    "explicacao": "Fim do \"na minha máquina funciona\". Em tese.",
    "id": "devops_junior_49"
@@ -708,9 +708,9 @@
    "enunciado": "O que é CI (integração contínua)?",
    "opcoes": [
     "Cada mudança é testada e construída automaticamente ao subir o código",
-    "Café incluso no contrato",
-    "Uma reunião contínua",
-    "Deploy manual toda noite"
+    "O código segue para produção sozinho a cada commit na branch principal",
+    "Uma revisão manual obrigatória antes de qualquer build do projeto",
+    "Um ambiente de homologação atualizado só no encerramento da sprint"
    ],
    "explicacao": "CI pega problemas cedo, a cada push.",
    "id": "devops_junior_50"
@@ -722,9 +722,9 @@
    "enunciado": "O pipeline ficou vermelho depois do seu commit. O que faz?",
    "opcoes": [
     "Abre o log da etapa que falhou e corrige antes de seguir",
-    "Desliga o pipeline",
-    "Faz outro commit igual para ver se passa",
-    "Muda a cor do pipeline para verde"
+    "Roda o pipeline de novo, sem mudar o código, até a etapa passar",
+    "Segue com o merge e deixa a correção para o próximo commit",
+    "Desliga a etapa que falhou para o restante do fluxo continuar"
    ],
    "explicacao": "Pipeline vermelho é aviso, não decoração. O log mostra onde quebrou.",
    "id": "devops_junior_51"
@@ -736,9 +736,9 @@
    "enunciado": "Para que serve um rollback?",
    "opcoes": [
     "Voltar para a versão anterior quando o deploy dá problema",
-    "Rolar a página para cima",
-    "Um tipo de pão",
-    "Apagar o histórico do git"
+    "Avançar para a próxima versão, pulando a que apresentou a falha",
+    "Desfazer só o último commit, sem publicar de novo no ambiente",
+    "Recriar o servidor do zero e reinstalar todas as dependências"
    ],
    "explicacao": "Ter rollback rápido é o que deixa fazer deploy com frequência sem medo.",
    "id": "devops_pleno_52"
@@ -750,9 +750,9 @@
    "enunciado": "O que é infraestrutura como código (Terraform, CDK)?",
    "opcoes": [
     "Descrever servidores e serviços em código versionado em vez de clicar no console",
-    "Programar dentro do servidor",
-    "Comprar servidor pela internet",
-    "Código que roda sem infraestrutura"
+    "Programar a aplicação em código direto no servidor que já está em produção",
+    "Comprar e configurar máquinas apenas pelo painel do provedor, sem descrever em código",
+    "Guardar scripts de código soltos no servidor, sem histórico versionado das mudanças"
    ],
    "explicacao": "Versionar a infraestrutura permite revisar, repetir e desfazer mudanças.",
    "id": "devops_pleno_53"
@@ -764,9 +764,9 @@
    "enunciado": "O deploy de sexta às 18h quebrou produção. O que faz primeiro?",
    "opcoes": [
     "Rollback para estabilizar e depois investiga com calma",
-    "Corrige direto em produção sem testar",
-    "Vai para o happy hour",
-    "Espera segunda-feira"
+    "Corrigir direto em produção e só então avisar o restante do time",
+    "Esperar o próximo horário comercial para mexer no deploy quebrado",
+    "Reiniciar os servidores e acompanhar se o erro desaparece sozinho"
    ],
    "explicacao": "Primeiro estabiliza, depois investiga. E talvez repense o deploy de sexta às 18h.",
    "id": "devops_pleno_54"
@@ -778,9 +778,9 @@
    "enunciado": "O que são SLI, SLO e SLA?",
    "opcoes": [
     "Indicador medido, meta interna e compromisso com o cliente",
-    "Três tipos de servidor",
-    "Siglas de cargos de diretoria",
-    "Níveis de café da copa"
+    "Três níveis de severidade usados no plantão de incidentes",
+    "Métricas de processador, memória e disco do mesmo servidor",
+    "Três etapas do pipeline: construir, testar e publicar"
    ],
    "explicacao": "Ex.: SLI latência, SLO 99% abaixo de 300 ms, SLA com multa se cair de 99,5%.",
    "id": "devops_senior_55"
@@ -792,9 +792,9 @@
    "enunciado": "Alerta toca de madrugada toda noite e ninguém age. O que você muda?",
    "opcoes": [
     "Revisa os alertas: só alerta o que exige ação, com runbook do que fazer",
-    "Desliga o celular de plantão",
-    "Aumenta o volume do alerta",
-    "Contrata mais gente para ignorar"
+    "Aumenta o volume e a frequência do alerta para o plantão não ignorar",
+    "Encaminha todos os alertas para um canal único, sem filtrar o ruído",
+    "Troca o plantão para o horário comercial e mantém os mesmos alertas"
    ],
    "explicacao": "Alerta que não exige ação vira ruído e esconde o problema de verdade.",
    "id": "devops_senior_56"
@@ -806,9 +806,9 @@
    "enunciado": "O que é deploy canário?",
    "opcoes": [
     "Liberar a versão nova para uma parte pequena dos usuários antes de todos",
-    "Deploy feito ao som de passarinhos",
-    "Um deploy amarelo",
-    "Deploy só para o chefe"
+    "Publicar a versão nova para todos os usuários e observar o primeiro dia",
+    "Liberar a versão só no ambiente de homologação, sem chegar à produção",
+    "Trocar o tráfego inteiro de uma vez e voltar se o monitoramento reclamar"
    ],
    "explicacao": "Se der problema, só uma fatia pequena é afetada e o rollback é rápido.",
    "id": "devops_senior_57"
@@ -820,9 +820,9 @@
    "enunciado": "A conta da nuvem dobrou de um mês para o outro. Como investiga?",
    "opcoes": [
     "Olha o custo por serviço e por tag para achar o que cresceu",
-    "Muda de nuvem na hora",
-    "Desliga tudo e vê o que reclama",
-    "Pede para o financeiro não olhar"
+    "Troca de provedor de nuvem antes de comparar os itens da fatura",
+    "Desliga os ambientes de desenvolvimento e espera a conta do mês baixar",
+    "Pede ao financeiro o valor total, sem abrir o detalhe por recurso"
    ],
    "explicacao": "Tags por time e projeto mostram de onde vem o custo.",
    "id": "devops_senior_58"
@@ -834,9 +834,9 @@
    "enunciado": "Em SQL, para que serve o GROUP BY?",
    "opcoes": [
     "Agrupar linhas para calcular totais por grupo",
-    "Criar grupos no WhatsApp",
-    "Ordenar por nome",
-    "Apagar duplicados"
+    "Ordenar as linhas pelo nome da coluna escolhida",
+    "Filtrar as linhas antes de calcular qualquer total",
+    "Remover linhas duplicadas sem calcular agregados"
    ],
    "explicacao": "Ex.: SELECT cidade, COUNT(*) FROM clientes GROUP BY cidade.",
    "id": "dados_junior_59"
@@ -848,9 +848,9 @@
    "enunciado": "O que é um dashboard?",
    "opcoes": [
     "Um painel com indicadores e gráficos para acompanhar números",
-    "O painel do carro do chefe",
-    "Um quadro de tarefas",
-    "Um tipo de planilha proibida"
+    "Um quadro de tarefas usado para planejar o trabalho da sprint",
+    "Uma planilha editável em que cada área lança os próprios dados",
+    "Um relatório estático gerado uma vez e depois arquivado"
    ],
    "explicacao": "Bom dashboard responde perguntas. Ruim, só enfeita a TV da sala.",
    "id": "dados_junior_60"
@@ -862,9 +862,9 @@
    "enunciado": "O relatório de vendas mostra o dobro do esperado. Primeira suspeita?",
    "opcoes": [
     "Linhas duplicadas por algum JOIN mal feito",
-    "O time vendeu muito, comemora",
-    "O gráfico está otimista",
-    "O banco gosta de exagerar"
+    "O filtro da consulta incluiu o período anterior por engano",
+    "A soma usou o valor bruto no lugar do valor líquido",
+    "O painel mostrou a quantidade de pedidos no lugar do faturamento"
    ],
    "explicacao": "JOIN com relação de um para muitos multiplica linhas sem ninguém perceber.",
    "id": "dados_junior_61"
@@ -876,9 +876,9 @@
    "enunciado": "O que é ETL?",
    "opcoes": [
     "Extrair dados das fontes, transformar e carregar no destino",
-    "Equipe de testes local",
-    "Um tipo de banco",
-    "Erro técnico leve"
+    "Extrair os dados, testar o modelo e publicar no ambiente",
+    "Enfileirar eventos, transmitir e registrar o log em tempo real",
+    "Copiar a tabela inteira para o destino, sem etapa de transformação"
    ],
    "explicacao": "É o caminho dos dados do sistema de origem até o data lake ou o dashboard.",
    "id": "dados_pleno_62"
@@ -890,9 +890,9 @@
    "enunciado": "Em aprendizado de máquina, o que é overfitting?",
    "opcoes": [
     "O modelo decora os dados de treino e vai mal com dados novos",
-    "O modelo fica grande demais para o servidor",
-    "Treinar o modelo na academia",
-    "Usar dados demais"
+    "O modelo não consegue aprender nem os próprios dados de treino",
+    "O modelo fica grande demais para caber na memória do servidor",
+    "O treino mistura de propósito os dados de validação com os de teste"
    ],
    "explicacao": "Por isso se separa treino e validação.",
    "id": "dados_pleno_63"
@@ -904,9 +904,9 @@
    "enunciado": "O dashboard financeiro demora 40 segundos para abrir. O que você tenta?",
    "opcoes": [
     "Pré-calcular os agregados e colocar cache nas consultas pesadas",
-    "Pedir paciência ao diretor",
-    "Tirar os gráficos",
-    "Abrir o dashboard só de manhã"
+    "Aumentar o tempo limite da consulta e manter o cálculo completo na abertura",
+    "Carregar todos os gráficos em paralelo, sem alterar as consultas atuais",
+    "Trocar o painel por uma exportação em planilha gerada no momento do acesso"
    ],
    "explicacao": "Agregar antes e guardar em cache troca 40 segundos por 2.",
    "id": "dados_pleno_64"
@@ -918,9 +918,9 @@
    "enunciado": "Num sistema com IA respondendo clientes, o que é RAG?",
    "opcoes": [
     "Buscar documentos relevantes e passar ao modelo para ele responder com base neles",
-    "Um pano para limpar o servidor",
-    "Treinar o modelo do zero toda noite",
-    "Resposta automática genérica"
+    "Treinar o modelo de novo, do zero, com os documentos internos da empresa antes de cada lote",
+    "Pedir ao modelo uma resposta livre sobre o tema e só depois conferir as fontes citadas",
+    "Guardar as conversas anteriores dos clientes e repetir a última resposta que ficou parecida"
    ],
    "explicacao": "RAG ancora a resposta em fontes da empresa e reduz invenção.",
    "id": "dados_senior_65"
@@ -932,9 +932,9 @@
    "enunciado": "O agente de IA do atendimento está gastando o dobro do orçamento de tokens. O que faz?",
    "opcoes": [
     "Mede o custo por agente e por modelo, usa modelo menor onde dá e cache do que se repete",
-    "Desliga a IA e contrata 50 pessoas",
-    "Deixa o cliente esperando para gastar menos",
-    "Pede desconto no boleto"
+    "Troca todos os agentes pelo maior modelo disponível, para reduzir novas tentativas de resposta",
+    "Corta o contexto no meio de cada conversa do agente, sem medir onde está o gasto de tokens",
+    "Deixa o limite de tokens de cada agente estourar e renegocia o valor no fechamento do mês"
    ],
    "explicacao": "Medir por agente mostra onde está o gasto. Nem toda pergunta precisa do maior modelo.",
    "id": "dados_senior_66"
@@ -946,9 +946,9 @@
    "enunciado": "Por que mascarar CPF e dados pessoais antes de mandar para um modelo de IA?",
    "opcoes": [
     "Proteger dados sensíveis e cumprir a LGPD",
-    "O modelo não entende números",
-    "Fica mais rápido",
-    "CPF ocupa muito espaço"
+    "Facilitar a leitura dos dados pessoais pelo modelo de linguagem",
+    "Reduzir o custo de tokens de cada chamada com dados pessoais",
+    "Cumprir uma regra de formatação do banco para dados pessoais"
    ],
    "explicacao": "Dado pessoal só deve ir para onde for realmente necessário.",
    "id": "dados_senior_67"
@@ -960,9 +960,9 @@
    "enunciado": "O modelo de recomendação piorou do nada em produção. Primeira hipótese?",
    "opcoes": [
     "Os dados mudaram (drift) e o modelo ficou desatualizado",
-    "O modelo ficou triste",
-    "Foi o front-end",
-    "Alguém mudou a cor do botão"
+    "O servidor de inferência do modelo ficou sem memória disponível para o lote",
+    "A API de recomendação passou a responder depois do tempo limite do modelo",
+    "O catálogo novo ainda não foi indexado, e o modelo passou a devolver itens genéricos"
    ],
    "explicacao": "Monitorar a distribuição dos dados de entrada avisa antes do estrago.",
    "id": "dados_senior_68"

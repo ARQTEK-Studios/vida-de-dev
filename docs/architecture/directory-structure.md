@@ -35,7 +35,8 @@ _arquivo_local/  ZIP, backup, relatório e temporário. Tem .gdignore
 | `catalogo_sono.gd` | Sono V1: quarto, coberta e paisagem da cutscene de dormir |
 | `catalogo_caminhada_v3a.gd` | Piloto candidato de caminhada: preset exato, fase e caminhos |
 | `catalogo_caminhada_v3b.gd` | Preset exato V3B.1 com barba longa e óculos |
-| `catalogo_caminhada.gd` | Resolvedor único V3A/V3B.1, sem trocar aparência |
+| `catalogo_caminhada_v3c.gd` | Caminhada modular V3C.2: 72 geometrias, atlases e cabeças direcionais |
+| `catalogo_caminhada.gd` | Resolvedor único: prefere V3C.2 e mantém V3A/V3B.1 para rollback |
 | `catalogo_porta_v3b.gd` | Batente, sete quadros e altura livre da porta |
 | `navegacao_piso_moradia.gd` | Planeja pontos livres no piso. Não desloca o ator |
 | `rotina_casa_v3b.gd` | Rotina visual inicial e atividades futuras sem pose |
@@ -91,7 +92,7 @@ _arquivo_local/  ZIP, backup, relatório e temporário. Tem .gdignore
 
 ## ui/
 
-`FiguraPersonagem`, `PaperDoll`, `PostoTrabalho` em `posto_trabalho.gd`, `MenuInicialArte` em `menu_inicial_arte.gd`, `ControladorExpressao`, `BonecoDev`, `RetratoDev`, `Vitrine`, `PopupNotificacao` em `popup_notificacao.gd`, `Moradores`, `CompositorPet` em `compositor_pet.gd`, `CompositorMoradia` em `compositor_moradia.gd`, `SombraMoradia` em `sombra_moradia.gd`, `AmbienteTrabalho` em `ambiente_trabalho.gd`, `ComputadorTrabalho`, `TemaExpedienteV4` em `expediente_v4/tema_expediente_v4.gd`, `ConviteDaily`, controlador de entrada no expediente em `entrada_trabalho.gd`, `ToastProgresso` em `toast_progresso.gd`, `VideochamadaTrabalho` em `videochamada_trabalho.gd` (adaptador das reuniões do expediente), `VideochamadaV3` em `videochamada_v3/videochamada_v3.gd` (apresentação reutilizável das reuniões; tema da Entrevista V2), `Paleta`, `EfeitoDesligar`, `SomDigitacao` em `som_digitacao.gd`, `CamadaRolante`, `TemaHudV1` em `hud_v1/tema_hud_v1.gd`. O tema vem do autoload `UiTheme`. O Novo Jogo usa o tema local `TemaNovoJogoV2`. A entrevista V2 usa `TemaEntrevistaV2` em `tema_entrevista_v2.gd`, que lê `assets/art/ui/entrevista_v2/`. O celular V3 desenha a home vertical e os apps em paisagem.
+`FiguraPersonagem`, `PaperDoll`, `PostoTrabalho` em `posto_trabalho.gd`, `MenuInicialArte` em `menu_inicial_arte.gd`, `ControladorExpressao`, `BonecoDev`, `RetratoDev`, `Vitrine`, `PopupNotificacao` em `popup_notificacao.gd`, `Moradores`, `CompositorCaminhadaV3C` em `compositor_caminhada_v3c.gd`, `CompositorPet` em `compositor_pet.gd`, `CompositorMoradia` em `compositor_moradia.gd`, `SombraMoradia` em `sombra_moradia.gd`, `AmbienteTrabalho` em `ambiente_trabalho.gd`, `ComputadorTrabalho`, `TemaExpedienteV4` em `expediente_v4/tema_expediente_v4.gd`, `ConviteDaily`, controlador de entrada no expediente em `entrada_trabalho.gd`, `ToastProgresso` em `toast_progresso.gd`, `VideochamadaTrabalho` em `videochamada_trabalho.gd` (adaptador das reuniões do expediente), `VideochamadaV3` em `videochamada_v3/videochamada_v3.gd` (apresentação reutilizável das reuniões; tema da Entrevista V2), `Paleta`, `EfeitoDesligar`, `SomDigitacao` em `som_digitacao.gd`, `CamadaRolante`, `TemaHudV1` em `hud_v1/tema_hud_v1.gd`. O tema vem do autoload `UiTheme`. O Novo Jogo usa o tema local `TemaNovoJogoV2`. A entrevista V2 usa `TemaEntrevistaV2` em `tema_entrevista_v2.gd`, que lê `assets/art/ui/entrevista_v2/`. O celular V3 desenha a home vertical e os apps em paisagem.
 
 
 `ui/painel_d20.gd`: painel reutilizável do D20 (ADR 0029). `ui/d20_apresentador.gd`: animação; `assets/art/ui/d20_v1/`: 52 PNG e manifesto.

@@ -2,7 +2,7 @@ extends CanvasLayer
 ## Controlador único da entrada no expediente (ADR 0027): Contratos, casa e relógio.
 ## A validação fica em core/entrada_trabalho.gd; aqui ficam o modal, a pausa e a navegação.
 
-## Pontos de integração para futuras animações. destino: "mesa" (remoto) ou "porta" (presencial).
+## destino: "mesa" (remoto) ou "porta" (presencial). Na casa, a cena anda até o ponto antes da troca.
 signal entrada_confirmada(contrato_id: String, destino: String)
 signal fechado
 
@@ -504,7 +504,9 @@ func _confirmar() -> void:
 		return
 	if str(e["estado"]) == EntradaTrabalho.CONTINUAR:
 		_travado = true
-		_ir_para_trabalho(id)
+		var ctx := _contexto(id)
+		var destino_continuar := "mesa" if bool(e.get("remoto", ctx != null and Trabalho.remoto(ctx))) else "porta"
+		_seguir_apos_confirmar(id, destino_continuar)
 		return
 	if not bool(e["remoto"]):
 		_modo = "transporte"
@@ -516,7 +518,7 @@ func _confirmar() -> void:
 		_falhar(_t("falha"))
 		return
 	entrada_confirmada.emit(id, "mesa")
-	_ir_para_trabalho(id)
+	_seguir_apos_confirmar(id, "mesa")
 
 
 func _viajar(transporte: String) -> void:
@@ -545,7 +547,7 @@ func _viajar(transporte: String) -> void:
 		_renderizar.call_deferred()
 		return
 	entrada_confirmada.emit(id, "porta")
-	_ir_para_trabalho(id)
+	_seguir_apos_confirmar(id, "porta")
 
 
 func _pedir_home() -> void:
@@ -580,6 +582,16 @@ func _dispensar_outros(escolhido: String) -> void:
 		var c := _contexto(id)
 		if c != null and Trabalho.decisao_entrada_pendente(c):
 			_executar(id, "adiar")
+
+
+func _seguir_apos_confirmar(id: String, destino: String) -> void:
+	var atual := get_tree().current_scene if get_tree() != null else null
+	# O convite automático abre com origem "relogio". Se a casa está na tela, ainda assim anda.
+	if atual != null and atual.has_method("preparar_caminhada_entrada"):
+		_fechar()
+		atual.call("preparar_caminhada_entrada", destino, func() -> void: _ir_para_trabalho(id))
+		return
+	_ir_para_trabalho(id)
 
 
 func _ir_para_trabalho(id: String) -> void:
@@ -660,16 +672,18 @@ func _fechar() -> void:
 func _process(_delta: float) -> void:
 	if not is_inside_tree():
 		return
+	if _navegando:
+		var atual_nav := get_tree().current_scene
+		if atual_nav != null and atual_nav != _cena_origem and atual_nav.scene_file_path == CENA_TRABALHO:
+			_fechar()
+			_navegando = false
+		elif Time.get_ticks_msec() - _inicio_navegacao > 5000:
+			_fechar()
+			_navegando = false
+		return
 	if _aberto:
 		if Game.state != _estado or Game.state == null:
 			_fechar()
-			return
-		if _navegando:
-			var atual := get_tree().current_scene
-			if atual != null and atual != _cena_origem and atual.scene_file_path == CENA_TRABALHO:
-				_fechar()
-			elif Time.get_ticks_msec() - _inicio_navegacao > 5000:
-				_fechar()
 			return
 		if Consequencias.encerrado(Game.state):
 			_fechar()

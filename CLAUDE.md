@@ -34,6 +34,7 @@ python3 tools/validar_novo_jogo_v2.py
 python3 tools/validar_moradias_v1.py
 python3 tools/validar_moradias_v12.py
 python3 tools/validar_caminhada_v3a.py
+python3 tools/validar_caminhada_v3c.py
 python3 tools/validar_moradia_v3b.py
 python3 tools/validar_digitacao.py
 python3 tools/validar_audio.py
@@ -88,7 +89,7 @@ Capturas com janela: `godot -s tests/verificar_<nome>.gd -- --capturas`. Saída 
 - Não invente diálogo, NPC fixo ou fallback que habilite opção sem arquivo.
 - O posto de costas preserva os 10 defaults do V1 e do V2A. Fora desses defaults, `PostoV1` resolve a pose V2 da mesma geometria quando cabelo e acessórios têm arquivo. Aparência sem arte continua no fluxo frontal. Não troque a figura por outro preset. Daily, entrevista e o desktop não recebem essa estação no lugar da cena atual. Mobília e compositor continuam os do V1.
 - Cabelo longo e cacheado, masculino e feminino, usam `cabelos_frontais_v2/` em toda cena frontal com `FiguraPersonagem`. Não substitua a cabeça aprovada pela prancha de referência.
-- Não implemente café. O V2 e os cabelos frontais foram aprovados pelo proprietário em 2026-12-19. A caminhada V3A/V3B.1 é candidata. Não troque a aparência do jogador por um piloto incompatível.
+- Não implemente café. O V2 e os cabelos frontais foram aprovados pelo proprietário em 2026-12-19. A caminhada V3C.2 é candidata. Não troque a aparência do jogador por um piloto incompatível.
 - O menu inicial V2 está integrado como candidato em `scenes/menu/tela_inicial.tscn`. Não declare aceite visual antes da revisão. A arte antiga do parallax fica em `assets/art/abertura/` para rollback.
 - Os pets V2 estão integrados como candidato. `CatalogoPets` mapeia a raça real para a arte. O id do peixe no save continua `peixe`. Os PNG antigos ficam em `assets/art/pets/` para rollback. Não declare aceite visual antes da revisão.
 - As animações de pets V2 estão integradas como candidato em `assets/art/pets/v2_anim/`. `CompositorPet` anima a casa, a mudança e a prévia do Novo Jogo V2. O rollback estático V2 permanece em `assets/art/pets/v2/`. Não declare aceite visual antes da revisão.
@@ -97,9 +98,9 @@ Capturas com janela: `godot -s tests/verificar_<nome>.gd -- --capturas`. Saída 
 - O Novo Jogo V2.1 é candidato. O contato experimental vale só para o piloto `m_musculoso_alto_moletom` com Pug, Laranja ou peixe. Não use o piloto como substituto das outras geometrias. Não declare aceite visual antes da revisão.
 - O popup de validação do Novo Jogo é candidato. `PopupNotificacao` apresenta o erro. `ValidacaoNovoJogo` decide o bloqueio. Sem pet não pede nome do animal. Não declare aceite visual antes da revisão.
 - A composição do palco do Novo Jogo é candidata. `AncorasPalcoNovoJogo` posiciona personagem, pet e fumaça a partir da arte do estúdio. Não declare aceite visual antes da revisão.
-- As moradias V1 são candidatas. A quitinete jogável usa `CompositorMoradia`. Apartamento e casa ficam no laboratório. Região sem paisagem usa vista neutra. Não use o piloto ilustrado como personagem. Não declare aceite visual antes da revisão.
+- As moradias V1 são candidatas. A quitinete jogável usa `CompositorMoradia`. À noite a janela mostra a paisagem noturna e o interior preserva a luz quente pintada. Apartamento e casa ficam no laboratório. Região sem paisagem usa vista neutra. Não use o piloto ilustrado como personagem. Não declare aceite visual antes da revisão.
 - A correção V1.1 é candidata. O pet anda com posição lógica contínua. Caixas no piso e potes separados ainda esperam revisão visual.
-- A moradia V3B.1 é candidata. A casa jogável anda só nos presets com arte. Altura alta ainda não atravessa a porta.
+- A caminhada V3C.2 é candidata. A casa jogável anda nas 72 geometrias do Paper Doll. Altura alta ainda não atravessa a porta. `cavanhaque` e `baguncado` ficam sem pose. A pausa da HUD congela a rota.
 - A mobília V1.2 é candidata. A quitinete inicial usa cama horizontal e estação em 3/4. Upgrade, apartamento e casa continuam no V1. A chegada espera o personagem e o pet saírem do vão. Não declare aceite visual antes da revisão.
 - A introdução de partida nova é candidata. Novo Jogo abre direto a quitinete, e `CinematicaChegada` acompanha a chegada de `Moradores` com relógio parado. `scenes/mudanca` é rollback. Aparência sem caminhada ou sem passagem entra por corte curto. Teste: `godot --headless -s tests/verificar_introducao.gd`.
 - O Celular V4 é candidato a aceite em janela real. Telefone retrato fixo à direita e um painel único à esquerda; nada gira para paisagem. `vagas` é Linkadão. `empregos` é Contratos. Overlay em `CanvasLayer`. Linkadão V4 no painel inteiro, candidatura com confirmação e status apenas apresentados (`StatusCandidaturaV4`). V3 só para rollback em `referencia/celular/v3_rollback/`. Pose de contato não entra enquanto `pose_aprovada` for falso. Não declare aceite visual antes da revisão.- Entrada no expediente (ADR 0027, candidata): o celular não tem mais o aplicativo Expediente; as rotas antigas `trabalho` e `expediente` abrem Contratos, e AbreFácil ocupa o espaço como indisponível. Contratos, o botão Trabalhar da casa, o relógio e a Agenda usam `ui/entrada_trabalho.gd`, com validação por id em `core/entrada_trabalho.gd`. Verificação: `godot --headless -s tests/verificar_entrada_trabalho.gd`. Detalhes em `docs/gameplay/workday.md`.

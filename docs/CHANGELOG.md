@@ -1,5 +1,17 @@
 # Registro
 
+## 2027-01-01 — Caminhada modular V3C.2 (candidato)
+
+O personagem deixava de andar quando a aparência divergia do preset V3B.1 (caso real: masculino, gordo, médio, camiseta, curto, sem óculos). A casa agora usa o pacote V3C.2: 72 geometrias, quatro direções, Paper Doll modular, recoloração e ações que só disparam depois da chegada. A pausa da HUD congela a rota e, ao retomar, o percurso continua. O convite automático do relógio também anda até a mesa ou a porta antes de abrir o expediente. Se o pet fecha o corredor estreito, o personagem espera, o animal cede passagem e a ação só dispara na chegada. V3A e V3B.1 permanecem para rollback. Status: **CANDIDATO A ACEITE VISUAL/FUNCIONAL**. Aceite visual: PENDENTE.
+
+## 2027-01-01 — Luz noturna da quitinete (candidato)
+
+À noite a quitinete jogável escurecia o interior inteiro com o tom azul `Color(0.43, 0.48, 0.73)`, como se a luz estivesse apagada. A partir de 19:00 a janela continua com a paisagem noturna; estrutura, móveis, personagem e pet preservam a luz quente pintada da arte. Manhã e tarde mantêm o tom atual. 793 testes, 0 falhas. Status: **CANDIDATO A ACEITE VISUAL**. Aceite visual: PENDENTE.
+
+## 2027-01-01 — Distratores do teste técnico
+
+As 69 perguntas de `data/perguntas.json` ganharam distratores plausíveis, no mesmo registro técnico e com comprimento parecido. Enunciados, respostas certas, explicações, ids e a ordem do banco foram mantidos. A sátira permanece na explicação. `tests/test_banco_perguntas.gd` passa a recusar gabarito óbvio por comprimento ou marcador de piada. 793 testes, 0 falhas. Aceite visual: PENDENTE.
+
 ## 2026-12-29 — Devolução de cards próprios na gestão de equipe (candidato)
 
 [ADR 0041](decisions/v1/0041-gestao-de-equipe.md). Um card do jogador delegado e devolvido ao quadro volta a ser do jogador, inclusive por eventos de equipe e com a flag desligada. Card próprio delegado e pendente no fim da sprint conta na meta e no desempenho individual. `progresso_equipe` é preservado. Flags seguem desligadas. 790 testes, 0 falhas. Status: **CANDIDATO A ACEITE VISUAL/FUNCIONAL**.

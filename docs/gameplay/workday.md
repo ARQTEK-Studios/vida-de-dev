@@ -6,7 +6,7 @@ Cena `scenes/trabalho/trabalho.tscn`. `core/trabalho.gd` guarda a jornada.
 
 Contratos → **Abrir expediente**, casa → **Trabalhar**, o convite automático do relógio e as ações de expediente da Agenda abrem `ui/entrada_trabalho.gd`. As consultas e ações por id ficam em `core/entrada_trabalho.gd`. O botão Trabalhar aparece mesmo sem contrato e, nesse caso, orienta a procurar vagas no Linkadão. Sem expediente disponível, o modal informa o próximo horário.
 
-O convite remoto aparece 30 **minutos de jogo** antes do início (30 s reais no ritmo normal, 20 s no rápido, 10 s no máximo). O presencial aparece 120 minutos de jogo antes. O modal pausa o relógio e bloqueia o fundo até a decisão. **Agora não** usa a regra existente `adiar_entrada`: o relógio volta, o convite não se repete no dia e a entrada manual continua possível, com as consequências existentes de atraso e falta. `ui/convite_daily.gd` cuida somente da daily.
+O convite remoto aparece 30 **minutos de jogo** antes do início (30 s reais no ritmo normal, 20 s no rápido, 10 s no máximo). O presencial aparece 120 minutos de jogo antes. O modal pausa o relógio e bloqueia o fundo até a decisão. Na casa, confirmar o remoto anda até a mesa e o presencial anda até a porta, inclusive quando o convite veio do relógio. Só então a cena do expediente abre. **Agora não** usa a regra existente `adiar_entrada`: o relógio volta, o convite não se repete no dia e a entrada manual continua possível, com as consequências existentes de atraso e falta. `ui/convite_daily.gd` cuida somente da daily.
 
 A cena guarda o id do contrato durante o expediente. Retomar uma viagem ou um expediente em andamento, e entrar na daily, continuam abrindo a cena existente. A partida mantém um vínculo por vez.
 

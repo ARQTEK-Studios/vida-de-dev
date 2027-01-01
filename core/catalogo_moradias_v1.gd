@@ -119,7 +119,9 @@ static func cor_periodo(periodo: String) -> Color:
 		"tarde":
 			return Color(1.0, 0.86, 0.75)
 		"noite":
-			return Color(0.43, 0.48, 0.73)
+			# A arte já traz a luz quente do interior. A noite muda a paisagem
+			# da janela; estrutura, móveis, personagem e pet ficam nas cores pintadas.
+			return Color.WHITE
 		_:
 			return Color.WHITE
 

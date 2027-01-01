@@ -1,5 +1,50 @@
 # Testes
 
+## Caminhada modular V3C.2 (2027-01-01)
+
+Linha de base: 793 testes, 0 falhas. Depois: 799 testes, 0 falhas, com seis testes em `tests/test_caminhada_v3c.gd`. O verificador da casa também cobre o pet fechando o corredor da cama. Execuções com `HOME` isolado em `/tmp/caminhada-v3c2-home`.
+
+| Comando | Resultado |
+|---|---|
+| `godot --headless -s tests/rodar_testes.gd` | 799 testes, 0 falhas |
+| `godot --headless -s tests/verificar_caminhada_v3c.gd` | 0 falhas |
+| `godot --headless -s tests/verificar_caminhada_v3a.gd` | 0 falhas |
+| `godot --headless -s tests/verificar_moradia_v3b.gd` | 0 falhas |
+| `godot --headless -s tests/verificar_introducao.gd` | 0 falhas |
+| `godot --headless -s tests/verificar_sono_v1.gd` | 138 verificações, 0 falhas |
+| `godot --headless -s tests/verificar_entrada_trabalho.gd` | 145 verificações, 0 falhas |
+| `python3 tools/validar_caminhada_v3c.py` | 1589 verificações, 0 falhas |
+| ZIP `demo/verificar.gd` | 6726 verificações, 0 falhas |
+| ZIP `demo/verificar_nuca.gd` | 288 verificações, 0 falhas |
+
+Aceite visual: PENDENTE.
+
+## Luz noturna da quitinete (2027-01-01)
+
+Linha de base: 793 testes, 0 falhas. Depois: 793 testes, 0 falhas. `tests/test_moradias_v1.gd` e `tests/test_moradias_v12.gd` passam a exigir que a noite preserve a luz pintada do interior e que a janela continue com a paisagem noturna. `tests/verificar_moradias_v11.gd` e `tests/verificar_moradias_v12.gd` conferem o compositor e os moradores às 21:00. Execuções com `HOME` isolado em `/tmp/luz-noite-home-testes`. Capturas em `/tmp/luz-noite-quitinete/`.
+
+| Comando | Resultado |
+|---|---|
+| `godot --headless -s tests/rodar_testes.gd` | 793 testes, 0 falhas |
+| `godot --headless -s tests/verificar_moradias_v12.gd` | 0 falhas |
+| `godot --headless -s tests/verificar_moradias_v11.gd` | 0 falhas |
+| `python3 tools/validar_moradias_v1.py` | 689 verificações, 0 falhas |
+| `python3 tools/validar_moradias_v12.py` | 97 verificações, 0 falhas |
+
+Aceite visual: PENDENTE.
+
+## Distratores do teste técnico (2027-01-01)
+
+Linha de base: 792 testes, 0 falhas. Depois: 793 testes, 0 falhas, com o teste novo `test_distratores_sem_gabarito_obvio` em `tests/test_banco_perguntas.gd`. Execuções com `HOME=/tmp/teste-distratores/home`.
+
+| Comando | Resultado |
+|---|---|
+| `python3 tools/gerar_perguntas.py data/perguntas.json` | 69 perguntas |
+| `godot --headless -s tests/rodar_testes.gd` | 793 testes, 0 falhas |
+| `godot --headless -s tests/verificar_regressoes.gd` | 0 falhas |
+
+Aceite visual: PENDENTE.
+
 ## Devolução de cards próprios (2026-12-29)
 
 Linha de base: 787 testes, 0 falhas. Depois: 790 testes, 0 falhas. `tests/test_equipe.gd` passou a ter 26 testes, cobrindo devolução direta, eventos de equipe, flag desligada e meta da sprint. `tests/verificar_equipe.gd`: 2168 verificações, 0 falhas. Execuções com `HOME` isolado em `/tmp/equipe-v1`. Aceite visual e funcional: PENDENTE.

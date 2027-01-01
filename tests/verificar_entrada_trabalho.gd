@@ -203,7 +203,8 @@ func cena(caminho: String) -> bool:
 
 
 func esperar_trabalho() -> void:
-	for i in 60:
+	var inicio := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - inicio < 12000:
 		await process_frame
 		if cena("res://scenes/trabalho/trabalho.tscn") and not aberto():
 			break

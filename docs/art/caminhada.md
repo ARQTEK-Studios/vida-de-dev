@@ -1,52 +1,42 @@
 # Caminhada do personagem
 
-Candidata a aceite visual. A casa jogável anda para as aparências com preset exato. O Character Lab continua disponível.
+Candidata a aceite visual e funcional. A casa jogável anda com a caminhada modular V3C.2 para as 72 geometrias do Paper Doll. V3A e V3B.1 permanecem no disco para rollback. O Character Lab continua disponível.
 
 ## O que está integrado
 
-`CatalogoCaminhadaV3A` resolve o piloto. `FiguraPersonagem.definir_caminhada` mostra a pose. O laboratório desloca o pé com `MotorRotaPetV2`. Não há segundo compositor, relógio, save nem motor de produção.
+`CatalogoCaminhada` prefere `CatalogoCaminhadaV3C` quando a geometria tem atlas e o Paper Doll está completo. Cabelo, barba, óculos e cor não entram na elegibilidade do corpo. `peca=camisa` resolve `social`. `FiguraPersonagem.definir_caminhada` mostra o quadro composto por `CompositorCaminhadaV3C`. Não há segundo compositor de moradia, relógio, save nem motor de navegação.
 
-`CatalogoCaminhada` tenta o V3A e depois o V3B.1. Presets exatos:
+A V3C.2 cobre masculino e feminino; magro, médio, musculoso e gordo; baixo, médio e alto; camiseta, moletom e camisa social. Cabelos careca, raspado, curto, longo e cacheado. Barba curta, longa, bigode e óculos quando o catálogo tem arte. `cavanhaque` e `baguncado` continuam sem arte de caminhada.
 
-- `m_medio_medio_camiseta_curto`
-- `f_medio_medio_camiseta_curto`
-- `m_medio_medio_camiseta_curto_barba_longa_oculos_pintada`
+Canvas 128×256. Pés em (64, 244). Filtro Nearest. Escala 1. Cada look tem atlases 512×1024: corpo, roupa, calça e calçado, mais mapas de corpo, roupa e calça. Colunas 0–3 são os quadros; linhas são frente, costas, direita e esquerda. A esquerda já vem espelhada.
 
-A condição é cumulativa. Fora disso a figura frontal permanece e a limitação é registrada. A casa e o laboratório não trocam a aparência por outro preset. O V3B.1 não recolore os quadros novos.
+Frente reusa cabeça, expressão, piscar, fala, cabelo e acessórios aprovados do Paper Doll. Costas e lados usam `caminhada_v3c/cabecas/<sexo>/<direcao>/`. De costas não desenha barba nem bigode. A altura desloca só a cabeça e os acessórios (+14, 0, −14), mais o bob [0, −1, 0, −1]. O corpo já traz a altura. A respiração não soma bob durante a marcha.
 
-Canvas 128×256. Pés em (64, 244). Filtro Nearest. Escala 1.
+A recoloração segue o Paper Doll: G/128, Pintada se a chave não está em `cores_personalizadas`. Calçado e óculos não tingem.
 
-Frente: corpo vestido do piloto, cabeça aprovada e cabelo curto aprovado. Costas, direita e esquerda: sprites candidatos completos. A esquerda é o espelho da direita, com compensação de 1 px. Ao parar, volta o Paper Doll frontal. O PNG `repouso_frontal.png` do pacote fica no disco e não substitui o descanso aprovado.
+A posição lógica do pé é ponto flutuante. Só o desenho arredonda. A fase da passada segue a distância percorrida. Velocidade: 180 px/s na lateral e 64 px/s na vertical. Cadência: 210 ms por quadro.
 
-A posição lógica do pé é ponto flutuante. Só o desenho arredonda. A fase da passada segue a distância percorrida, não o FPS. Velocidade inicial de demonstração: 180 px/s na lateral e 64 px/s na vertical. Cadência inicial: 210 ms por quadro. Esses números esperam revisão visual.
-
-Parado não anima caminhada. Chegada interrompe a pose. Pausa congela coordenada e fase. Reduzir movimento congela o quadro 0 e ainda permite o deslocamento no laboratório.
+Estados: parado em idle com a pose de descanso; deslocamento real entra em walk; ao chegar, a ação só dispara depois da parada. Cancelar a rota volta a idle e não dispara a ação antiga. A pausa da HUD congela coordenada, quadro e rota; ao retomar, o percurso continua. Reduzir movimento congela o quadro 0 e ainda permite o deslocamento.
 
 ## Character Lab
 
-O modo Caminhada abre a quitinete candidata com `CompositorMoradia`. Controles: V3A M, V3A F, quatro direções, pausa, reiniciar, reduzir movimento e âncoras. Clique no piso também desloca. A faixa do laboratório ainda atravessa mobília.
+O modo Caminhada usa `CatalogoCaminhada`. Qualquer geometria suportada anda, inclusive moletom. Controles: quatro direções, pausa, reiniciar, reduzir movimento e âncoras. A faixa do laboratório ainda atravessa mobília.
 
 ## Casa jogável
 
-Com `Settings.caminhada_casa`, a quitinete chama `definir_caminhada`. Clique ou toque no piso desloca o personagem. A rotina autônoma anda até janela, mesa, cama, geladeira e área livre, observa e descansa. Atividade sem pose termina em repouso. A chegada depois do Novo Jogo abre a porta, faz o personagem entrar e, se houver cão ou gato, o pet segue até `pe_pet`. A chegada só fecha a porta depois que os dois saem do vão. Voltar do celular ou carregar partida não repete a chegada. Aparência sem preset ou com altura alta não atravessa a porta.
+Com `Settings.caminhada_casa`, a quitinete chama `definir_caminhada` para qualquer aparência com atlas V3C.2. Clique no piso desloca. Clique no pet anda até o animal e executa o cuidado existente. Clique na geladeira anda até o ponto da rotina; a casa continua sem estoque e sem ação nova de comer. Dormir anda até a cama e só então abre a cutscene. Trabalho remoto anda até a mesa. Trabalho presencial anda até a porta. O convite automático do relógio usa o mesmo percurso. A rotina autônoma permanece. O cachorro e as animações do pet não mudam.
 
-## Evolução prevista, sem implementação
+O piso jogável é uma faixa estreita. Se o pet fecha o corredor, o personagem não atravessa o animal e não dispara a ação no meio do caminho. Ele espera, o pet cede passagem andando para além do destino, e a caminhada retoma até a chegada. Cancelar a rota continua voltando a idle sem executar a ação.
 
-A casa pode crescer em cima dos mesmos componentes:
+A chegada depois do Novo Jogo abre a porta e faz o personagem entrar quando há caminhada e a altura passa. Altura alta ainda não atravessa a porta. Cabelo sem arte entra por corte curto e fica parado, sem deslizar.
 
-1. Porta: âncora de aproximação, pose de abrir e fechar, vão só depois do quadro aberto.
-2. Entrada com pet: o dev cruza o vão; o pet terrestre segue `CompositorPet` e `MotorRotaPetV2`. Sem pet, ninguém instancia o animal. Peixe só com pose compatível.
-3. Andar até o móvel: destino na âncora de interação, não no centro do sprite.
-4. Sentar e programar: ao chegar, reutilizar `PostoTrabalho` e `PostoV1`. A pose frontal de programar continua reprovada.
-5. Café: âncora da caneca, pose de preparar e beber, fumaça na origem do objeto.
-6. Geladeira: âncora de porta, abrir, pegar, fechar. Sem inventário novo neste desenho.
-7. Comer: só depois de regra de estoque. A casa ainda não autoriza consumo autônomo.
-8. Deitar e dormir: âncora da cama, pose de deitar, `Simulation` continua dona do sono.
-9. Carinho: o cuidado atual de Saúde permanece. Pose nova só com arte aprovada.
-10. Circulação autônoma: o relógio do jogo decide; a cena só desloca. Sem segundo relógio.
+Apartamento e casa continuam só no laboratório. Com circulação ligada, o laboratório chama `ativar_circulacao` com o id da moradia.
 
-Mais tarde entram obstáculos, colisão, profundidade pelo pé, oclusão da mobília e âncoras de interação. A faixa atual do laboratório não resolve isso.
+## Pendências
 
-As outras 70 geometrias, recoloração, cabelos e acessórios esperam produção. Perfil e costas ainda não são Paper Doll modular.
+- Pose nova de sentar, deitar, comer ou acariciar.
+- Passagem de altura alta pela porta.
+- `cavanhaque` e `baguncado`.
+- Aceite visual do proprietário.
 
-Contrato do pacote: [production/personagem-v3a-caminhada.md](production/personagem-v3a-caminhada.md).
+Contrato do pacote: [production/caminhada-v3c2.md](production/caminhada-v3c2.md). Rollback V3A: [production/personagem-v3a-caminhada.md](production/personagem-v3a-caminhada.md).

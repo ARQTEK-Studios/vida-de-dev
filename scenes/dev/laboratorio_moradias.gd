@@ -162,6 +162,8 @@ func _aplicar() -> void:
 		pet = {"tipo": "peixe", "raca": "peixe", "nome": "Peixe"}
 		_moradores.canto_pet = CatalogoMoradiasV1.pe_peixe(_moradia)
 	_moradores.mostrar(_aparencia, pet)
+	if _circulacao:
+		_moradores.ativar_circulacao(_layout, _moradia)
 	_moradores.visible = not _mostrar_piloto
 	_piloto.visible = _mostrar_piloto
 	if _mostrar_piloto:

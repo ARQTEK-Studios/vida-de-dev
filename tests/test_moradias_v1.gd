@@ -99,9 +99,10 @@ func test_tres_moradias_e_piloto_fora_do_paper_doll() -> void:
 
 func test_iluminacao_por_periodo() -> void:
 	igual(CatalogoMoradiasV1.cor_periodo("dia"), Color.WHITE, "dia sem tinta")
-	verdadeiro(CatalogoMoradiasV1.cor_periodo("noite").b > CatalogoMoradiasV1.cor_periodo("noite").r, "noite azulada")
+	igual(CatalogoMoradiasV1.cor_periodo("noite"), Color.WHITE, "noite preserva a luz pintada")
 	verdadeiro(CatalogoMoradiasV1.cor_periodo("tarde").r > CatalogoMoradiasV1.cor_periodo("tarde").b, "tarde quente")
 	verdadeiro(CatalogoMoradiasV1.cor_periodo("manha") != Color.WHITE, "manhã tem tom")
+	verdadeiro(CatalogoMoradiasV1.caminho_paisagem("paraiba", "noite").ends_with("paraiba/noite.png"), "janela continua noturna")
 
 
 func test_save_e_economia_intactos() -> void:

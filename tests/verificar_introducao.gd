@@ -276,7 +276,7 @@ func rodar() -> void:
 	var masc := CatalogoCaminhadaV3A.aparencia_piloto("m")
 	var fem := CatalogoCaminhadaV3A.aparencia_piloto("f")
 	var sem_pose := Catalogo.personagem_padrao()
-	# Caso da captura do proprietário: barba longa sem óculos, sem caminhada desenhada.
+	# Barba longa sem óculos agora caminha no V3C.2. Corte de cabelo sem arte continua sem pose.
 	var barba_sem_oculos := CatalogoCaminhadaV3B.aparencia_piloto()
 	barba_sem_oculos["oculos"] = false
 	var alto := CatalogoCaminhadaV3B.aparencia_piloto()
@@ -288,7 +288,7 @@ func rodar() -> void:
 	await _caso_completo("peixe", {"tipo": "peixe", "raca": "peixe", "nome": "Nemo"}, masc, true)
 	await _caso_completo("sem pet", {}, fem, true)
 	await _caso_completo("sem caminhada", {"tipo": "cachorro", "raca": "caramelo", "nome": "Deploy"}, sem_pose, false)
-	await _caso_completo("barba sem óculos", {"tipo": "cachorro", "raca": "pug", "nome": "Pug"}, barba_sem_oculos, false)
+	await _caso_completo("barba sem óculos", {"tipo": "cachorro", "raca": "pug", "nome": "Pug"}, barba_sem_oculos, true)
 	await _caso_completo("alto sem passagem", {"tipo": "cachorro", "raca": "pug", "nome": "Pug"}, alto, false)
 
 	await _caso_pular("pular na porta", "abrindo")
