@@ -184,6 +184,21 @@ func palco() -> Control:
 
 # ARQ-75: the header meter labels must not run into each other or into their neighbours.
 func conferir_medidores(conteudo: Control) -> void:
+	var energia := conteudo.get_node_or_null("RotuloEnergia") as Label
+	var estresse := conteudo.get_node_or_null("RotuloEstresse") as Label
+	# ARQ-81: touching labels read as one word.
+	verificar(energia != null and estresse != null and estresse.position.x - energia.get_rect().end.x >= 4.0, "espaço entre Energia e Estresse")
+	var sprint_titulo: Label = null
+	var data: Label = null
+	for no in conteudo.get_children():
+		var texto := no as Label
+		if texto == null or texto.position.y >= 20.0:
+			continue
+		if texto.text.contains(" / Sprint "):
+			sprint_titulo = texto
+		elif texto.position.x > 200.0 and data == null:
+			data = texto
+	verificar(sprint_titulo != null and data != null and data.position.x - sprint_titulo.get_rect().end.x >= 4.0, "espaço entre o título da sprint e a data")
 	for nome in ["Energia", "Estresse"]:
 		var rotulo := conteudo.get_node_or_null("Rotulo" + nome) as Label
 		verificar(rotulo != null and rotulo.text == nome, "rótulo no cabeçalho: " + nome)

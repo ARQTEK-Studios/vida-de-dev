@@ -278,25 +278,25 @@ func _quadro() -> void:
 	# The second row is empty under the date and clock, so the feature name can use it.
 	_label(_conteudo, str(atual_cab.get("nome", atual_cab.get("id", "Sem feature"))), Rect2(16, 29, 280, 21), 16, Paleta.CINZA_CLARO).clip_text = true
 	# 14 px: "Qua 30/10/24" needs 100 px at 16 px and only 88 fit before the clock (B1 inventory).
-	_label(_conteudo, GameClock.formatar_data_compacta(s.dia), Rect2(220, 10, 88, 19), 14, Paleta.PAPEL)
-	_icone(_conteudo, "relogio", Vector2(308, 12), Paleta.AMARELO)
-	_relogio = _label(_conteudo, GameClock.formatar_hora(s.minuto), Rect2(326, 8, 44, 21), 16, Paleta.AMARELO)
+	_label(_conteudo, GameClock.formatar_data_compacta(s.dia), Rect2(224, 10, 88, 19), 14, Paleta.PAPEL)
+	_icone(_conteudo, "relogio", Vector2(312, 12), Paleta.AMARELO)
+	_relogio = _label(_conteudo, GameClock.formatar_hora(s.minuto), Rect2(330, 8, 44, 21), 16, Paleta.AMARELO)
 	_relogio.name = "Relogio"
 	_relogio.autowrap_mode = TextServer.AUTOWRAP_OFF
-	# Each label sits under its own icon; both groups must end before the XP block (x=486).
-	_medidor_cabecalho("energia", "Energia", s.energia, 372, 48, Paleta.VERDE)
-	_medidor_cabecalho("estresse", "Estresse", s.estresse, 426, 55, Paleta.ROSA)
+	# Each label sits under its own icon; both groups must end before the XP block (x=498).
+	_medidor_cabecalho("energia", "Energia", s.energia, 376, 54, Paleta.VERDE)
+	_medidor_cabecalho("estresse", "Estresse", s.estresse, 436, 60, Paleta.ROSA)
 	var com_cargo := Responsabilidades.ativa()
 	if Progressao.ativa(s):
-		var largura_xp := 120 if com_cargo else 200
+		var largura_xp := 110 if com_cargo else 196
 		# With the team button (responsabilidades_v1) 16 px does not fit: it stays at 12 px.
-		var nivel := _label(_conteudo, "Nv %d · %d/%d XP" % [Progressao.level(s), Progressao.xp_da_faixa(s), Progressao.xp_da_proxima(s)], Rect2(486, 8, largura_xp + 4 if com_cargo else 210, 21), 12 if com_cargo else 16, Paleta.AMARELO)
+		var nivel := _label(_conteudo, "Nv %d · %d/%d XP" % [Progressao.level(s), Progressao.xp_da_faixa(s), Progressao.xp_da_proxima(s)], Rect2(498, 8, largura_xp + 4 if com_cargo else 198, 21), 12 if com_cargo else 16, Paleta.AMARELO)
 		nivel.clip_text = true
-		var trilho := _caixa(_conteudo, Rect2(486, 32, largura_xp, 8), Paleta.AZUL_NOITE)
+		var trilho := _caixa(_conteudo, Rect2(498, 32, largura_xp, 8), Paleta.AZUL_NOITE)
 		trilho.name = "TrilhoXp"
 		var faixa := maxi(1, Progressao.xp_da_proxima(s))
 		var w := int(float(largura_xp) * float(Progressao.xp_da_faixa(s)) / float(faixa))
-		_caixa(_conteudo, Rect2(486, 32, clampi(w, 0, largura_xp), 8), Paleta.AMARELO)
+		_caixa(_conteudo, Rect2(498, 32, clampi(w, 0, largura_xp), 8), Paleta.AMARELO)
 	if com_cargo:
 		var equipe := EquipeExpediente.ativa(s)
 		var rotulo_eq := Equipe.ui("abrir") if equipe else Equipe.ui("abrir_cargo")
