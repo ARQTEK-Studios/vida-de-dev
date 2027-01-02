@@ -186,6 +186,6 @@ Achados restantes nas telas B1, cada um com o motivo:
 
 Fora dos totais da auditoria:
 
-- Linha da daily no quadro (estado com daily pendente, que a auditoria não abre): 14 px, pede 340 px (388 em 16 px) e tem 270 por causa dos botões ao lado. O texto é cortado antes e depois desta mudança.
+- Linha da daily no quadro: resolvido em ARQ-84 B1.11. O label passou para `AUTOWRAP_WORD_SMART` sem `clip_text`; com daily pendente e botões na linha (270 px disponíveis, texto de até ~477 px em 14 px) a faixa do cabeçalho cresce 16 px (22 → 38) e as colunas descem junto. Antes desta mudança o texto era cortado.
 - Legendas de botões seguem em 14 ou 15 px (piso de 14 px da auditoria para botões). Nos cartões de tickets bloqueados, 16 px pediria até 258 px em 254.
-- Reduções condicionais para 14 px, só quando o texto não cabe em 16 px: aviso da home do celular, título da sprint e linha da daily. Com `responsabilidades_v1` ligada, o nível e XP seguem em 12 px.
+- Reduções condicionais para 14 px, só quando o texto não cabe em 16 px: aviso da home do celular e título da sprint. Com `responsabilidades_v1` ligada, o nível e XP passaram de 12 px para 14 px (ARQ-84 B1.11): o label quebra em duas linhas na segunda fileira do cabeçalho e a barra de XP desceu para y=42.

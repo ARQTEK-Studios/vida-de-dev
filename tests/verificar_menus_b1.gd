@@ -277,6 +277,26 @@ func telas_b1() -> void:
 	verificar(quadros.size() == 1, "quadro do Kanban encontrado")
 	if not quadros.is_empty():
 		verificar_fonte_ab(quadros[0].get_node("Conteudo"), "trabalho-kanban")
+		# ARQ-84 B1.11: audita o estado com daily pendente, que o fluxo normal não abre.
+		var agenda: Dictionary = s.trabalho["jornada"]["agenda_daily"]
+		agenda["status"] = "convocada"
+		s.minuto = int(agenda.get("hora", s.minuto))
+		quadros[0].atualizar()
+		await registrar("trabalho-kanban-daily-pendente", trabalho)
+		var conteudo: Control = quadros[0].get_node("Conteudo")
+		var daily := conteudo.get_node_or_null("Daily") as Label
+		verificar(daily != null and not daily.clip_text and daily.autowrap_mode != TextServer.AUTOWRAP_OFF, "kanban daily pendente sem corte (quebra linha)")
+		if daily:
+			verificar(daily.get_theme_font_size("font_size") >= PISO_FONTE, "kanban daily pendente com fonte >= 14 px")
+			verificar(daily.size.y >= daily.get_line_count() * daily.get_line_height(), "kanban daily pendente acomoda as linhas")
+			var palco_r := (trabalho.get_node("Palco") as Control).get_global_rect()
+			verificar(palco_r.grow(TOLERANCIA).encloses(daily.get_global_rect()), "kanban daily pendente dentro do palco")
+			for col in 3:
+				var sc := conteudo.get_node_or_null("Coluna%d" % col) as ScrollContainer
+				if sc:
+					verificar(not daily.get_global_rect().intersects(sc.get_global_rect()), "kanban daily pendente não cobre coluna %d" % col)
+		agenda["status"] = "concluida"
+		s.minuto = 540
 	await fechar(trabalho)
 	completas += 1
 

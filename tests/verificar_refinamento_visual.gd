@@ -312,6 +312,26 @@ func rodar() -> void:
 	verificar(s.trabalho["jornada"]["fase"] == "quadro", "abre no quadro")
 	await conferir_kanban(s)
 	await captura("01-kanban")
+	# ARQ-84 B1.11: with a daily pending the header line wraps instead of being truncated.
+	var agenda := s.trabalho["jornada"]["agenda_daily"]
+	agenda["status"] = "convocada"
+	s.minuto = int(agenda.get("hora", s.minuto))
+	cena._computador.atualizar()
+	await _assentar()
+	var daily_p := cena._computador._conteudo.get_node_or_null("Daily") as Label
+	verificar(daily_p != null and not daily_p.clip_text and daily_p.autowrap_mode != TextServer.AUTOWRAP_OFF, "daily pendente quebra linha em vez de cortar")
+	if daily_p:
+		verificar(daily_p.text.begins_with("Daily primeiro; tickets depois."), "daily pendente com o texto completo: %s" % daily_p.text.left(48))
+		verificar(daily_p.get_theme_font_size("font_size") >= 14, "daily pendente com 14 px ou mais")
+		verificar(daily_p.size.y >= daily_p.get_line_count() * daily_p.get_line_height(), "daily pendente acomoda todas as linhas (%d)" % daily_p.get_line_count())
+		for col in 3:
+			var sc := cena._computador._conteudo.get_node_or_null("Coluna%d" % col) as ScrollContainer
+			if sc:
+				verificar(not daily_p.get_global_rect().intersects(sc.get_global_rect()), "daily pendente não cobre coluna %d" % col)
+	agenda["status"] = "concluida"
+	s.minuto = 540
+	cena._computador.atualizar()
+	await _assentar()
 	# Relógio: o cabeçalho acompanha o minuto oficial.
 	s.minuto = 555
 	cena._computador._tick(s)

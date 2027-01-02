@@ -289,14 +289,19 @@ func _quadro() -> void:
 	var com_cargo := Responsabilidades.ativa()
 	if Progressao.ativa(s):
 		var largura_xp := 110 if com_cargo else 196
-		# With the team button (responsabilidades_v1) 16 px does not fit: it stays at 12 px.
-		var nivel := _label(_conteudo, "Nv %d · %d/%d XP" % [Progressao.level(s), Progressao.xp_da_faixa(s), Progressao.xp_da_proxima(s)], Rect2(498, 8, largura_xp + 4 if com_cargo else 198, 21), 12 if com_cargo else 16, Paleta.AMARELO)
-		nivel.clip_text = true
-		var trilho := _caixa(_conteudo, Rect2(498, 32, largura_xp, 8), Paleta.AZUL_NOITE)
+		# With the team button (responsabilidades_v1) one line at 14 px does not fit: the label
+		# wraps to the empty second header row and the XP track moves down (ARQ-84 B1.11).
+		var nivel := _label(_conteudo, "Nv %d · %d/%d XP" % [Progressao.level(s), Progressao.xp_da_faixa(s), Progressao.xp_da_proxima(s)], Rect2(498, 8, largura_xp + 4 if com_cargo else 198, 34 if com_cargo else 21), 14 if com_cargo else 16, Paleta.AMARELO)
+		if com_cargo:
+			nivel.clip_text = false
+			nivel.add_theme_constant_override("line_spacing", 0)
+		else:
+			nivel.clip_text = true
+		var trilho := _caixa(_conteudo, Rect2(498, 42 if com_cargo else 32, largura_xp, 6 if com_cargo else 8), Paleta.AZUL_NOITE)
 		trilho.name = "TrilhoXp"
 		var faixa := maxi(1, Progressao.xp_da_proxima(s))
 		var w := int(float(largura_xp) * float(Progressao.xp_da_faixa(s)) / float(faixa))
-		_caixa(_conteudo, Rect2(498, 32, clampi(w, 0, largura_xp), 8), Paleta.AMARELO)
+		_caixa(_conteudo, Rect2(498, 42 if com_cargo else 32, clampi(w, 0, largura_xp), 6 if com_cargo else 8), Paleta.AMARELO)
 	if com_cargo:
 		var equipe := EquipeExpediente.ativa(s)
 		var rotulo_eq := Equipe.ui("abrir") if equipe else Equipe.ui("abrir_cargo")
@@ -344,14 +349,15 @@ func _quadro() -> void:
 	var progresso := 0.0 if esforco == 0 else float(ind["progresso"])
 	var barra := _caixa(_conteudo, Rect2(16, 72, int(400.0 * progresso), 8), Paleta.VERDE)
 	barra.name = "BarraProgresso"
-	_caixa(_conteudo, Rect2(10, 90, 824, 22), Paleta.FUNDO_MENU)
+	var caixa_daily := _caixa(_conteudo, Rect2(10, 90, 824, 22), Paleta.FUNDO_MENU)
 	var texto_daily := AgendaTrabalho.descricao(s).split("\n")[0]
 	if AgendaTrabalho.bloqueia_bloco(s):
 		texto_daily = "Daily primeiro; tickets depois.  " + texto_daily
+	# ARQ-84 B1.11: the daily line wraps instead of being cut; the band grows when it needs two lines.
 	var daily := _label(_conteudo, texto_daily, Rect2(16, 90, 560, 22), 16, Paleta.PAPEL)
 	daily.name = "Daily"
-	daily.clip_text = true
-	daily.autowrap_mode = TextServer.AUTOWRAP_OFF
+	daily.clip_text = false
+	daily.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var com_entregas := Releases.ativa(s)
 	var com_d20 := Piloto.habilitado() or com_entregas
 	var rect_daily := Rect2(430, 75, 198, 44) if com_d20 else Rect2(640, 88, 188, 44)
@@ -400,6 +406,12 @@ func _quadro() -> void:
 			rect_daily = Rect2(290, 75, 120, 44)
 	# The daily line narrows when the row has buttons; check after its final width is set.
 	_reduzir_se_cortar(daily)
+	# Two lines at 14 px need ~16 px more than the one-line band; the columns move down with it.
+	var extra_daily := 0.0
+	if _largura_texto(daily, daily.text) > daily.size.x:
+		extra_daily = 16.0
+		caixa_daily.size.y += extra_daily
+		daily.size.y += extra_daily
 	if AgendaTrabalho.pode_entrar(s) and EnergiaAtividade.ativa():
 		var sem_energia := Trabalho.motivo_energia_daily(s)
 		if sem_energia.is_empty():
@@ -414,17 +426,17 @@ func _quadro() -> void:
 		_botao(_conteudo, "Entrar na daily", rect_daily, func(): agir.emit("entrar_daily", 0))
 	elif j.get("agenda_daily", {}).get("status", "") in ["agendada", "adiada"]:
 		_botao(_conteudo, "Aguardar chamada", rect_daily, func(): agir.emit("esperar_daily", 0))
-	var y_col := 123.0 if com_d20 else 116.0
+	var y_col := (123.0 if com_d20 else 116.0) + extra_daily
 	var aviso_visivel := not _aviso_zlack.is_empty() and Time.get_ticks_msec() < _aviso_ate_ms
 	var falta_energia := EnergiaAtividade.ativa() and _falta_energia_no_quadro(s)
 	if falta_energia and _eh_motivo_energia(_aviso_zlack):
 		aviso_visivel = false
 	if aviso_visivel:
-		var aviso_l := _label(_conteudo, "# Zlack · " + _aviso_zlack, Rect2(16, 120 if com_d20 else 112, 812, 18), 16, Paleta.VERDE)
+		var aviso_l := _label(_conteudo, "# Zlack · " + _aviso_zlack, Rect2(16, (120 if com_d20 else 112) + extra_daily, 812, 18), 16, Paleta.VERDE)
 		aviso_l.name = "ZlackAviso"
 		aviso_l.clip_text = true
 		aviso_l.autowrap_mode = TextServer.AUTOWRAP_OFF
-		y_col = 139.0 if com_d20 else 130.0
+		y_col = (139.0 if com_d20 else 130.0) + extra_daily
 	var bloqueado := AgendaTrabalho.bloqueia_bloco(s) or s.energia < 10 or s.minuto > JornadaFlexivel.limite_acoes(s) - 90
 	var motivo := ""
 	if AgendaTrabalho.bloqueia_bloco(s):
