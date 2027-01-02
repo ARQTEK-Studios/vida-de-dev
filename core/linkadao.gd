@@ -382,6 +382,20 @@ static func candidaturas(s: GameState) -> Array:
 	return lista
 
 
+## Andamento de uma candidatura na etapa "enviada": dias desde o envio, com textos do catálogo.
+## Save antigo sem dia_envio mostra só "Em análise". Nunca lê a flag oculta sem_resposta:
+## candidatura ignorada e candidatura normal mostram o mesmo texto.
+static func texto_andamento(s: GameState, c: Dictionary) -> String:
+	if not c.has("dia_envio"):
+		return CatalogoLinkadao.texto("andamento.sem_data", "Em análise")
+	var n := maxi(0, s.dia - int(c["dia_envio"]))
+	if n == 0:
+		return CatalogoLinkadao.texto("andamento.hoje", "Em análise · enviada hoje")
+	if n == 1:
+		return CatalogoLinkadao.texto("andamento.um_dia", "Em análise · enviada há 1 dia")
+	return CatalogoLinkadao.texto("andamento.dias", "Em análise · enviada há %d dias") % n
+
+
 ## Salário congelado na candidatura, ou -1 enquanto não deve aparecer.
 ## Sátira intencional: anúncio "A combinar" segue "A combinar" durante todo o processo
 ## e o valor só é revelado quando chega a proposta (e nas etapas depois dela).

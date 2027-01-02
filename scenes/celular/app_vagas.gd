@@ -831,7 +831,7 @@ func _card_candidatura(item: Dictionary, c: Dictionary) -> CartaoV4:
 	var d := StatusCandidaturaV4.data(c)
 	if etapa == "enviada":
 		# Ocupa o lugar da linha "Candidatura <data>"; quebra no separador para caber na coluna.
-		var andamento := _rotulo(texto_andamento(Game.state, c).replace(" · ", "\n"), 16, TemaCelularV4.CREME, true)
+		var andamento := _rotulo(Linkadao.texto_andamento(Game.state, c).replace(" · ", "\n"), 16, TemaCelularV4.CREME, true)
 		andamento.name = "Andamento"
 		andamento.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		direita.add_child(andamento)
@@ -1036,20 +1036,6 @@ func _bloco_lista(titulo_bloco: String, glifo: String, itens: Array, cor: Color,
 
 # ---------- Candidaturas: detalhe ----------
 
-## Andamento de uma candidatura na etapa "enviada": dias desde o envio, com textos do catálogo.
-## Save antigo sem dia_envio mostra só "Em análise". Nunca lê a flag oculta sem_resposta:
-## candidatura ignorada e candidatura normal mostram o mesmo texto.
-static func texto_andamento(s: GameState, c: Dictionary) -> String:
-	if not c.has("dia_envio"):
-		return CatalogoLinkadao.texto("andamento.sem_data", "Em análise")
-	var n := maxi(0, s.dia - int(c["dia_envio"]))
-	if n == 0:
-		return CatalogoLinkadao.texto("andamento.hoje", "Em análise · enviada hoje")
-	if n == 1:
-		return CatalogoLinkadao.texto("andamento.um_dia", "Em análise · enviada há 1 dia")
-	return CatalogoLinkadao.texto("andamento.dias", "Em análise · enviada há %d dias") % n
-
-
 func abrir_candidatura(id: String) -> void:
 	if _modo == "detalhe_candidatura" and _candidatura_aberta == id:
 		return
@@ -1118,7 +1104,7 @@ func _montar_corpo_candidatura(c: Dictionary) -> void:
 		f.name = "Frase"
 		resumo.add_child(f)
 	if etapa == "enviada":
-		var andamento := _rotulo(texto_andamento(s, c), 16, TemaCelularV4.CREME, true)
+		var andamento := _rotulo(Linkadao.texto_andamento(s, c), 16, TemaCelularV4.CREME, true)
 		andamento.name = "Andamento"
 		resumo.add_child(andamento)
 	_dia_andamento = s.dia
