@@ -85,8 +85,8 @@ func _geometria(contexto: String) -> void:
 	var tempo := _r("Palco/ChipTempo")
 	var status := _r("Palco/ChipStatus")
 	var botoes := _r("Palco/Botoes")
-	verificar(absf(tempo.size.x - 200.0) <= 1.0 and absf(tempo.size.y - 58.0) <= 1.0, "%s: relógio 200×58 (%s)" % [contexto, tempo.size])
-	verificar(absf(status.size.x - 215.0) <= 1.0 and absf(status.size.y - 58.0) <= 1.0, "%s: indicadores 215×58 (%s)" % [contexto, status.size])
+	verificar(absf(tempo.size.x - 214.0) <= 1.0 and absf(tempo.size.y - 76.0) <= 1.0, "%s: relógio 214×76 (%s)" % [contexto, tempo.size])
+	verificar(absf(status.size.x - 215.0) <= 1.0 and absf(status.size.y - 61.0) <= 1.0, "%s: indicadores 215×61 (%s)" % [contexto, status.size])
 	var esq := tempo.position.x - TELA.position.x
 	var topo := tempo.position.y - TELA.position.y
 	verificar(esq >= MARGEM_MIN and esq <= MARGEM_MAX and topo >= MARGEM_MIN and topo <= MARGEM_MAX, "%s: margem do relógio 8–12 (%.0f, %.0f)" % [contexto, esq, topo])
@@ -102,7 +102,7 @@ func _geometria(contexto: String) -> void:
 	_sem_sobreposicao(visiveis, contexto + " rodapé")
 	for b in visiveis:
 		var r: Rect2 = (b as Button).get_global_rect()
-		verificar(r.size.y >= 28.0 and r.size.y <= 32.0 and r.size.x >= 44.0, "%s: %s com ~30 px de altura e alvo confortável (%s)" % [contexto, b.name, r.size])
+		verificar(r.size.y >= 44.0 and r.size.x >= 44.0, "%s: %s com alvo >= 44x44 (B1) (%s)" % [contexto, b.name, r.size])
 		verificar((b as Button).icon != null, contexto + ": " + str(b.name) + " com ícone")
 	var controles: Array = casa.get_node("Palco/ChipTempo/Itens/Controles").get_children()
 	_sem_sobreposicao(controles, contexto + " controles de tempo")

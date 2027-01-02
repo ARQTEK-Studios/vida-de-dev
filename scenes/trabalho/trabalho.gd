@@ -359,7 +359,7 @@ func _estilo_rodape() -> void:
 
 
 func _pintar_escuro(b: Button) -> void:
-	b.custom_minimum_size.y = 28
+	b.custom_minimum_size.y = 44
 	b.add_theme_font_size_override("font_size", 16)
 	for estado in ["normal", "hover", "pressed", "disabled", "focus"]:
 		var caixa := StyleBoxFlat.new()
@@ -495,7 +495,7 @@ func _botao(pai: Control, texto: String, callback: Callable) -> Button:
 	b.text = texto
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.custom_minimum_size.y = 34
+	b.custom_minimum_size.y = 44
 	b.add_theme_font_size_override("font_size", 18)
 	b.pressed.connect(callback)
 	pai.add_child(b)

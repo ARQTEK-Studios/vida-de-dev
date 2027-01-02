@@ -45,19 +45,19 @@ func configurar(op: Dictionary, estado: Dictionary, largura: float) -> void:
 	var cargo := EstiloLinkadao.rotulo(op["cargo"], 16, Paleta.PAPEL)
 	cargo.name = "Cargo"
 	textos.add_child(cargo)
-	textos.add_child(EstiloLinkadao.rotulo("%s · %s · %s" % [op["empresa"], op["nivel_nome"], op["stack_nome"]], 14, Paleta.AZUL_FOCO))
+	textos.add_child(EstiloLinkadao.rotulo("%s · %s · %s" % [op["empresa"], op["nivel_nome"], op["stack_nome"]], 16, Paleta.AZUL_FOCO))
 	var local: String = op["local"] if not str(op["local"]).is_empty() else Linkadao.nome_modalidade(op["modalidade"])
-	textos.add_child(EstiloLinkadao.rotulo("%s · %s · %s" % [op["contratacao"], local, op["regiao"]], 13, Paleta.CINZA_CLARO))
+	textos.add_child(EstiloLinkadao.rotulo("%s · %s · %s" % [op["contratacao"], local, op["regiao"]], 16, Paleta.CINZA_CLARO))
 
 	var lado := VBoxContainer.new()
 	lado.custom_minimum_size = Vector2(LARGURA_LADO, 0)
 	lado.add_theme_constant_override("separation", 0)
 	lado.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	linha.add_child(lado)
-	var salario := EstiloLinkadao.rotulo(op["salario_texto"], 15, Paleta.AMARELO)
+	var salario := EstiloLinkadao.rotulo(op["salario_texto"], 16, Paleta.AMARELO)
 	salario.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	lado.add_child(salario)
-	_estado = EstiloLinkadao.rotulo("", 13, Paleta.CINZA_CLARO)
+	_estado = EstiloLinkadao.rotulo("", 16, Paleta.CINZA_CLARO)
 	_estado.name = "Estado"
 	_estado.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	lado.add_child(_estado)

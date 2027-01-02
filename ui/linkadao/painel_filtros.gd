@@ -40,11 +40,11 @@ func montar(s: GameState, filtros: Dictionary, largura: float, altura: float) ->
 		caixa.add_theme_constant_override("separation", 0)
 		caixa.custom_minimum_size = Vector2(largura_campo, 0)
 		grade.add_child(caixa)
-		caixa.add_child(EstiloLinkadao.rotulo(CatalogoLinkadao.texto("filtros." + campo, campo), 14, Paleta.CINZA_CLARO))
+		caixa.add_child(EstiloLinkadao.rotulo(CatalogoLinkadao.texto("filtros." + campo, campo), 16, Paleta.CINZA_CLARO))
 		var opcao := OptionButton.new()
 		opcao.name = "Filtro_" + campo
 		opcao.add_theme_font_size_override("font_size", 14)
-		opcao.custom_minimum_size = Vector2(largura_campo, 24)
+		opcao.custom_minimum_size = Vector2(largura_campo, 44)
 		opcao.clip_text = true
 		opcao.fit_to_longest_item = false
 		opcao.add_item(CatalogoLinkadao.texto("filtros.todos", "Todos"))
@@ -64,7 +64,7 @@ func montar(s: GameState, filtros: Dictionary, largura: float, altura: float) ->
 	rodape.alignment = BoxContainer.ALIGNMENT_END
 	rodape.add_theme_constant_override("separation", 8)
 	coluna.add_child(rodape)
-	_contador = EstiloLinkadao.rotulo("", 14, Paleta.VERDE)
+	_contador = EstiloLinkadao.rotulo("", 16, Paleta.VERDE)
 	_contador.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rodape.add_child(_contador)
 	var limpar := EstiloLinkadao.botao(CatalogoLinkadao.texto("filtros.limpar", "Limpar"))

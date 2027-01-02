@@ -45,19 +45,23 @@ func rodar() -> void:
 	current_scene = cena
 	await acomodar()
 	game.rodando = false
-	verificar(cena.get_node("%Data").text.contains("jan 2024"), "HUD mostra mês e ano")
+	# HUD V4 usa data compacta com dia da semana: "sáb 27/01/24".
+	verificar(cena.get_node("%Data").text.contains("27/01/24"), "HUD mostra a data do dia")
 	await captura("casa")
 	var celular: Control = load("res://scenes/celular/celular.tscn").instantiate()
 	cena.get_node("Palco").add_child(celular)
 	celular.abrir_app("banco")
-	celular._app._mudar_aba(3)
+	celular._app.trocar_aba(3)
 	await captura("recebimentos")
-	verificar(celular._dia.text.contains("jan 2024"), "celular mostra mês e ano")
 	var textos := ""
 	for l in celular._app.find_children("*", "Label", true, false):
 		textos += l.text + "\n"
-	verificar(textos.contains("10 Fevereiro 2024"), "data completa do pagamento")
-	verificar(textos.contains("Faltam 14 dias"), "contagem regressiva")
+	# Celular V4: não existe _dia; o mês e o ano aparecem no demonstrativo ("Janeiro 2024").
+	verificar(textos.contains("Janeiro 2024"), "celular mostra mês e ano")
+	# O V4 mostra a data do pagamento como dd/mm e pagamento futuro como "Previsto"
+	# (a contagem "Faltam N dias" era da interface removida).
+	verificar(textos.contains("10/02"), "data do pagamento")
+	verificar(textos.contains("Previsto"), "pagamento futuro sinalizado")
 	verificar(textos.contains("R$ 1.800,00"), "migração mantém o valor prometido")
 	game.state.dia = 41
 	game.rodando = true

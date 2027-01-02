@@ -165,6 +165,12 @@ func _label(pai: Control, texto: String, rect: Rect2, tamanho: int = 16, cor: Co
 	return l
 
 
+## B1 body text is 16 px. A one-line label that would cut its text at 16 px uses 14 px.
+func _reduzir_se_cortar(l: Label) -> void:
+	if _largura_texto(l, l.text) > l.size.x:
+		l.add_theme_font_size_override("font_size", 14)
+
+
 func _largura_texto(l: Label, texto: String) -> float:
 	return l.get_theme_font("font").get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
 
@@ -221,6 +227,8 @@ func atualizar() -> void:
 	if _fase not in ["quadro", "desafio"]:
 		_chat = false
 		_confirmar_voltar = false
+	# Teste de fonte A/B (ARQ-68 B1.4): só o quadro; chat, desafio e resultado não.
+	_conteudo.theme = UiTheme.tema_fonte_ab() if _fase == "quadro" and not _chat and not _resultado_aberto else null
 	_caixa(_conteudo, Rect2(0, 0, size.x, size.y), Paleta.FUNDO_TERMINAL)
 	var aviso := str(s.trabalho.get("aviso", ""))
 	if _fase == "quadro" and not aviso.is_empty() and aviso != _aviso_zlack:
@@ -246,33 +254,54 @@ func _cabecalho_base() -> void:
 	_caixa(_conteudo, Rect2(10, 49, 824, 1), Paleta.LILAS)
 
 
+func _medidor_cabecalho(icone: String, nome: String, valor: int, x: float, largura: float, cor: Color) -> void:
+	_icone(_conteudo, icone, Vector2(x, 12), cor)
+	# Two 21 px rows at 16 px: values on y 8..29, labels on y 29..50.
+	_label(_conteudo, str(valor), Rect2(x + 18, 8, 28, 21), 16, Paleta.PAPEL)
+	var rotulo := _label(_conteudo, nome, Rect2(x - 2, 29, largura, 21), 16, cor)
+	rotulo.name = "Rotulo" + nome
+	rotulo.autowrap_mode = TextServer.AUTOWRAP_OFF
+	rotulo.tooltip_text = nome
+	rotulo.accessibility_name = nome
+
+
 func _quadro() -> void:
 	var s := Game.state
 	var j: Dictionary = s.trabalho["jornada"]
 	var sprint: Dictionary = s.trabalho["sprint"]
 	var numero := int(s.trabalho.get("sprint_numero", 1))
 	_cabecalho_base()
-	_label(_conteudo, "%s / Sprint %d" % [str(s.emprego.get("empresa", "Expediente")), numero], Rect2(16, 10, 200, 20), 15, Paleta.AMARELO).clip_text = true
+	var titulo_sprint := _label(_conteudo, "%s / Sprint %d" % [str(s.emprego.get("empresa", "Expediente")), numero], Rect2(16, 8, 204, 21), 16, Paleta.AMARELO)
+	titulo_sprint.clip_text = true
+	_reduzir_se_cortar(titulo_sprint)
 	var atual_cab := QuadroSprint.feature_atual(sprint)
-	_label(_conteudo, str(atual_cab.get("nome", atual_cab.get("id", "Sem feature"))), Rect2(16, 28, 200, 18), 12, Paleta.CINZA_CLARO).clip_text = true
-	_label(_conteudo, GameClock.formatar_data_compacta(s.dia), Rect2(220, 10, 88, 20), 14, Paleta.PAPEL)
-	_icone(_conteudo, "relogio", Vector2(308, 12), Paleta.AMARELO)
-	_relogio = _label(_conteudo, GameClock.formatar_hora(s.minuto), Rect2(326, 10, 58, 20), 16, Paleta.AMARELO)
+	# The second row is empty under the date and clock, so the feature name can use it.
+	_label(_conteudo, str(atual_cab.get("nome", atual_cab.get("id", "Sem feature"))), Rect2(16, 29, 280, 21), 16, Paleta.CINZA_CLARO).clip_text = true
+	# 14 px: "Qua 30/10/24" needs 100 px at 16 px and only 88 fit before the clock (B1 inventory).
+	_label(_conteudo, GameClock.formatar_data_compacta(s.dia), Rect2(224, 10, 88, 19), 14, Paleta.PAPEL)
+	_icone(_conteudo, "relogio", Vector2(312, 12), Paleta.AMARELO)
+	_relogio = _label(_conteudo, GameClock.formatar_hora(s.minuto), Rect2(330, 8, 44, 21), 16, Paleta.AMARELO)
 	_relogio.name = "Relogio"
-	_icone(_conteudo, "energia", Vector2(386, 12), Paleta.VERDE)
-	_label(_conteudo, str(s.energia), Rect2(404, 10, 28, 20), 14, Paleta.PAPEL)
-	_icone(_conteudo, "estresse", Vector2(432, 12), Paleta.ROSA)
-	_label(_conteudo, str(s.estresse), Rect2(450, 10, 28, 20), 14, Paleta.PAPEL)
+	_relogio.autowrap_mode = TextServer.AUTOWRAP_OFF
+	# Each label sits under its own icon; both groups must end before the XP block (x=498).
+	_medidor_cabecalho("energia", "Energia", s.energia, 376, 54, Paleta.VERDE)
+	_medidor_cabecalho("estresse", "Estresse", s.estresse, 436, 60, Paleta.ROSA)
 	var com_cargo := Responsabilidades.ativa()
 	if Progressao.ativa(s):
-		var largura_xp := 124 if com_cargo else 200
-		var nivel := _label(_conteudo, "Nv %d · %d/%d XP" % [Progressao.level(s), Progressao.xp_da_faixa(s), Progressao.xp_da_proxima(s)], Rect2(482, 10, largura_xp + 4 if com_cargo else 210, 20), 12 if com_cargo else 14, Paleta.AMARELO)
-		nivel.clip_text = true
-		var trilho := _caixa(_conteudo, Rect2(482, 32, largura_xp, 8), Paleta.AZUL_NOITE)
+		var largura_xp := 110 if com_cargo else 196
+		# With the team button (responsabilidades_v1) one line at 14 px does not fit: the label
+		# wraps to the empty second header row and the XP track moves down (ARQ-84 B1.11).
+		var nivel := _label(_conteudo, "Nv %d · %d/%d XP" % [Progressao.level(s), Progressao.xp_da_faixa(s), Progressao.xp_da_proxima(s)], Rect2(498, 8, largura_xp + 4 if com_cargo else 198, 34 if com_cargo else 21), 14 if com_cargo else 16, Paleta.AMARELO)
+		if com_cargo:
+			nivel.clip_text = false
+			nivel.add_theme_constant_override("line_spacing", 0)
+		else:
+			nivel.clip_text = true
+		var trilho := _caixa(_conteudo, Rect2(498, 42 if com_cargo else 32, largura_xp, 6 if com_cargo else 8), Paleta.AZUL_NOITE)
 		trilho.name = "TrilhoXp"
 		var faixa := maxi(1, Progressao.xp_da_proxima(s))
 		var w := int(float(largura_xp) * float(Progressao.xp_da_faixa(s)) / float(faixa))
-		_caixa(_conteudo, Rect2(482, 32, clampi(w, 0, largura_xp), 8), Paleta.AMARELO)
+		_caixa(_conteudo, Rect2(498, 42 if com_cargo else 32, clampi(w, 0, largura_xp), 6 if com_cargo else 8), Paleta.AMARELO)
 	if com_cargo:
 		var equipe := EquipeExpediente.ativa(s)
 		var rotulo_eq := Equipe.ui("abrir") if equipe else Equipe.ui("abrir_cargo")
@@ -282,7 +311,7 @@ func _quadro() -> void:
 				rotulo_eq += " (%d)" % pend
 		var be := _botao(_conteudo, rotulo_eq, Rect2(612, 8, 84, 42), _abrir_equipe.bind("equipe" if equipe else "cargo", ""))
 		be.name = "AbrirEquipe"
-	var zlack := _botao(_conteudo, "Zlack", Rect2(700, 8, 128, 42), func():
+	var zlack := _botao(_conteudo, "Zlack", Rect2(700, 6, 128, 44), func():
 		_chat = not _chat
 		atualizar())
 	zlack.name = "Zlack"
@@ -297,7 +326,7 @@ func _quadro() -> void:
 	var esforco := int(ind["esforco"])
 	var texto_ind := "Planejado %d pts · Retrabalho +%d · Concluído %d/%d · Restante %d pts · Dia %d/%d · prazo %s" % [
 		int(ind["planejados"]), int(ind["retrabalho"]), int(ind["concluidos"]), esforco, int(ind["restantes"]), dia_sprint, dias, prazo]
-	var li := _label(_conteudo, texto_ind, Rect2(16, 54, 808, 16), 13, Paleta.CINZA_CLARO)
+	var li := _label(_conteudo, texto_ind, Rect2(16, 54, 808, 18), 16, Paleta.CINZA_CLARO)
 	li.name = "Indicadores"
 	li.clip_text = true
 	if QuadroSprint.corrida(sprint):
@@ -320,17 +349,18 @@ func _quadro() -> void:
 	var progresso := 0.0 if esforco == 0 else float(ind["progresso"])
 	var barra := _caixa(_conteudo, Rect2(16, 72, int(400.0 * progresso), 8), Paleta.VERDE)
 	barra.name = "BarraProgresso"
-	_caixa(_conteudo, Rect2(10, 90, 824, 22), Paleta.FUNDO_MENU)
+	var caixa_daily := _caixa(_conteudo, Rect2(10, 90, 824, 22), Paleta.FUNDO_MENU)
 	var texto_daily := AgendaTrabalho.descricao(s).split("\n")[0]
 	if AgendaTrabalho.bloqueia_bloco(s):
 		texto_daily = "Daily primeiro; tickets depois.  " + texto_daily
-	var daily := _label(_conteudo, texto_daily, Rect2(16, 90, 560, 22), 13, Paleta.PAPEL)
+	# ARQ-84 B1.11: the daily line wraps instead of being cut; the band grows when it needs two lines.
+	var daily := _label(_conteudo, texto_daily, Rect2(16, 90, 560, 22), 16, Paleta.PAPEL)
 	daily.name = "Daily"
-	daily.clip_text = true
-	daily.autowrap_mode = TextServer.AUTOWRAP_OFF
+	daily.clip_text = false
+	daily.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var com_entregas := Releases.ativa(s)
 	var com_d20 := Piloto.habilitado() or com_entregas
-	var rect_daily := Rect2(430, 75, 198, 44) if com_d20 else Rect2(640, 88, 188, 24)
+	var rect_daily := Rect2(430, 75, 198, 44) if com_d20 else Rect2(640, 88, 188, 44)
 	if Piloto.habilitado():
 		daily.size.x = 408
 		var id_d20 := Piloto.id_tentativa(s.trabalho, s.dia)
@@ -355,18 +385,33 @@ func _quadro() -> void:
 				abertos += 1
 		var rotulo := "Eventos (%d)" % abertos if abertos > 0 else "Eventos"
 		var entregas_b := _conteudo.get_node("AbrirEntregas") as Button
-		entregas_b.position.x = 686
-		entregas_b.size.x = 142
-		var eventos_b := _botao(_conteudo, rotulo, Rect2(570, 75, 110, 44), _abrir_eventos)
+		entregas_b.position.x = 658
+		entregas_b.size.x = 170
+		var eventos_b := _botao(_conteudo, rotulo, Rect2(550, 75, 100, 44), _abrir_eventos)
 		eventos_b.name = "AbrirEventos"
 		eventos_b.tooltip_text = "Eventos e incidentes"
 		daily.size.x = 270
-		rect_daily = Rect2(290, 75, 274, 44)
+		rect_daily = Rect2(290, 75, 252, 44)
 		if Piloto.habilitado():
+			# Four controls on one row only fit with the 14 px floor.
 			var piloto_b := _conteudo.get_node("AbrirD20") as Button
-			piloto_b.position.x = 430
-			piloto_b.size.x = 134
-			rect_daily = Rect2(290, 75, 134, 44)
+			for botao: Button in [piloto_b, eventos_b, entregas_b]:
+				botao.add_theme_font_size_override("font_size", 14)
+			entregas_b.position.x = 668
+			entregas_b.size.x = 160
+			eventos_b.position.x = 574
+			eventos_b.size.x = 88
+			piloto_b.position.x = 418
+			piloto_b.size.x = 150
+			rect_daily = Rect2(290, 75, 120, 44)
+	# The daily line narrows when the row has buttons; check after its final width is set.
+	_reduzir_se_cortar(daily)
+	# Two lines at 14 px need ~16 px more than the one-line band; the columns move down with it.
+	var extra_daily := 0.0
+	if _largura_texto(daily, daily.text) > daily.size.x:
+		extra_daily = 16.0
+		caixa_daily.size.y += extra_daily
+		daily.size.y += extra_daily
 	if AgendaTrabalho.pode_entrar(s) and EnergiaAtividade.ativa():
 		var sem_energia := Trabalho.motivo_energia_daily(s)
 		if sem_energia.is_empty():
@@ -381,17 +426,17 @@ func _quadro() -> void:
 		_botao(_conteudo, "Entrar na daily", rect_daily, func(): agir.emit("entrar_daily", 0))
 	elif j.get("agenda_daily", {}).get("status", "") in ["agendada", "adiada"]:
 		_botao(_conteudo, "Aguardar chamada", rect_daily, func(): agir.emit("esperar_daily", 0))
-	var y_col := 123.0 if com_d20 else 116.0
+	var y_col := (123.0 if com_d20 else 116.0) + extra_daily
 	var aviso_visivel := not _aviso_zlack.is_empty() and Time.get_ticks_msec() < _aviso_ate_ms
 	var falta_energia := EnergiaAtividade.ativa() and _falta_energia_no_quadro(s)
 	if falta_energia and _eh_motivo_energia(_aviso_zlack):
 		aviso_visivel = false
 	if aviso_visivel:
-		var aviso_l := _label(_conteudo, "# Zlack · " + _aviso_zlack, Rect2(16, 120 if com_d20 else 112, 812, 16), 13, Paleta.VERDE)
+		var aviso_l := _label(_conteudo, "# Zlack · " + _aviso_zlack, Rect2(16, (120 if com_d20 else 112) + extra_daily, 812, 18), 16, Paleta.VERDE)
 		aviso_l.name = "ZlackAviso"
 		aviso_l.clip_text = true
 		aviso_l.autowrap_mode = TextServer.AUTOWRAP_OFF
-		y_col = 139.0 if com_d20 else 130.0
+		y_col = (139.0 if com_d20 else 130.0) + extra_daily
 	var bloqueado := AgendaTrabalho.bloqueia_bloco(s) or s.energia < 10 or s.minuto > JornadaFlexivel.limite_acoes(s) - 90
 	var motivo := ""
 	if AgendaTrabalho.bloqueia_bloco(s):
@@ -413,7 +458,7 @@ func _quadro() -> void:
 		var cadeado := _icone(_conteudo, "cadeado", Vector2(14, y_energia + 1), Paleta.ROSA)
 		cadeado.name = "CadeadoAviso"
 		_aviso_energia_base = EnergiaAtividade.texto("aviso_energia", {"energia": s.energia})
-		_aviso_energia = _label(_conteudo, _aviso_energia_base, Rect2(34, y_energia, 796, 18), 13, Paleta.ROSA)
+		_aviso_energia = _label(_conteudo, _aviso_energia_base, Rect2(34, y_energia, 796, 18), 16, Paleta.ROSA)
 		_aviso_energia.name = "AvisoEnergia"
 		_aviso_energia.clip_text = true
 		_aviso_energia.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -433,7 +478,7 @@ func _quadro() -> void:
 		var w: float = ws[col]
 		_caixa(_conteudo, Rect2(x, y_col, w, h_col), Paleta.LILAS)
 		_caixa(_conteudo, Rect2(x + 1, y_col + 1, w - 2, h_col - 2), Paleta.FUNDO_MENU)
-		_label(_conteudo, "%s · %d pts" % [nomes[col], QuadroSprint.soma_coluna(sprint, col)], Rect2(x + 8, y_col + 2, w - 16, 20), 14, cores[col])
+		_label(_conteudo, "%s · %d pts" % [nomes[col], QuadroSprint.soma_coluna(sprint, col)], Rect2(x + 8, y_col + 2, w - 16, 20), 16, cores[col])
 		var scroll := ScrollContainer.new()
 		scroll.name = "Coluna%d" % col
 		scroll.position = Vector2(x + 4, y_col + 24)
@@ -462,7 +507,7 @@ func _quadro() -> void:
 			var vazio := Label.new()
 			vazio.text = vazios[col]
 			vazio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			vazio.add_theme_font_size_override("font_size", 14)
+			vazio.add_theme_font_size_override("font_size", 16)
 			vazio.add_theme_color_override("font_color", Paleta.CINZA_CLARO)
 			lista.add_child(vazio)
 	_rodape_quadro(j, y_acao, h_rodape)
@@ -470,7 +515,7 @@ func _quadro() -> void:
 
 func _rodape_quadro(j: Dictionary, y_acao: float, h_rodape: float) -> void:
 	_caixa(_conteudo, Rect2(10, y_acao, 824, h_rodape), Paleta.FUNDO_MENU)
-	var larguras := [108, 91, 151, 100, 111, 104, 111]
+	var larguras := [126, 110, 156, 92, 102, 98, 92]
 	var textos := ["Pausa 15 min", "Almoço 1h", "Cumprir restante", "Casa", "Celular", "Pausar", "Menu"]
 	var nomes := ["Pausa", "Almoco", "Cumprir", "Casa", "Celular", "Pausar", "Menu"]
 	var icones := ["pausa", "relogio", "check", "casa", "celular", "pausa", "menu"]
@@ -490,7 +535,7 @@ func _rodape_quadro(j: Dictionary, y_acao: float, h_rodape: float) -> void:
 			var custo := Trabalho.custo_cumprir_restante(Game.state)
 			if custo > 0:
 				b.text = "%s\n%s" % [EnergiaAtividade.texto("cumprir"), EnergiaAtividade.texto("custo", {"custo": custo})]
-				b.add_theme_font_size_override("font_size", 12)
+				b.add_theme_font_size_override("font_size", 14)
 		elif i == 3:
 			b.disabled = not Trabalho.pode_dormir(Game.state)
 			b.tooltip_text = "Voltar à casa" if not b.disabled else "Ainda não dá para ir para casa."
@@ -685,7 +730,7 @@ func _botao_contextual(lista: VBoxContainer, a: Dictionary, nome: String, primar
 		l.name = "Motivo" + nome
 		l.text = motivo
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.add_theme_font_size_override("font_size", 13)
+		l.add_theme_font_size_override("font_size", 14)
 		l.add_theme_color_override("font_color", Paleta.ROSA)
 		lista.add_child(l)
 
@@ -715,7 +760,7 @@ func _chat_view() -> void:
 	var s := Game.state
 	_cabecalho_base()
 	_label(_conteudo, "# Zlack · sala do time", Rect2(16, 14, 500, 28), 18, Paleta.AMARELO)
-	_botao(_conteudo, "Voltar", Rect2(700, 8, 128, 42), func():
+	_botao(_conteudo, "Voltar", Rect2(700, 6, 128, 44), func():
 		_chat = false
 		atualizar())
 	var chefe := Catalogo.chefe(str(s.emprego.get("chefe", "")))
@@ -752,18 +797,18 @@ func _minigame() -> void:
 	var stack := str(d.get("stack", DesafiosTrabalho.stack(s)))
 	var codigo := str(card.get("codigo", "T"))
 	var pts := int(card.get("pontos", 1))
-	_label(_conteudo, "%s · %s · %d pt" % [codigo, stack, pts], Rect2(margem_titulo, 28, 280, 18), 13, Paleta.CINZA_CLARO).clip_text = true
+	_label(_conteudo, "%s · %s · %d pt" % [codigo, stack, pts], Rect2(margem_titulo, 28, 280, 18), 16, Paleta.CINZA_CLARO).clip_text = true
 	_icone(_conteudo, "relogio", Vector2(500, 20), Paleta.AMARELO)
 	_tempo = _label(_conteudo, "%d min de jogo" % maxi(0, int(d.get("prazo", s.minuto)) - s.minuto), Rect2(520, 16, 160, 24), 16, Paleta.AMARELO)
 	_tempo.name = "Tempo"
 	_tick(s)
-	var zlack := _botao(_conteudo, "Zlack", Rect2(700, 8, 128, 42), func():
+	var zlack := _botao(_conteudo, "Zlack", Rect2(700, 6, 128, 44), func():
 		_chat = not _chat
 		atualizar())
 	zlack.name = "Zlack"
 	zlack.icon = Tema.icone("zlack")
 	_caixa(_conteudo, Rect2(10, 54, 824, 34), Paleta.AZUL_NOITE)
-	var briefing := _label(_conteudo, str(d.get("titulo", card.get("titulo", ""))) + " · " + str(d["pergunta"]), Rect2(16, 54, 812, 34), 14, Paleta.PAPEL)
+	var briefing := _label(_conteudo, str(d.get("titulo", card.get("titulo", ""))) + " · " + str(d["pergunta"]), Rect2(16, 54, 812, 34), 16, Paleta.PAPEL)
 	briefing.name = "Briefing"
 	briefing.clip_text = false
 	_evidencia(d, card)
@@ -776,11 +821,11 @@ func _minigame() -> void:
 func _evidencia(d: Dictionary, card: Dictionary) -> void:
 	_caixa(_conteudo, Rect2(10, 92, 360, 240), Paleta.LILAS)
 	_caixa(_conteudo, Rect2(11, 93, 358, 238), Paleta.FUNDO_MENU)
-	var codigo_btn := _botao(_conteudo, "Código", Rect2(16, 96, 100, 24), func():
+	var codigo_btn := _botao(_conteudo, "Código", Rect2(16, 96, 100, 44), func():
 		_aba_evidencia = "codigo"
 		atualizar())
 	codigo_btn.icon = Tema.icone("codigo")
-	var logs_btn := _botao(_conteudo, "Logs", Rect2(120, 96, 90, 24), func():
+	var logs_btn := _botao(_conteudo, "Logs", Rect2(120, 96, 90, 44), func():
 		_aba_evidencia = "logs"
 		atualizar())
 	logs_btn.icon = Tema.icone("logs")
@@ -788,15 +833,15 @@ func _evidencia(d: Dictionary, card: Dictionary) -> void:
 	if tipo in ["cor", "login", "dashboard", "pipeline"]:
 		_preview = Control.new()
 		_preview.name = "Preview"
-		_preview.position = Vector2(18, 124)
-		_preview.size = Vector2(344, 200)
+		_preview.position = Vector2(18, 144)
+		_preview.size = Vector2(344, 180)
 		_preview.draw.connect(_desenhar_preview.bind(_preview))
 		_conteudo.add_child(_preview)
 		return
 	var scroll := ScrollContainer.new()
 	scroll.name = "Evidencia"
-	scroll.position = Vector2(16, 124)
-	scroll.size = Vector2(348, 200)
+	scroll.position = Vector2(16, 144)
+	scroll.size = Vector2(348, 180)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_conteudo.add_child(scroll)
 	var lista := VBoxContainer.new()
@@ -835,7 +880,7 @@ func _linhas_evidencia(d: Dictionary, card: Dictionary) -> PackedStringArray:
 func _respostas(d: Dictionary) -> void:
 	_caixa(_conteudo, Rect2(378, 92, 456, 240), Paleta.LILAS)
 	_caixa(_conteudo, Rect2(379, 93, 454, 238), Paleta.FUNDO_MENU)
-	var pergunta := _label(_conteudo, str(d["pergunta"]), Rect2(386, 96, 440, 40), 15, Paleta.AMARELO)
+	var pergunta := _label(_conteudo, str(d["pergunta"]), Rect2(386, 96, 440, 40), 16, Paleta.AMARELO)
 	pergunta.name = "Pergunta"
 	pergunta.clip_text = false
 	var scroll := ScrollContainer.new()
@@ -868,7 +913,7 @@ func _respostas(d: Dictionary) -> void:
 func _rodape_editor(s: GameState, d: Dictionary) -> void:
 	_caixa(_conteudo, Rect2(10, 338, 824, 44), Paleta.FUNDO_MENU)
 	var nivel := DesafiosTrabalho.nivel(s, d)
-	var skill := _label(_conteudo, "Skill %d/5" % nivel, Rect2(16, 348, 80, 24), 14, Paleta.VERDE)
+	var skill := _label(_conteudo, "Skill %d/5" % nivel, Rect2(16, 348, 80, 24), 16, Paleta.VERDE)
 	skill.name = "Skill"
 	var nomes := ["N1 Dica", "N2 +tempo", "N3 −bug", "N5 Claudete"]
 	var icones := ["dica", "mais_tempo", "cadeado", "cadeado"]
@@ -907,8 +952,8 @@ func _rodape_editor(s: GameState, d: Dictionary) -> void:
 		if n > 1:
 			linha = EnergiaAtividade.texto("etapa", {"etapa": int(d.get("passo", 0)) + 1, "total": n, "custo": custo})
 		executar.text = executar_txt + "\n" + EnergiaAtividade.texto("custo", {"custo": custo})
-		executar.add_theme_font_size_override("font_size", 13)
-		var aviso := _label(_conteudo, linha, Rect2(290, 12, 204, 34), 13, Paleta.VERDE)
+		executar.add_theme_font_size_override("font_size", 14)
+		var aviso := _label(_conteudo, linha, Rect2(290, 12, 204, 34), 16, Paleta.VERDE)
 		aviso.name = "CustoEnergia"
 		aviso.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		if not motivo.is_empty():
@@ -918,7 +963,7 @@ func _rodape_editor(s: GameState, d: Dictionary) -> void:
 			aviso.text = EnergiaAtividade.texto("editor_bloqueado", {"custo": maxi(custo, int(EnergiaAtividade.cfg()["bloqueio_ate"]) + 1), "energia": s.energia})
 			aviso.tooltip_text = motivo
 			aviso.add_theme_color_override("font_color", Paleta.ROSA)
-			aviso.add_theme_font_size_override("font_size", 12)
+			aviso.add_theme_font_size_override("font_size", 14)
 
 
 func _modal_voltar() -> void:

@@ -148,13 +148,13 @@ static func aplicar_botao_tempo(botao: Button, ativo: bool) -> void:
 	botao.focus_mode = Control.FOCUS_ALL
 
 
-## Botões do rodapé (Celular, Dormir, Trabalhar): 30 px, ícone 16 px, borda fina.
+## Botões do rodapé (Celular, Dormir, Trabalhar): 44 px de alvo (B1), ícone 16 px, borda fina.
 static func aplicar_botao_rodape(botao: Button, icone_caminho: String) -> void:
 	botao.icon = icone(icone_caminho)
 	botao.expand_icon = false
 	botao.add_theme_constant_override("h_separation", 6)
 	botao.add_theme_font_size_override("font_size", 17)
-	botao.custom_minimum_size = Vector2(maxf(botao.custom_minimum_size.x, 84), 30)
+	botao.custom_minimum_size = Vector2(maxf(botao.custom_minimum_size.x, 84), 44)
 	botao.add_theme_stylebox_override("normal", caixa_leve(FUNDO_HUD, BORDA, 1, 10, 3))
 	botao.add_theme_stylebox_override("hover", caixa_leve(Color(CARD, 0.95), OURO, 1, 10, 3))
 	botao.add_theme_stylebox_override("pressed", caixa_leve(CARD.darkened(0.2), OURO, 1, 10, 3))

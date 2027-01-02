@@ -7,25 +7,33 @@ extends AppCelular
 ## antigo (x 14..176) passava da tela; tudo aqui fica a pelo menos 2 px da borda.
 
 const PASTA_ICONES := "res://assets/art/ui/celular_v4/icones/"
-## Hora à esquerda e bateria à direita da câmera, como num celular de verdade. Altura 17:
-## o "▮" da bateria vem da fonte reserva e o rótulo mede 17 px de altura mínima.
-const HORA := Rect2(28, 24, 58, 17)
-const BATERIA := Rect2(116, 24, 46, 17)
-const TITULO := Rect2(25, 42, 140, 15)
-const GRADE := Rect2(23, 60, 144, 188)
-## Passo da grade (49×64) maior que o botão (46×60): 3 px entre colunas, 4 px entre linhas.
-const PASSO := Vector2(49, 64)
-const CELULA := Vector2(46, 60)
-const ICONE := 38.0
-const ICONE_Y := 3.0
-const NOME_Y := 44.0
-const PAGINACAO := Rect2(25, 256, 140, 22)
-const SETA := Vector2(26, 22)
-const FECHAR := Rect2(45, 290, 100, 22)
-## Nome do app: o maior tamanho entre 12 e 10 px que cabe na largura do botão (medido na
-## fonte real). Os nomes longos ("Contratos", "Mensagens", "Expediente") descem para 11.
-const TAMANHOS_NOME := [12, 11, 10]
-const LARGURA_NOME := 44.0
+## Hora à esquerda e bateria à direita da câmera, como num celular de verdade. Medida pela
+## Atkinson 16: o rótulo da bateria pede 55×21 (o "▮" vem da fonte reserva) e a marca 141 px.
+## Topo em y 24: acima disso o texto entra no notch. A bateria termina em x 162 pelo canto.
+const HORA := Rect2(28, 24, 58, 21)
+const BATERIA := Rect2(106, 24, 56, 21)
+const TITULO := Rect2(23, 43, 144, 19)
+const GRADE := Rect2(23, 58, 145, 178)
+## Três colunas encostadas, 4 px entre linhas. As duas primeiras têm 50 px porque é onde
+## caem os nomes longos (50 px em VT323 14); todas ficam acima do alvo de 44×44 (B1).
+const COLUNAS_X := [0.0, 50.0, 100.0]
+const LARGURAS_COLUNA := [50.0, 50.0, 45.0]
+const PASSO_Y := 60.0
+const ALTURA_CELULA := 56.0
+const ICONE := 36.0
+const ICONE_Y := 2.0
+const NOME_Y := 39.0
+const PAGINACAO := Rect2(25, 240, 140, 44)
+const SETA := Vector2(44, 44)
+const FECHAR := Rect2(45, 288, 100, 44)
+## Nome do app: o maior tamanho entre 16 e 14 px que cabe em LARGURA_NOME; os longos
+## ("Contratos", "Mensagens") ficam abaixo de 16 (ARQ-76: três colunas não cabem em 16 px
+## com Atkinson; reportado no inventário B1). Sempre em VT323.
+const TAMANHOS_NOME := [16, 15, 14]
+const LARGURA_NOME := 46.0
+## Selo de cadeado (ARQ-66) sobre o ícone dos apps bloqueados; o aviso ao tocar continua igual.
+const SELO_CADEADO := "res://assets/art/ui/celular_v4/icones/selo_cadeado.png"
+const TAMANHO_CADEADO := 16.0
 ## [id ou "", rótulo, ícone, página, estado]. estado: ativo, bloqueado, planejado.
 ## Rotas reais: vagas = Linkadão, empregos = Contratos, evolucao = Evolução, estudos = DevLab
 ## (ADR 0019: guarda o celular e abre o DevLab na quitinete).
@@ -62,6 +70,8 @@ var _tween_aviso: Tween
 func _ready() -> void:
 	size = Vector2(190, 354)
 	mouse_filter = Control.MOUSE_FILTER_PASS
+	# Tela B1: a home recebe o tema do teste de fonte A/B (ARQ-67 B1.3).
+	theme = UiTheme.tema_fonte_ab()
 	montar()
 
 
@@ -76,14 +86,14 @@ func subtitulo() -> String:
 
 func montar() -> void:
 	_pagina = celular.pagina_home() if celular else 0
-	_hora = _rotulo("", HORA, 14, TemaCelularV4.CREME)
+	_hora = _rotulo("", HORA, 16, TemaCelularV4.CREME)
 	_hora.name = "Hora"
 	add_child(_hora)
-	_bateria = _rotulo("", BATERIA, 14, TemaCelularV4.VERDE)
+	_bateria = _rotulo("", BATERIA, 16, TemaCelularV4.VERDE)
 	_bateria.name = "Bateria"
 	_bateria.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	add_child(_bateria)
-	var marca := _rotulo("</> Vida de Dev </>", TITULO, 14, TemaCelularV4.OURO)
+	var marca := _rotulo("</> Vida de Dev </>", TITULO, 16, TemaCelularV4.OURO)
 	marca.name = "Marca"
 	marca.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(marca)
@@ -101,7 +111,7 @@ func montar() -> void:
 	nav.add_child(_botao_nav("‹", Vector2.ZERO, SETA, _ir_pagina.bind(-1), "Anterior"))
 	var meio_x := SETA.x + 4
 	var meio_w := PAGINACAO.size.x - 2 * meio_x
-	_indicador = _rotulo("", Rect2(meio_x, 4, meio_w, 14), 13, TemaCelularV4.CREME)
+	_indicador = _rotulo("", Rect2(meio_x, 0, meio_w, PAGINACAO.size.y), 16, TemaCelularV4.CREME)
 	_indicador.name = "Indicador"
 	_indicador.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_indicador.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -111,7 +121,7 @@ func montar() -> void:
 	var fechar := Button.new()
 	fechar.name = "FecharCelular"
 	fechar.text = "✕ Fechar"
-	fechar.add_theme_font_size_override("font_size", 14)
+	fechar.add_theme_font_size_override("font_size", 16)
 	TemaCelularV4.aplicar(fechar)
 	fechar.add_theme_stylebox_override("normal", TemaCelularV4.caixa(TemaCelularV4.FUNDO, Color("#3A3550"), 1, 6))
 	fechar.add_theme_stylebox_override("hover", TemaCelularV4.caixa(TemaCelularV4.CARD, TemaCelularV4.LILAS, 1, 6))
@@ -122,7 +132,7 @@ func montar() -> void:
 	add_child(fechar)
 
 	# Aviso curto sobre a linha da marca, com fundo próprio: não cobre ícones nem rótulos.
-	_aviso_home = _rotulo("", Rect2(TITULO.position - Vector2(0, 1), TITULO.size + Vector2(0, 2)), 13, TemaCelularV4.FUNDO)
+	_aviso_home = _rotulo("", Rect2(TITULO.position - Vector2(0, 1), TITULO.size + Vector2(0, 2)), 16, TemaCelularV4.FUNDO)
 	_aviso_home.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_aviso_home.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_aviso_home.clip_text = true
@@ -188,6 +198,12 @@ func atualizar_badges() -> void:
 
 func avisar_home(texto: String) -> void:
 	_aviso_home.text = texto
+	# 16 px (B1). Um aviso que seria cortado em 16 px fica em 14 px: não perde texto.
+	_aviso_home.add_theme_font_size_override("font_size", 16)
+	var margens := _aviso_home.get_theme_stylebox("normal").get_minimum_size().x
+	var largura := _aviso_home.get_theme_font("font").get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+	if largura > TITULO.size.x - margens:
+		_aviso_home.add_theme_font_size_override("font_size", 14)
 	_aviso_home.visible = true
 	if _tween_aviso:
 		_tween_aviso.kill()
@@ -241,14 +257,16 @@ func _bloco(app: Array, indice: int) -> Button:
 	b.set_meta("app_id", str(app[0]))
 	b.set_meta("estado", str(app[4]))
 	b.set_meta("rotulo", str(app[1]))
-	_encaixar(b, Rect2(Vector2(coluna * PASSO.x, linha * PASSO.y), CELULA))
+	var largura_celula: float = LARGURAS_COLUNA[coluna]
+	_encaixar(b, Rect2(COLUNAS_X[coluna], linha * PASSO_Y, largura_celula, ALTURA_CELULA))
+	var icone_x := roundf((largura_celula - ICONE) / 2.0)
 	var icone := TextureRect.new()
 	icone.name = "Icone"
 	icone.texture = load(PASTA_ICONES + str(app[2]))
 	icone.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	icone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icone.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_encaixar(icone, Rect2(roundf((CELULA.x - ICONE) / 2.0), ICONE_Y, ICONE, ICONE))
+	_encaixar(icone, Rect2(icone_x, ICONE_Y, ICONE, ICONE))
 	icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(icone)
 	var nome := Label.new()
@@ -268,7 +286,7 @@ func _bloco(app: Array, indice: int) -> Button:
 			break
 	nome.add_theme_font_size_override("font_size", tamanho)
 	var largura := ceilf(fonte_nome.get_string_size(nome.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho).x)
-	_encaixar(nome, Rect2(roundf((CELULA.x - largura) / 2.0), NOME_Y, largura, 13))
+	_encaixar(nome, Rect2(roundf((largura_celula - largura) / 2.0), NOME_Y, largura, 14))
 	nome.set_meta("largura_texto", largura)
 	nome.set_meta("tamanho_fonte", tamanho)
 	b.add_child(nome)
@@ -284,17 +302,27 @@ func _bloco(app: Array, indice: int) -> Button:
 			# Dentro do botão (canto superior direito do ícone): não sai da tela nem do foco.
 			selo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			selo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			selo.add_theme_font_size_override("font_size", 11)
+			selo.add_theme_font_size_override("font_size", 16)
 			selo.add_theme_color_override("font_color", TemaCelularV4.FUNDO)
 			var fundo := TemaCelularV4.caixa(TemaCelularV4.OURO, TemaCelularV4.FUNDO, 1, 8)
 			fundo.set_content_margin_all(0)
 			selo.add_theme_stylebox_override("normal", fundo)
 			selo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			_encaixar(selo, Rect2(CELULA.x - 17, 1, 15, 13))
+			_encaixar(selo, Rect2(icone_x + 22.0, 0, 18, 16))
 			b.add_child(selo)
 	else:
 		icone.modulate = Color(0.5, 0.5, 0.55, 1)
-		nome.add_theme_color_override("font_color", Color("#818595"))
+		nome.add_theme_color_override("font_color", Color("#858999"))
+		# Selo de cadeado (ARQ-66) no canto inferior direito do ícone: marca o app bloqueado.
+		var cadeado := TextureRect.new()
+		cadeado.name = "Cadeado"
+		cadeado.texture = load(SELO_CADEADO)
+		cadeado.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		cadeado.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		cadeado.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		cadeado.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_encaixar(cadeado, Rect2(icone_x + ICONE - TAMANHO_CADEADO + 3.0, ICONE_Y + ICONE - TAMANHO_CADEADO - 1.0, TAMANHO_CADEADO, TAMANHO_CADEADO))
+		b.add_child(cadeado)
 		b.pressed.connect(_indisponivel.bind(str(app[1]), estado))
 	b.focus_entered.connect(_pintar.bind(b))
 	b.focus_exited.connect(_pintar.bind(b))

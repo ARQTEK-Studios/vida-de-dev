@@ -182,6 +182,36 @@ func palco() -> Control:
 	return cena.get_node("Palco") as Control
 
 
+# ARQ-75: the header meter labels must not run into each other or into their neighbours.
+func conferir_medidores(conteudo: Control) -> void:
+	var energia := conteudo.get_node_or_null("RotuloEnergia") as Label
+	var estresse := conteudo.get_node_or_null("RotuloEstresse") as Label
+	# ARQ-81: touching labels read as one word.
+	verificar(energia != null and estresse != null and estresse.position.x - energia.get_rect().end.x >= 4.0, "espaço entre Energia e Estresse")
+	var sprint_titulo: Label = null
+	var data: Label = null
+	for no in conteudo.get_children():
+		var texto := no as Label
+		if texto == null or texto.position.y >= 20.0:
+			continue
+		if texto.text.contains(" / Sprint "):
+			sprint_titulo = texto
+		elif texto.position.x > 200.0 and data == null:
+			data = texto
+	verificar(sprint_titulo != null and data != null and data.position.x - sprint_titulo.get_rect().end.x >= 4.0, "espaço entre o título da sprint e a data")
+	for nome in ["Energia", "Estresse"]:
+		var rotulo := conteudo.get_node_or_null("Rotulo" + nome) as Label
+		verificar(rotulo != null and rotulo.text == nome, "rótulo no cabeçalho: " + nome)
+		if rotulo == null:
+			continue
+		verificar(rotulo.get_theme_font_size("font_size") >= 14, "rótulo com 14 px ou mais: " + nome)
+		for no in conteudo.get_children():
+			var outro := no as Control
+			if outro == null or outro == rotulo or outro is ColorRect or outro.position.y >= 49.0:
+				continue
+			verificar(not rotulo.get_global_rect().intersects(outro.get_global_rect()), "rótulo %s sem sobreposição com %s" % [nome, outro.name])
+
+
 func conferir_kanban(s: GameState) -> void:
 	var desktop: Control = cena._computador
 	verificar(desktop.visible, "kanban visível")
@@ -190,6 +220,7 @@ func conferir_kanban(s: GameState) -> void:
 	verificar(relogio != null, "relógio no cabeçalho")
 	if relogio:
 		verificar(relogio.text == GameClock.formatar_hora(s.minuto), "relógio oficial: %s / %s" % [relogio.text, GameClock.formatar_hora(s.minuto)])
+	conferir_medidores(desktop._conteudo)
 	var indicadores := desktop._conteudo.get_node_or_null("Indicadores") as Label
 	var daily := desktop._conteudo.get_node_or_null("Daily") as Label
 	verificar(indicadores != null and daily != null, "sprint e daily em áreas próprias")
@@ -281,6 +312,26 @@ func rodar() -> void:
 	verificar(s.trabalho["jornada"]["fase"] == "quadro", "abre no quadro")
 	await conferir_kanban(s)
 	await captura("01-kanban")
+	# ARQ-84 B1.11: with a daily pending the header line wraps instead of being truncated.
+	var agenda := s.trabalho["jornada"]["agenda_daily"]
+	agenda["status"] = "convocada"
+	s.minuto = int(agenda.get("hora", s.minuto))
+	cena._computador.atualizar()
+	await _assentar()
+	var daily_p := cena._computador._conteudo.get_node_or_null("Daily") as Label
+	verificar(daily_p != null and not daily_p.clip_text and daily_p.autowrap_mode != TextServer.AUTOWRAP_OFF, "daily pendente quebra linha em vez de cortar")
+	if daily_p:
+		verificar(daily_p.text.begins_with("Daily primeiro; tickets depois."), "daily pendente com o texto completo: %s" % daily_p.text.left(48))
+		verificar(daily_p.get_theme_font_size("font_size") >= 14, "daily pendente com 14 px ou mais")
+		verificar(daily_p.size.y >= daily_p.get_line_count() * daily_p.get_line_height(), "daily pendente acomoda todas as linhas (%d)" % daily_p.get_line_count())
+		for col in 3:
+			var sc := cena._computador._conteudo.get_node_or_null("Coluna%d" % col) as ScrollContainer
+			if sc:
+				verificar(not daily_p.get_global_rect().intersects(sc.get_global_rect()), "daily pendente não cobre coluna %d" % col)
+	agenda["status"] = "concluida"
+	s.minuto = 540
+	cena._computador.atualizar()
+	await _assentar()
 	# Relógio: o cabeçalho acompanha o minuto oficial.
 	s.minuto = 555
 	cena._computador._tick(s)
