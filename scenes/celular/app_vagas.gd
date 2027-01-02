@@ -59,6 +59,8 @@ var _cards_candidatura: Dictionary = {}
 ## Evento do jogo chegou com o dedo/mouse apertado na lista: remontar agora apagaria o
 ## card sob o ponteiro e perderia o clique. A remontagem espera o ponteiro soltar.
 var _recarga_pendente := false
+## Dia do jogo em que o andamento das candidaturas foi montado.
+var _dia_andamento := 0
 
 
 func painel_cheio() -> bool:
@@ -70,6 +72,7 @@ func _ready() -> void:
 	# Tela B1: o app recebe o tema do teste de fonte A/B (ARQ-68 B1.4).
 	theme = UiTheme.tema_fonte_ab()
 	montar()
+	Game.tempo_mudou.connect(_ao_tempo)
 
 
 func titulo() -> String:
@@ -428,6 +431,23 @@ func atualizar_por_evento(_nome: String) -> void:
 		atualizar_cabecalho_proprio()
 
 
+## O andamento conta dias: só a virada do dia remonta a lista ou o detalhe aberto.
+func _ao_tempo(s: GameState) -> void:
+	if s == null or s.dia == _dia_andamento:
+		return
+	_dia_andamento = s.dia
+	if _modo == "candidaturas":
+		atualizar_por_evento("")
+	elif _modo == "detalhe_candidatura":
+		var c := ProcessoSeletivo.candidatura(s, _candidatura_aberta)
+		if c.is_empty():
+			return
+		var antes := _detalhe_rolagem.scroll_vertical
+		_montar_corpo_candidatura(c)
+		_detalhe_rolagem.set_deferred("scroll_vertical", antes)
+		_atualizar_rodape()
+
+
 func _recarregar_mantendo_rolagem() -> void:
 	_recarga_pendente = false
 	var antes := _lista_rolagem.scroll_vertical
@@ -492,6 +512,7 @@ func _montar_candidaturas() -> void:
 	_recarga_pendente = false
 	_limpar_lista()
 	var s := Game.state
+	_dia_andamento = s.dia
 	var todas := Linkadao.candidaturas(s)
 	_preencher_status(todas)
 	var busca := Linkadao._normalizar(_busca_candidaturas)
@@ -808,7 +829,13 @@ func _card_candidatura(item: Dictionary, c: Dictionary) -> CartaoV4:
 	chip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	direita.add_child(chip)
 	var d := StatusCandidaturaV4.data(c)
-	if not d.is_empty():
+	if etapa == "enviada":
+		# Ocupa o lugar da linha "Candidatura <data>"; quebra no separador para caber na coluna.
+		var andamento := _rotulo(Linkadao.texto_andamento(Game.state, c).replace(" · ", "\n"), 16, TemaCelularV4.CREME, true)
+		andamento.name = "Andamento"
+		andamento.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		direita.add_child(andamento)
+	elif not d.is_empty():
 		var linha_data := HBoxContainer.new()
 		linha_data.alignment = BoxContainer.ALIGNMENT_CENTER
 		linha_data.add_theme_constant_override("separation", 4)
@@ -922,6 +949,11 @@ func _montar_corpo_vaga(o: Dictionary) -> void:
 		var bloqueio := _rotulo(str(carreira["motivo"]), 16, TemaCelularV4.CORAL, true)
 		bloqueio.name = "MotivoBloqueio"
 		_detalhe_corpo.add_child(bloqueio)
+	# Compatibilidade logo após o resumo: visível ao abrir a vaga, antes de candidatar.
+	if not carreira.is_empty():
+		var tecnicos := RequisitosCarreiraV4.new()
+		tecnicos.montar(carreira)
+		_detalhe_corpo.add_child(tecnicos)
 	if bool(carreira.get("valida", false)):
 		var itens_cargo: Array = [str(carreira["responsabilidades"])]
 		var cargo_id := str(carreira.get("cargo_id", ""))
@@ -967,10 +999,6 @@ func _montar_corpo_vaga(o: Dictionary) -> void:
 	_detalhe_corpo.add_child(bloco_alertas)
 	if str(o.get("frase", "")) != "":
 		bloco_alertas.find_children("Item", "Label", true, false)[-1].name = "FraseSatirica"
-	if not carreira.is_empty():
-		var tecnicos := RequisitosCarreiraV4.new()
-		tecnicos.montar(carreira)
-		_detalhe_corpo.add_child(tecnicos)
 	var aviso := _rotulo(CatalogoLinkadao.texto("detalhe.aviso_ficcao", "Empresa fictícia."), 16, Paleta.DESATIVADO, true)
 	aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	aviso.name = "AvisoFiccao"
@@ -1075,6 +1103,11 @@ func _montar_corpo_candidatura(c: Dictionary) -> void:
 		var f := _rotulo(frase, 16, TemaCelularV4.CREME, true)
 		f.name = "Frase"
 		resumo.add_child(f)
+	if etapa == "enviada":
+		var andamento := _rotulo(Linkadao.texto_andamento(s, c), 16, TemaCelularV4.CREME, true)
+		andamento.name = "Andamento"
+		resumo.add_child(andamento)
+	_dia_andamento = s.dia
 	var historico := StatusCandidaturaV4.historico(s, c)
 	var bloco := _bloco_lista("Andamento", "calendario", historico, TemaCelularV4.LILAS, "•", "Historico")
 	_detalhe_corpo.add_child(bloco)

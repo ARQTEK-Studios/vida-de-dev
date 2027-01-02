@@ -171,6 +171,7 @@ func _rodar() -> void:
 	# ---------- Vagas ----------
 	_verificar(app.modo() == "vagas", "abre na aba Vagas")
 	_verificar(app.cartoes().size() == _game.state.vagas.size(), "um card por vaga real")
+	_verificar(app.cartoes().all(func(c): return c.find_child("Requisitos", true, false) == null), "card do feed sem linha de requisito")
 	var lista: ScrollContainer = app.lista_rolagem()
 	_verificar(_palco_rect(lista) == Rect2(PAINEL.position + LISTA.position, LISTA.size), "lista na área do manifesto")
 	_verificar(lista.horizontal_scroll_mode == ScrollContainer.SCROLL_MODE_DISABLED, "sem scroll horizontal")
@@ -364,7 +365,12 @@ func _rodar() -> void:
 		if c["etapa"] == "sem_resposta":
 			_verificar(g != "nao_selecionado", "ghosting não vira rejeição")
 		var data: Label = card.find_child("Data", true, false)
-		_verificar(data != null and (data.text.begins_with("Atualizada") or data.text.begins_with("Candidatura")), "data rotulada")
+		var andamento: Label = card.find_child("Andamento", true, false)
+		if c["etapa"] == "enviada":
+			_verificar(data == null and andamento != null, "andamento no lugar da data em enviada")
+		else:
+			_verificar(andamento == null, "sem andamento em %s" % c["etapa"])
+			_verificar(data != null and (data.text.begins_with("Atualizada") or data.text.begins_with("Candidatura")), "data rotulada")
 	var esperados := {"todos": true}
 	for c in s.candidaturas:
 		var g2: String = _status_v4.grupo(str(c["etapa"]))
@@ -431,6 +437,47 @@ func _rodar() -> void:
 	await _acomodar()
 	await _tecla("ui_cancel")
 	_verificar(app.modo() == "candidaturas", "Esc volta às candidaturas")
+
+	# ---------- Andamento (ARQ-79 item 1) ----------
+	# Duas candidaturas enviadas no mesmo dia: uma ignorada (flag oculta) e uma normal.
+	var originais: Array = [s.candidaturas[0].duplicate(true), s.candidaturas[1].duplicate(true)]
+	var dia_real := s.dia
+	var par: Array = [s.candidaturas[0]["id"], s.candidaturas[1]["id"]]
+	for i in 2:
+		s.candidaturas[i].merge({"etapa": "enviada", "dia_envio": dia_real - 3, "dia_resultado": 0, "sem_resposta": i == 0}, true)
+	app.recarregar()
+	await _acomodar(8)
+	for id in par:
+		var card: Control = app.card_candidatura(id)
+		var a: Label = card.find_child("Andamento", true, false)
+		_verificar(a != null and a.text == "Em análise\nenviada há 3 dias", "andamento no card (%s)" % (a.text if a != null else "ausente"))
+		_verificar(a != null and a.get_theme_font_size("font_size") >= 15 and card.get_global_rect().grow(1).encloses(a.get_global_rect()), "andamento legível e dentro do card")
+		_verificar(card.find_child("Data", true, false) == null, "andamento substitui a linha de data")
+	await _capturar("10b-andamento")
+	s.dia = dia_real + 1
+	_game.tempo_mudou.emit(s)
+	await _acomodar(8)
+	var depois: Label = app.card_candidatura(par[0]).find_child("Andamento", true, false)
+	_verificar(depois != null and depois.text == "Em análise\nenviada há 4 dias", "a lista acompanha a virada do dia")
+	app.abrir_candidatura(par[0])
+	await _acomodar(8)
+	var resumo: Control = app.detalhe_rolagem().find_child("Resumo", true, false)
+	var no_resumo: Label = resumo.find_child("Andamento", true, false)
+	_verificar(no_resumo != null and no_resumo.text == "Em análise · enviada há 4 dias", "andamento no resumo do detalhe")
+	await _capturar("10c-andamento-detalhe")
+	s.dia = dia_real + 2
+	_game.tempo_mudou.emit(s)
+	await _acomodar(8)
+	resumo = app.detalhe_rolagem().find_child("Resumo", true, false)
+	no_resumo = resumo.find_child("Andamento", true, false)
+	_verificar(no_resumo != null and no_resumo.text == "Em análise · enviada há 5 dias", "o detalhe acompanha a virada do dia")
+	s.dia = dia_real
+	for i in 2:
+		s.candidaturas[i] = originais[i]
+	app.voltar()
+	await _acomodar()
+	app.recarregar()
+	await _acomodar()
 	await _tecla("ui_cancel")
 	_verificar(app.modo() == "vagas" and _celular.painel_aberto(), "Esc volta às vagas")
 

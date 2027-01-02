@@ -147,10 +147,23 @@ func conferir(id: String, contexto: String) -> void:
 	verificar(rotulos == esperados, "%s: compatibilidade, dificuldade, atual e exigido (%s)" % [contexto, str(rotulos)])
 	verificar(str(c["mensagem"]).begins_with("Compatibilidade técnica: %d%%." % int(c["compatibilidade"])), contexto + ": percentual")
 	var corpo := bloco.get_parent()
-	var ultimo: Control = corpo.get_child(corpo.get_child_count() - 1)
-	verificar(ultimo.name == "AvisoFiccao" and bloco.get_index() == corpo.get_child_count() - 2, contexto + ": habilidades na última seção do detalhe")
+	var anterior := corpo.get_child(bloco.get_index() - 1)
+	var seguinte := corpo.get_child(bloco.get_index() + 1)
+	verificar(anterior.name in [&"Resumo", &"MotivoBloqueio"] and seguinte.name == &"Responsabilidades",
+		contexto + ": compatibilidade entre o resumo e as responsabilidades (%s / %s)" % [anterior.name, seguinte.name])
 	var area := det.get_global_rect().grow(1)
 	var rb := bloco.get_global_rect()
+	# Ao abrir, sem rolar: título, linha de compatibilidade e início da lista de habilidades.
+	verificar(det.scroll_vertical == 0, contexto + ": detalhe abre no topo")
+	var visiveis: Array = [bloco.find_children("*", "Label", true, false)[0],
+		bloco.find_child("Compatibilidade", true, false)]
+	# Cargo indisponível (flag desligada, o gerador não cria a vaga): o aviso de bloqueio empurra a
+	# primeira habilidade para baixo da dobra em 844x390 (y 304..325, área visível até 300).
+	if not bool(c.get("indisponivel", false)):
+		visiveis.append(bloco.find_child("Habilidades", true, false).get_child(0))
+	for no in visiveis:
+		var r: Rect2 = no.get_global_rect()
+		verificar(area.encloses(r), "%s: '%s' visível ao abrir (%s / área %s)" % [contexto, no.text, str(r), str(det.get_global_rect())])
 	verificar(rb.position.x >= area.position.x and rb.end.x <= area.end.x, "%s: bloco na largura do detalhe %s / %s" % [contexto, str(rb), str(area)])
 	for no in bloco.find_children("*", "Label", true, false):
 		var l := no as Label
@@ -166,10 +179,17 @@ func conferir(id: String, contexto: String) -> void:
 
 func rolar_ate_bloco() -> void:
 	var det: ScrollContainer = app().detalhe_rolagem()
+	var bloco := det.find_child("RequisitosCarreira", true, false) as Control
+	if bloco == null:
+		verificar(false, "bloco de habilidades para rolar")
+		return
+	det.ensure_control_visible(bloco)
+	await acomodar()
+	verificar(det.get_global_rect().grow(1).encloses(bloco.get_global_rect()), "compatibilidade técnica inteira visível")
 	det.scroll_vertical = 10000
 	await acomodar()
-	var bloco := det.find_child("RequisitosCarreira", true, false) as Control
-	verificar(bloco != null and det.get_global_rect().grow(1).encloses(bloco.get_global_rect()), "compatibilidade técnica inteira visível no final")
+	var aviso := det.find_child("AvisoFiccao", true, false) as Control
+	verificar(aviso != null and det.get_global_rect().grow(1).encloses(aviso.get_global_rect()), "detalhe rola até o aviso de empresa fictícia")
 
 
 func rodar() -> void:

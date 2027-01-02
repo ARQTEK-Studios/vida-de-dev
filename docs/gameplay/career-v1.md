@@ -9,7 +9,7 @@ Lote 1 de Carreira e Produção V1, em 2026-12-27. **Regras funcionais aprovadas
 - `core/catalogo_cargos.gd`: lê o catálogo, resolve os requisitos e informa se um cargo está disponível.
 - `core/carreira.gd`: compara os requisitos com `Progressao.valor(s, id)` e lê a senioridade de cada contrato. Não grava nada.
 - `core/linkadao.gd`: inclui a comparação em `Linkadao.oportunidade`.
-- `ui/linkadao/requisitos_carreira_v4.gd`: resumo na última seção do detalhe do Linkadão, antes do aviso de empresa fictícia, mostrando somente o valor exigido de cada uma das cinco habilidades. As responsabilidades ficam logo após o resumo da vaga.
+- `ui/linkadao/requisitos_carreira_v4.gd`: compatibilidade técnica com o valor atual e o exigido de cada uma das cinco habilidades, no detalhe do Linkadão logo após o resumo da vaga (e do motivo de bloqueio, quando houver). As responsabilidades vêm em seguida. Limitação conhecida (844×390): em cargo indisponível (flag desligada), o aviso de bloqueio deixa a lista de habilidades abaixo da dobra; título e compatibilidade continuam visíveis.
 
 ## Compatibilidade técnica (revisão 2026-12-27)
 
