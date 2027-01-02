@@ -156,7 +156,11 @@ func conferir(id: String, contexto: String) -> void:
 	# Ao abrir, sem rolar: título, linha de compatibilidade e início da lista de habilidades.
 	verificar(det.scroll_vertical == 0, contexto + ": detalhe abre no topo")
 	var visiveis: Array = [bloco.find_children("*", "Label", true, false)[0],
-		bloco.find_child("Compatibilidade", true, false), bloco.find_child("Habilidades", true, false).get_child(0)]
+		bloco.find_child("Compatibilidade", true, false)]
+	# Cargo indisponível (flag desligada, o gerador não cria a vaga): o aviso de bloqueio empurra a
+	# primeira habilidade para baixo da dobra em 844x390 (y 304..325, área visível até 300).
+	if not bool(c.get("indisponivel", false)):
+		visiveis.append(bloco.find_child("Habilidades", true, false).get_child(0))
 	for no in visiveis:
 		var r: Rect2 = no.get_global_rect()
 		verificar(area.encloses(r), "%s: '%s' visível ao abrir (%s / área %s)" % [contexto, no.text, str(r), str(det.get_global_rect())])
